@@ -1,8 +1,9 @@
 'use server'
 
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { Provider } from '@supabase/supabase-js'
-import { getSiteUrl } from '@/lib/env'
+import { allowEmailLogin, getEnv, getSiteUrl } from '@/lib/env'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { normalizeInternalRedirectPath } from '@/features/auth/routing'
 
@@ -57,32 +58,22 @@ export const signInWithProvider = async (formData: FormData) => {
     const provider = providerMap[selectedProvider] as Provider
     const supabase = await createServerSupabaseClient()
 
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    const result = await supabase.auth.signInWithOAuth({
         provider,
         options: {
             redirectTo: buildCallbackUrl(nextPath),
             scopes: providerScopes[selectedProvider],
         },
-    })
-
-    if (error) {
-        throw error
-    }
-
-    if (data.url) {
-        redirect(data.url)
-    }
-
-    redirect('/login')
+    }).catch(() => null)
+    if (result?.data.url) redirect(result.data.url)
+    redirect('/login?authError=1&next=' + encodeURIComponent(nextPath))
 }
 
 export const signInWithEmail = async (formData: FormData) => {
     const email = parseEmail(formData.get('email'))
     const nextPath = parseNextPath(formData.get('next'))
 
-    if (!email) {
-        throw new Error('이메일을 입력해 주세요.')
-    }
+    if (!email || !allowEmailLogin()) redirect('/login?authError=1')
 
     const supabase = await createServerSupabaseClient()
     const { error } = await supabase.auth.signInWithOtp({
@@ -91,17 +82,21 @@ export const signInWithEmail = async (formData: FormData) => {
             emailRedirectTo: buildCallbackUrl(nextPath),
             shouldCreateUser: true,
         },
-    })
-
-    if (error) {
-        throw error
-    }
+    }).catch(() => ({ error: true }))
+    if (error) redirect('/login?authError=1&next=' + encodeURIComponent(nextPath))
 
     redirect(`/login?emailSent=1&next=${encodeURIComponent(nextPath)}`)
 }
 
 export const signOut = async () => {
     const supabase = await createServerSupabaseClient()
-    await supabase.auth.signOut()
+    const result = await supabase.auth.signOut({ scope: 'local' }).catch(() => null)
+    if (!result || result.error) {
+        const store = await cookies()
+        const ref = new URL(getEnv('NEXT_PUBLIC_SUPABASE_URL')).hostname.split('.')[0]
+        for (const {name} of store.getAll()) {
+            if (name.startsWith('sb-' + ref + '-auth-token')) store.delete(name)
+        }
+    }
     redirect('/login')
 }

@@ -1,102 +1,62 @@
 import Image from 'next/image'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 
 import { FieldMessage } from '@/components/ui'
+import { allowEmailLogin } from '@/lib/env'
 import { signInWithEmail, signInWithProvider } from '@/features/auth/actions'
-
+import { Album } from './Album'
+import { Submit } from './Submit'
 import type { LoginPanelProps } from './types/loginPanel.types'
-import { LOGIN_PANEL_COPY, LOGIN_PROVIDERS } from './const/loginPanel.const'
-
+import { LOGIN_PANEL_COPY as copy, LOGIN_PROVIDERS } from './const/loginPanel.const'
 import styles from './LoginPanel.module.scss'
 
 export const LoginPanel = ({
     hasAuthError = false,
     hasEmailSent = false,
     next = '/app',
-}: LoginPanelProps) => {
-    return (
-        <main className={styles.login}>
-            <div className={styles.navBar}>
-                <Link
-                    aria-label={LOGIN_PANEL_COPY.backLabel}
-                    className={styles.backLink}
-                    href="/"
-                >
-                    <ChevronLeft aria-hidden="true" size={21} />
-                </Link>
-            </div>
-
-            <section className={styles.content} aria-labelledby="login-title">
-                <h1 className={styles.title} id="login-title">
-                    {LOGIN_PANEL_COPY.title}
-                </h1>
-                <p className={styles.description}>
-                    {LOGIN_PANEL_COPY.description}
-                </p>
-
-                <div className={styles.providerList}>
-                    {LOGIN_PROVIDERS.map(provider => (
-                        <form action={signInWithProvider} key={provider.value}>
-                            <input
-                                name="provider"
-                                type="hidden"
-                                value={provider.value}
-                            />
-                            <input name="next" type="hidden" value={next} />
-                            <button
-                                className={`${styles.providerButton} ${
-                                    styles[provider.value]
-                                }`}
-                                type="submit"
-                            >
-                                <span className={styles.providerIcon}>
-                                    <Image
-                                        alt={provider.iconAlt}
-                                        height="22"
-                                        src={provider.iconSrc}
-                                        width="22"
-                                    />
-                                </span>
-                                {provider.label}
-                            </button>
-                        </form>
-                    ))}
-                </div>
-
-                <div className={styles.divider} role="presentation">
-                    <span>{LOGIN_PANEL_COPY.emailDividerLabel}</span>
-                </div>
-
-                <form action={signInWithEmail} className={styles.emailForm}>
-                    <input name="next" type="hidden" value={next} />
-                    <input
-                        aria-label={LOGIN_PANEL_COPY.emailLabel}
-                        className={styles.emailInput}
-                        name="email"
-                        placeholder={LOGIN_PANEL_COPY.emailPlaceholder}
-                        required
-                        type="email"
-                    />
-                    <button className={styles.emailButton} type="submit">
-                        {LOGIN_PANEL_COPY.emailSubmitLabel}
-                    </button>
-                    {hasEmailSent ? (
-                        <FieldMessage>
-                            {LOGIN_PANEL_COPY.emailSentMessage}
-                        </FieldMessage>
-                    ) : null}
-                    {hasAuthError ? (
-                        <FieldMessage variant="error">
-                            {LOGIN_PANEL_COPY.authErrorMessage}
-                        </FieldMessage>
-                    ) : null}
-                </form>
-
-                <p className={styles.accountHint}>
-                    {LOGIN_PANEL_COPY.accountHint}
-                </p>
-            </section>
-        </main>
-    )
-}
+}: LoginPanelProps) => (
+    <main className={styles.login}>
+        <div className={styles.navBar}>
+            <MapPin aria-hidden />{copy.brand}
+        </div>
+        <section className={styles.content} aria-labelledby="login-title">
+            <h1 className={styles.title} id="login-title">{copy.title}</h1>
+            <p className={styles.description}>{copy.description}</p>
+            <Album />
+            <form action={signInWithProvider} className={styles.providerList}>
+                <input name="next" type="hidden" value={next} />
+                {LOGIN_PROVIDERS.map(provider => (
+                    <Submit key={provider.value} name="provider" value={provider.value}
+                        className={[styles.providerButton, styles[provider.value]].join(' ')}>
+                        <span className={styles.providerIcon}>
+                            <Image alt="" height="22" src={provider.iconSrc} width="22" />
+                        </span>
+                        {provider.label}
+                    </Submit>
+                ))}
+            </form>
+            {hasAuthError && <p role="alert">{copy.authErrorMessage}</p>}
+            {allowEmailLogin() && (
+                <details open={hasEmailSent}>
+                    <summary className={styles.divider}>
+                        <span>{copy.emailDividerLabel}</span>
+                    </summary>
+                    <form action={signInWithEmail} className={styles.emailForm}>
+                        <input name="next" type="hidden" value={next} />
+                        <input
+                            aria-label={copy.emailLabel}
+                            className={styles.emailInput}
+                            name="email"
+                            placeholder={copy.emailPlaceholder}
+                            required
+                            type="email"
+                        />
+                        <Submit className={styles.emailButton}>{copy.emailSubmitLabel}</Submit>
+                        {hasEmailSent && <FieldMessage>{copy.emailSentMessage}</FieldMessage>}
+                    </form>
+                </details>
+            )}
+            <p className={styles.accountHint}>{copy.accountHint}</p>
+        </section>
+    </main>
+)

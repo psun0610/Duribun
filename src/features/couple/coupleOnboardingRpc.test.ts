@@ -1,85 +1,35 @@
-import { readFileSync } from 'fs'
-import path from 'path'
+import { expect, it, vi } from 'vitest'
+import type { Result } from '@/features/v2/types'
+import { inviteValue, resolveMembership } from './connect'
 
-import { describe, expect, it } from 'vitest'
-
-const initialSchemaSql = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'supabase/migrations/20260525000000_initial_schema.sql'
-    ),
-    'utf8'
-)
-const refinedJoinSql = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'supabase/migrations/20260609150000_refine_couple_invite_join_errors.sql'
-    ),
-    'utf8'
-)
-const shortCodeSql = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'supabase/migrations/20260610001000_shorten_public_codes_to_six_chars.sql'
-    ),
-    'utf8'
-)
-const grantRpcSql = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'supabase/migrations/20260610002000_grant_couple_rpc_execute.sql'
-    ),
-    'utf8'
-)
-const randomBytesSchemaSql = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'supabase/migrations/20260610003000_fix_public_code_random_bytes_schema.sql'
-    ),
-    'utf8'
-)
-
-describe('couple onboarding RPCs', () => {
-    it('creates a couple with separate invite and friend codes', () => {
-        expect(initialSchemaSql).toContain('create or replace function public.create_couple')
-        expect(initialSchemaSql).toContain('new_invite_code := public.generate_public_code()')
-        expect(initialSchemaSql).toContain('new_friend_code := public.generate_public_code()')
-        expect(initialSchemaSql).toContain(
-            'insert into public.couple_members (couple_id, user_id)'
-        )
-    })
-
-    it('generates six-character public codes', () => {
-        expect(initialSchemaSql).toContain(
-            "upper(substr(encode(extensions.gen_random_bytes(8), 'hex'), 1, 6))"
-        )
-        expect(shortCodeSql).toContain(
-            "upper(substr(encode(extensions.gen_random_bytes(8), 'hex'), 1, 6))"
-        )
-        expect(randomBytesSchemaSql).toContain(
-            "upper(substr(encode(extensions.gen_random_bytes(8), 'hex'), 1, 6))"
-        )
-    })
-
-    it('rejects join attempts for invalid, inactive, full, and already-connected users', () => {
-        expect(refinedJoinSql).toContain('User is already in a couple')
-        expect(refinedJoinSql).toContain('Invalid couple invite code')
-        expect(refinedJoinSql).toContain('Inactive couple invite code')
-        expect(refinedJoinSql).toContain('Couple is already full')
-    })
-
-    it('grants authenticated users access to onboarding RPCs', () => {
-        expect(initialSchemaSql).toContain(
-            'grant execute on function public.create_couple(text) to authenticated;'
-        )
-        expect(initialSchemaSql).toContain(
-            'grant execute on function public.join_couple_by_invite_code(text) to authenticated;'
-        )
-        expect(grantRpcSql).toContain(
-            'grant execute on function public.create_couple(text) to authenticated;'
-        )
-        expect(grantRpcSql).toContain(
-            'grant execute on function public.join_couple_by_invite_code(text) to authenticated;'
-        )
-    })
+it('accepts pasted codes and counts names in code points', () => {
+    expect(inviteValue('join', '  k7D2p9 ')).toBe('K7D2P9')
+    expect(inviteValue('create', ' 산책단 ')).toBe('산책단')
+    expect(inviteValue('create', '𠮷'.repeat(20))).toHaveLength(40)
+    expect(inviteValue('create', '가'.repeat(21))).toBe('')
+})
+it.each(['abc', 'a b cd', 'abcdefg', 'ßabcd', '!!!???'])('rejects malformed invitation %s', code => {
+    expect(inviteValue('join', code)).toBe('')
+})
+it('reads existing invitation before offering a retry after an interrupted creation', async () => {
+    const run = vi.fn().mockRejectedValueOnce(new Error('connection lost'))
+        .mockResolvedValueOnce({ok:true,status:'waiting',code:'ABC123'})
+    const {latest} = await resolveMembership(run, 'create', {name:'산책단'})
+    expect(latest.code).toBe('ABC123')
+    expect(run.mock.calls.map(call => call[0])).toEqual(['create','state'])
+})
+it('reports actual membership when a partner joins before cancellation', async () => {
+    const run = vi.fn().mockResolvedValueOnce({ok:false,error:'connected'})
+        .mockResolvedValueOnce({ok:true,status:'active', partner:{displayName:'윤서'}})
+    const {latest} = await resolveMembership(run, 'cancelInvite', {coupleId:'a'})
+    expect(run).toHaveBeenCalledWith('cancelInvite', {coupleId:'a', requestId:expect.any(String)})
+    expect(latest.status).toBe('active')
+    expect(latest.partner?.displayName).toBe('윤서')
+})
+it.each(['full','locked','self_code','already_member','not_found'])('retains %s join feedback through state refresh', async error => {
+    const latest: Result = {ok:true,status:'none'}
+    const run = vi.fn().mockResolvedValueOnce({ok:false,error}).mockResolvedValueOnce(latest)
+    const response = await resolveMembership(run,'join',{code:'ABC123'})
+    expect(response.change?.error).toBe(error)
+    expect(response.latest).toEqual(latest)
 })

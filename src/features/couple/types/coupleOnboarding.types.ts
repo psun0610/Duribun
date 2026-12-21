@@ -4,8 +4,3 @@ export interface CoupleSummary {
     inviteCode: string
     name: string
 }
-
-export interface CoupleActionState {
-    couple: CoupleSummary | null
-    errorMessage: string
-}

@@ -1,73 +1,39 @@
-import { Clock, Copy, RefreshCw } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Copy } from 'lucide-react'
 
-import { Button, FieldMessage } from '@/components/ui'
-
-import { COUPLE_ONBOARDING_COPY } from '../const/coupleOnboarding.const'
 import type { InviteCodePanelProps } from '../types/coupleOnboarding.types'
-
+import { COPY } from '../const/coupleOnboarding.const'
+import shared from '@/features/auth/components/Setup.module.scss'
 import styles from '../CoupleOnboarding.module.scss'
 
-export const InviteCodePanel = ({
-    createdCouple,
-    errorMessage,
-    hasCopiedInviteCode,
-    isCreatingCouple,
-    onCopyInviteCode,
-    onShareInviteCode,
-}: InviteCodePanelProps) => {
-    return (
-        <section className={styles.panel}>
-            {createdCouple ? (
-                <>
-                    <h2 className={styles.panelTitle}>
-                        {COUPLE_ONBOARDING_COPY.inviteCodeIssuedTitle}
-                    </h2>
-                    <div className={styles.inviteCodeCard}>
-                        <span>{COUPLE_ONBOARDING_COPY.inviteCodeCardLabel}</span>
-                        <strong>{createdCouple.inviteCode}</strong>
-                        <small>
-                            <Clock aria-hidden="true" size={14} />
-                            {COUPLE_ONBOARDING_COPY.inviteCodeTimer}
-                        </small>
-                    </div>
-                    <div className={styles.actionRow}>
-                        <Button
-                            leftIcon={<Copy aria-hidden="true" size={16} />}
-                            onClick={onCopyInviteCode}
-                            type="button"
-                            variant="secondary"
-                        >
-                            {hasCopiedInviteCode
-                                ? COUPLE_ONBOARDING_COPY.copyInviteCodeDoneLabel
-                                : COUPLE_ONBOARDING_COPY.copyInviteCodeLabel}
-                        </Button>
-                        <Button
-                            leftIcon={<RefreshCw aria-hidden="true" size={16} />}
-                            onClick={onShareInviteCode}
-                            type="button"
-                            variant="secondary"
-                        >
-                            {COUPLE_ONBOARDING_COPY.shareInviteCodeLabel}
-                        </Button>
-                    </div>
-                </>
-            ) : (
-                <div className={styles.pendingPanel}>
-                    {errorMessage ? (
-                        <FieldMessage role="alert" variant="error">
-                            {errorMessage}
-                        </FieldMessage>
-                    ) : isCreatingCouple ? (
-                        <p className={styles.panelDescription}>
-                            {COUPLE_ONBOARDING_COPY.pendingCreateLabel}
-                        </p>
-                    ) : (
-                        <FieldMessage role="alert" variant="error">
-                            {COUPLE_ONBOARDING_COPY.createFailedLabel}
-                        </FieldMessage>
-                    )}
-                </div>
-            )}
-        </section>
-    )
+export const InviteCodePanel = ({state, busy, refresh, cancel}: InviteCodePanelProps) => {
+    const field = useRef<HTMLInputElement>(null)
+    const [feedback, setFeedback] = useState('')
+    const handleCopy = async () => {
+        if (!state.code) return
+        try {
+            await navigator.clipboard.writeText(state.code)
+            setFeedback(COPY.copied)
+        } catch {
+            field.current?.focus()
+            field.current?.select()
+            setFeedback(COPY.manual)
+        }
+    }
+    return <>
+        <strong>{state.name}</strong>
+        <p>{COPY.send}<br/>{COPY.wait}</p>
+        <div className={styles.invite}>
+            <input ref={field} readOnly aria-label={COPY.code} value={state.code || ''} onClick={event => event.currentTarget.select()}/>
+            <button onClick={handleCopy}><Copy size={18} aria-hidden/>{COPY.copy}</button>
+        </div>
+        {feedback && <p role="status">{feedback}</p>}
+        {state.canCancelInvite && <>
+            <p>{COPY.cancelHint}</p>
+            <button disabled={busy} onClick={cancel}>{COPY.cancel}</button>
+        </>}
+        <button className={shared.primary} disabled={busy} onClick={refresh}>
+            {busy ? COPY.pending : COPY.refresh}
+        </button>
+    </>
 }

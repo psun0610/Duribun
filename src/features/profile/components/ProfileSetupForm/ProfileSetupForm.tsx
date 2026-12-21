@@ -1,139 +1,74 @@
 'use client'
 
-import { useActionState } from 'react'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
+import Image from 'next/image'
+import { useActionState, useEffect, useRef, useState } from 'react'
+import { Camera, UserRound } from 'lucide-react'
 
-import { Button, FieldMessage, ProgressDots } from '@/components/ui'
-import { saveProfileWithAvatar } from '@/features/profile/actions'
-import type { ProfileFormState } from '@/features/profile/types/profileAction.types'
-
-import { AvatarFileField } from './AvatarFileField'
+import { usePrivateScreen } from '@/features/auth/usePrivateScreen'
+import { signOut } from '@/features/auth/actions'
+import { saveProfile } from '@/features/profile/actions'
 import type { ProfileSetupFormProps } from './types/profileSetupForm.types'
-import { PROFILE_SETUP_COPY } from './const/profileSetupForm.const'
-
+import { PROFILE_COPY as copy } from './const/profileSetupForm.const'
+import shared from '@/features/auth/components/Setup.module.scss'
 import styles from './ProfileSetupForm.module.scss'
 
-export const ProfileSetupForm = ({ initialValues }: ProfileSetupFormProps) => {
-    const initialFormState: ProfileFormState = {
-        avatarUrl: initialValues.avatarUrl,
-        errorMessage: '',
+export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps) => {
+    usePrivateScreen()
+    const [email, setEmail] = useState(initialValues.email)
+    const [name, setName] = useState(initialValues.displayName)
+    const [preview, setPreview] = useState(false)
+    const [selected, setSelected] = useState(false)
+    const [broken, setBroken] = useState(false)
+    const [state, submit, pending] = useActionState(saveProfile, {})
+    const form = useRef<HTMLFormElement>(null)
+    const title = useRef<HTMLHeadingElement>(null)
+    const photo = initialValues.avatarUrl
+    const handleChoice = (provider: boolean) => {
+        setSelected(provider)
+        setPreview(false)
     }
-    const [formState, formAction, isSaving] = useActionState(
-        saveProfileWithAvatar,
-        initialFormState
-    )
+    useEffect(() => { title.current?.focus() }, [preview])
+    useEffect(() => {
+        if (state.error) form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
+    }, [state])
 
-    return (
-        <main className={styles.profileSetup}>
-            <div className={styles.navBar}>
-                <Link
-                    aria-label={PROFILE_SETUP_COPY.backLabel}
-                    className={styles.backLink}
-                    href="/login"
-                >
-                    <ChevronLeft aria-hidden="true" size={21} />
-                </Link>
-                <ProgressDots
-                    activeIndex={0}
-                    className={styles.progressDots}
-                    count={3}
-                />
-                <span aria-hidden="true" className={styles.navSpacer} />
-            </div>
-
-            <section aria-labelledby="profile-title" className={styles.content}>
-                <h1 className={styles.title} id="profile-title">
-                    {PROFILE_SETUP_COPY.title}
-                </h1>
-                <p className={styles.description}>
-                    {PROFILE_SETUP_COPY.description}
-                </p>
-
-                <form
-                    action={formAction}
-                    className={styles.form}
-                    encType="multipart/form-data"
-                >
-                    <div className={styles.avatarArea}>
-                        <AvatarFileField
-                            initialAvatarUrl={formState.avatarUrl}
-                            inputId="avatarFile"
-                            label={PROFILE_SETUP_COPY.avatarLabel}
-                        />
-                        <p className={styles.avatarCaption}>
-                            {PROFILE_SETUP_COPY.avatarCaption}
-                        </p>
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                        <label
-                            className={styles.fieldLabel}
-                            htmlFor="profile-display-name"
-                        >
-                            {PROFILE_SETUP_COPY.displayNameLabel}
-                        </label>
-                        <input
-                            className={styles.fieldInput}
-                            defaultValue={initialValues.displayName}
-                            id="profile-display-name"
-                            name="displayName"
-                            placeholder={
-                                PROFILE_SETUP_COPY.displayNamePlaceholder
-                            }
-                            required
-                            type="text"
-                        />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                        <div className={styles.fieldLabelRow}>
-                            <label
-                                className={styles.fieldLabel}
-                                htmlFor="profile-email"
-                            >
-                                {PROFILE_SETUP_COPY.emailLabel}
-                            </label>
-                            <span className={styles.fieldHint}>
-                                {PROFILE_SETUP_COPY.emailHint}
-                            </span>
-                        </div>
-                        <input
-                            className={styles.fieldInput}
-                            defaultValue={initialValues.email}
-                            disabled={initialValues.isEmailDisabled}
-                            id="profile-email"
-                            name="email"
-                            placeholder={PROFILE_SETUP_COPY.emailPlaceholder}
-                            required
-                            type="email"
-                        />
-                        {initialValues.isEmailDisabled ? (
-                            <input
-                                name="email"
-                                type="hidden"
-                                value={initialValues.email}
-                            />
-                        ) : null}
-                    </div>
-
-                    {formState.errorMessage ? (
-                        <FieldMessage role="alert" variant="error">
-                            {formState.errorMessage}
-                        </FieldMessage>
-                    ) : null}
-
-                    <div className={styles.submitArea}>
-                        <Button
-                            disabled={isSaving}
-                            isLoading={isSaving}
-                            type="submit"
-                        >
-                            {PROFILE_SETUP_COPY.submitLabel}
-                        </Button>
-                    </div>
-                </form>
-            </section>
-        </main>
-    )
+    return <main className={shared.setup}>
+        <h1 ref={title} tabIndex={-1}>{preview ? copy.choose : copy.title}</h1>
+        <div className={styles.avatar}>
+            {(preview || selected) && !broken
+                ? <Image src={photo} alt="" width={104} height={104} unoptimized
+                    referrerPolicy="no-referrer" onError={() => { setBroken(true); setSelected(false) }} />
+                : [...name.trim()][0] || <UserRound aria-hidden size={42} />}
+        </div>
+        {preview ? <>
+            <p>{broken ? copy.failedPreview : copy.preview}</p>
+            <button className={shared.primary} disabled={broken} onClick={() => handleChoice(true)}>{copy.accept}</button>
+            <button className={shared.soft} onClick={() => handleChoice(false)}>{copy.default}</button>
+            <button onClick={() => setPreview(false)}>{copy.back}</button>
+        </> : <>
+            {photo && !broken ?
+                <button disabled={pending} onClick={() => setPreview(true)}><Camera aria-hidden size={18}/>{copy.edit}</button>
+                : <p>{broken ? copy.failedPreview : copy.defaultPhoto}</p>}
+            <form action={submit} ref={form}>
+                <input type="hidden" name="owner" value={owner} />
+                <input type="hidden" name="photo" value={selected ? 'provider' : 'default'} />
+                <label>{copy.emailLabel}
+                    <input required name="email" type="email" autoComplete="email" readOnly={initialValues.isEmailDisabled || pending}
+                        value={email} onChange={event => setEmail(event.target.value)}
+                        aria-invalid={state.error === 'email'} aria-describedby={state.error === 'email' ? 'problem' : undefined} />
+                </label>
+                {initialValues.isEmailDisabled && <small>{copy.locked}</small>}
+                <label>{copy.nameLabel}
+                    <input required name="name" autoComplete="nickname" readOnly={pending} value={name}
+                        onChange={event => setName(event.target.value)}
+                        aria-invalid={state.error === 'name'} aria-describedby={state.error === 'name' ? 'problem' : undefined} />
+                </label>
+                <small>{copy.nameHint}</small>
+                {state.error && <p id="problem" role="alert">{copy[state.error]}</p>}
+                {state.error === 'session' ? <a href="/profile/setup">{copy.retry}</a> :
+                    <button disabled={pending} className={shared.primary}>{pending ? copy.pending : copy.next}</button>}
+            </form>
+            <form action={signOut}><button disabled={pending}>{copy.logout}</button></form>
+        </>}
+    </main>
 }

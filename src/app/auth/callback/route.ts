@@ -1,55 +1,27 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { normalizeInternalRedirectPath } from '@/features/auth/routing'
+import { getSiteUrl, allowEmailLogin } from '@/lib/env'
 import { createRouteHandlerSupabaseClient } from '@/lib/supabase/server'
-
-const buildLoginRedirect = (requestUrl: URL, next: string) => {
-    return NextResponse.redirect(
-        new URL(
-            `/login?authError=1&next=${encodeURIComponent(next)}`,
-            requestUrl.origin
-        )
-    )
-}
+import { normalizeInternalRedirectPath, profilePath } from '@/features/auth/routing'
 
 export const GET = async (request: NextRequest) => {
-    const requestUrl = new URL(request.url)
-    const code = requestUrl.searchParams.get('code')
-    const next = normalizeInternalRedirectPath(
-        requestUrl.searchParams.get('next'),
-        '/app'
-    )
-
-    // 제공자나 Supabase가 실패를 알려온 경우입니다. 그냥 넘기면 로그인 화면을
-    // 오가기만 해서 사용자는 이유를 알 수 없습니다.
-    const providerError =
-        requestUrl.searchParams.get('error') ??
-        requestUrl.searchParams.get('error_code')
-
-    if (providerError) {
-        console.error('Auth provider returned an error', {
-            error: providerError,
-            description: requestUrl.searchParams.get('error_description'),
-        })
-
-        return buildLoginRedirect(requestUrl, next)
+    const params = new URL(request.url).searchParams
+    const next = normalizeInternalRedirectPath(params.get('next'), '/app')
+    const code = params.get('code')
+    const site = getSiteUrl()
+    const failed = () => NextResponse.redirect(new URL(
+        '/login?authError=1&next=' + encodeURIComponent(next), site
+    ))
+    if (!code || params.has('error') || params.has('error_code')) return failed()
+    try {
+        const supabase = await createRouteHandlerSupabaseClient()
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+        if (error || !data.session || !data.user) return failed()
+        if (data.user.app_metadata.provider === 'email' && !allowEmailLogin()) {
+            await supabase.auth.signOut({ scope: 'local' })
+            return failed()
+        }
+        return NextResponse.redirect(new URL(profilePath(next), site))
+    } catch {
+        return failed()
     }
-
-    if (!code) {
-        console.error('Auth callback reached without an authorization code')
-
-        return buildLoginRedirect(requestUrl, next)
-    }
-
-    const supabase = await createRouteHandlerSupabaseClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-
-    if (error) {
-        console.error('Failed to exchange auth code for session', {
-            message: error.message,
-        })
-
-        return buildLoginRedirect(requestUrl, next)
-    }
-
-    return NextResponse.redirect(new URL(next, requestUrl.origin))
 }

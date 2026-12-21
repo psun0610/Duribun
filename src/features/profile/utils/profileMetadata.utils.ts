@@ -57,15 +57,8 @@ export const getKakaoAccountEmail = ({
         return ''
     }
 
-    return (
-        getMetadataText(userMetadata, ['account_email']) ||
-        getNestedMetadataText(userMetadata, 'kakao_account', [
-            'account_email',
-            'email',
-        ]) ||
-        userEmail ||
-        ''
-    ).trim()
+    return (userEmail || getMetadataText(userMetadata, ['account_email']) ||
+        getNestedMetadataText(userMetadata, 'kakao_account', ['account_email', 'email'])).trim()
 }
 
 export const getProfileInitialValues = ({
@@ -79,15 +72,13 @@ export const getProfileInitialValues = ({
     userEmail: string | null
     userMetadata: ProfileUserMetadata
 }): ProfileInitialValues => {
-    const authProvider = appMetadata.provider
-    const isEmailAuth = authProvider === 'email'
     const kakaoAccountEmail = getKakaoAccountEmail({
         appMetadata,
         userEmail,
         userMetadata,
     })
     const email =
-        profile?.email || kakaoAccountEmail || (isEmailAuth ? userEmail || '' : '')
+        kakaoAccountEmail || profile?.email || ''
     const displayName =
         profile?.display_name ||
         getMetadataText(userMetadata, [
@@ -104,7 +95,7 @@ export const getProfileInitialValues = ({
     return {
         email,
         displayName,
-        avatarUrl,
+        avatarUrl: avatarUrl?.startsWith('https://') ? avatarUrl : '',
         isEmailDisabled: Boolean(kakaoAccountEmail),
     }
 }

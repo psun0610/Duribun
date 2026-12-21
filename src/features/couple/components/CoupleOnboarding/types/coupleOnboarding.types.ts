@@ -1,45 +1,22 @@
-import type { CoupleSummary } from '@/features/couple/types/coupleOnboarding.types'
-import type {
-    ChangeEvent,
-    ClipboardEvent,
-    KeyboardEvent,
-    RefObject,
-} from 'react'
+import type { Result } from '@/features/v2/types'
 
+export type Mode = 'select' | 'create' | 'join' | 'waiting' | 'cancel' | 'active'
 export interface CoupleOnboardingProps {
-    initialCouple: CoupleSummary | null
-    userLabel: string
+    initial: Result
+    run?: typeof import('@/features/v2/actions').runV2
+    logout?: () => Promise<void>
+    home?: string
 }
-
-export type CoupleOnboardingMode = 'select' | 'create' | 'join'
-
-export interface ModeSelectorProps {
-    onCreateCouple: () => void
-    onJoinMode: () => void
-}
-
+export interface ModeSelectorProps { navigate: (mode: Mode) => void }
 export interface InviteCodePanelProps {
-    createdCouple: CoupleSummary | null
-    errorMessage: string
-    hasCopiedInviteCode: boolean
-    isCreatingCouple: boolean
-    onCopyInviteCode: () => void
-    onShareInviteCode: () => void
+    state: Result
+    busy: boolean
+    refresh: () => void
+    cancel: () => void
 }
-
 export interface JoinCoupleFormProps {
-    errorMessage: string
-    inputRefs: RefObject<Array<HTMLInputElement | null>>
-    inviteCode: string
-    inviteCodeCharacters: string[]
-    joinAction: (formData: FormData) => void
-    onInviteCodeChange: (
-        index: number,
-        event: ChangeEvent<HTMLInputElement>
-    ) => void
-    onInviteCodeKeyDown: (
-        index: number,
-        event: KeyboardEvent<HTMLInputElement>
-    ) => void
-    onInviteCodePaste: (event: ClipboardEvent<HTMLInputElement>) => void
+    join: boolean
+    busy: boolean
+    error: string
+    onSave: (value: string) => void
 }

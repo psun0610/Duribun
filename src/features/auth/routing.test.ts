@@ -43,7 +43,7 @@ describe('auth gate routing', () => {
                 isAuthenticated: true,
                 next: '/app/places',
             })
-        ).toBe('/app/places')
+        ).toBe('/profile/setup?next=%2Fapp%2Fplaces')
     })
 
     it('falls back when the requested next path is unsafe', () => {

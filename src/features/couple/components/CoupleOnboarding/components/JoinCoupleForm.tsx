@@ -1,69 +1,29 @@
-import { Button, FieldMessage } from '@/components/ui'
+import { useEffect, useRef, useState } from 'react'
 
-import {
-    COUPLE_ONBOARDING_COPY,
-    INVITE_CODE_LENGTH,
-} from '../const/coupleOnboarding.const'
 import type { JoinCoupleFormProps } from '../types/coupleOnboarding.types'
+import { COPY } from '../const/coupleOnboarding.const'
+import shared from '@/features/auth/components/Setup.module.scss'
 
-import styles from '../CoupleOnboarding.module.scss'
-
-export const JoinCoupleForm = ({
-    errorMessage,
-    inputRefs,
-    inviteCode,
-    inviteCodeCharacters,
-    joinAction,
-    onInviteCodeChange,
-    onInviteCodeKeyDown,
-    onInviteCodePaste,
-}: JoinCoupleFormProps) => {
-    return (
-        <section className={styles.panel}>
-            <form action={joinAction} className={styles.form}>
-                <input name="inviteCode" type="hidden" value={inviteCode} />
-                <div
-                    aria-label={COUPLE_ONBOARDING_COPY.inviteCodeAriaLabel}
-                    className={styles.codeInputGrid}
-                    role="group"
-                >
-                    {inviteCodeCharacters.map((character, index) => (
-                        <input
-                            aria-label={`${COUPLE_ONBOARDING_COPY.inviteCodePlaceholder} ${
-                                index + 1
-                            }`}
-                            autoCapitalize="characters"
-                            className={styles.codeInput}
-                            inputMode="text"
-                            key={index}
-                            maxLength={1}
-                            onChange={event =>
-                                onInviteCodeChange(index, event)
-                            }
-                            onKeyDown={event =>
-                                onInviteCodeKeyDown(index, event)
-                            }
-                            onPaste={onInviteCodePaste}
-                            ref={element => {
-                                inputRefs.current[index] = element
-                            }}
-                            type="text"
-                            value={character}
-                        />
-                    ))}
-                </div>
-                {errorMessage ? (
-                    <FieldMessage role="alert" variant="error">
-                        {errorMessage}
-                    </FieldMessage>
-                ) : null}
-                <Button
-                    disabled={inviteCode.length !== INVITE_CODE_LENGTH}
-                    type="submit"
-                >
-                    {COUPLE_ONBOARDING_COPY.connectSubmitLabel}
-                </Button>
-            </form>
-        </section>
-    )
+export const JoinCoupleForm = ({join, error, busy, onSave}: JoinCoupleFormProps) => {
+    const [value, setValue] = useState('')
+    const field = useRef<HTMLInputElement>(null)
+    useEffect(() => { if (error) field.current?.focus() }, [error])
+    return <form onSubmit={event => {
+        event.preventDefault()
+        field.current?.focus()
+        onSave(value)
+    }}>
+        <label>
+            {join ? COPY.code : COPY.name}
+            <input ref={field} value={value} readOnly={busy} autoComplete="off"
+                aria-invalid={!!error} aria-describedby="hint problem"
+                autoCapitalize={join ? 'characters' : 'off'} spellCheck={false}
+                onChange={event => setValue(event.target.value)} />
+        </label>
+        <small id="hint">{join ? COPY.paste : COPY.length}</small>
+        {error && <p id="problem" role="alert">{error}</p>}
+        <button className={shared.primary} disabled={busy}>
+            {busy ? COPY.pending : join ? COPY.enter : COPY.save}
+        </button>
+    </form>
 }

@@ -1,75 +1,98 @@
-import { readFileSync } from 'fs'
-import path from 'path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { NextRequest } from 'next/server'
 
-import { describe, expect, it } from 'vitest'
+import { updateSession } from '@/lib/supabase/middleware'
+import { allowEmailLogin, getSiteUrl } from '@/lib/env'
+import { GET } from '@/app/auth/callback/route'
+import { normalizeInternalRedirectPath } from './routing'
+import { signInWithEmail, signInWithProvider } from './actions'
 
-const middlewareSource = readFileSync(
-    path.resolve(process.cwd(), 'src/lib/supabase/middleware.ts'),
-    'utf8'
-)
-const callbackSource = readFileSync(
-    path.resolve(process.cwd(), 'src/app/auth/callback/route.ts'),
-    'utf8'
-)
-const authActionsSource = readFileSync(
-    path.resolve(process.cwd(), 'src/features/auth/actions.ts'),
-    'utf8'
-)
-const loginPanelSource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/auth/components/LoginPanel/LoginPanel.tsx'
-    ),
-    'utf8'
-)
+const auth = vi.hoisted(() => ({
+    getUser: vi.fn(), exchangeCodeForSession: vi.fn(), signOut: vi.fn(),
+    signInWithOAuth: vi.fn(), signInWithOtp: vi.fn(),
+}))
 
-describe('auth session handling', () => {
-    it('keeps valid sessions when redirecting away from login', () => {
-        // 리다이렉트마다 무조건 쿠키를 지우면, 로그인된 사용자가 /login에
-        // 들어온 순간 세션이 날아갑니다. 만료된 토큰일 때만 지워야 합니다.
-        const redirectBlock = middlewareSource.slice(
-            middlewareSource.indexOf('if (redirectPath)')
-        )
+vi.mock('@supabase/ssr', () => ({
+    createServerClient: (_url: string, _key: string, config: {
+        cookies: {setAll: (entries: {name:string;value:string}[]) => void}
+    }) => ({
+        auth: {
+            getUser: async () => {
+                const response = await auth.getUser()
+                if (response.data.user) config.cookies.setAll([{ name: 'sb-test-auth-token', value: 'fresh' }])
+                return response
+            },
+        },
+    }),
+}))
+vi.mock('@/lib/supabase/server', () => ({
+    createRouteHandlerSupabaseClient: async () => ({ auth }),
+    createServerSupabaseClient: async () => ({ auth }),
+}))
 
-        expect(redirectBlock).toContain('if (hasStaleAuthTokens)')
-        expect(redirectBlock).not.toMatch(
-            /NextResponse\.redirect[\s\S]{0,200}^\s{8}clearSupabaseAuthCookies/m
-        )
+beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://localhost')
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'test')
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://journal.example/')
+    vi.stubEnv('VERCEL_ENV', 'production')
+})
+afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetAllMocks()
+})
+
+const request = (path: string) => new NextRequest('http://localhost' + path, {
+    headers: { cookie: 'sb-test-auth-token=old; unrelated=ok' },
+})
+
+describe('session and return routing', () => {
+    it('preserves refreshed cookies on the redirect to profile resolution', async () => {
+        auth.getUser.mockResolvedValue({ data: { user: { app_metadata: { provider:'google' } } } })
+        const result = await updateSession(request('/login?next=/app/wish'))
+        expect(result.headers.get('location')).toContain('/profile/setup?next=%2Fapp%2Fwish')
+        expect(result.cookies.get('sb-test-auth-token')?.value).toBe('fresh')
     })
-
-    it('detects stale tokens from returned errors, not only thrown ones', () => {
-        expect(middlewareSource).toContain(
-            'if (!user && error && isStaleRefreshTokenError(error))'
-        )
+    it.each(['returned','thrown'])('clears stale cookies on %s auth failure', async kind => {
+        const error = new Error('Invalid Refresh Token')
+        if (kind === 'returned') auth.getUser.mockResolvedValue({ data:{user:null}, error })
+        else auth.getUser.mockRejectedValue(error)
+        const result = await updateSession(request('/couple/connect'))
+        expect(result.cookies.get('sb-test-auth-token')?.maxAge).toBe(0)
+        expect(result.cookies.has('unrelated')).toBe(false)
+        expect(result.headers.get('location')).toContain('/login')
     })
-
-    it('never throws out of middleware when the session lookup fails', () => {
-        // throw하면 네트워크가 흔들릴 때마다 /login과 /app이 통째로 안 열립니다.
-        expect(middlewareSource).not.toContain('throw error')
-        expect(middlewareSource).toContain(
-            'Failed to resolve the session in middleware'
-        )
+    it.each(['//other.example','/\\other.example','/app/../login','/app/%2e%2e','/login','/api/photo', ['a']])('rejects unsafe next %s', next => {
+        expect(normalizeInternalRedirectPath(next, '/app')).toBe('/app')
     })
-
-    it('pins the OAuth callback to the configured site url', () => {
-        // origin 헤더를 쓰면 카카오톡 인앱 브라우저에서 허용 목록과 어긋납니다.
-        expect(authActionsSource).toContain('const buildCallbackUrl')
-        expect(authActionsSource).toContain('`${getSiteUrl()}/auth/callback')
-        expect(authActionsSource).not.toContain("headerStore.get('origin')")
+    it('retains internal query parameters through the callback', async () => {
+        auth.exchangeCodeForSession.mockResolvedValue({data:{session:{},user:{app_metadata:{provider:'kakao'}}}})
+        const result = await GET(request('/auth/callback?code=ok&next=%2Fapp%2Fwish%3Fview%3Dlist'))
+        expect(result.headers.get('location')).toBe('https://journal.example/profile/setup?next=%2Fapp%2Fwish%3Fview%3Dlist')
     })
-
-    it('surfaces provider errors instead of looping back silently', () => {
-        expect(callbackSource).toContain("searchParams.get('error')")
-        expect(callbackSource).toContain('Auth provider returned an error')
+    it.each(['error=denied','code=expired',''])('offers another login on %s', async query => {
+        auth.exchangeCodeForSession.mockRejectedValue(new Error('expired'))
+        const result = await GET(request('/auth/callback?' + query))
+        expect(result.headers.get('location')).toContain('/login?authError=1')
     })
-
-    it('sends failed code exchanges back to login with a visible message', () => {
-        expect(callbackSource).toContain('exchangeCodeForSession(code)')
-        expect(callbackSource).toContain('authError=1')
-        expect(callbackSource).not.toContain(
-            'await supabase.auth.exchangeCodeForSession(code)\n    }'
-        )
-        expect(loginPanelSource).toContain('hasAuthError')
-        expect(loginPanelSource).toContain('LOGIN_PANEL_COPY.authErrorMessage')
+    it.each(['kakao','google','naver'])('uses HTTPS for %s OAuth and preserves next', async provider => {
+        const form = new FormData()
+        form.set('provider',provider)
+        form.set('next','/app/wish')
+        auth.signInWithOAuth.mockResolvedValue({data:{url:'https://provider.example'}})
+        await expect(signInWithProvider(form)).rejects.toThrow('NEXT_REDIRECT')
+        expect(auth.signInWithOAuth.mock.calls[0][0].options.redirectTo)
+            .toBe('https://journal.example/auth/callback?next=%2Fapp%2Fwish')
+        vi.stubEnv('NEXT_PUBLIC_SITE_URL','http://127.0.0.1:3000')
+        expect(getSiteUrl()).toBe('http://127.0.0.1:3000')
+    })
+    it('blocks email links on production even when the test flag is set', async () => {
+        vi.stubEnv('DURIBUN_TEST_EMAIL_LOGIN','true')
+        const form = new FormData()
+        form.set('email','test@example.com')
+        expect(allowEmailLogin()).toBe(false)
+        await expect(signInWithEmail(form)).rejects.toThrow('NEXT_REDIRECT')
+        expect(auth.signInWithOtp).not.toHaveBeenCalled()
+        vi.stubEnv('VERCEL_ENV','preview')
+        expect(allowEmailLogin()).toBe(true)
     })
 })

@@ -1,0 +1,54 @@
+import { beforeEach, expect, it, vi } from 'vitest'
+
+import { saveProfile } from './actions'
+import { getProfileInitialValues } from './utils/profileMetadata.utils'
+
+const insert = vi.hoisted(() => vi.fn())
+const getServerUser = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/supabase/server', () => ({
+    createServerSupabaseClient: async () => ({ from: () => ({insert}) }),
+    getServerUser,
+}))
+
+const form = new FormData()
+beforeEach(() => {
+    insert.mockReset().mockResolvedValue({error:null})
+    getServerUser.mockResolvedValue({
+        id:'me', app_metadata:{provider:'kakao'}, user_metadata:{picture:'https://picture.example/p'},
+        email:'kakao@example.com',
+    })
+    form.set('owner','me')
+    form.set('name','   윤서 ')
+    form.set('email','input@example.com')
+    form.delete('photo')
+})
+
+it('saves a default avatar, trimmed name and authoritative Kakao email', async () => {
+    await expect(saveProfile({}, form)).rejects.toThrow('NEXT_REDIRECT')
+    expect(insert).toHaveBeenCalledWith({
+        id:'me',email:'kakao@example.com',display_name:'윤서',avatar_url:null,
+    })
+})
+it('uses provider photo only after explicit selection', async () => {
+    form.set('photo','provider')
+    await expect(saveProfile({}, form)).rejects.toThrow('NEXT_REDIRECT')
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({avatar_url:'https://picture.example/p'}))
+})
+it.each(['google','custom:naver','email'])('requires manual email for %s', provider => {
+    const values = getProfileInitialValues({
+        appMetadata:{provider},userMetadata:{account_email:'other@example.com'},
+        userEmail:'test@example.com',profile:null,
+    })
+    expect(values.email).toBe('')
+    expect(values.isEmailDisabled).toBe(false)
+})
+it.each([' ', '가'.repeat(21)])('rejects invalid display name %s', async name => {
+    form.set('name',name)
+    expect(await saveProfile({}, form)).toEqual({error:'name'})
+    expect(insert).not.toHaveBeenCalled()
+})
+it('does not submit into another session', async () => {
+    form.set('owner','other')
+    expect(await saveProfile({}, form)).toEqual({error:'session'})
+    expect(insert).not.toHaveBeenCalled()
+})

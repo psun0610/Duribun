@@ -1,283 +1,72 @@
 @use '../../../../styles/variables' as *;
 
-.onboarding {
-    background:
-        $wash-top no-repeat top / 100% $wash-top-height,
-        $color-background;
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-    padding: 0.75rem 1.5rem 2rem;
+.options {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+
+    button {
+        background: $color-surface;
+        box-shadow: $shadow-soft;
+        border: 1px solid $color-line;
+        border-radius: $radius-surface;
+        padding: 1.25rem 1rem;
+        gap: .875rem;
+        text-align: left;
+        font-size: 1.0625rem;
+    }
+
+    svg { flex-shrink: 0; }
+    svg:first-child {
+        background: $color-primary-tint;
+        padding: .625rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: $radius-block;
+    }
+    button:last-child svg:first-child { background: $color-secondary-tint; }
+    span { flex: 1; }
+    small { display: block; margin-top: .375rem; font-weight: $weight-regular; }
 }
 
-.content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    margin: 0 auto;
-    max-width: 26rem;
-    width: 100%;
+.invite {
+    display: grid;
+    justify-items: center;
+    background: $gradient-brand;
+    border-radius: $radius-surface;
+    padding: 1.25rem;
+    gap: 1rem;
+    margin-block: .5rem;
+
+    input:read-only {
+        font-size: clamp(1.5rem, 8vw, 2rem);
+        font-weight: $weight-black;
+        background: transparent;
+        letter-spacing: .15em;
+        text-align: center;
+        border: none;
+        padding: 0;
+        min-width: 0;
+        user-select: all;
+    }
+    button { background: $color-surface; padding-inline: 1.25rem; }
 }
 
-.header {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 1.75rem;
-    text-align: center;
-}
-
-.title {
+.done, .pair span {
+    display: grid;
+    place-items: center;
+    margin: 1rem auto;
+    width: 4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: $color-secondary-tint;
     font-size: 1.5rem;
     font-weight: $weight-black;
-    letter-spacing: -0.03em;
-    line-height: 1.4;
-    margin: 0;
-    white-space: pre-line;
 }
 
-.description {
-    color: $color-muted;
-    font-size: 0.875rem;
-    line-height: 1.7;
-    margin: 0;
-}
-
-// ── 방법 고르기 ──────────────────────────────
-
-.optionGrid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-    margin-top: 2.25rem;
-}
-
-.optionButton {
-    align-items: center;
-    background: $color-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-surface;
-    cursor: pointer;
+.pair {
     display: grid;
-    column-gap: 0.9375rem;
-    font: inherit;
-    grid-template-areas:
-        'icon title arrow'
-        'icon description arrow';
-    grid-template-columns: auto 1fr auto;
-    padding: 1.25rem;
-    text-align: left;
-    transition:
-        border-color 160ms ease,
-        box-shadow 160ms ease,
-        transform 160ms ease;
-
-    &:hover {
-        border-color: rgba($color-primary, 0.5);
-        box-shadow: 0 8px 24px rgba($color-primary, 0.16);
-        transform: translateY(-1px);
-    }
-
-    &:focus-visible {
-        outline: 3px solid rgba($color-primary, 0.34);
-        outline-offset: 3px;
-    }
-
-    &:first-child {
-        border: 1.5px solid $color-primary;
-        box-shadow: 0 8px 24px rgba($color-primary, 0.16);
-
-        .optionIcon {
-            background: $gradient-brand;
-            color: $color-primary-foreground;
-        }
-
-        .optionArrow {
-            color: $color-primary;
-        }
-    }
-}
-
-.optionIcon {
-    align-items: center;
-    background: $color-secondary-tint;
-    border-radius: 1.125rem;
-    color: $color-secondary-ink;
-    display: inline-flex;
-    grid-area: icon;
-    height: 3.25rem;
-    justify-content: center;
-    width: 3.25rem;
-}
-
-.optionTitle {
-    align-self: end;
-    font-size: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     font-weight: $weight-bold;
-    grid-area: title;
-    letter-spacing: -0.02em;
-}
-
-.optionDescription {
-    align-self: start;
-    color: $color-muted;
-    font-size: 0.78125rem;
-    grid-area: description;
-    line-height: 1.5;
-    margin-top: 0.3125rem;
-}
-
-.optionArrow {
-    color: #c4c4c4;
-    grid-area: arrow;
-}
-
-.notice {
-    align-items: flex-start;
-    background: $color-secondary-tint;
-    border-radius: $radius-control;
-    display: flex;
-    gap: 0.6875rem;
-    margin-top: auto;
-    padding: 1rem;
-}
-
-.noticeIcon {
-    align-items: center;
-    background: $color-secondary;
-    border-radius: $radius-pill;
-    color: $color-primary-foreground;
-    display: inline-flex;
-    flex-shrink: 0;
-    height: 1.375rem;
-    justify-content: center;
-    width: 1.375rem;
-}
-
-.noticeText {
-    color: #7a6a4a;
-    font-size: 0.78125rem;
-    line-height: 1.65;
-    margin: 0;
-
-    strong {
-        font-weight: $weight-bold;
-    }
-}
-
-// ── 코드 발급 ──────────────────────────────
-
-.panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1.125rem;
-    margin-top: 1.875rem;
-}
-
-.panelTitle {
-    font-size: 1rem;
-    font-weight: $weight-bold;
-    letter-spacing: -0.02em;
-    margin: 0;
-    text-align: center;
-}
-
-.panelDescription {
-    color: $color-muted;
-    font-size: 0.875rem;
-    margin: 0;
-    text-align: center;
-}
-
-.inviteCodeCard {
-    align-items: center;
-    // 그라디언트는 브랜드가 드러나는 자리에만 씁니다 — 코드 카드가 그중 하나입니다.
-    background: $gradient-brand;
-    border-radius: 1.75rem;
-    box-shadow: 0 14px 30px rgba($color-primary, 0.34);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.75rem 1.25rem 1.5rem;
-    text-align: center;
-
-    span {
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 0.78125rem;
-        font-weight: $weight-bold;
-    }
-
-    strong {
-        color: $color-primary-foreground;
-        font-size: 2.5rem;
-        font-weight: $weight-black;
-        letter-spacing: 0.12em;
-    }
-
-    small {
-        align-items: center;
-        background: rgba(255, 255, 255, 0.22);
-        border-radius: $radius-pill;
-        color: $color-primary-foreground;
-        display: inline-flex;
-        font-size: 0.78125rem;
-        font-weight: $weight-bold;
-        gap: 0.375rem;
-        height: 1.875rem;
-        padding: 0 0.8125rem;
-    }
-}
-
-.actionRow {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-}
-
-.pendingPanel {
-    display: flex;
-    justify-content: center;
-    padding: 2rem 0;
-}
-
-// ── 코드 입력 ──────────────────────────────
-
-.form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 1.875rem;
-}
-
-.codeInputGrid {
-    display: grid;
-    gap: 0.5rem;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.codeInput {
-    background: #fafafa;
-    border: 1px solid $color-line;
-    border-radius: 1rem;
-    color: $color-primary-deep;
-    font: inherit;
-    font-size: 1.25rem;
-    font-weight: $weight-black;
-    height: 3.375rem;
-    text-align: center;
-    text-transform: uppercase;
-    width: 100%;
-
-    &:focus-visible {
-        background: $color-surface;
-        border: 1.5px solid $color-primary;
-        box-shadow: 0 0 0 4px rgba($color-primary, 0.14);
-        outline: none;
-    }
-
-    &:not(:placeholder-shown) {
-        background: $color-primary-tint;
-        border-color: $color-primary;
-    }
+    div:first-child span { background: $color-primary-tint; }
 }

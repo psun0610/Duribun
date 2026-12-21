@@ -1,166 +1,88 @@
-'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-import {
-    useActionState,
-    useRef,
-    useState,
-    useTransition,
-    type ChangeEvent,
-    type ClipboardEvent,
-    type KeyboardEvent,
-} from 'react'
+import { inviteValue, resolveMembership } from '@/features/couple/connect'
+import { runV2 } from '@/features/v2/actions'
+import type { Result } from '@/features/v2/types'
+import type { Mode } from '../types/coupleOnboarding.types'
+import { COPY, ERROR } from '../const/coupleOnboarding.const'
 
-import { createCouple, joinCouple } from '@/features/couple/actions'
+export const useCoupleOnboarding = (initial: Result, run = runV2) => {
+    const [state, setState] = useState(initial)
+    const [mode, setMode] = useState<Mode>(initial.status === 'waiting' || initial.status === 'active' ? initial.status : 'select')
+    const [busy, setBusy] = useState(false)
+    const [error, setError] = useState('')
+    const [notice, setNotice] = useState('')
+    const [uncertain, setUncertain] = useState(false)
+    const inFlight = useRef(false)
+    const title = useRef<HTMLHeadingElement>(null)
 
-import {
-    COUPLE_ONBOARDING_COPY,
-    INVITE_CODE_LENGTH,
-} from '../const/coupleOnboarding.const'
-import type {
-    CoupleOnboardingMode,
-    CoupleOnboardingProps,
-} from '../types/coupleOnboarding.types'
-
-export const useCoupleOnboarding = ({
-    initialCouple,
-}: Pick<CoupleOnboardingProps, 'initialCouple'>) => {
-    const [mode, setMode] = useState<CoupleOnboardingMode>(
-        initialCouple ? 'create' : 'select'
-    )
-    const [createState, createAction] = useActionState(createCouple, {
-        couple: initialCouple,
-        errorMessage: '',
-    })
-    const [joinState, joinAction] = useActionState(joinCouple, {
-        couple: null,
-        errorMessage: '',
-    })
-    const [inviteCodeCharacters, setInviteCodeCharacters] = useState(
-        Array.from({ length: INVITE_CODE_LENGTH }, () => '')
-    )
-    const [hasCopiedInviteCode, setHasCopiedInviteCode] = useState(false)
-    const [isCreatingCouple, startCreateTransition] = useTransition()
-    const inputRefs = useRef<Array<HTMLInputElement | null>>([])
-    const createdCouple = createState.couple
-    const inviteCode = inviteCodeCharacters.join('')
-    const headerTitle = createdCouple
-        ? COUPLE_ONBOARDING_COPY.inviteCodeIssuedTitle
-        : COUPLE_ONBOARDING_COPY.pageTitle
-    const headerDescription = createdCouple
-        ? '상대에게 코드를 보내고, 상대가 입력하면 커플 공간이 연결돼요.'
-        : COUPLE_ONBOARDING_COPY.pageDescription
-
-    const handleCreateCouple = () => {
-        setMode('create')
-        startCreateTransition(() => {
-            createAction()
-        })
+    const navigate = (target: Mode) => {
+        setError('')
+        setNotice('')
+        setMode(target)
     }
+    useEffect(() => { title.current?.focus() }, [mode])
 
-    const handleJoinMode = () => {
-        setMode('join')
-    }
-
-    const handleCopyInviteCode = async () => {
-        if (!createdCouple) {
-            return
+    const sync = useCallback(async (action?: 'create' | 'join' | 'cancelInvite', value = '', after: Mode = 'select') => {
+        if (inFlight.current) return
+        inFlight.current = true
+        setBusy(true)
+        setError('')
+        setNotice('')
+        try {
+            const payload = action === 'join' ? { code: value } : action === 'create' ? { name: value } : { coupleId: state.coupleId }
+            const { change, latest } = await resolveMembership(run, action, payload)
+            if (latest.error === 'unauthorized') return window.location.replace('/login')
+            if (latest.error === 'forbidden') return window.location.replace('/profile/setup')
+            if (!latest.ok || !latest.status) throw new Error()
+            if (latest.status === 'locked' || latest.status === 'deleting') return window.location.replace('/app')
+            if (latest.self?.id !== state.self?.id) return window.location.reload()
+            setUncertain(false)
+            setState(latest)
+            if (latest.status === 'active') {
+                setMode('active')
+                if (mode === 'cancel') setNotice(COPY.connected)
+            } else if (latest.status === 'waiting') {
+                setMode('waiting')
+                if (action === 'cancelInvite') setError(ERROR.unavailable)
+                else if (change?.error === 'self_code' || change?.error === 'already_member') setError(ERROR[change.error])
+                else if (!action) setNotice(COPY.stillWaiting)
+            } else if (mode === 'cancel' || mode === 'waiting' || mode === 'active') {
+                setMode(after)
+            } else if (change) {
+                setError(ERROR[change.error || 'unavailable'] || ERROR.unavailable)
+            }
+        } catch {
+            setUncertain(true)
+            setError(ERROR.unavailable)
+        } finally {
+            inFlight.current = false
+            setBusy(false)
         }
+    }, [state.coupleId, state.self, mode, run])
 
-        await navigator.clipboard.writeText(createdCouple.inviteCode)
-        setHasCopiedInviteCode(true)
-    }
-
-    const handleShareInviteCode = async () => {
-        if (!createdCouple) {
-            return
+    useEffect(() => {
+        const resume = () => {
+            if (!document.hidden && mode === 'waiting') void sync()
         }
-
-        const shareText = `두리번 커플 코드: ${createdCouple.inviteCode}`
-
-        if (navigator.share) {
-            await navigator.share({
-                text: shareText,
-                title: '두리번 커플 코드',
-            })
-            return
+        document.addEventListener('visibilitychange', resume)
+        window.addEventListener('focus', resume)
+        return () => {
+            document.removeEventListener('visibilitychange', resume)
+            window.removeEventListener('focus', resume)
         }
+    }, [mode, sync])
 
-        await navigator.clipboard.writeText(createdCouple.inviteCode)
-        setHasCopiedInviteCode(true)
-    }
-
-    const handleInviteCodeChange = (
-        index: number,
-        event: ChangeEvent<HTMLInputElement>
-    ) => {
-        const nextValue = event.target.value
-            .replace(/[^a-zA-Z0-9]/g, '')
-            .toUpperCase()
-            .slice(-1)
-
-        setInviteCodeCharacters(previousCharacters => {
-            const nextCharacters = [...previousCharacters]
-            nextCharacters[index] = nextValue
-            return nextCharacters
-        })
-
-        if (nextValue && index < INVITE_CODE_LENGTH - 1) {
-            inputRefs.current[index + 1]?.focus()
-        }
-    }
-
-    const handleInviteCodeKeyDown = (
-        index: number,
-        event: KeyboardEvent<HTMLInputElement>
-    ) => {
-        if (
-            event.key === 'Backspace' &&
-            !inviteCodeCharacters[index] &&
-            index > 0
-        ) {
-            inputRefs.current[index - 1]?.focus()
-        }
-    }
-
-    const handleInviteCodePaste = (event: ClipboardEvent<HTMLInputElement>) => {
-        event.preventDefault()
-
-        const pastedCode = event.clipboardData
-            .getData('text')
-            .replace(/[^a-zA-Z0-9]/g, '')
-            .toUpperCase()
-            .slice(0, INVITE_CODE_LENGTH)
-            .split('')
-        const nextCharacters = Array.from(
-            { length: INVITE_CODE_LENGTH },
-            (_, index) => pastedCode[index] ?? ''
-        )
-
-        setInviteCodeCharacters(nextCharacters)
-        inputRefs.current[
-            Math.min(pastedCode.length, INVITE_CODE_LENGTH - 1)
-        ]?.focus()
+    const handleSave = (value: string) => {
+        if (mode !== 'join' && mode !== 'create') return
+        const normalized = inviteValue(mode, value)
+        if (!normalized) return setError(mode === 'join' ? ERROR.invalid : ERROR.name)
+        void sync(mode, normalized)
     }
 
     return {
-        createdCouple,
-        createErrorMessage: createState.errorMessage,
-        handleCopyInviteCode,
-        handleCreateCouple,
-        handleInviteCodeChange,
-        handleInviteCodeKeyDown,
-        handleInviteCodePaste,
-        handleJoinMode,
-        handleShareInviteCode,
-        hasCopiedInviteCode,
-        headerDescription,
-        headerTitle,
-        inputRefs,
-        inviteCode,
-        inviteCodeCharacters,
-        isCreatingCouple,
-        joinAction,
-        joinErrorMessage: joinState.errorMessage,
-        mode,
+        mode, state, busy, title, error, notice, uncertain, navigate, handleSave,
+        refresh: () => void sync(),
+        cancel: (after: Mode) => void sync('cancelInvite', '', after),
     }
 }

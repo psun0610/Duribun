@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { Database } from '@/types/database'
 import { getAuthGateRedirect, isProtectedPath } from '@/features/auth/routing'
 import { isStaleRefreshTokenError } from '@/lib/supabase/authError'
-import { getEnv } from '@/lib/env'
+import { getEnv, allowEmailLogin } from '@/lib/env'
 
 const isSupabaseAuthCookie = (cookieName: string) => {
     return cookieName.startsWith('sb-') && cookieName.includes('auth-token')
@@ -30,7 +30,7 @@ export const updateSession = async (request: NextRequest) => {
         request,
     })
     const pathname = request.nextUrl.pathname
-    const shouldCheckAuth = isProtectedPath(pathname) || pathname === '/login'
+    const shouldCheckAuth = isProtectedPath(pathname) || pathname === '/login' || pathname === '/'
 
     if (!shouldCheckAuth) {
         return response
@@ -68,7 +68,8 @@ export const updateSession = async (request: NextRequest) => {
             error,
         } = await supabase.auth.getUser()
 
-        isAuthenticated = Boolean(user)
+        isAuthenticated = Boolean(user) && (user?.app_metadata.provider !== 'email' || allowEmailLogin())
+        if (user && !isAuthenticated) hasStaleAuthTokens = true
 
         // getUser는 대부분 던지지 않고 error를 반환합니다. 반환된 쪽도 검사합니다.
         if (!user && error && isStaleRefreshTokenError(error)) {
@@ -89,14 +90,12 @@ export const updateSession = async (request: NextRequest) => {
     }
 
     if (hasStaleAuthTokens) {
-        response = NextResponse.next({
-            request,
-        })
         clearSupabaseAuthCookies(request, response)
     }
 
     const redirectPath = getAuthGateRedirect({
         pathname,
+        search: request.nextUrl.search,
         isAuthenticated,
         next: request.nextUrl.searchParams.get('next'),
     })
@@ -106,14 +105,11 @@ export const updateSession = async (request: NextRequest) => {
             new URL(redirectPath, request.url)
         )
 
-        // 만료된 토큰일 때만 지웁니다. 무조건 지우면 로그인된 사용자가
-        // /login에 들어왔다가 나가는 순간 세션이 날아갑니다.
-        if (hasStaleAuthTokens) {
-            clearSupabaseAuthCookies(request, redirectResponse)
-        }
-
+        for (const cookie of response.cookies.getAll()) redirectResponse.cookies.set(cookie)
+        redirectResponse.headers.set('Cache-Control', 'private, no-store')
         return redirectResponse
     }
 
+    response.headers.set('Cache-Control', 'private, no-store')
     return response
 }

@@ -1,56 +1,34 @@
-export const protectedRoutes = ['/app', '/profile/setup']
+export const protectedRoutes = ['/app', '/profile/setup', '/couple/connect']
 
-type AuthGateInput = {
-    pathname: string
-    isAuthenticated: boolean
-    next?: string | null
+export const isProtectedPath = (pathname: string) =>
+    protectedRoutes.some(route => pathname === route || pathname.startsWith(route + '/'))
+
+const destinations = /^\/app(?:\/(?:places(?:\/(?:new|[a-f0-9-]{36}\/review(?:\/new)?))?|wish|settings))?$/
+
+export const normalizeInternalRedirectPath = (value: unknown, fallback: string) => {
+    if (typeof value !== 'string' || !value.startsWith('/') || /[\\\s]/.test(value)) return fallback
+    const path = value.split(/[?#]/)[0]
+    return destinations.test(path) ? value : fallback
 }
 
-export const isProtectedPath = (pathname: string) => {
-    return protectedRoutes.some(
-        route => pathname === route || pathname.startsWith(`${route}/`)
-    )
-}
-
-export const normalizeInternalRedirectPath = (
-    value: string | null | undefined,
-    fallback: string
-) => {
-    if (!value || !value.startsWith('/') || value.startsWith('//')) {
-        return fallback
-    }
-
-    if (
-        value === '/login' ||
-        value.startsWith('/login?') ||
-        value.startsWith('/login/')
-    ) {
-        return fallback
-    }
-
-    if (
-        value === '/auth/callback' ||
-        value.startsWith('/auth/callback?') ||
-        value.startsWith('/auth/callback/')
-    ) {
-        return fallback
-    }
-
-    return value
+export const profilePath = (next: unknown) => {
+    const target = normalizeInternalRedirectPath(next, '/app')
+    return target === '/app' ? '/profile/setup' : '/profile/setup?next=' + encodeURIComponent(target)
 }
 
 export const getAuthGateRedirect = ({
-    pathname,
-    isAuthenticated,
-    next,
-}: AuthGateInput) => {
+    pathname, isAuthenticated, next, search = '',
+}: {
+    pathname: string
+    isAuthenticated: boolean
+    next?: string | null
+    search?: string
+}) => {
     if (!isAuthenticated && isProtectedPath(pathname)) {
-        return `/login?next=${encodeURIComponent(pathname)}`
+        const target = normalizeInternalRedirectPath(pathname + search,
+            normalizeInternalRedirectPath(next, '/app'))
+        return '/login?next=' + encodeURIComponent(target)
     }
-
-    if (isAuthenticated && pathname === '/login') {
-        return normalizeInternalRedirectPath(next, '/profile/setup')
-    }
-
+    if (isAuthenticated && (pathname === '/login' || pathname === '/')) return profilePath(next)
     return null
 }
