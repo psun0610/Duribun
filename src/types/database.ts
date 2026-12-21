@@ -420,6 +420,14 @@ export type Database = {
             };
         };
         Functions: {
+            v2: {
+                Args: { p_action: string; p_input: Json };
+                Returns: Json;
+            };
+            v2_cleanup: {
+                Args: { p_removed: string[] };
+                Returns: Json;
+            };
             create_couple: {
                 Args: {
                     p_name: string;

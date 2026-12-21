@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { getEnv } from '@/lib/env'
+import { safePath } from '@/features/v2/image'
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
@@ -30,17 +31,30 @@ export const GET = async (request: NextRequest) => {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const supabase = createAdminSupabaseClient()
-    const { error } = await supabase.rpc('delete_expired_disconnected_couples')
-
-    if (error) {
-        console.error('Failed to delete expired disconnected couples', {
-            code: error.code,
-            message: error.message,
-        })
-
+    try {
+        const supabase = createAdminSupabaseClient()
+        const bucket = supabase.storage.from('review-photos')
+        let removed: string[] = []
+        for (let pass = 0; pass <= 20; pass++) {
+            // The RPC owns the durable queue. Only acknowledge successful batches.
+            const { data, error } = await supabase.rpc('v2_cleanup', { p_removed: removed })
+            if (error || !data || typeof data !== 'object' || !('paths' in data) ||
+                !Array.isArray(data.paths)) throw new Error('queue')
+            if (pass === 0 && 'overdue' in data && Number(data.overdue) > 0) {
+                console.error('Couple cleanup exceeded 24 hours', Number(data.overdue))
+            }
+            if (!data.paths.length) return NextResponse.json({ ok: true })
+            if (pass === 20) break
+            const batch = data.paths.slice(0, 100)
+            if (!batch.every((path): path is string =>
+                typeof path === 'string' && safePath(path))) throw new Error('path')
+            const deletion = await bucket.remove(batch)
+            if (deletion.error) throw new Error('storage')
+            removed = batch
+        }
+        throw new Error('backlog')
+    } catch {
+        console.error('Couple cleanup incomplete. Retry the scheduled job.')
         return NextResponse.json({ error: 'Cleanup failed' }, { status: 500 })
     }
-
-    return NextResponse.json({ ok: true })
 }

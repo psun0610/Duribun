@@ -1,0 +1,93 @@
+export const actions = [
+    'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
+    'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
+    'deleteReview', 'deletePhoto', 'profile',
+] as const
+
+export type Action = typeof actions[number]
+export type Input = Record<string, unknown>
+export type Category = 'restaurant' | 'cafe' | 'activity'
+export type Kind = 'candidate' | 'visited' | 'legacy'
+export type Filter = 'all' | 'mine' | 'partner' | 'both' | 'unrated'
+export type Tag = { id: string; label: string }
+export type Photo = { id: string; path: string; mine: boolean }
+export type Review = {
+    rating: number
+    tagIds: string[]
+    comment: string
+    edited: boolean
+    legacy: boolean
+    incomplete: boolean
+    metrics: { label: string; score: number }[]
+}
+export type Place = {
+    id: string
+    name: string
+    address: string
+    category: Category
+    region: string
+    kind: Kind
+    date: string | null
+    mine: boolean
+    partner: boolean
+    version: number
+    myRated: boolean
+    partnerRated: boolean
+    thumbnail: string | null
+    photos?: Photo[]
+    myReview?: Review | null
+    partnerReview?: Review | null
+    average?: number | null
+    commonTags?: string[]
+    canUndo?: boolean
+    fromCandidate?: boolean
+}
+export type Match = Pick<Place, 'id' | 'kind' | 'name' | 'address'> & {
+    providerId: string | null
+}
+export type Hit = {
+    name: string
+    address: string
+    category: Category | null
+    providerId: string
+    latitude: number
+    longitude: number
+    providerUrl: string
+    categoryHint: string
+    roadAddress: string
+    token: string
+}
+type Partner = { displayName: string; avatarUrl: string | null }
+export type Result = {
+    ok: boolean
+    error?: string
+    status?: 'none' | 'waiting' | 'active' | 'locked' | 'deleting'
+    coupleId?: string
+    name?: string
+    code?: string
+    self?: Partner & { id: string; email: string }
+    partner?: Partner
+    providerAvatar?: string
+    requestedAt?: string
+    deleteAfter?: string
+    now?: string
+    canCancelInvite?: boolean
+    items?: Place[]
+    total?: number
+    counts?: Record<Kind, number>
+    hasMore?: boolean
+    regions?: string[]
+    place?: Place
+    tags?: Tag[]
+    id?: string
+    kind?: Kind
+    matches?: Match[]
+    hits?: Hit[]
+    result?: Result
+}
+
+export const photoUrl = (path: string, thumb = false) =>
+    '/api/photo?path=' + encodeURIComponent(path) + (thumb ? '&thumb=1' : '')
+
+export const maxPhotoBytes = 10 * 1024 * 1024
+export const partBytes = 3 * 1024 * 1024

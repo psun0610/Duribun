@@ -87,7 +87,7 @@ describe('couple disconnect lifecycle', () => {
 
     it('actually invokes the cleanup function from a scheduled, secret-gated route', () => {
         expect(cleanupRouteSource).toContain(
-            "supabase.rpc('delete_expired_disconnected_couples')"
+            "supabase.rpc('v2_cleanup'"
         )
         expect(cleanupRouteSource).toContain('createAdminSupabaseClient')
         expect(cleanupRouteSource).toContain("getEnv('CRON_SECRET')")

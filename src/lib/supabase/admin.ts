@@ -4,8 +4,7 @@ import { getEnv } from '@/lib/env'
 
 /**
  * service_role 키를 쓰는 관리자용 클라이언트입니다.
- * RLS를 우회하므로 사용자 요청 경로에서는 절대 쓰지 않습니다.
- * 만료된 커플 정리처럼 service_role에만 grant된 RPC 전용입니다.
+ * RLS를 우회합니다. 정리 작업과 사용자 RPC에서 허용된 사진 경로에만 사용합니다.
  */
 export const createAdminSupabaseClient = () => {
     return createClient<Database>(
