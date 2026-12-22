@@ -5,6 +5,7 @@ export interface Api {
     search: (query: string) => Promise<Result>
     upload: (data: FormData) => Promise<Result>
     logout: () => Promise<void>
+    photo?: (path:string, thumb?:boolean) => string
 }
 export type Tab = 'home' | 'wish' | 'me'
 export type Purpose = Exclude<Kind, 'legacy'>

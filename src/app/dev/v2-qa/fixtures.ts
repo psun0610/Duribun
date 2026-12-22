@@ -9,18 +9,20 @@ const review = (rating:number, comment:string):Review => ({
 })
 const sample = (i:number, screen:string):Place => {
     const candidate = i >= 24
-    const myRated = i ? i % 2 === 0 : ['compare','waiting','home'].includes(screen)
-    const partnerRated = i ? i % 4 < 2 : ['compare','write','home'].includes(screen)
+    const myRated = !candidate && (i ? i % 2 === 0 : ['compare','waiting','home'].includes(screen))
+    const partnerRated = !candidate && (i ? i % 4 < 2 : ['compare','write','home','photo'].includes(screen))
+    const shared = i === 0 && screen === 'photo'
     return {
         id:String(i),category:['cafe','activity','activity','restaurant','activity','cafe',
             'restaurant','cafe','activity'][i % names.length] as Place['category'],
         name:names[i % names.length],address:'서울 마포구 합정동 '+(i+24),region:'서울 마포구',
         mine:i !== 25,partner:i !== 26, kind:candidate ? 'candidate':'visited',
         date:candidate ? null : dayInKorea(Date.now()-86400000*i),
-        version:1,thumbnail:null,myRated,partnerRated,photos:[],canUndo:!myRated && !partnerRated,
+        version:1,thumbnail:shared ? 'coast' : null,myRated,partnerRated,
+        photos:shared ? [{id:'coast',path:'coast',mine:false}] : [],canUndo:!myRated && !partnerRated && !shared,
         myReview:myRated ? review(4.5,'창가에 오래 앉아 있고 싶었어.') : null,
         partnerReview:myRated && partnerRated ? review(5,'해 질 때 또 오자.') : null,
-        average:myRated && partnerRated ? 4.8:null,commonTags:['조용해요'],
+        average:myRated && partnerRated ? 4.8:null,commonTags:myRated && partnerRated ? ['조용해요'] : [],
     }
 }
 
@@ -30,6 +32,13 @@ export const fixtures = (screen:string):Api => {
     let displayName = '윤서'
     const start = Date.now()
     const api:Api = {
+        photo: () => 'data:image/svg+xml,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
+            '<path fill="#ffdcca" d="M0 0h300v300H0z"/><circle cx="214" cy="107" r="48" fill="#fff4b2"/>' +
+            '<path fill="#e46d75" d="M0 110Q50 73 112 144L170 170H0Z"/>' +
+            '<path fill="#915f93" d="M0 158H300V300H0Z"/>' +
+            '<path stroke="#ffd59f" stroke-linecap="round" stroke-width="6" d="M160 174h89m-59 14h34m-8 15h26m-61 22h34m-9 18h14"/>' +
+            '<path stroke="#6f3c63" stroke-width="4" fill="none" d="M53 56q10-5 20 6 5-16 19-15"/></svg>'),
         logout: async () => { window.location.assign('/dev/v2-qa?screen=empty') },
         upload: async () => ({ok:false,error:'unavailable'}),
         search: async query => ({ok:true, hits:query === '없음' ? [] : [{
@@ -78,14 +87,12 @@ export const fixtures = (screen:string):Api => {
                     if (!item.mine && !item.partner) places=places.filter(p=>p!==item)
                 }
                 if (action === 'visit') {
-                    if (item.kind==='candidate') item.fromCandidate=true
+                    if (item.kind==='candidate') {
+                        item.fromCandidate=true
+                        places=[item,...places.filter(p=>p!==item)]
+                    }
                     item.kind='visited'
                     item.date=String(input.date)
-                    item.myRated=false
-                    item.partnerRated=false
-                    item.myReview=null
-                    item.partnerReview=null
-                    item.canUndo=true
                 }
                 if (action === 'undo') {
                     if (item.fromCandidate) item.kind='candidate'
@@ -96,7 +103,7 @@ export const fixtures = (screen:string):Api => {
                     item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[]} : null
                     item.partnerReview=item.myRated && item.partnerRated ? review(5,'해 질 때 또 오자.') : null
                     item.average=item.partnerReview ? Math.round((Number(input.rating)+5)*5)/10 : null
-                    item.canUndo=!item.myRated && !item.partnerRated
+                    item.canUndo=!item.myRated && !item.partnerRated && !item.photos?.length
                     item.commonTags=item.myReview?.tagIds.includes('0')?['조용해요']:[]
                 }
                 item.version++

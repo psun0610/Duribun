@@ -21,6 +21,7 @@ export const Photos = ({session, place, uploading, setUploading}: Props) => {
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
     const photos = place.photos ?? []
+    const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
     const locked = session.busy || uploading
     const upload = async (rows:Item[]) => {
@@ -54,7 +55,7 @@ export const Photos = ({session, place, uploading, setUploading}: Props) => {
         {!!photos.length && <div className={styles.album}>
             {photos.map((item, index) => <button key={item.id} className={styles.tile}
                 onClick={() => { setError(''); setId(item.id) }}>
-                <Image src={photoUrl(item.path,true)} width={140} height={140} unoptimized
+                <Image src={imageUrl(item.path,true)} width={140} height={140} unoptimized
                     alt={(item.mine ? '내' : '상대') + ' 사진 ' + (index + 1)}/>
             </button>)}
         </div>}
@@ -79,7 +80,7 @@ export const Photos = ({session, place, uploading, setUploading}: Props) => {
         </div>
         {current && <Modal title={current.mine ? '내가 올린 사진' : '상대가 올린 사진'}
             busy={locked} close={() => setId(undefined)}>
-            <Image src={photoUrl(current.path)} className={styles.full} unoptimized alt="방문 사진" width={760} height={760}/>
+            <Image src={imageUrl(current.path)} className={styles.full} unoptimized alt="방문 사진" width={760} height={760}/>
             {error && <p role="alert">{error}</p>}
             {current.mine && <button onClick={remove} disabled={locked}>이 사진 지우기</button>}
         </Modal>}

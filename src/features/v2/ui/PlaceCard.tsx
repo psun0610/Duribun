@@ -55,7 +55,7 @@ export const PlaceCard = ({session, place, list, detail}: Props) => {
 
     return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}>
         <span className={styles.thumbnail}>
-            {thumbnail && broken !== thumbnail ? <Image src={photoUrl(thumbnail, true)}
+            {thumbnail && broken !== thumbnail ? <Image src={(session.api.photo ?? photoUrl)(thumbnail, true)}
                 unoptimized width={140} height={140} alt="" onError={() => setBroken(thumbnail)}/>
                 : <Art category={category}/>}
             {!(myRated && partnerRated) && <i data-status={myRated ? 'wait' : partnerRated ? 'turn' : 'none'}/>}

@@ -27,6 +27,11 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
                 <button onClick={refresh}>다시 불러오기</button>
             </section>
             : state.status !== 'active' ? <Access session={{...journal, state}}/>
+            : journal.restored ? <section className={styles.quiet}>
+                <h1>연결 끊기를 취소했어요</h1>
+                <p>두 사람의 가볼 곳과 관심, 방문, 사진, 평가를 다시 볼 수 있어요.</p>
+                <button className={styles.dark} onClick={journal.acknowledge}>기존 기록 보기</button>
+            </section>
             : <Workspace key={state.coupleId + ':' + state.self?.id}
                 session={{...journal, state}} route={initialRoute}/>}
     </main>
@@ -88,7 +93,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {sheet === 'legacy' && <Modal title={copy.legacy} close={close} busy={busy}>
             <Collection session={session} legacy wish={false} open={setSheet} show={show} detail={setTarget}/>
         </Modal>}
-        {target && <Detail key={target.id} target={target} session={session}
+        {target && <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
             close={() => setTarget(undefined)} show={show} saved={id => {
                 show('home')
                 setTarget({id, done:true})

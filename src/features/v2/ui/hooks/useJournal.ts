@@ -8,6 +8,8 @@ export const useJournal = (api: Api) => {
     const [state, setState] = useState<Result>()
     const [revision, setRevision] = useState(0)
     const [busy, setBusy] = useState(false)
+    const [restored, setRestored] = useState(false)
+    const lockedCouple = useRef<string | undefined>(undefined)
     const saving = useRef(false)
     const sequence = useRef(0)
     const uncertain = useRef(new Map<string, string>())
@@ -20,7 +22,15 @@ export const useJournal = (api: Api) => {
         }
         if (next.error === 'forbidden') window.location.replace('/profile/setup?next=' + encodeURIComponent(location.pathname))
         if (next.status === 'none' || next.status === 'waiting') window.location.replace('/couple/connect')
-        if (next.status !== 'active') uncertain.current.clear()
+        if (next.status === 'locked') lockedCouple.current = next.coupleId
+        if (next.status === 'active' && next.coupleId && next.coupleId === lockedCouple.current) {
+            setRestored(true)
+            lockedCouple.current = undefined
+        }
+        if (next.status !== 'active') {
+            uncertain.current.clear()
+            setRestored(false)
+        }
         setState(next)
         setRevision(value => value + 1)
     }, [api])
@@ -32,11 +42,12 @@ export const useJournal = (api: Api) => {
             setState(undefined)
         }
         const restore = (event: PageTransitionEvent) => { if (event.persisted) resume() }
-        void refresh()
+        const initial = window.setTimeout(refresh, 0)
         window.addEventListener('pagehide', hide)
         window.addEventListener('pageshow', restore)
         document.addEventListener('visibilitychange', resume)
         return () => {
+            window.clearTimeout(initial)
             counter.current++
             window.removeEventListener('pagehide', hide)
             window.removeEventListener('pageshow', restore)
@@ -77,7 +88,7 @@ export const useJournal = (api: Api) => {
             setBusy(false)
         }
     }
-    return { state, refresh, busy, revision, api, save, check }
+    return { state, refresh, busy, revision, api, save, check, restored, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {
