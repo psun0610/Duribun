@@ -10,22 +10,7 @@ const required = [
     'SUPABASE_SERVICE_ROLE_KEY',
     'NEXT_PUBLIC_SITE_URL',
     'KAKAO_REST_API_KEY',
-    'KAKAO_LOCAL_API_BASE_URL',
-    'SUPABASE_AUTH_KAKAO_CLIENT_ID',
-    'SUPABASE_AUTH_KAKAO_CLIENT_SECRET',
-    'SUPABASE_AUTH_GOOGLE_CLIENT_ID',
-    'SUPABASE_AUTH_GOOGLE_CLIENT_SECRET',
-    'SUPABASE_AUTH_NAVER_PROVIDER_ID',
-    'SUPABASE_AUTH_NAVER_CLIENT_ID',
-    'SUPABASE_AUTH_NAVER_CLIENT_SECRET',
-];
-
-// 없어도 앱은 뜨지만, 비어 있으면 해당 기능이 조용히 동작하지 않는 값들.
-const optional = [
-    {
-        key: 'CRON_SECRET',
-        reason: '만료된 연결 해제 커플 정리(/api/cron/couple-cleanup)가 동작하지 않습니다.',
-    },
+    'CRON_SECRET',
 ];
 
 const parseDotEnv = contents => {
@@ -60,7 +45,7 @@ const parseDotEnv = contents => {
     return values;
 };
 
-if (!fs.existsSync(envPath)) {
+if (envFile !== '--runtime' && !fs.existsSync(envPath)) {
     console.error(`Missing environment file: ${envPath}`);
     console.error(
         'Create it from .env.example and fill provider credentials before starting the app.'
@@ -68,8 +53,10 @@ if (!fs.existsSync(envPath)) {
     process.exit(1);
 }
 
-const values = parseDotEnv(fs.readFileSync(envPath, 'utf8'));
-const missing = required.filter(key => !values.get(key));
+const values = envFile === '--runtime'
+    ? new Map(Object.entries(process.env))
+    : parseDotEnv(fs.readFileSync(envPath, 'utf8'));
+const missing = required.filter(key => !values.get(key)?.trim());
 
 if (missing.length > 0) {
     console.error('Missing required provider environment variables:');
@@ -82,13 +69,32 @@ if (missing.length > 0) {
     process.exit(1);
 }
 
-const missingOptional = optional.filter(entry => !values.get(entry.key));
-
-if (missingOptional.length > 0) {
-    console.warn('Optional environment variables are not set:');
-    for (const entry of missingOptional) {
-        console.warn(`- ${entry.key}: ${entry.reason}`);
+const invalid = [];
+const validOrigin = value => {
+    try {
+        const url = new URL(value);
+        const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+        return (url.protocol === 'https:' || (local && url.protocol === 'http:')) &&
+            !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash;
+    } catch {
+        return false;
     }
-}
+};
 
-console.log(`Provider environment looks complete: ${envPath}`);
+for (const key of ['NEXT_PUBLIC_SITE_URL', 'NEXT_PUBLIC_SUPABASE_URL']) {
+    if (!validOrigin(values.get(key))) invalid.push(key);
+}
+for (const key of ['KAKAO_REQUEST_ACCOUNT_EMAIL', 'DURIBUN_TEST_EMAIL_LOGIN']) {
+    const value = values.get(key);
+    if (value && !['true', 'false'].includes(value)) invalid.push(key);
+}
+const endpoint = values.get('KAKAO_LOCAL_API_BASE_URL');
+if (endpoint && !/^https:\/\/dapi\.kakao\.com\/?$/.test(endpoint)) invalid.push('KAKAO_LOCAL_API_BASE_URL');
+if (values.get('VERCEL_ENV') === 'production' && values.get('DURIBUN_TEST_EMAIL_LOGIN') === 'true') {
+    invalid.push('DURIBUN_TEST_EMAIL_LOGIN');
+}
+if (invalid.length) {
+    console.error('Invalid provider configuration:', invalid.join(', '));
+    process.exit(1);
+}
+console.log('Required v2 configuration is present. OAuth callbacks and external services still require verification.');

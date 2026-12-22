@@ -15,8 +15,11 @@ const providerMap = {
 
 type SupportedProvider = keyof typeof providerMap
 
-const providerScopes: Partial<Record<SupportedProvider, string>> = {
-    kakao: 'account_email profile_image profile_nickname',
+const providerScopes = (provider: SupportedProvider) => {
+    if (provider !== 'kakao') return undefined
+    return process.env.KAKAO_REQUEST_ACCOUNT_EMAIL === 'true'
+        ? 'profile_image profile_nickname account_email'
+        : 'profile_image profile_nickname'
 }
 
 const parseEmail = (value: FormDataEntryValue | null) => {
@@ -62,7 +65,7 @@ export const signInWithProvider = async (formData: FormData) => {
         provider,
         options: {
             redirectTo: buildCallbackUrl(nextPath),
-            scopes: providerScopes[selectedProvider],
+            scopes: providerScopes(selectedProvider),
         },
     }).catch(() => null)
     if (result?.data.url) redirect(result.data.url)

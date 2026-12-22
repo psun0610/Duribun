@@ -23,6 +23,20 @@ beforeEach(() => {
     form.delete('photo')
 })
 
+it('asks for a profile email and accepts manual input when Kakao supplies none', async () => {
+    const appMetadata = { provider: 'kakao' }
+    getServerUser.mockResolvedValue({ id: 'me', app_metadata: appMetadata, user_metadata: {} })
+    const initial = getProfileInitialValues({
+        appMetadata, userMetadata: {}, userEmail: null, profile: null,
+    })
+    expect(initial).toMatchObject({ email: '', isEmailDisabled: false })
+    form.set('email', '')
+    expect(await saveProfile({}, form)).toEqual({ error: 'email' })
+    expect(insert).not.toHaveBeenCalled()
+    form.set('email', ' manual@example.com ')
+    await expect(saveProfile({}, form)).rejects.toThrow('NEXT_REDIRECT')
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ email: 'manual@example.com' }))
+})
 it('saves a default avatar, trimmed name and authoritative Kakao email', async () => {
     await expect(saveProfile({}, form)).rejects.toThrow('NEXT_REDIRECT')
     expect(insert).toHaveBeenCalledWith({

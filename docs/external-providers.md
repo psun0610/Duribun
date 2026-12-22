@@ -1,142 +1,50 @@
-# External Provider Setup
+# 두리번 v2 외부 서비스 설정
 
-This document covers the provider credentials required before the MVP app can run provider-dependent flows. Do not commit real secrets. Start from `.env.example`, create a local `.env.local`, and fill values outside version control.
+적용 기준은 [기능 명세 F01·F02](./prds/duribun-feature-spec-v2.md)와 v2 비공개 기록 정책이다. 실제 키는 저장소나 이슈에 넣지 않는다.
 
-## Required App Environment
+## 앱과 Vercel 빌드
 
-The app must fail during startup or deployment validation when any required runtime value is missing.
+로컬에서는 `.env.example` 키 목록을 사용하고, Vercel에서는 배포 대상별 환경 변수에 지정한다. 카카오·Google·네이버 OAuth 클라이언트 ID와 시크릿은 Supabase Auth에 등록한다. 앱의 환경 검사에는 해당 시크릿을 요구하지 않는다.
 
-Required for browser and server Supabase access:
+| v2 필수값 | 용도 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 같은 Supabase 프로젝트의 API 주소와 공개 키 |
+| `NEXT_PUBLIC_SITE_URL` | 로그인한 앱과 같은 HTTPS 원점. 로컬만 HTTP 허용. 예시는 `http://localhost:3000` |
+| `SUPABASE_SERVICE_ROLE_KEY` | 비공개 사진과 정리 작업에 쓰는 서버 전용 키 |
+| `KAKAO_REST_API_KEY` | 서버의 카카오 장소 검색과 결과 확인 |
+| `CRON_SECRET` | `/api/cron/couple-cleanup` 인증. 누락하면 만료된 데이터 정리가 중단된다 |
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `NEXT_PUBLIC_SITE_URL`
+로컬에서는 `npm run validate:env`로 파일을 검사한다. Vercel 또는 CI에서는 환경 변수를 주입한 뒤 빌드에 앞서 다음 명령을 실행할 수 있다. 기존 빌드 스크립트에는 자동으로 연결되지 않는다.
 
-Required for Kakao place search:
-
-- `KAKAO_REST_API_KEY`
-- `KAKAO_LOCAL_API_BASE_URL`, defaulting to `https://dapi.kakao.com`
-
-Required for operator handoff of Auth provider setup:
-
-- `SUPABASE_AUTH_KAKAO_CLIENT_ID`
-- `SUPABASE_AUTH_KAKAO_CLIENT_SECRET`
-- `SUPABASE_AUTH_GOOGLE_CLIENT_ID`
-- `SUPABASE_AUTH_GOOGLE_CLIENT_SECRET`
-- `SUPABASE_AUTH_NAVER_PROVIDER_ID`, defaulting to `custom:naver`
-- `SUPABASE_AUTH_NAVER_CLIENT_ID`
-- `SUPABASE_AUTH_NAVER_CLIENT_SECRET`
-
-Run the local validation script before starting the app:
-
-```bash
-node scripts/validate-env.mjs .env.local
+```sh
+node scripts/validate-env.mjs --runtime && npm run build
 ```
 
-## Supabase Auth Providers
+환경 변수 변경 후 새 빌드로 반영한다. Vercel 빌드 성공과 환경 검사 결과는 실계정 인증 완료를 보장하지 않는다. 이 변경에서 실제 OAuth 왕복은 검증하지 않았다.
 
-Configure OAuth providers in the Supabase Dashboard under `Authentication > Sign In / Providers`. Supabase shows the provider callback URL in each provider's settings. For hosted projects it has the form:
+## 로그인 중계와 복귀
 
-```text
-https://<project-ref>.supabase.co/auth/v1/callback
-```
+1. 각 제공자의 로그인 앱에 Supabase가 표시하는 콜백을 등록한다. 서울 프로젝트라면 해당 프로젝트의 `https://<project-ref>.supabase.co/auth/v1/callback` 주소를 사용한다.
+2. Supabase Auth의 Site URL에는 앱 원점을, Redirect URLs에는 앱의 `/auth/callback` 경로와 내부 복귀 경로를 담은 `next` 쿼리를 허용한다. 로컬과 Vercel에서 테스트할 원점을 각각 등록한다. 다른 프로젝트나 임의 도메인까지 허용하지 않는다.
+3. 로그인은 제공자를 거쳐 Supabase로 돌아온다. 앱 콜백은 인증 코드를 세션으로 교환하고 프로필과 소속을 확인한 후 허용된 앱 경로로 복귀한다. 대기 중인 초대와 연결 잠금이 일반 목적지보다 우선한다.
+4. 이메일 링크 로그인은 개발 서버에서 사용할 수 있다. 그 외에는 승인된 비운영 시험 환경만 `DURIBUN_TEST_EMAIL_LOGIN=true`로 설정한다. Vercel Production에서는 사용하지 않는다. Supabase의 운영 로그인 제공자 설정도 별도로 확인한다.
 
-When testing with the Supabase CLI locally, also register:
+### 카카오
 
-```text
-http://localhost:54321/auth/v1/callback
-```
+- 카카오 로그인 활성화 후 REST API 키와 카카오 로그인 시크릿을 Supabase Kakao에 등록한다. 카카오 동의 항목에서 프로필 사진과 닉네임을 선택 동의로 설정한다.
+- 일반 앱 기본 요청은 `profile_image profile_nickname`이다. Supabase Kakao에서 **Allow users without an email**을 켠다. [Supabase 카카오 로그인 안내](https://supabase.com/docs/guides/auth/social-sign-in/auth-kakao)에 따라 이메일 권한이 없는 앱에서도 가입을 허용한다.
+- 이메일을 받지 못하면 첫 프로필의 이메일 입력란이 비어 있다. 사용자가 직접 입력한 유효한 주소와 닉네임이 있어야 다음 화면으로 이동한다. 카카오에서 이메일을 받으면 해당 값으로 고정한다. 프로필에 직접 입력한 이메일은 인증용 이메일 링크를 발송하지 않는다.
+- 비즈 앱 전환 후 `account_email` 동의 항목을 실제로 사용할 수 있을 때만 `KAKAO_REQUEST_ACCOUNT_EMAIL=true`를 지정한다. 기본값은 `false`다. KOE205 발생 시 실제 요청 권한과 카카오 동의 항목을 대조한다.
 
-Add the app callback route, for example `http://localhost:3000/auth/callback`, to the Supabase redirect allow list before wiring client login buttons.
+### Google과 네이버
 
-### Kakao Auth
+[Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)은 Supabase Google 제공자에 등록한다. 네이버는 [사용자 지정 OAuth 제공자](https://supabase.com/docs/guides/auth/custom-oauth-providers) 설정과 [네이버 로그인 안내](https://developers.naver.com/docs/login/overview/overview.md)를 참고해 등록한다. 앱의 `SUPABASE_AUTH_NAVER_PROVIDER_ID`는 Supabase 식별자와 일치해야 한다. 기본값은 `custom:naver`다. 두 제공자 모두 첫 프로필에서 이메일을 직접 입력한다.
 
-Use Supabase's built-in Kakao provider.
+## 장소 검색과 비공개 사진
 
-1. Create or select an app in Kakao Developers.
-2. Copy the Kakao `REST API key`; this is the Supabase Kakao client ID.
-3. Enable Kakao Login and activate the Kakao Login client secret.
-4. Register the Supabase Auth callback URL in Kakao Login redirect URIs.
-5. In Supabase, enable Kakao and enter the client ID and client secret.
-6. Request `profile_nickname` and `profile_image` in the Kakao/Supabase provider settings.
+- 카카오맵 사용 설정과 쿼터를 확인한다. 서버가 [키워드 검색](https://developers.kakao.com/docs/latest/en/local/dev-guide#search-by-keyword)을 호출하며 `KAKAO_LOCAL_API_BASE_URL` 기본값은 `https://dapi.kakao.com`이다. 검색 실패나 결과 없음은 직접 입력으로 이어진다.
+- v2 마이그레이션 적용 후 `review-photos` 버킷은 비공개로 유지한다. 앱은 `/api/photo`에서 현재 커플의 접근 권한을 검사한다. 연결 잠금 중에는 사진을 제공하지 않는다. 친구·둘러보기 공유는 지원하지 않는다.
 
-If Kakao Login fails with `KOE205`, check Kakao Developers > Kakao Login > Consent Items and the Supabase Kakao provider configuration. Kakao returns `invalid_scope` when the authorization URL requests a scope that is not enabled for the Kakao app. Remove unavailable scopes such as `account_email`, or enable the matching Kakao consent item before testing again.
+## 배포 확인
 
-Reference: https://supabase.com/docs/guides/auth/social-login/auth-kakao/
-
-### Google Auth
-
-Use Supabase's built-in Google provider.
-
-1. Create or select a Google Cloud project.
-2. Configure the OAuth consent screen and required profile scopes.
-3. Create an OAuth client for a web application.
-4. Register the Supabase Auth callback URL as an authorized redirect URI.
-5. In Supabase, enable Google and enter the Google client ID and client secret.
-
-Reference: https://supabase.com/docs/guides/auth/social-login/auth-google
-
-### Naver Auth
-
-Supabase does not currently list Naver as a built-in social provider. Configure Naver as a Supabase custom OAuth/OIDC provider with the provider identifier stored in `SUPABASE_AUTH_NAVER_PROVIDER_ID`; use `custom:naver` unless a different identifier is intentionally chosen.
-
-1. Create a Naver Login application and obtain its client ID and client secret.
-2. Create a custom provider in Supabase Auth Providers.
-3. Use a `custom:` identifier, preferably `custom:naver`.
-4. Register the callback URL shown by Supabase in the Naver application.
-5. Configure the Naver authorization, token, and userinfo endpoints from Naver's current developer documentation.
-6. Sign in from the app with `signInWithOAuth({ provider: 'custom:naver' })`.
-
-References:
-
-- https://supabase.com/docs/guides/auth/custom-oauth-providers
-- https://developers.naver.com/docs/login/overview/overview.md
-
-## Kakao Local API
-
-Place registration uses Kakao Local keyword search as the primary lookup path. The app should call:
-
-```text
-GET https://dapi.kakao.com/v2/local/search/keyword.json
-Authorization: KakaoAK <KAKAO_REST_API_KEY>
-```
-
-Persist the provider metadata already represented in the schema:
-
-- `provider = 'kakao'`
-- `provider_place_id`
-- `name`
-- `provider_category_name`
-- `address`
-- `road_address`
-- `latitude`
-- `longitude`
-- `place_url`
-
-Expected limitations:
-
-- Kakao Local API quota and rate limits are controlled by the Kakao Developers app settings and plan.
-- Results are keyword and region sensitive; the app must still allow manual place creation when search does not find the desired place.
-- Manual places must not appear in explore until approved or matched to Kakao, per `docs/product-decisions.md`.
-
-Reference: https://developers.kakao.com/docs/latest/en/local/dev-guide#search-by-keyword
-
-## Supabase Storage
-
-The initial schema creates a private `review-photos` bucket and storage policies for review photo visibility. Keep the bucket private.
-
-Expected bucket configuration:
-
-- Bucket ID: `review-photos`
-- Public bucket: `false`
-- Object path convention: `<auth.uid()>/<generated-file-name>`
-- Allowed app-level photo kinds: `place_food`, `couple_private`
-
-Visibility rules:
-
-- Couple members can read their own couple's review photos.
-- Friend and explore surfaces may read only `place_food` photos when the related couple place is public-ready.
-- `couple_private` photos must never be exposed through friend or explore surfaces.
-
-The database migration owns the bucket creation and RLS policies. Supabase dashboard changes should not weaken those policies.
+각 제공자에서 신규·기존 계정, 취소와 만료 후 재시도, 초대 대기 복원, 잠금 우선 처리와 로그아웃을 확인한다. 특히 카카오는 이메일 동의 없이 첫 프로필을 완료하고 다음 로그인 때 같은 공간에 복귀하는지 확인한다. 검색 쿼터와 사진 권한, 만료 정리 실행은 별도로 점검한다.

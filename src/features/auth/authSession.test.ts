@@ -46,6 +46,18 @@ const request = (path: string) => new NextRequest('http://localhost' + path, {
 })
 
 describe('session and return routing', () => {
+    it.each([
+        [undefined, 'profile_image profile_nickname'],
+        ['false', 'profile_image profile_nickname'],
+        ['true', 'profile_image profile_nickname account_email'],
+    ])('requests only configured Kakao permissions with email flag %s', async (flag, scopes) => {
+        vi.stubEnv('KAKAO_REQUEST_ACCOUNT_EMAIL', flag)
+        const form = new FormData()
+        form.set('provider', 'kakao')
+        auth.signInWithOAuth.mockResolvedValue({ data: { url: 'https://provider.example' } })
+        await expect(signInWithProvider(form)).rejects.toThrow('NEXT_REDIRECT')
+        expect(auth.signInWithOAuth.mock.calls[0][0].options.scopes).toBe(scopes)
+    })
     it('preserves refreshed cookies on the redirect to profile resolution', async () => {
         auth.getUser.mockResolvedValue({ data: { user: { app_metadata: { provider:'google' } } } })
         const result = await updateSession(request('/login?next=/app/wish'))
