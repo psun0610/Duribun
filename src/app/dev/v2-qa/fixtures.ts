@@ -1,0 +1,108 @@
+import type { Api } from '@/features/v2/ui/types/ui.types'
+import type { Place, Result, Review } from '@/features/v2/types'
+import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
+
+const names = ['소담','연남 책방','노을 정원','동백 식당','산책로','고요 베이커리','온기','오후의 숲','작은 미술관']
+const tags = ['조용해요','커피 맛집','뷰 좋아요','대화하기 좋아요'].map((label,id) => ({label,id:String(id)}))
+const review = (rating:number, comment:string):Review => ({
+    rating, comment, tagIds:['0'], edited:false,legacy:false,incomplete:false,metrics:[],
+})
+const sample = (i:number, screen:string):Place => {
+    const candidate = i >= 24
+    const myRated = i ? i % 2 === 0 : ['compare','waiting','home'].includes(screen)
+    const partnerRated = i ? i % 4 < 2 : ['compare','write','home'].includes(screen)
+    return {
+        id:String(i),category:['cafe','activity','activity','restaurant','activity','cafe',
+            'restaurant','cafe','activity'][i % names.length] as Place['category'],
+        name:names[i % names.length],address:'서울 마포구 합정동 '+(i+24),region:'서울 마포구',
+        mine:i !== 25,partner:i !== 26, kind:candidate ? 'candidate':'visited',
+        date:candidate ? null : dayInKorea(Date.now()-86400000*i),
+        version:1,thumbnail:null,myRated,partnerRated,photos:[],canUndo:!myRated && !partnerRated,
+        myReview:myRated ? review(4.5,'창가에 오래 앉아 있고 싶었어.') : null,
+        partnerReview:myRated && partnerRated ? review(5,'해 질 때 또 오자.') : null,
+        average:myRated && partnerRated ? 4.8:null,commonTags:['조용해요'],
+    }
+}
+
+export const fixtures = (screen:string):Api => {
+    let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
+    let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
+    let displayName = '윤서'
+    const start = Date.now()
+    const api:Api = {
+        logout: async () => { window.location.assign('/dev/v2-qa?screen=empty') },
+        upload: async () => ({ok:false,error:'unavailable'}),
+        search: async query => ({ok:true, hits:query === '없음' ? [] : [{
+            name:query,address:'서울 마포구 합정동 24',category:'cafe',providerId:'qa',
+            latitude:0,longitude:0,providerUrl:'',categoryHint:'',roadAddress:'',token:'',
+        }]}),
+        run:async (action,input={}) => {
+            if (action === 'state') return {
+                ok:true,status,coupleId:'qa',name:'산책단',
+                self:{id:'qa',email:'qa@example.test',displayName,avatarUrl:null},
+                partner:{displayName:'지우',avatarUrl:null},
+                now:new Date().toISOString(),requestedAt:new Date(start).toISOString(),
+                deleteAfter:new Date(start + 604800000).toISOString(),
+            }
+            if (action === 'disconnect') status='locked'
+            if (action === 'restore') status='active'
+            if (action === 'profile') displayName=String(input.displayName)
+            if (action === 'list') {
+                if (screen === 'error') return {ok:false,error:'unavailable'}
+                const filtered = places.filter(p => p.kind === input.kind &&
+                    (!input.category || p.category === input.category) &&
+                    (!input.region || p.region === input.region) &&
+                    (input.filter === 'all' || input.filter === 'unrated' && !p.myRated ||
+                    input.filter === 'both' && p.mine && p.partner ||
+                    input.filter === 'mine' && p.mine && !p.partner ||
+                    input.filter === 'partner' && !p.mine && p.partner))
+                const offset = Number(input.offset)
+                return {ok:true,items:filtered.slice(offset,offset+20),total:filtered.length,
+                    counts:{visited:places.filter(p=>p.kind==='visited').length,
+                        candidate:places.filter(p=>p.kind==='candidate').length,legacy:0},
+                    hasMore:offset+20<filtered.length, regions:['서울 마포구','지역 미상']}
+            }
+            if (action === 'register') {
+                const kind = input.kind==='visited' ? 'visited' : 'candidate'
+                const id = crypto.randomUUID()
+                places.unshift({...sample(0,'detail'),id,name:String(input.name),address:String(input.address),
+                    kind,date:kind==='visited'?String(input.date):null,partner:false,mine:true})
+                return {ok:true,id,kind}
+            }
+            const item = places.find(p=>p.id===input.id)
+            if (item) {
+                if (action === 'detail') return {ok:true,place:{...item},tags}
+                if (action === 'interest') {
+                    if (!input.value && !item.partner && !input.confirmed) return {ok:false,error:'confirm_removal'}
+                    item.mine=!!input.value
+                    if (!item.mine && !item.partner) places=places.filter(p=>p!==item)
+                }
+                if (action === 'visit') {
+                    if (item.kind==='candidate') item.fromCandidate=true
+                    item.kind='visited'
+                    item.date=String(input.date)
+                    item.myRated=false
+                    item.partnerRated=false
+                    item.myReview=null
+                    item.partnerReview=null
+                    item.canUndo=true
+                }
+                if (action === 'undo') {
+                    if (item.fromCandidate) item.kind='candidate'
+                    else places=places.filter(p=>p!==item)
+                }
+                if (action === 'review' || action === 'deleteReview') {
+                    item.myRated=action==='review'
+                    item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[]} : null
+                    item.partnerReview=item.myRated && item.partnerRated ? review(5,'해 질 때 또 오자.') : null
+                    item.average=item.partnerReview ? Math.round((Number(input.rating)+5)*5)/10 : null
+                    item.canUndo=!item.myRated && !item.partnerRated
+                    item.commonTags=item.myReview?.tagIds.includes('0')?['조용해요']:[]
+                }
+                item.version++
+            }
+            return {ok:true}
+        },
+    }
+    return api
+}

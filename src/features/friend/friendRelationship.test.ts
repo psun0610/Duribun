@@ -66,15 +66,13 @@ describe('friend relationships and filters', () => {
         )
     })
 
-    it('shows friend couple names and only public-ready friend recommendations', () => {
+    it('keeps the legacy projection off the retired friends route', () => {
         expect(initialSchemaSql).toContain('public.friend_couple_place_summaries')
         expect(initialSchemaSql).toContain('public.is_couple_place_public_ready(cp.id)')
         expect(initialSchemaSql).toContain('c.name as couple_name')
         expect(appDataSource).toContain('getFriendCouplePlaceSummaries')
-        expect(friendsPageSource).toContain('FriendRecommendationsPanel')
-        expect(friendsPageSource).toContain(
-            'recommendations={appState.data.friendRecommendations}'
-        )
+        expect(friendsPageSource).toContain('export default Retired')
+        expect(friendsPageSource).not.toMatch(/FriendRecommendationsPanel|getProtectedAppData/)
         expect(friendPanelSource).toContain('recommendation.coupleName')
     })
 

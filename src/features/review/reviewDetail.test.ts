@@ -79,9 +79,8 @@ describe('review detail', () => {
     it('loads review detail data for protected couple places', () => {
         expect(appDataSource).toContain('getCouplePlaceReviewDetailsMap')
         expect(appDataSource).toContain('reviewDetailsByPlaceId')
-        expect(reviewDetailPageSource).toContain(
-            'currentUserId={appState.data.currentUserId}'
-        )
+        expect(reviewDetailPageSource).toContain('ProductionJournal id={(await params).couplePlaceId}')
+        expect(reviewDetailPageSource).not.toContain('getProtectedAppData')
     })
 
     it('opens a private detail panel with review state copy', () => {
@@ -162,7 +161,8 @@ describe('review detail', () => {
     })
 
     it('routes unrevised registered places to the review writer', () => {
-        expect(reviewWriterPageSource).toContain('ReviewWriterRoutePanel')
+        expect(reviewWriterPageSource).toContain('ProductionJournal id={(await params).couplePlaceId} write')
+        expect(reviewWriterPageSource).not.toContain('getProtectedAppData')
         expect(registeredPlaceCardsSource).toContain('getReviewTargetPlace')
         expect(registeredPlaceCardsSource).toContain(
             "status === 'none' || status === 'partner-waiting'"

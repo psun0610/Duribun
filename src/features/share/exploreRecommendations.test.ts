@@ -38,15 +38,13 @@ const explorePageSource = readFileSync(
 )
 
 describe('explore recommendations', () => {
-    it('reads public-ready places from active couples only', () => {
+    it('keeps the legacy projection off the retired explore route', () => {
         expect(initialSchemaSql).toContain('public.explore_couple_place_summaries')
         expect(initialSchemaSql).toContain('public.is_couple_place_explore_ready(cp.id)')
         expect(initialSchemaSql).toContain("and c.status = 'active'")
         expect(appDataSource).toContain('getExploreCouplePlaceSummaries')
-        expect(explorePageSource).toContain('ExploreRecommendationsPanel')
-        expect(explorePageSource).toContain(
-            'recommendations={appState.data.exploreRecommendations}'
-        )
+        expect(explorePageSource).toContain('export default Retired')
+        expect(explorePageSource).not.toMatch(/ExploreRecommendationsPanel|getProtectedAppData/)
     })
 
     it('excludes private, incomplete, photo-less, and disconnect-pending places', () => {
