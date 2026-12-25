@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Compass, Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import type { Place } from '../types'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
+import { claimGrowth, type GrowthStage } from './utils/growth.utils'
 import { useJournal } from './hooks/useJournal'
 import { useNavigation } from './hooks/useNavigation'
 import { usePlaces } from './hooks/usePlaces'
@@ -19,6 +20,7 @@ import { DatePick } from './DatePick'
 import { MapView } from './MapView'
 import { Register } from './Register'
 import { Detail } from './Detail'
+import { GrowthMoment } from './GrowthMoment'
 import styles from './Journal.module.scss'
 
 interface Props { api: Api; initialRoute?: Entry }
@@ -47,6 +49,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const {tab,mounted,showTab} = useNavigation(route.tab ?? 'home')
     const [sheet,setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
     const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write} : undefined)
+    const [completedVisit,setCompletedVisit] = useState<string>()
+    const [growth,setGrowth] = useState<GrowthStage>()
     const [resetIndex,setResetIndex] = useState(0)
     const [focusId,setFocusId] = useState<string>()
     const [notice,setNotice] = useState('')
@@ -59,6 +63,16 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const visits = usePlaces(session,'visited')
     const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId)
     const {busy,state} = session
+    useEffect(() => {
+        if (!completedVisit || visits.pending || target || sheet) return
+        // The completion dialog and any review have left the top layer. Wait for
+        // the updated, unfiltered visit list, even if the user closed immediately.
+        const frame = requestAnimationFrame(() => {
+            setCompletedVisit(undefined)
+            setGrowth(claimGrowth(state,completedVisit,visits.result))
+        })
+        return () => cancelAnimationFrame(frame)
+    }, [completedVisit,state,visits.pending,visits.result,target,sheet])
     const close = () => setSheet(undefined)
     const show = (next:Tab,text = '') => {
         setTarget(undefined)
@@ -159,6 +173,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <Legacy session={session} detail={setTarget}/>
         </Modal>}
         {target && <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
-            close={() => setTarget(undefined)} show={show} saved={saved} onMap={onMap}/>}
+            close={() => {
+                if (target.done) setCompletedVisit(target.id)
+                setTarget(undefined)
+            }} show={show} saved={saved} onMap={onMap}/>}
+        {growth && <GrowthMoment stage={growth} close={() => setGrowth(undefined)}/>}
     </>
 }
