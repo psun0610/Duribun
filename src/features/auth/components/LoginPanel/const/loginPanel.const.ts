@@ -16,6 +16,15 @@ export const LOGIN_PROVIDERS = [
     },
 ] as const
 
+export const getLoginProviders = () => {
+    if (process.env.VERCEL_ENV !== 'production') return LOGIN_PROVIDERS
+    return LOGIN_PROVIDERS.filter(({ value }) =>
+        value === 'kakao' ||
+        (value === 'google' && process.env.DURIBUN_GOOGLE_LOGIN === 'true') ||
+        (value === 'naver' && process.env.DURIBUN_NAVER_LOGIN === 'true')
+    )
+}
+
 export const LOGIN_PANEL_COPY = {
     brand: '두리번',
     title: '둘이 가고 싶은 곳부터,\n함께 남긴 별점까지',

@@ -7,7 +7,7 @@ import { signInWithEmail, signInWithProvider } from '@/features/auth/actions'
 import { Album } from './Album'
 import { Submit } from './Submit'
 import type { LoginPanelProps } from './types/loginPanel.types'
-import { LOGIN_PANEL_COPY as copy, LOGIN_PROVIDERS } from './const/loginPanel.const'
+import { LOGIN_PANEL_COPY as copy, getLoginProviders } from './const/loginPanel.const'
 import styles from './LoginPanel.module.scss'
 
 export const LoginPanel = ({
@@ -25,7 +25,7 @@ export const LoginPanel = ({
             <Album />
             <form action={signInWithProvider} className={styles.providerList}>
                 <input name="next" type="hidden" value={next} />
-                {LOGIN_PROVIDERS.map(provider => (
+                {getLoginProviders().map(provider => (
                     <Submit key={provider.value} name="provider" value={provider.value}
                         className={[styles.providerButton, styles[provider.value]].join(' ')}>
                         <span className={styles.providerIcon}>

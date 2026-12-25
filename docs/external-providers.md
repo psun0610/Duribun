@@ -40,6 +40,8 @@ node scripts/validate-env.mjs --runtime && npm run build
 
 ### Google과 네이버
 
+Vercel Production의 로그인 화면에는 기본으로 카카오만 표시한다. 각 제공자의 연동을 검증한 뒤 Production 환경에서 `DURIBUN_GOOGLE_LOGIN=true` 또는 `DURIBUN_NAVER_LOGIN=true`로 지정하고 재배포하면 해당 버튼이 표시된다. 로컬과 Preview에는 세 버튼을 모두 표시한다. 이 설정은 로그인 화면에만 적용된다.
+
 [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)은 Supabase Google 제공자에 등록한다. 네이버는 [사용자 지정 OAuth 제공자](https://supabase.com/docs/guides/auth/custom-oauth-providers) 설정과 [네이버 로그인 안내](https://developers.naver.com/docs/login/overview/overview.md)를 참고해 등록한다. 앱의 `SUPABASE_AUTH_NAVER_PROVIDER_ID`는 Supabase 식별자와 일치해야 한다. 기본값은 `custom:naver`다. 두 제공자 모두 첫 프로필에서 이메일을 직접 입력한다.
 
 ## 장소 검색과 비공개 사진
