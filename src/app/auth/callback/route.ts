@@ -1,14 +1,15 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { finishCallback, readReturnPath } from '@/features/auth/oauthReturn'
 import { getSiteUrl, allowEmailLogin } from '@/lib/env'
 import { createRouteHandlerSupabaseClient } from '@/lib/supabase/server'
-import { normalizeInternalRedirectPath, profilePath } from '@/features/auth/routing'
+import { profilePath } from '@/features/auth/routing'
 
 export const GET = async (request: NextRequest) => {
     const params = new URL(request.url).searchParams
-    const next = normalizeInternalRedirectPath(params.get('next'), '/app')
+    const next = readReturnPath(request)
     const code = params.get('code')
     const site = getSiteUrl()
-    const failed = () => NextResponse.redirect(new URL(
+    const failed = () => finishCallback(new URL(
         '/login?authError=1&next=' + encodeURIComponent(next), site
     ))
     if (!code || params.has('error') || params.has('error_code')) return failed()
@@ -20,7 +21,7 @@ export const GET = async (request: NextRequest) => {
             await supabase.auth.signOut({ scope: 'local' })
             return failed()
         }
-        return NextResponse.redirect(new URL(profilePath(next), site))
+        return finishCallback(new URL(profilePath(next), site))
     } catch {
         return failed()
     }

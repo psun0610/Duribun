@@ -25,7 +25,7 @@ node scripts/validate-env.mjs --runtime && npm run build
 ## 로그인 중계와 복귀
 
 1. 각 제공자의 로그인 앱에 Supabase가 표시하는 콜백을 등록한다. 서울 프로젝트라면 해당 프로젝트의 `https://<project-ref>.supabase.co/auth/v1/callback` 주소를 사용한다.
-2. Supabase Auth의 Site URL에는 앱 원점을, Redirect URLs에는 앱의 `/auth/callback` 경로와 내부 복귀 경로를 담은 `next` 쿼리를 허용한다. 로컬과 Vercel에서 테스트할 원점을 각각 등록한다. 다른 프로젝트나 임의 도메인까지 허용하지 않는다.
+2. Supabase Auth의 Site URL에는 앱 원점을, Redirect URLs에는 쿼리가 없는 정확한 `https://duribun.vercel.app/auth/callback`을 등록한다. 로컬과 미리보기에는 각 원점의 동일한 경로를 따로 등록한다. OAuth 복귀 경로는 콜백 전용 HttpOnly·SameSite=Lax 쿠키에 10분간 저장하고 성공 또는 실패 시 지운다. 기존 링크와 이메일 로그인은 `next` 쿼리를 우선한다.
 3. 로그인은 제공자를 거쳐 Supabase로 돌아온다. 앱 콜백은 인증 코드를 세션으로 교환하고 프로필과 소속을 확인한 후 허용된 앱 경로로 복귀한다. 대기 중인 초대와 연결 잠금이 일반 목적지보다 우선한다.
 4. 이메일 링크 로그인은 개발 서버에서 사용할 수 있다. 그 외에는 승인된 비운영 시험 환경만 `DURIBUN_TEST_EMAIL_LOGIN=true`로 설정한다. Vercel Production에서는 사용하지 않는다. Supabase의 운영 로그인 제공자 설정도 별도로 확인한다.
 

@@ -7,6 +7,8 @@ import { GET } from '@/app/auth/callback/route'
 import { normalizeInternalRedirectPath } from './routing'
 import { signInWithEmail, signInWithProvider } from './actions'
 
+const setCookie = vi.hoisted(() => vi.fn())
+vi.mock('next/headers', () => ({ cookies: async () => ({ set: setCookie }) }))
 const auth = vi.hoisted(() => ({
     getUser: vi.fn(), exchangeCodeForSession: vi.fn(), signOut: vi.fn(),
     signInWithOAuth: vi.fn(), signInWithOtp: vi.fn(),
@@ -93,7 +95,10 @@ describe('session and return routing', () => {
         auth.signInWithOAuth.mockResolvedValue({data:{url:'https://provider.example'}})
         await expect(signInWithProvider(form)).rejects.toThrow('NEXT_REDIRECT')
         expect(auth.signInWithOAuth.mock.calls[0][0].options.redirectTo)
-            .toBe('https://journal.example/auth/callback?next=%2Fapp%2Fwish')
+            .toBe('https://journal.example/auth/callback')
+        if (provider !== 'kakao') {
+            expect(setCookie).toHaveBeenCalledWith(expect.objectContaining({ value: '/app/wish' }))
+        }
         vi.stubEnv('NEXT_PUBLIC_SITE_URL','http://127.0.0.1:3000')
         expect(getSiteUrl()).toBe('http://127.0.0.1:3000')
     })

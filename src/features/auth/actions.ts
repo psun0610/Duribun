@@ -7,6 +7,7 @@ import { allowEmailLogin, getEnv, getSiteUrl } from '@/lib/env'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { normalizeInternalRedirectPath } from '@/features/auth/routing'
 import { getKakaoAuthorizationUrl } from './kakaoAuthorization'
+import { oauthReturnCookie } from './oauthReturn'
 
 const providerMap = {
     kakao: 'kakao',
@@ -44,8 +45,8 @@ const parseNextPath = (value: FormDataEntryValue | null) => {
  * 카카오톡 인앱 브라우저처럼 origin이 비거나 다르게 오는 환경에서는
  * Supabase 허용 목록과 어긋나 로그인이 카카오 화면으로 되돌아갑니다.
  */
-const buildCallbackUrl = (nextPath: string) => {
-    return `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(nextPath)}`
+const buildCallbackUrl = () => {
+    return `${getSiteUrl()}/auth/callback`
 }
 
 const parseProvider = (value: FormDataEntryValue | null): SupportedProvider => {
@@ -66,15 +67,18 @@ export const signInWithProvider = async (formData: FormData) => {
     const result = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-            redirectTo: buildCallbackUrl(nextPath),
+            redirectTo: buildCallbackUrl(),
             scopes,
         },
     }).catch(() => null)
     const url = result?.data.url
-    if (url && selectedProvider !== 'kakao') redirect(url)
-    if (url && scopes) {
-        const kakaoUrl = await getKakaoAuthorizationUrl(url, scopes).catch(() => null)
-        if (kakaoUrl) redirect(kakaoUrl)
+    const destination = url && scopes
+        ? await getKakaoAuthorizationUrl(url, scopes).catch(() => null)
+        : url
+    if (destination) {
+        const store = await cookies()
+        store.set(oauthReturnCookie(nextPath, getSiteUrl()))
+        redirect(destination)
     }
     redirect('/login?authError=1&next=' + encodeURIComponent(nextPath))
 }
@@ -89,7 +93,7 @@ export const signInWithEmail = async (formData: FormData) => {
     const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-            emailRedirectTo: buildCallbackUrl(nextPath),
+            emailRedirectTo: buildCallbackUrl() + '?next=' + encodeURIComponent(nextPath),
             shouldCreateUser: true,
         },
     }).catch(() => ({ error: true }))
