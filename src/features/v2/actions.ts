@@ -4,10 +4,55 @@ import { getServerUser } from '@/lib/supabase/server'
 import { getProfileInitialValues } from '@/features/profile/utils/profileMetadata.utils'
 import { failure, gateway, isId } from './gateway'
 import { isVerified, kakaoHit } from './kakao'
+import { lookupLocation } from './catalog'
 import { savePart } from './photos'
-import { actions, type Action, type Hit, type Input, type Result } from './types'
+import { actions, type Action, type Hit, type Input, type Pin, type Result } from './types'
 
-async function providerPhoto(db: NonNullable<Awaited<ReturnType<typeof gateway>>>) {
+type Session = NonNullable<Awaited<ReturnType<typeof gateway>>>
+
+// Use exactly the same lookup for the preview and the final write. Never trust
+// the client to provide the catalog's answer, even with a signed search hit.
+async function locate(db: Session, input: Input): Promise<Result> {
+    const state = await db.call('state')
+    if (!state.ok) return state
+    if (state.status !== 'active') return failure('locked')
+    const { address } = input
+    if (typeof address !== 'string' || !address.trim() || address.length > 150) return failure('invalid')
+    if (input.providerId == null && !('token' in input)) {
+        const name = input.name
+        if (name !== undefined && (typeof name !== 'string' || name.length > 80)) return failure('invalid')
+        return lookupLocation({ address: address.trim(), name: name?.trim() })
+    }
+    if (!isVerified(input)) return failure('invalid')
+    const { providerId, providerUrl, name, category, categoryHint, roadAddress, token } = input
+    return lookupLocation({ providerId, providerUrl, name, address, category, categoryHint, roadAddress, token })
+}
+
+export async function locateV2(input: Hit | { address: string; name?: string }): Promise<Result> {
+    try {
+        const db = await gateway()
+        if (!db) return failure('unauthorized')
+        if (!input || typeof input !== 'object' || Array.isArray(input)) return failure('invalid')
+        return await locate(db, input)
+    } catch {
+        return failure()
+    }
+}
+
+function sameText(left: string, right: string) {
+    const normalize = (text: string) => text.normalize('NFKC').replace(/\s+/g, '').toLowerCase()
+    return normalize(left) === normalize(right)
+}
+
+function cleanPin(pin: unknown): Pin | null | undefined {
+    if (pin == null) return pin
+    if (typeof pin !== 'object' || !('latitude' in pin) || !('longitude' in pin) ||
+        typeof pin.latitude !== 'number' || typeof pin.longitude !== 'number' ||
+        !Number.isFinite(pin.latitude) || !Number.isFinite(pin.longitude)) return undefined
+    return { latitude: pin.latitude, longitude: pin.longitude }
+}
+
+async function providerPhoto(db: Session) {
     const user = await getServerUser(db.client)
     if (!user || user.id !== db.uid) return
     const { avatarUrl } = getProfileInitialValues({
@@ -44,18 +89,45 @@ export async function runV2(action: Action, input: Input = {}): Promise<Result> 
             } else if (avatar !== 'keep') return failure('invalid')
             return db.call(action, fields)
         }
+        if (action === 'receipt') input = { requestId: input.requestId }
         if (action === 'register') {
-            if (input.providerId != null && !isVerified(input)) return failure('invalid')
-            // Keep search results transient. Only the provider link and the couple's
-            // own entry (including a separately placed pin) cross the RPC boundary.
             const { requestId, kind, category, memo, pin, providerId, providerUrl,
-                name, address, userName, userAddress } = input
-            input = {
-                requestId, kind, category, memo, pin,
-                ...('date' in input ? { date: input.date } : {}),
-                ...(providerId == null ? { name, address } : {
-                    providerId, providerUrl, userName, userAddress,
-                }),
+                name, address, userName, userAddress, resolved } = input
+            if ((providerId != null || 'token' in input) && !isVerified(input)) return failure('invalid')
+            if (resolved !== undefined && resolved !== true) return failure('invalid')
+            if (typeof name !== 'string' || typeof address !== 'string' ||
+                (memo !== undefined && typeof memo !== 'string') ||
+                (input.date != null && typeof input.date !== 'string') ||
+                (kind !== 'visited' && kind !== 'candidate') ||
+                (category !== 'cafe' && category !== 'restaurant' && category !== 'activity')) return failure('invalid')
+            const fields = { requestId, kind, category, memo, ...('date' in input ? { date: input.date } : {}) }
+            const point = cleanPin(pin)
+            if (pin != null && !point) return failure('invalid')
+            if (resolved) {
+                const result = await locate(db, input)
+                if (!result.ok) return result
+                const location = result.location
+                if (!location || !point ||
+                    point.latitude !== location.latitude || point.longitude !== location.longitude) return failure('invalid')
+                const verified = { ...fields, pin: { latitude: location.latitude, longitude: location.longitude } }
+                if (providerId != null) {
+                    if (location.source !== 'store' || !location.name ||
+                        userName !== location.name || userAddress !== location.address) return failure('invalid')
+                    input = { ...verified, providerId, providerUrl, userName: location.name, userAddress: location.address }
+                } else {
+                    if (location.source !== 'address' || address !== location.address) return failure('invalid')
+                    input = { ...verified, name, address: location.address }
+                }
+            } else if (providerId != null) {
+                // Legacy clients supplied their own nickname, area and manual pin.
+                if (typeof userName !== 'string' || typeof userAddress !== 'string' ||
+                    sameText(userName, name) || sameText(userAddress, address) ||
+                    (typeof input.roadAddress === 'string' && sameText(userAddress, input.roadAddress))) {
+                    return failure('invalid')
+                }
+                input = { ...fields, providerId, providerUrl, userName, userAddress, pin: point }
+            } else {
+                input = { ...fields, name, address, pin: point }
             }
         }
         const result = await db.call(action, input)

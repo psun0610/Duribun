@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Category, Hit, Input } from './types'
 
 function signature(hit: Input, key: string) {
@@ -8,9 +8,14 @@ function signature(hit: Input, key: string) {
         .digest('hex')
 }
 
-export function isVerified(hit: Input) {
+export function isVerified(hit: Input): hit is Hit {
     const key = process.env.KAKAO_REST_API_KEY
-    return !!key && hit.token === signature(hit, key)
+    if (!key || typeof hit.token !== 'string' || !/^[0-9a-f]{64}$/.test(hit.token)) return false
+    if (![hit.providerId, hit.name, hit.address, hit.roadAddress, hit.categoryHint, hit.providerUrl]
+        .every(field => typeof field === 'string')) return false
+    if (hit.category !== null && hit.category !== 'cafe' &&
+        hit.category !== 'restaurant' && hit.category !== 'activity') return false
+    return timingSafeEqual(Buffer.from(hit.token), Buffer.from(signature(hit, key)))
 }
 
 function category(group: string): Category | null {
