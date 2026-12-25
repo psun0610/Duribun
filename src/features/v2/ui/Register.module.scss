@@ -67,19 +67,9 @@
     font-size:.75rem;
     text-align:right;
 }
-.stores {
-    display:grid;
-    grid-template-columns:minmax(0, 1fr);
-    span { min-width:0; }
-}
-.heading {
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:4px 12px;
-    h3 { color:$color-pine; }
-    small { font-size:.75rem; }
+.notice {
+    line-height:1.5;
+    text-wrap:pretty;
 }
 .map {
     position:relative;
