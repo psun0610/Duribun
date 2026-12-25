@@ -30,6 +30,8 @@ export const fixtures = (screen:string):Api => {
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
     let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
     let displayName = '윤서'
+    let listFailed = false
+    let listRecovered = false
     const start = Date.now()
     const api:Api = {
         photo: () => 'data:image/svg+xml,' + encodeURIComponent(
@@ -46,6 +48,7 @@ export const fixtures = (screen:string):Api => {
             latitude:0,longitude:0,providerUrl:'',categoryHint:'',roadAddress:'',token:'',
         }]}),
         run:async (action,input={}) => {
+            if (action === 'state' && listFailed) listRecovered = true
             if (action === 'state') return {
                 ok:true,status,coupleId:'qa',name:'산책단',
                 self:{id:'qa',email:'qa@example.test',displayName,avatarUrl:null},
@@ -57,7 +60,10 @@ export const fixtures = (screen:string):Api => {
             if (action === 'restore') status='active'
             if (action === 'profile') displayName=String(input.displayName)
             if (action === 'list') {
-                if (screen === 'error') return {ok:false,error:'unavailable'}
+                if (screen === 'error' && !listRecovered) {
+                    listFailed = true
+                    return {ok:false,error:'unavailable'}
+                }
                 const filtered = places.filter(p => p.kind === input.kind &&
                     (!input.category || p.category === input.category) &&
                     (!input.region || p.region === input.region) &&
