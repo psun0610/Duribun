@@ -10,7 +10,7 @@ import { VisitDate } from './VisitDate'
 import { PinPicker } from './PinPicker'
 import { REGION_NAMES } from './const/map.const'
 import { DISTRICTS } from './const/districts.const'
-import { registrationArea, suggestedCategory } from './utils/registration.utils'
+import { registrationArea, suggestedCategory, recordName } from './utils/registration.utils'
 import r from './Register.module.scss'
 import styles from './Journal.module.scss'
 
@@ -76,7 +76,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
             return
         }
         // Use the user's own query as an editable journal title, not the provider's business name.
-        setName(query.trim().slice(0,80))
+        setName(item ? recordName(query,registrationArea(item)) : query.trim().slice(0,80))
         setDistrict(''); setPin(null); setRegion('')
         setCategory(item ? suggestedCategory(item) ?? undefined : undefined)
         setHit(item ?? null)
@@ -146,7 +146,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 <div><h3>{hit.name}</h3><small>{hit.roadAddress || hit.address}</small></div>
                 <button type="button" disabled={busy || loading} onClick={back}>다시 찾기</button>
             </div>}
-            <label>{hit?'기록 이름':'장소 이름'}<input required value={name} maxLength={80} disabled={loading || busy}
+            <label>{hit?'기록 이름':'장소 이름'}<input required value={name} maxLength={80} placeholder={hit?'예) 첫 데이트 식당':undefined} disabled={loading || busy}
                 onChange={e => {setName(e.target.value);setMatches(undefined)}}/></label>
             {!hit && <div className={r.location}>
                 <label>지역<select aria-label="지역" required value={region} disabled={busy || loading} onChange={event => {

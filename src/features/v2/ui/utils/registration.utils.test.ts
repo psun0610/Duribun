@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DISTRICTS } from '../const/districts.const'
 import { REGION_NAMES } from '../const/map.const'
-import { registrationArea, suggestedCategory } from './registration.utils'
+import { registrationArea, suggestedCategory, recordName } from './registration.utils'
 
 describe('registration areas', () => {
     it('uses the same regions as the map', () => {
@@ -35,4 +35,9 @@ describe('automatic category', () => {
     it('prefers a known category', () => {
         expect(suggestedCategory({category:'activity',categoryHint:'카페'})).toBe('activity')
     })
+})
+
+it('does not save a region-only search as a display name', () => {
+    for (const query of ['대구', '대구광역시', '중구', '대구 중구']) expect(recordName(query,'대구 중구')).toBe('')
+    expect(recordName(' 대구 골목식당 ','대구 중구')).toBe('대구 골목식당')
 })

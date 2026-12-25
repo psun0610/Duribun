@@ -39,7 +39,7 @@ export const PinPicker = ({value,address,onChange,expanded}: PinPickerProps) => 
         {isOpen && <Editor value={value} address={address} onChange={pin=>{onChange(pin);setOpen(false)}}/>}
         <button type="button" aria-expanded={isOpen} onClick={()=>setOpen(!isOpen)}>
             {isOpen?<X size={18}/>:<MapPin size={18}/>}
-            {isOpen?'위치 지정 취소':value?'지정한 위치 변경':'지도에서 직접 위치 지정 (선택)'}
+            {isOpen?'위치 지정 취소':value?'지정한 위치 변경':'지도에 핀 추가 (선택)'}
         </button>
         {!isOpen && value && <button type="button" onClick={()=>onChange(null)}>지정한 위치 지우기</button>}
     </div>

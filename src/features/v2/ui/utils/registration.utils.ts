@@ -29,3 +29,11 @@ export function suggestedCategory(hit: Pick<Hit, 'category'|'categoryHint'>) {
     if (hint.some(value => /^(관광명소|관광지|박물관|미술관|영화관|전시관|테마파크|공연장|공원|볼링장|방탈출카페|체험학습장)$/.test(value))) return 'activity'
     return null
 }
+
+export function recordName(query: string, area: string) {
+    const text = query.trim()
+    const [, ...parts] = area.split(' ')
+    if (province(text) && !text.includes(' ')) return ''
+    if (parts.length && [parts.join(' '),area,...parts].includes(text)) return ''
+    return text.slice(0,80)
+}
