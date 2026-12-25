@@ -7,6 +7,7 @@ import { allowEmailLogin, getEnv, getSiteUrl } from '@/lib/env'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { normalizeInternalRedirectPath } from '@/features/auth/routing'
 import { getKakaoAuthorizationUrl } from './kakaoAuthorization'
+import { getLoginProviders } from './components/LoginPanel/const/loginPanel.const'
 import { flowCookie, oauthReturnCookie } from './oauthReturn'
 
 const providerMap = {
@@ -60,6 +61,10 @@ const parseProvider = (value: FormDataEntryValue | null): SupportedProvider => {
 export const signInWithProvider = async (formData: FormData) => {
     const selectedProvider = parseProvider(formData.get('provider'))
     const nextPath = parseNextPath(formData.get('next'))
+    const option = getLoginProviders().find(item => item.value === selectedProvider)
+    if (!option || ('disabled' in option && option.disabled)) {
+        redirect('/login?authError=1&next=' + encodeURIComponent(nextPath))
+    }
     const provider = providerMap[selectedProvider] as Provider
     const scopes = providerScopes(selectedProvider)
     const supabase = await createServerSupabaseClient()

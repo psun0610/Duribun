@@ -96,6 +96,8 @@ describe('session and return routing', () => {
         expect(result.headers.get('location')).toContain('/login?authError=1')
     })
     it.each(['kakao','google','naver'])('uses HTTPS for %s OAuth and preserves next', async provider => {
+        vi.stubEnv('DURIBUN_NAVER_LOGIN', 'true')
+        vi.stubEnv('DURIBUN_GOOGLE_LOGIN', 'true')
         const form = new FormData()
         form.set('provider',provider)
         form.set('next','/app/wish')
@@ -108,6 +110,14 @@ describe('session and return routing', () => {
         }
         vi.stubEnv('NEXT_PUBLIC_SITE_URL','http://127.0.0.1:3000')
         expect(getSiteUrl()).toBe('http://127.0.0.1:3000')
+    })
+    it.each(['naver', 'google'])('rejects disabled %s before contacting the provider', async provider => {
+        vi.stubEnv('DURIBUN_NAVER_LOGIN', 'false')
+        vi.stubEnv('DURIBUN_GOOGLE_LOGIN', 'false')
+        const form = new FormData()
+        form.set('provider', provider)
+        await expect(signInWithProvider(form)).rejects.toThrow('NEXT_REDIRECT')
+        expect(auth.signInWithOAuth).not.toHaveBeenCalled()
     })
     it('blocks email links on production even when the test flag is set', async () => {
         vi.stubEnv('DURIBUN_TEST_EMAIL_LOGIN','true')
