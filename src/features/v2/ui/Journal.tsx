@@ -92,7 +92,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         onPin:id => setTarget({id,pin:true}),onGrowth:() => setSheet('growth'),
         onSettings:() => setSheet('settings'),onAdd:() => setSheet('visited'),
     }
-    const addChoices = tab === 'wish' ? ['candidate','visited'] as const : ['visited','candidate'] as const
+    const addChoices = ['visited','candidate'] as const
     const nav = (key:Tab, Icon:typeof Home) => <button aria-current={tab === key ? 'page' : undefined}
         onClick={() => show(key)}><Icon size={20} aria-hidden/>{copy[key]}</button>
     const common = {session,open:setSheet,detail:setTarget}
