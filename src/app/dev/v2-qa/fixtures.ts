@@ -37,6 +37,8 @@ const sample = (i:number, screen:string):Place => {
 
 export const fixtures = (screen:string):Api => {
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
+    const milestone = /^growth(1|3|10|20)$/.exec(screen)
+    if (milestone) places = [...places.slice(0, Number(milestone[1])-1), sample(24,screen)]
     let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
     let displayName = '윤서'
     let listFailed = false
