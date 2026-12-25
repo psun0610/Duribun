@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import { Check, Clock3, Heart, Mail, Map, PawPrint } from 'lucide-react'
 
@@ -11,19 +11,7 @@ import { Modal } from './Modal'
 import styles from './Journal.module.scss'
 
 const Growth = ({places}:Pick<NotebookProps,'places'>) => {
-    const [chapter,setChapter] = useState<number>()
-    const [playing,setPlaying] = useState(false)
-    useEffect(() => {
-        if (!playing || chapter === undefined) return
-        const timer = setTimeout(() => {
-            if (chapter + 1 === STAGES.length) {
-                setPlaying(false)
-                setChapter(undefined)
-            } else setChapter(chapter + 1)
-        },1800)
-        return () => clearTimeout(timer)
-    },[chapter,playing])
-    const count = chapter === undefined ? places.length : STAGES[chapter][0]
+    const count = places.length
     const stage = STAGES.filter(([n]) => n <= count).at(-1)
     const next = STAGES.find(([n]) => n > places.length)
     const regions = [...new Set(places.map(regionOf).filter(Boolean))]
@@ -39,28 +27,15 @@ const Growth = ({places}:Pick<NotebookProps,'places'>) => {
                     <text textAnchor="middle" y="5" fill="white" fontSize="14" fontWeight="700">{r}</text>
                 </g>)}
             </svg>
-            <span>우리 기록 · {places.length}곳</span>
+            <span>우리 기록&ensp;{places.length}곳</span>
             <div style={{width:count >= 10 ? '29%' : count >= 3 ? '26%' : count ? '23%' : '19%'}}>
                 <Duri count={count}/>
             </div>
         </div>
         <div className={styles.row} aria-live="polite">
-            <h3>{stage?.[1]}</h3><small>{regions.length}개 지역 · {places.length}곳</small>
+            <h3>{stage?.[1]}</h3><small>{regions.length}개 지역&ensp;{places.length}곳</small>
         </div>
-        {chapter === undefined && next && <small>{next[0]-places.length}곳 더 가면 {next[1]}가 돼요.</small>}
-        <div className={styles.steps}>
-            {STAGES.map(([n],i) => <button key={n} aria-pressed={chapter === i}
-                onClick={() => {setPlaying(false);setChapter(i)}}>{n}곳</button>)}
-        </div>
-        <div className={styles.row}>
-            <button aria-pressed={chapter === undefined} onClick={() => {
-                setPlaying(false);setChapter(undefined)
-            }}>우리 기록 · {places.length}곳</button>
-            <button className={styles.dark} onClick={() => {
-                if (!playing) setChapter(0)
-                setPlaying(!playing)
-            }}>{playing ? '일시정지' : '처음부터 재생'}</button>
-        </div>
+        {next && <small>{next[0]-places.length}곳 더 가면 {next[1]}가 돼요.</small>}
     </>
 }
 
