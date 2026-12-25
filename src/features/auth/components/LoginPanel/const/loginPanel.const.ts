@@ -30,10 +30,6 @@ export const LOGIN_PANEL_COPY = {
     brand: '두리번',
     title: '둘만의 데이트 지도',
     review: '검수 중',
-    emailDividerLabel: '개발용 이메일 로그인',
-    emailLabel: '이메일',
-    emailPlaceholder: 'you@example.com',
-    emailSubmitLabel: '메일로 링크 받기',
-    emailSentMessage: '메일로 링크를 보냈어요. 메일함에서 눌러주세요.',
+    email: '이메일 로그인 · 회원가입',
     authErrorMessage: '로그인이 취소됐거나 시간이 지났어요. 다시 로그인해 주세요.',
 } as const

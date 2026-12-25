@@ -3,11 +3,11 @@
 import Image from 'next/image'
 import { useState } from 'react'
 
-import type { StartDuriProps } from './types/loginPanel.types'
+import type { GreetingProps, StartDuriProps } from './types/loginPanel.types'
 import { NEXT_POSE, POSE_DESCRIPTION } from './const/scene.const'
 import styles from './StartScene.module.scss'
 
-const Greeting = ({ pose = 'hello', large }: StartDuriProps & { large?: boolean }) => {
+const Greeting = ({ pose = 'hello', large }: GreetingProps) => {
     const [current, setCurrent] = useState(pose)
     return (
         <button type="button" className={large ? styles.mascot : styles.mini}

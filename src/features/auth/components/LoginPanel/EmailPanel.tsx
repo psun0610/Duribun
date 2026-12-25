@@ -1,0 +1,151 @@
+'use client'
+
+import { ChevronLeft } from 'lucide-react'
+import Link from 'next/link'
+import { useActionState, useEffect, useRef, useState } from 'react'
+
+import { submitEmail } from '@/features/auth/emailActions'
+import { StartDuri, StartScene } from './StartScene'
+import { PasswordField } from './PasswordField'
+import type { CredentialsProps, EmailOutcomeProps, EmailPanelProps, EmailStepProps, FieldIssue } from './types/loginPanel.types'
+import { EMAIL_COPY as copy, EMAIL_SUBMIT, EMAIL_TITLE } from './const/email.const'
+import { checkEmailFields, loginPath } from './utils/email.utils'
+import styles from './EmailPanel.module.scss'
+import layout from './LoginPanel.module.scss'
+
+const EmailOutcome = ({ next, mode, result, deliveryLimited, restart }: EmailOutcomeProps) => {
+    const [repeat, resend, pending] = useActionState(submitEmail, {})
+    const updated = result.screen === 'updated'
+    const verify = result.screen === 'verify'
+    return (
+        <>
+            <p className={styles.address}>{result.email}</p>
+            <p className={styles.summary}>{result.message}</p>
+            {!updated && deliveryLimited && (
+                <p className={styles.summary}>{verify ? copy.limited : copy.resetLimited}</p>
+            )}
+            <div className={styles.footer}>
+                {!updated && (
+                    <form action={resend} aria-busy={pending}>
+                        <input type="hidden" name="mode" value={verify ? 'resend' : 'forgot'} />
+                        <input type="hidden" name="next" value={next} />
+                        <input type="hidden" name="email" value={result.email} />
+                        {repeat.error && !pending && <p role="alert">{repeat.error}</p>}
+                        <span role="status">{!pending && repeat.screen && copy.sentAgain}</span>
+                        <button className={styles.retry} disabled={pending}>
+                            {pending ? copy.pending : copy.retry}
+                        </button>
+                    </form>
+                )}
+                {mode === 'email'
+                    ? <button type="button" onClick={restart} className={styles.submit}>{copy.returnToLogin}</button>
+                    : <Link href={loginPath(next, 'email')} className={styles.submit}>{copy.returnToLogin}</Link>}
+            </div>
+        </>
+    )
+}
+
+const Credentials = ({ mode, next, initialError, deliveryLimited, action, pending, result }: CredentialsProps) => {
+    const [email, setEmail] = useState('')
+    const [issue, setIssue] = useState<FieldIssue>()
+    const [edited, setEdited] = useState(false)
+    const error = useRef<HTMLParagraphElement>(null)
+    const problem = issue?.message ?? (!edited && (result.error ?? initialError))
+    const reset = mode === 'password'
+    const signup = mode === 'signup'
+    const forgot = mode === 'forgot'
+    useEffect(() => {
+        if (result.error) error.current?.focus()
+    }, [result])
+    return (
+        <form className={styles.form} action={action} aria-busy={pending} noValidate
+            onInput={() => { setIssue(undefined); setEdited(true) }}
+            onSubmit={event => {
+                if (pending) return event.preventDefault()
+                const form = event.currentTarget
+                const warning = checkEmailFields(mode, new FormData(form))
+                if (warning) {
+                    event.preventDefault()
+                    setIssue(warning)
+                    form.querySelector<HTMLInputElement>('#' + warning.field)?.focus()
+                } else {
+                    setIssue(undefined)
+                    setEdited(false)
+                }
+            }}>
+            <input type="hidden" name="mode" value={mode} />
+            <input type="hidden" name="next" value={next} />
+            {deliveryLimited && (signup || forgot) &&
+                <p className={styles.summary}>{signup ? copy.limited : copy.resetLimited}</p>}
+            <div className={styles.fields}>
+                {!reset && (
+                    <div className={styles.field}>
+                        <label htmlFor="email">{copy.email}</label>
+                        <input type="email" id="email" name="email" required value={email}
+                            onChange={event => setEmail(event.target.value)} readOnly={pending}
+                            autoComplete={forgot ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
+                            maxLength={254} aria-invalid={issue?.field === 'email'}
+                            aria-describedby={issue?.field === 'email' ? 'email-problem' : undefined} />
+                    </div>
+                )}
+                {!forgot && <PasswordField name="password" label={reset ? copy.newPassword : copy.password}
+                    newPassword={signup || reset} invalid={issue?.field === 'password'} busy={pending} />}
+                {(signup || reset) && <PasswordField name="confirm" label={reset ? copy.confirmNew : copy.confirm}
+                    newPassword invalid={issue?.field === 'confirm'} busy={pending} />}
+                {problem && !pending && <p ref={error} tabIndex={-1} role="alert" id="email-problem">{problem}</p>}
+                {reset && result.error && !pending &&
+                    <Link href={loginPath(next, 'forgot')} className={styles.retry}>{copy.requestAgain}</Link>}
+            </div>
+            <div className={styles.footer}>
+                <button type="submit" className={styles.submit} disabled={pending}>
+                    {pending ? <span role="status">{copy.pending}</span> : EMAIL_SUBMIT[mode]}
+                </button>
+                {mode === 'email' && (
+                    <div className={styles.links}>
+                        <Link href={loginPath(next, 'forgot')}>{copy.forgot}</Link>
+                        <Link href={loginPath(next, 'signup')}>{copy.signup}</Link>
+                    </div>
+                )}
+            </div>
+        </form>
+    )
+}
+
+const EmailStep = (props: EmailStepProps) => {
+    const { next, mode, restart } = props
+    const [result, action, pending] = useActionState(submitEmail, {})
+    const heading = useRef<HTMLHeadingElement>(null)
+    const outcome = result.screen
+    useEffect(() => {
+        heading.current?.focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+    }, [outcome])
+    return (
+        <main className={layout.login}>
+            <header className={styles.header}>
+                {outcome && outcome !== 'updated'
+                    ? <button onClick={restart} aria-label="뒤로"><ChevronLeft size={20} /></button>
+                    : outcome !== 'updated' && (
+                        <Link href={loginPath(next, mode === 'email' ? undefined : 'email')} aria-label="뒤로">
+                            <ChevronLeft size={20} />
+                        </Link>
+                    )}
+            </header>
+            <div className={layout.stage}>
+                <div className={styles.art}><StartScene /></div>
+                <section className={styles.content} aria-labelledby="email-title">
+                    {outcome && <StartDuri pose={outcome === 'updated' ? 'hello' : 'letter'} />}
+                    <h1 id="email-title" tabIndex={-1} ref={heading}>{EMAIL_TITLE[outcome ?? mode]}</h1>
+                    {outcome
+                        ? <EmailOutcome {...props} result={result} />
+                        : <Credentials {...props} result={result} action={action} pending={pending} />}
+                </section>
+            </div>
+        </main>
+    )
+}
+
+export const EmailPanel = (props: EmailPanelProps) => {
+    const [step, setStep] = useState(0)
+    return <EmailStep {...props} key={step} restart={() => setStep(old => old + 1)} />
+}
