@@ -117,7 +117,8 @@
     summary {cursor:pointer; text-align:center;color:#465d54;padding:8px;font-size:14px}
     button {width:100%;margin-top:8px;}
 }
-.review .byline button,.info button.link,.info button.muted {background:transparent;}
+.review .byline button,.info .link,.info button.muted {background:transparent;}
+.info a.link {min-height:44px;}
 .info .muted {margin-left:auto;}
 .info .reviews {gap:6px;}
 .gallery.gallery .viewer button {background:#000a;color:white;min-height:44px}

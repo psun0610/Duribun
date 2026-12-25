@@ -24,7 +24,7 @@ export const district = (p: Place) => {
 export const hasPin = (place: Partial<Pin> | Pick<Place, 'latitude' | 'longitude'>): place is Pin =>
     place.latitude != null && place.longitude != null &&
     place.latitude >= 32 && place.latitude <= 39 && place.longitude >= 124 && place.longitude <= 132.3
-export const isLocated = (p: Place): p is Located => hasPin(p)
+export const isLocated = (p: Place): p is Located => p.live !== 'missing' && hasPin(p)
 export const lngLat = (p: Pin): Point => [p.longitude, p.latitude]
 
 const distance = (a: Pin, b: Pin) => Math.hypot(

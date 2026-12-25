@@ -93,11 +93,11 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                     </button>
                     {greeting && <span role="status" className={s.note}>{greeting}</span>}
                 </>}
-                <button type="button" className={s.region} onClick={()=>onMap(latest.id)}
-                    aria-label={location+' 지도 보기'}><MapPin size={16}/><span>{location}</span><ChevronRight size={14}/></button>
+                {(!latest.live || pins.length>0) && <button type="button" className={s.region} onClick={()=>onMap(latest.id)}
+                    aria-label={location+' 지도 보기'}><MapPin size={16}/><span>{location}</span><ChevronRight size={14}/></button>}
                 <button type="button" className={s.nation} onClick={()=>onMap()}><AtlasIcon size={16}/>전국 지도</button>
-                {!pins.length && <button type="button" className={s.missing} onClick={()=>onPin(latest.id)}>
-                    <MapPin size={16}/>위치 미확인&ensp;위치 지정
+                {!pins.length && <button type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
+                    <MapPin size={16}/>위치 미확인&ensp;{latest.live?'상세 보기':'위치 지정'}
                 </button>}
             </MapSurface>
         </div>
@@ -129,8 +129,8 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
             </span>
             <ChevronRight size={14}/>
         </button>
-        {!isLocated(place) && <button type="button" onClick={()=>onPin(place.id)}>
-            <MapPin size={15}/>위치 미확인&ensp;위치 지정
+        {!isLocated(place) && <button type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
+            <MapPin size={15}/>위치 미확인&ensp;{place.live?'상세 보기':'위치 지정'}
         </button>}
     </article>
 }
@@ -213,7 +213,7 @@ const Atlas = (props:MapViewProps) => {
         </Modal>}
         {sheet==='help' && <Modal title="둘의 지도" close={close}>
             <p>두리는 최근 방문지 주변을 걸어요. 실제 이동 경로는 수집하지 않아요.</p>
-            <p>직접 지정한 위치만 표시해요. 배경 지도가 바뀌어도 방문 당시의 기록은 그대로 남아요.</p>
+            <p>직접 지정한 핀과 카카오맵에서 확인한 위치를 표시해요. 검색 결과가 바뀌어도 방문 기록은 남아요.</p>
             <p>MapLibre&ensp;OpenFreeMap&ensp;© OpenMapTiles&ensp;© OpenStreetMap 기여자&ensp;ODbL</p>
         </Modal>}
         {Array.isArray(sheet) && <Modal title="같은 위치의 장소" close={close}>

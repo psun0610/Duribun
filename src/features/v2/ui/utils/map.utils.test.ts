@@ -30,6 +30,12 @@ describe('home walk',()=>{
         expect([{}, {latitude:0,longitude:0}, {latitude:38,longitude:133}].some(hasPin)).toBe(false)
         expect(hasPin({latitude:37.24,longitude:131.86})).toBe(true)
     })
+    it('ignores stale coordinates if live lookup failed',()=>{
+        const stale:Place={...busan,live:'missing'}
+        expect(homeStops([stale,oldest],today).pins).toEqual([])
+        expect(homeStops([busan,{...stale,id:'hidden'}],today).pins).toEqual([busan])
+        expect(homeStops([{...busan,live:'found'}],today).pins).toHaveLength(1)
+    })
     it('uses the two closest dated neighbors in addition to the anchor',()=>{
         const result=homeStops([busan,pin('far',today,129.122),pin('near',today,129.111),
             pin('next',today,129.115),oldest],today)

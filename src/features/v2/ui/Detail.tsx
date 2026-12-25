@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import Image from 'next/image'
-import { CalendarDays, Heart, Images, MapPin, Pencil } from 'lucide-react'
+import { CalendarDays, ExternalLink, Heart, Images, MapPin, Pencil } from 'lucide-react'
 import { photoUrl, type Pin, type Place } from '../types'
 import type { Session, Tab, Target } from './types/ui.types'
 import { copy, categories } from './const/journal.const'
 import { dayInKorea, message, formatDay } from './utils/journal.utils'
+import { isLocated } from './utils/map.utils'
 import { useQuery } from './hooks/useJournal'
 import { Modal } from './Modal'
 import { Art } from './Art'
@@ -37,10 +38,12 @@ export const Detail = (props:Props) => {
 const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:Props & {
     place:Place;pending:boolean;tags:import('../types').Tag[]
 }) => {
-    const {id,name,address,category,kind,canUndo,fromCandidate}=place
+    const {id,name,address,category,kind,canUndo,fromCandidate,live,providerId}=place
     const visited=kind==='visited'
+    const manual=!live
+    const kakaoUrl=providerId && /^\d+$/.test(providerId) ? 'https://place.map.kakao.com/'+providerId : null
     const [write,setWrite]=useState(!!target.write)
-    const [edit,setEdit]=useState(target.pin || target.visit && !visited ? place : null)
+    const [edit,setEdit]=useState((manual && target.pin) || (target.visit && !visited) ? place : null)
     const [date,setDate]=useState<string|null>(visited?place.date:dayInKorea())
     const [confirm,setConfirm]=useState(false)
     const [undo,setUndo]=useState(false)
@@ -48,21 +51,21 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     const [uploading,setUploading]=useState(false)
     const [memo,setMemo]=useState(place.memo??'')
     const [pin,setPin]=useState<Pin|null|undefined>()
-    const [pinOpen,setPinOpen]=useState(target.pin)
+    const [pinOpen,setPinOpen]=useState(manual && target.pin)
     const [index,view]=useState<number>()
     const {save,busy,refresh}=session
     const waiting=busy||pending||uploading
     const photos=place.photos??[]
     const imageUrl=session.api.photo??photoUrl
-    const location=place.latitude!=null&&place.longitude!=null?{latitude:place.latitude,longitude:place.longitude}:null
+    const location=isLocated(place)?{latitude:place.latitude,longitude:place.longitude}:null
     const begin=(pinFirst=false)=>{
         setEdit(place);setDate(visited?place.date:dayInKorea());setError('')
-        setPinOpen(pinFirst);setPin(undefined);setMemo(place.memo??'')
+        setPinOpen(manual && pinFirst);setPin(undefined);setMemo(place.memo??'')
     }
     const process=async(action:'interest'|'visit'|'undo'|'updatePlace')=>{
         setError('')
         const fields=action==='interest'?{value:true}:action==='visit'?{date:edit?date:dayInKorea()}:action==='updatePlace'
-            ?{...(visited?{date}:{}),memo:memo.trim(),...(pin!==undefined?{pin}:{})}:{}
+            ?{...(visited?{date}:{}),memo:memo.trim(),...(manual&&pin!==undefined?{pin}:{})}:{}
         const response=await save(action,{id,version:edit?.version??place.version,...fields})
         if(!response.ok){
             setUndo(false)
@@ -81,7 +84,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         {(visited||visiting)&&<VisitDate value={date} change={setDate}/>}
         {!visiting&&<>
             <label>메모<input value={memo} maxLength={200} onChange={e=>setMemo(e.target.value)}/></label>
-            <PinPicker value={pin===undefined?location:pin} onChange={setPin} expanded={pinOpen} address={address}/>
+            {manual && <PinPicker value={pin===undefined?location:pin} onChange={setPin} expanded={pinOpen} address={address}/>}
         </>}
         {error&&<p role="alert">{error}</p>}
         {edit.version!==place.version&&<button onClick={()=>begin(pinOpen)}>최신 기록 다시 확인하기</button>}
@@ -122,9 +125,18 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             {!photos.length&&complete&&<strong>둘의 평균 ♥ {place.average?.toFixed(1)}</strong>}
             <div className={s.between}>
                 <small>{categories[category]}&ensp;{address}</small>
-                <button className={s.link} onClick={()=>location&&onMap?onMap(id):begin(true)}>
-                    <MapPin size={16}/>{location&&onMap?'지도 보기':'위치 지정'}</button>
+                {location && onMap
+                    ? <button className={s.link} onClick={()=>onMap(id)}><MapPin size={16}/>지도 보기</button>
+                    : manual && <button className={s.link} onClick={()=>begin(true)}><MapPin size={16}/>위치 지정</button>}
             </div>
+            {(live || kakaoUrl) && <div className={s.between}>
+                {live && <small>{location ? '카카오맵에서 확인한 위치예요.'
+                    : providerId ? '지금은 카카오맵에서 장소 정보와 위치를 확인할 수 없어요.'
+                    : '지금은 카카오맵에서 위치를 확인할 수 없어요.'}</small>}
+                {kakaoUrl && <a className={s.link} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
+                    카카오맵에서 보기 <ExternalLink size={14} aria-hidden/><span className={styles.sr}>새 창</span>
+                </a>}
+            </div>}
             {visited&&!photos.length&&<button className={s.link} onClick={()=>begin()}>{formatDay(place.date)} <Pencil size={14}/></button>}
             {place.memo&&<p>{place.memo}</p>}
             {error&&<p role="alert">{error}</p>}
@@ -139,7 +151,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                 </>}
             <details className={s.manage}>
                 <summary>기록 관리</summary>
-                <button onClick={()=>begin()} disabled={waiting}>{visited?'방문 정보 수정 또는 방문 취소':'메모와 위치 수정'}</button>
+                <button onClick={()=>begin()} disabled={waiting}>{visited?'방문 정보 수정 또는 방문 취소':manual?'메모와 위치 수정':'메모 수정'}</button>
                 {place.myReview&&<button disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</button>}
                 <button onClick={refresh} disabled={waiting}>새로고침</button>
             </details>

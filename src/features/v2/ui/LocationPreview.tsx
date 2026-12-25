@@ -17,7 +17,7 @@ export const LocationPreview = ({ location, address }: { location: Pin; address:
                 <MapPin className={styles.marker} size={38} fill="currentColor" aria-hidden="true"/>
                 {progress === 'loading' && <span className={mapStyles.loading}
                     aria-label="지도 불러오는 중" role="progressbar"><i/></span>}
-                <MapCredits/>
+                <MapCredits live/>
             </div>
         </div>
         <MapFailure map={map}/>

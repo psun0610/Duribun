@@ -3,7 +3,8 @@ import { LocateFixed, Minus, Plus } from 'lucide-react'
 import type { MapSurfaceProps } from './types/map.types'
 import s from './MapView.module.scss'
 
-export const MapCredits = () => <aside className={s.credits} aria-label="지도 출처">
+export const MapCredits = ({live=false}:{live?:boolean}) => <aside className={s.credits} aria-label="지도 출처">
+    {live && <><a href="https://map.kakao.com" target="_blank" rel="noreferrer">위치 카카오맵</a>&ensp;</>}
     <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>
     &ensp;
     <a href="https://openmaptiles.org" target="_blank" rel="noreferrer">© OpenMapTiles</a>
@@ -11,7 +12,7 @@ export const MapCredits = () => <aside className={s.credits} aria-label="지도 
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
 </aside>
 
-export const MapSurface = ({map:{container,names,zoom,recenter,progress},home,children,onTap}:MapSurfaceProps) =>
+export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},home,children,onTap}:MapSurfaceProps) =>
     <div className={s.surface}>
         <div ref={container} className={s.canvas} aria-label={home?'최근 방문 지도':'확대할 수 있는 전국 지도'}
             onClick={onTap?event=>{
@@ -27,7 +28,7 @@ export const MapSurface = ({map:{container,names,zoom,recenter,progress},home,ch
             <button type="button" aria-label="지도 위치 복귀" onClick={recenter}><LocateFixed size={18}/></button>
         </div>}
         {progress==='loading' && <span className={s.loading} aria-label="지도 불러오는 중" role="progressbar"><i/></span>}
-        <MapCredits/>
+        <MapCredits live={pins.some(marker=>marker.places.some(place=>place.live==='found'))}/>
     </div>
 
 export const MapFailure = ({map}:Pick<MapSurfaceProps,'map'>) => map.progress==='failed' ?
