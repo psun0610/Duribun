@@ -11,6 +11,12 @@ export type Kind = 'candidate' | 'visited' | 'legacy'
 export type Filter = 'all' | 'mine' | 'partner' | 'both' | 'unrated'
 export type Tag = { id: string; label: string }
 export type Pin = { latitude: number; longitude: number }
+export type LocationMatch = Pin & {
+    name?: string
+    address: string
+    category: Category | null
+    source: 'store' | 'address'
+}
 export type PhotoCategory = 'private' | 'place'
 export type Photo = { id: string; path: string; mine: boolean; category?: PhotoCategory }
 export type Review = {
@@ -91,6 +97,7 @@ export type Result = {
     kind?: Kind
     matches?: Match[]
     hits?: Hit[]
+    location?: LocationMatch
     result?: Result
 }
 
