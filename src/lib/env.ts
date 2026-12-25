@@ -16,5 +16,8 @@ export const getEnv = (name: RequiredEnvKey) => {
 }
 
 export const getSiteUrl = () => {
-    return getEnv('NEXT_PUBLIC_SITE_URL').replace(/\/$/, '')
+    const siteUrl = getEnv('NEXT_PUBLIC_SITE_URL').replace(/\/$/, '')
+    return siteUrl === 'http://duribun.vercel.app'
+        ? 'https://duribun.vercel.app'
+        : siteUrl
 }

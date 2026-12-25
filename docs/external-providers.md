@@ -60,6 +60,7 @@ Use Supabase's built-in Kakao provider.
 4. Register the Supabase Auth callback URL in Kakao Login redirect URIs.
 5. In Supabase, enable Kakao and enter the client ID and client secret.
 6. Request `profile_nickname` and `profile_image` in the Kakao/Supabase provider settings.
+7. Enable **Allow users without an email** in Supabase. When Supabase adds email to its 302 redirect, the server checks the Kakao destination and callback, preserves state, and sets the final scope to the two profile items. Verify the final Kakao URL's scope without logging the full URL.
 
 If Kakao Login fails with `KOE205`, check Kakao Developers > Kakao Login > Consent Items and the Supabase Kakao provider configuration. Kakao returns `invalid_scope` when the authorization URL requests a scope that is not enabled for the Kakao app. Remove unavailable scopes such as `account_email`, or enable the matching Kakao consent item before testing again.
 

@@ -5,6 +5,7 @@ import type { Provider } from '@supabase/supabase-js'
 import { getSiteUrl } from '@/lib/env'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { normalizeInternalRedirectPath } from '@/features/auth/routing'
+import { getKakaoAuthorizationUrl } from './kakaoAuthorization'
 
 const providerMap = {
     kakao: 'kakao',
@@ -15,7 +16,7 @@ const providerMap = {
 type SupportedProvider = keyof typeof providerMap
 
 const providerScopes: Partial<Record<SupportedProvider, string>> = {
-    kakao: 'account_email profile_image profile_nickname',
+    kakao: 'profile_image profile_nickname',
 }
 
 const parseEmail = (value: FormDataEntryValue | null) => {
@@ -55,13 +56,14 @@ export const signInWithProvider = async (formData: FormData) => {
     const selectedProvider = parseProvider(formData.get('provider'))
     const nextPath = parseNextPath(formData.get('next'))
     const provider = providerMap[selectedProvider] as Provider
+    const scopes = providerScopes[selectedProvider]
     const supabase = await createServerSupabaseClient()
 
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
             redirectTo: buildCallbackUrl(nextPath),
-            scopes: providerScopes[selectedProvider],
+            scopes,
         },
     })
 
@@ -69,11 +71,13 @@ export const signInWithProvider = async (formData: FormData) => {
         throw error
     }
 
-    if (data.url) {
-        redirect(data.url)
+    const url = data.url
+    if (url && selectedProvider !== 'kakao') redirect(url)
+    if (url && scopes) {
+        const kakaoUrl = await getKakaoAuthorizationUrl(url, scopes).catch(() => null)
+        if (kakaoUrl) redirect(kakaoUrl)
     }
-
-    redirect('/login')
+    redirect('/login?authError=1&next=' + encodeURIComponent(nextPath))
 }
 
 export const signInWithEmail = async (formData: FormData) => {

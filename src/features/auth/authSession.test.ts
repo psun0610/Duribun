@@ -1,7 +1,9 @@
 import { readFileSync } from 'fs'
 import path from 'path'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { getSiteUrl } from '../../lib/env'
+import { getProfileInitialValues } from '../profile/utils/profileMetadata.utils'
 
 const middlewareSource = readFileSync(
     path.resolve(process.cwd(), 'src/lib/supabase/middleware.ts'),
@@ -24,6 +26,28 @@ const loginPanelSource = readFileSync(
 )
 
 describe('auth session handling', () => {
+    it('requests only configured Kakao scopes and lets users enter a missing email', () => {
+        expect(authActionsSource).toContain("kakao: 'profile_image profile_nickname'")
+        expect(authActionsSource).not.toContain('account_email')
+        expect(getProfileInitialValues({
+            appMetadata: { provider: 'kakao' },
+            userEmail: null,
+            userMetadata: {},
+            profile: null,
+        })).toMatchObject({ email: '', isEmailDisabled: false })
+    })
+
+    it('upgrades the legacy production callback origin and preserves local HTTP', () => {
+        try {
+            vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://duribun.vercel.app/')
+            expect(getSiteUrl()).toBe('https://duribun.vercel.app')
+            vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3000')
+            expect(getSiteUrl()).toBe('http://localhost:3000')
+        } finally {
+            vi.unstubAllEnvs()
+        }
+    })
+
     it('keeps valid sessions when redirecting away from login', () => {
         // 리다이렉트마다 무조건 쿠키를 지우면, 로그인된 사용자가 /login에
         // 들어온 순간 세션이 날아갑니다. 만료된 토큰일 때만 지워야 합니다.
