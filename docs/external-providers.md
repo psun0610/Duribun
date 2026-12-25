@@ -42,7 +42,14 @@ node scripts/validate-env.mjs --runtime && npm run build
 
 Vercel Production의 로그인 화면에는 기본으로 카카오만 표시한다. 각 제공자의 연동을 검증한 뒤 Production 환경에서 `DURIBUN_GOOGLE_LOGIN=true` 또는 `DURIBUN_NAVER_LOGIN=true`로 지정하고 재배포하면 해당 버튼이 표시된다. 로컬과 Preview에는 세 버튼을 모두 표시한다. 이 설정은 로그인 화면에만 적용된다.
 
-[Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)은 Supabase Google 제공자에 등록한다. 네이버는 [사용자 지정 OAuth 제공자](https://supabase.com/docs/guides/auth/custom-oauth-providers) 설정과 [네이버 로그인 안내](https://developers.naver.com/docs/login/overview/overview.md)를 참고해 등록한다. 앱의 `SUPABASE_AUTH_NAVER_PROVIDER_ID`는 Supabase 식별자와 일치해야 한다. 기본값은 `custom:naver`다. 두 제공자 모두 첫 프로필에서 이메일을 직접 입력한다.
+[Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)은 Supabase Google 제공자에 등록한다. Google과 네이버 모두 첫 프로필에서 이메일을 직접 입력한다.
+
+#### 네이버 설정 및 검수
+
+1. [네이버 로그인 앱](https://developers.naver.com/docs/login/api/api.md)에 서울 프로젝트의 고정 콜백 `https://yjxlrgdijbyfwmkqhdid.supabase.co/auth/v1/callback`을 등록한다. 별명과 프로필 사진은 선택 항목이며 이메일 제공은 요구하지 않는다.
+2. 서울 Supabase Auth에서 [사용자 지정 OAuth 2.0 제공자](https://supabase.com/docs/guides/auth/custom-oauth-providers)를 추가한다. 식별자는 앱의 `SUPABASE_AUTH_NAVER_PROVIDER_ID` 기본값인 `custom:naver`로 맞추고 이메일 없는 가입을 허용한다. 앱 복귀 주소는 `https://duribun.vercel.app/auth/callback`으로 고정한다.
+3. 인가 URL은 `https://nid.naver.com/oauth2.0/authorize`, 토큰 URL은 `https://nid.naver.com/oauth2.0/token`, 사용자 정보 URL은 `https://duribun.vercel.app/api/auth/naver/userinfo`로 지정한다. 두리번 GET 경로는 Bearer 토큰으로 [네이버 프로필](https://developers.naver.com/docs/login/profile/profile.md)을 조회해 `response.id`를 최상위 `sub`로, 선택 제공된 별명과 HTTPS 사진을 `name`, `picture`로 반환한다.
+4. 토큰 없는 GET의 401 응답과 캐시 차단을 확인한다. 네이버 인가 요청과 콜백의 `state` 일치 및 토큰 교환 시 `state` 전달 요건 충족 여부는 실계정으로 확인하지 않았다. 운영 버튼을 열기 전에 실제 토큰 발급, 세션 생성, 이메일 직접 입력, 같은 계정 재로그인과 동의 취소를 검증한다.
 
 ## 장소 검색과 비공개 사진
 
