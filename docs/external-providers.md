@@ -20,7 +20,7 @@
 node scripts/validate-env.mjs --runtime && npm run build
 ```
 
-환경 변수 변경 후 새 빌드로 반영한다. Vercel 빌드 성공과 환경 검사 결과는 실계정 인증 완료를 보장하지 않는다. 이 변경에서 실제 OAuth 왕복은 검증하지 않았다.
+환경 변수 변경 후 새 빌드로 반영한다. 빌드와 환경 검사 후 제공자별로 실계정 인증과 앱 복귀를 확인한다.
 
 ## 로그인 중계와 복귀
 
@@ -49,7 +49,17 @@ Vercel Production의 로그인 화면에는 기본으로 카카오만 표시한�
 1. [네이버 로그인 앱](https://developers.naver.com/docs/login/api/api.md)에 서울 프로젝트의 고정 콜백 `https://yjxlrgdijbyfwmkqhdid.supabase.co/auth/v1/callback`을 등록한다. 별명과 프로필 사진은 선택 항목이며 이메일 제공은 요구하지 않는다.
 2. 서울 Supabase Auth에서 [사용자 지정 OAuth 2.0 제공자](https://supabase.com/docs/guides/auth/custom-oauth-providers)를 추가한다. 식별자는 앱의 `SUPABASE_AUTH_NAVER_PROVIDER_ID` 기본값인 `custom:naver`로 맞추고 이메일 없는 가입을 허용한다. 앱 복귀 주소는 `https://duribun.vercel.app/auth/callback`으로 고정한다.
 3. 인가 URL은 `https://nid.naver.com/oauth2.0/authorize`, 토큰 URL은 `https://nid.naver.com/oauth2.0/token`, 사용자 정보 URL은 `https://duribun.vercel.app/api/auth/naver/userinfo`로 지정한다. 두리번 GET 경로는 Bearer 토큰으로 [네이버 프로필](https://developers.naver.com/docs/login/profile/profile.md)을 조회해 `response.id`를 최상위 `sub`로, 선택 제공된 별명과 HTTPS 사진을 `name`, `picture`로 반환한다.
-4. 토큰 없는 GET의 401 응답과 캐시 차단을 확인한다. 네이버 인가 요청과 콜백의 `state` 일치 및 토큰 교환 시 `state` 전달 요건 충족 여부는 실계정으로 확인하지 않았다. 운영 버튼을 열기 전에 실제 토큰 발급, 세션 생성, 이메일 직접 입력, 같은 계정 재로그인과 동의 취소를 검증한다.
+4. 토큰 없는 GET의 401 응답과 캐시 차단을 확인한다. 운영 도메인에서 로그인과 프로필 저장을 확인하고 네이버 검수를 마친 후 버튼을 공개한다.
+
+**2026-12-26 실계정 확인 기록(AUTH-01)**
+
+서울 Supabase에 `custom:naver`를 OAuth 2.0과 PKCE로 등록하고 이메일 없는 가입을 허용했다. 네이버 앱에는 128×128px 로고를 등록했다. PC 웹 서비스 URL을 일시적으로 `http://localhost:3000`으로 설정하고 동의 취소 후 재시도했다. 별명과 사진 제공에 동의하지 않은 상태에서 프로필 화면 진입, 새로고침 후 세션 유지, 로그아웃과 재로그인을 확인한 뒤 서비스 URL을 `https://duribun.vercel.app`으로 복원했다. `state` 원문과 토큰 교환 파라미터는 직접 관찰하지 않았다. 프로필 저장, 운영 도메인 인증과 네이버 검수는 남아 있다.
+
+**네이버 검수 제출 문안**
+
+> 두리번은 두 사람이 함께 방문한 장소와 평가를 기록하는 서비스입니다. ‘네이버로 계속하기’를 선택하고 인증하면 첫 가입 시 이메일과 닉네임을 입력하고 프로필을 저장합니다. 제공에 동의한 별명은 수정 가능한 닉네임 초깃값으로 사용하며, 프로필 사진은 사용자가 선택하면 두리번 프로필에 표시합니다. 두 항목 모두 동의하지 않아도 닉네임을 직접 입력하고 사진 없이 가입할 수 있습니다.
+
+제출용 캡처에는 운영 로그인 버튼, 네이버 동의 화면, 선택 항목 동의·미동의 각각의 프로필 입력 화면, 저장 후 프로필 표시 화면을 포함한다. 계정 식별 정보는 가린다.
 
 ## 장소 검색과 비공개 사진
 
