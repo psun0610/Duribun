@@ -6,6 +6,7 @@ import type { Provider } from '@supabase/supabase-js'
 import { allowEmailLogin, getEnv, getSiteUrl } from '@/lib/env'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { normalizeInternalRedirectPath } from '@/features/auth/routing'
+import { getKakaoAuthorizationUrl } from './kakaoAuthorization'
 
 const providerMap = {
     kakao: 'kakao',
@@ -59,16 +60,22 @@ export const signInWithProvider = async (formData: FormData) => {
     const selectedProvider = parseProvider(formData.get('provider'))
     const nextPath = parseNextPath(formData.get('next'))
     const provider = providerMap[selectedProvider] as Provider
+    const scopes = providerScopes(selectedProvider)
     const supabase = await createServerSupabaseClient()
 
     const result = await supabase.auth.signInWithOAuth({
         provider,
         options: {
             redirectTo: buildCallbackUrl(nextPath),
-            scopes: providerScopes(selectedProvider),
+            scopes,
         },
     }).catch(() => null)
-    if (result?.data.url) redirect(result.data.url)
+    const url = result?.data.url
+    if (url && selectedProvider !== 'kakao') redirect(url)
+    if (url && scopes) {
+        const kakaoUrl = await getKakaoAuthorizationUrl(url, scopes).catch(() => null)
+        if (kakaoUrl) redirect(kakaoUrl)
+    }
     redirect('/login?authError=1&next=' + encodeURIComponent(nextPath))
 }
 

@@ -31,6 +31,8 @@ node scripts/validate-env.mjs --runtime && npm run build
 
 ### 카카오
 
+- Supabase 인가 응답이 이메일 범위를 자동 추가할 수 있다. 서버는 프로젝트의 302 응답에서 카카오 인가 경로와 콜백을 확인하고 `state`를 유지한 채 `scope`만 설정한다. 재검수 시 카카오로 향하는 최종 요청의 범위를 확인한다.
+
 - 카카오 로그인 활성화 후 REST API 키와 카카오 로그인 시크릿을 Supabase Kakao에 등록한다. 카카오 동의 항목에서 프로필 사진과 닉네임을 선택 동의로 설정한다.
 - 일반 앱 기본 요청은 `profile_image profile_nickname`이다. Supabase Kakao에서 **Allow users without an email**을 켠다. [Supabase 카카오 로그인 안내](https://supabase.com/docs/guides/auth/social-sign-in/auth-kakao)에 따라 이메일 권한이 없는 앱에서도 가입을 허용한다.
 - 이메일을 받지 못하면 첫 프로필의 이메일 입력란이 비어 있다. 사용자가 직접 입력한 유효한 주소와 닉네임이 있어야 다음 화면으로 이동한다. 카카오에서 이메일을 받으면 해당 값으로 고정한다. 프로필에 직접 입력한 이메일은 인증용 이메일 링크를 발송하지 않는다.
