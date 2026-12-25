@@ -20,20 +20,26 @@ export const InviteCodePanel = ({state, busy, refresh, cancel}: InviteCodePanelP
             setFeedback(COPY.manual)
         }
     }
+
     return <>
-        <strong>{state.name}</strong>
-        <p>{COPY.send}<br/>{COPY.wait}</p>
-        <div className={styles.invite}>
-            <input ref={field} readOnly aria-label={COPY.code} value={state.code || ''} onClick={event => event.currentTarget.select()}/>
-            <button onClick={handleCopy}><Copy size={18} aria-hidden/>{COPY.copy}</button>
+        <strong className={styles.team}>{state.name}</strong>
+        <div className={shared.inputs}>
+            <div className={styles.invite}>
+                <input ref={field} readOnly aria-label={COPY.code} value={state.code || ''}
+                    onClick={event => event.currentTarget.select()}/>
+                <button aria-label={COPY.copyLabel} disabled={busy || !state.code} onClick={handleCopy}>
+                    <Copy size={18} aria-hidden/>{COPY.copy}
+                </button>
+            </div>
+            <p role="status">{feedback || <>{COPY.send}<br/>{COPY.wait}</>}</p>
         </div>
-        {feedback && <p role="status">{feedback}</p>}
-        {state.canCancelInvite && <>
-            <p>{COPY.cancelHint}</p>
-            <button disabled={busy} onClick={cancel}>{COPY.cancel}</button>
-        </>}
-        <button className={shared.primary} disabled={busy} onClick={refresh}>
-            {busy ? COPY.pending : COPY.refresh}
-        </button>
+        <div className={shared.footer}>
+            <button className={shared.submit} disabled={busy} onClick={refresh}>
+                {busy ? COPY.pending : COPY.refresh}
+            </button>
+            {state.canCancelInvite && <button className={shared.secondary} disabled={busy} onClick={cancel}>
+                {COPY.cancel}
+            </button>}
+        </div>
     </>
 }

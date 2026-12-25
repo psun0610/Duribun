@@ -1,72 +1,150 @@
 @use '../../../../styles/variables' as *;
 
 .options {
-    display: grid;
-    gap: 1rem;
-    margin-top: 2rem;
-
+    border-block: 1px solid $color-line;
     button {
-        background: $color-surface;
-        color: $color-pine;
-        border: 1px solid $color-line;
-        border-radius: $radius-control;
-        padding: 1.25rem 1rem;
-        gap: .875rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-height: 72px;
+        padding: 4px 2px;
+        width: 100%;
+        background: transparent;
         text-align: left;
-        font-size: 1.0625rem;
+        font-size: 1.06rem;
+        font-weight: 675;
+        color: inherit;
     }
-
-    svg { flex-shrink: 0; }
-    svg:first-child {
-        background: $color-mint;
-        padding: .625rem;
-        width: 2.75rem;
-        height: 2.75rem;
-        border-radius: $radius-block;
-    }
-    button:last-child svg:first-child { background: $color-secondary-tint; }
+    button + button { border-top: 1px solid $color-line; }
+    svg:first-child { color: $color-pine; }
+    svg:last-child { color: $color-muted; }
     span { flex: 1; }
-    small { display: block; margin-top: $space-label; font-weight: $weight-regular; }
+}
+
+p.notice { margin-top: $space-group; }
+
+.team {
+    margin-top: $space-label;
+    color: $color-pine;
+    font-size: 1.075rem;
+    font-weight: 670;
+    max-width: 100%;
 }
 
 .invite {
-    display: grid;
-    justify-items: center;
-    background: $color-mint;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     border-radius: $radius-control;
-    padding: 1.25rem;
-    gap: 1rem;
-    margin-block: .5rem;
+    background: $color-mint;
+    padding: 14px 17px 14px 21px;
+    color: $color-pine;
 
-    input:read-only {
-        font-size: clamp(1.5rem, 8vw, 2rem);
-        font-weight: $weight-black;
-        background: transparent;
-        letter-spacing: .15em;
-        text-align: center;
-        border: none;
-        padding: 0;
+    input {
+        width: 100%;
         min-width: 0;
+        font-size: clamp(1.42rem, 6.9vw, 1.94rem);
+        font-variant-numeric: tabular-nums;
+        color: inherit;
+        font-weight: $weight-bold;
+        background: transparent;
+        letter-spacing: .11em;
+        border: 0;
+        padding: 0;
         user-select: all;
+        -webkit-user-select: all;
+        &:focus-visible { outline: 2px solid $color-pine; outline-offset: 2px; }
     }
-    button { background: $color-surface; padding-inline: 1.25rem; }
-}
-
-.done, .pair span {
-    display: grid;
-    place-items: center;
-    margin: 1rem auto;
-    width: 4rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: $color-secondary-tint;
-    font-size: 1.5rem;
-    font-weight: $weight-black;
+    button {
+        display: flex;
+        align-items: center;
+        flex: none;
+        gap: 6px;
+        min-height: 44px;
+        font-weight: $weight-bold;
+        font-size: .94rem;
+        padding: 0;
+        color: inherit;
+        background: transparent;
+    }
 }
 
 .pair {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr 26px 1fr;
+    width: 100%;
+    max-width: 300px;
+    gap: 10px;
+    margin-top: 38px;
+    >div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    strong { max-width: 100%; }
+    svg { fill: $color-primary; color: $color-primary; margin: 26px auto 0; }
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 76px;
+    height: 76px;
+    background: $color-mint;
+    color: $color-pine;
+    font-size: 1.56rem;
     font-weight: $weight-bold;
-    div:first-child span { background: $color-mint; }
+    overflow: hidden;
+    img { object-fit: cover; width: 100%; height: 100%; }
+    div:last-child > & { background: $color-secondary-tint; color: $color-honey; }
+}
+
+.code {
+    position: relative;
+    container-type: inline-size;
+    input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: text;
+        height: 100%;
+        padding: 0 calc((100cqw - 35px) / 12 - .5ch);
+        letter-spacing: calc((100cqw + 7px) / 6 - 1ch);
+        font-family: monospace;
+        font-size: 1.2rem;
+    }
+    input:focus + .cells [data-caret='true'] {
+        border-color: $color-pine;
+        background: $color-surface;
+    }
+    input:focus + .cells [data-highlight='true'] { background: $color-active-icon; }
+    input[aria-invalid='true'] + .cells span { border-color: $color-rose; }
+}
+
+.cells {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+    span {
+        display: grid;
+        place-items: center;
+        height: clamp(52px, 15.2vw, 65px);
+        font-size: 1.46rem;
+        font-weight: $weight-bold;
+        border-radius: $radius-control;
+        background: color-mix(in srgb, $color-selected 60%, $color-surface);
+        border: 1.5px solid transparent;
+    }
+}
+
+@media (max-height: 715px) {
+    .pair { margin-top: 20px; }
+}
+
+@media (forced-colors: active) {
+    .code input { position: static; opacity: 1; padding: 14px; letter-spacing: normal; }
+    .cells { display: none; }
 }

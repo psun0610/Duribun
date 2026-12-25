@@ -82,6 +82,7 @@ export const useCoupleOnboarding = (initial: Result, run = runV2) => {
 
     return {
         mode, state, busy, title, error, notice, uncertain, navigate, handleSave,
+        clearError: () => setError(''),
         refresh: () => void sync(),
         cancel: (after: Mode) => void sync('cancelInvite', '', after),
     }

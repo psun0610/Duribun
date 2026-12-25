@@ -8,6 +8,7 @@ export interface CoupleOnboardingProps {
     home?: string
 }
 export interface ModeSelectorProps { navigate: (mode: Mode) => void }
+export interface ParticipantProps { person: Result['partner'] }
 export interface InviteCodePanelProps {
     state: Result
     busy: boolean
@@ -18,5 +19,6 @@ export interface JoinCoupleFormProps {
     join: boolean
     busy: boolean
     error: string
+    onEdit: () => void
     onSave: (value: string) => void
 }
