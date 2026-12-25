@@ -23,11 +23,11 @@ interface Props {
 
 const locationError = (result: Result, selected: boolean) => {
     switch (result.error) {
-        case 'ambiguous': return selected ? '같은 이름의 장소가 여러 곳이라 위치를 정할 수 없어요.'
-            : '여러 곳이 나와요. 시·도부터 건물 번호나 번지까지 입력해 주세요.'
+        case 'ambiguous': return selected ? '같은 이름의 장소가 여러 곳이에요. 정확한 주소로 직접 등록해 주세요.'
+            : '여러 곳이 나와요. 정확한 도로명과 건물 번호를 입력해 주세요.'
         case 'invalid': return selected ? '검색 결과를 다시 선택해 주세요.'
-            : '시·도부터 건물 번호나 번지까지 입력해 주세요.'
-        case 'not_found': return selected ? '공공데이터에서 일치하는 장소를 찾지 못했어요.'
+            : '시나 도 이름부터 건물 번호나 번지까지 입력해 주세요.'
+        case 'not_found': return selected ? '공공데이터에서 일치하는 장소를 찾지 못했어요. 정확한 주소로 직접 등록해 주세요.'
             : '주소를 찾지 못했어요. 도로명과 건물 번호 또는 지번을 확인해 주세요.'
         case 'unavailable': return '지금은 위치를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'
         default: return message(result)
@@ -46,8 +46,9 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [address, setAddress] = useState('')
     const [location, setLocation] = useState<LocationMatch>()
     const [locating, setLocating] = useState(false)
-    const [lookupError, setLookupError] = useState('')
-    const [category, setCategory] = useState<Category>()
+    const [lookupError, setLookupError] = useState<Result>()
+    const [chosenCategory, setCategory] = useState<Category>()
+    const category = chosenCategory ?? location?.category
     const [matches, setMatches] = useState<Match[]>()
     const [error, setError] = useState('')
     const sequence = useRef(0)
@@ -87,7 +88,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         cancelLookup()
         setLocation(undefined)
         setLocating(false)
-        setLookupError('')
+        setLookupError(undefined)
         setError('')
         setMatches(undefined)
     }
@@ -99,15 +100,14 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         if (current !== sequence.current) return
         setLocating(false)
         const found = check(result).location
-        if (!result.ok) return setLookupError(locationError(result, !!item))
+        if (!result.ok) return setLookupError(result)
         if (!found?.address.trim() || !hasPin(found) || (item
             ? found.source !== 'store' || !found.name?.trim()
             : found.source !== 'address')) {
-            return setLookupError(locationError({ok:false,error:'not_found'}, !!item))
+            return setLookupError({ok:false,error:'not_found'})
         }
         setLocation(found)
-        if (item) setCategory(found.category ?? undefined)
-        else setAddress(found.address)
+        if (!item) setAddress(found.address)
     }
     const choose = (item?: Hit | null) => {
         setLoading(false)
@@ -142,7 +142,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         } else if (result.ok && result.id) saved({id:result.id, kind:result.kind ?? purpose})
         else if (result.error === 'not_found' || result.error === 'ambiguous') {
             invalidate()
-            setLookupError(locationError(result, !!hit))
+            setLookupError(result)
         } else setError(message(result))
     }
 
@@ -189,7 +189,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                         onChange={event => {invalidate(); setName(event.target.value)}}/></label>
                     <div className={r.group}>
                         <label>도로명 또는 지번 주소<input required value={address} maxLength={150}
-                            placeholder="시·도부터 건물 번호나 번지까지"
+                            placeholder="예) 대구 중구 국채보상로140길 28"
                             onChange={event => {invalidate(); setAddress(event.target.value)}}/></label>
                         {!location && <button type="button" onClick={() => void locate(null)}
                             disabled={locating || !name.trim() || !address.trim()}>
@@ -199,9 +199,10 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 </>}
                 {locating && <p role="status">위치를 확인하고 있어요.</p>}
                 {lookupError && <div className={r.group}>
-                    <p role="alert">{lookupError}</p>
+                    <p role="alert">{locationError(lookupError, !!hit)}</p>
                     {hit && <>
-                        <button type="button" onClick={() => void locate(hit)}>다시 시도</button>
+                        {lookupError.error === 'unavailable' &&
+                            <button type="button" onClick={() => void locate(hit)}>다시 시도</button>}
                         <button type="button" onClick={() => choose(null)}>장소 직접 등록하기</button>
                     </>}
                 </div>}
