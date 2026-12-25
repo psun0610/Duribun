@@ -32,8 +32,12 @@ export function suggestedCategory(hit: Pick<Hit, 'category'|'categoryHint'>) {
 
 export function recordName(query: string, area: string) {
     const text = query.trim()
+    // Normalize only for comparison. Keep the user's spelling and spacing in a real title.
+    const normalized = text.replace(/^대한민국\s+/, '').replace(/\s+/g, ' ')
+    const [first, ...rest] = normalized.split(' ')
+    const region = province(first)
+    if (region && (!rest.length || DISTRICTS[region]?.includes(rest.join(' ')))) return ''
     const [, ...parts] = area.split(' ')
-    if (province(text) && !text.includes(' ')) return ''
-    if (parts.length && [parts.join(' '),area,...parts].includes(text)) return ''
+    if (parts.length && [parts.join(' '),area,...parts].includes(normalized)) return ''
     return text.slice(0,80)
 }

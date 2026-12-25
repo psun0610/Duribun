@@ -41,3 +41,10 @@ it('does not save a region-only search as a display name', () => {
     for (const query of ['대구', '대구광역시', '중구', '대구 중구']) expect(recordName(query,'대구 중구')).toBe('')
     expect(recordName(' 대구 골목식당 ','대구 중구')).toBe('대구 골목식당')
 })
+
+it('recognizes full province names without shortening the user’s place title', () => {
+    expect(recordName('대구광역시 중구', '대구 중구')).toBe('')
+    expect(recordName(' 대한민국  부산광역시   수영구 ', '부산 수영구')).toBe('')
+    expect(recordName('경기도 수원시 영통구', '경기 수원시 영통구')).toBe('')
+    expect(recordName('대구광역시 중구  골목식당', '대구 중구')).toBe('대구광역시 중구  골목식당')
+})
