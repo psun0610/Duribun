@@ -11,7 +11,7 @@ const routes = {
 }
 const featured = ['login', 'home', 'wish', 'compare']
 const expected = {
-    login: '둘만 보는 장소', invite: '상대를 기다리고 있어요', home: '전체 발자국', map: '지역 선택', empty: '아직 발자국',
+    login: '둘만의 데이트 지도', invite: '연결을 기다리고 있어요', home: '전체 발자국', map: '지역 선택', empty: '아직 발자국',
     wish: '데이트 뽑기', me: '산책단', locked: '연결 끊기를 신청', deleting: '기록을 지우고',
     detail: '후기 남기기', compare: '둘의 평균', write: '항목별 별점',
     waiting: '후기 대기 중', add: '어디에 남길까요', error: '연결 상태를 확인',
