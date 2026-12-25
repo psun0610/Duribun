@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Search } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Search } from 'lucide-react'
 
-import type { Category, Hit, Match, Result, Pin } from '../types'
+import type { Category, Hit, LocationMatch, Match, Result } from '../types'
 import type { Purpose, Saved, Session, Target } from './types/ui.types'
 import { copy, categoryKeys, categories } from './const/journal.const'
 import { dayInKorea, message, unavailable } from './utils/journal.utils'
 import { Modal } from './Modal'
 import { VisitDate } from './VisitDate'
-import { PinPicker } from './PinPicker'
-import { REGION_NAMES } from './const/map.const'
-import { DISTRICTS } from './const/districts.const'
-import { registrationArea, suggestedCategory, recordName } from './utils/registration.utils'
+import { LocationPreview } from './LocationPreview'
+import { hasPin } from './utils/map.utils'
+import { suggestedCategory } from './utils/registration.utils'
 import r from './Register.module.scss'
 import styles from './Journal.module.scss'
 
@@ -22,6 +21,19 @@ interface Props {
     saved: (record: Saved) => void
 }
 
+const locationError = (result: Result, selected: boolean) => {
+    switch (result.error) {
+        case 'ambiguous': return selected ? '같은 이름의 장소가 여러 곳이라 위치를 정할 수 없어요.'
+            : '여러 곳이 나와요. 시·도부터 건물 번호나 번지까지 입력해 주세요.'
+        case 'invalid': return selected ? '검색 결과를 다시 선택해 주세요.'
+            : '시·도부터 건물 번호나 번지까지 입력해 주세요.'
+        case 'not_found': return selected ? '공공데이터에서 일치하는 장소를 찾지 못했어요.'
+            : '주소를 찾지 못했어요. 도로명과 건물 번호 또는 지번을 확인해 주세요.'
+        case 'unavailable': return '지금은 위치를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'
+        default: return message(result)
+    }
+}
+
 export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [purpose, setPurpose] = useState(initial)
     const [query, setQuery] = useState('')
@@ -31,18 +43,21 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [name, setName] = useState('')
     const [date, setDate] = useState<string|null>(dayInKorea)
     const [memo, setMemo] = useState('')
-    const [pin, setPin] = useState<Pin|null>(null)
-    const [region, setRegion] = useState('')
-    const [district,setDistrict] = useState('')
-    const fullAddress = hit ? registrationArea(hit) : [region,district].filter(Boolean).join(' ')
+    const [address, setAddress] = useState('')
+    const [location, setLocation] = useState<LocationMatch>()
+    const [locating, setLocating] = useState(false)
+    const [lookupError, setLookupError] = useState('')
     const [category, setCategory] = useState<Category>()
     const [matches, setMatches] = useState<Match[]>()
     const [error, setError] = useState('')
     const sequence = useRef(0)
     const { api, busy, save, check } = session
     const visiting = purpose === 'visited'
+    const locked = busy || loading
+    const title = hit ? location?.name : name.trim()
+    const validDate = !visiting || date === null || Boolean(date && date <= dayInKorea())
     const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-    const stopSearch = () => {
+    const cancelLookup = () => {
         clearTimeout(pending.current)
         sequence.current++
     }
@@ -51,7 +66,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         sequence.current++
     },[])
     const search = async (text: string) => {
-        stopSearch()
+        cancelLookup()
         if (!text.trim()) return
         const current = sequence.current
         setLoading(true)
@@ -61,56 +76,77 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         setResponse(check(result))
     }
     const preview = (text: string) => {
-        stopSearch()
+        cancelLookup()
         setQuery(text)
         setResponse(undefined)
         setLoading(false)
         setError('')
         if (text.trim().length >= 2) pending.current = setTimeout(() => void search(text),350)
     }
-    const choose = (item?: Hit) => {
-        stopSearch()
-        setLoading(false)
-        if (item && !registrationArea(item)) {
-            setError('지역을 확인할 수 없는 장소예요. 직접 등록해 주세요.')
-            return
-        }
-        // Use the user's own query as an editable journal title, not the provider's business name.
-        setName(item ? recordName(query,registrationArea(item)) : query.trim().slice(0,80))
-        setDistrict(''); setPin(null); setRegion('')
-        setCategory(item ? suggestedCategory(item) ?? undefined : undefined)
-        setHit(item ?? null)
+    const invalidate = () => {
+        cancelLookup()
+        setLocation(undefined)
+        setLocating(false)
+        setLookupError('')
         setError('')
         setMatches(undefined)
     }
-    const back = () => {
-        setHit(undefined)
-        setError('')
-        if (!response && query.trim()) void search(query)
+    const locate = async (item: Hit | null) => {
+        invalidate()
+        const current = sequence.current
+        setLocating(true)
+        const result = await api.locate(item ?? {address:address.trim(), name:name.trim()}).catch(unavailable)
+        if (current !== sequence.current) return
+        setLocating(false)
+        const found = check(result).location
+        if (!result.ok) return setLookupError(locationError(result, !!item))
+        if (!found?.address.trim() || !hasPin(found) || (item
+            ? found.source !== 'store' || !found.name?.trim()
+            : found.source !== 'address')) {
+            return setLookupError(locationError({ok:false,error:'not_found'}, !!item))
+        }
+        setLocation(found)
+        if (item) setCategory(found.category ?? undefined)
+        else setAddress(found.address)
+    }
+    const choose = (item?: Hit | null) => {
+        setLoading(false)
+        setQuery('')
+        setResponse(undefined)
+        setHit(item)
+        setName('')
+        setAddress('')
+        setCategory(undefined)
+        if (item) void locate(item)
+        else invalidate()
     }
     const existing = (match: Match) => detail({id:match.id, visit:visiting && match.kind !== 'visited'})
     const submit = async () => {
-        if (!name.trim() || !fullAddress || !category) return setError('이름과 지역, 분류를 확인해 주세요.')
+        if (locked || locating || !location || !title || !category || !validDate) return
+        const {latitude,longitude,address:fullAddress} = location
         setError('')
         if (!matches) {
             setLoading(true)
-            const result = check(await api.run('match', {name:name.trim(), address:fullAddress}).catch(unavailable))
+            const result = check(await api.run('match', {name:title, address:fullAddress}).catch(unavailable))
             setLoading(false)
             if (!result.ok) return setError(message(result))
             if (result.matches?.length) return setMatches(result.matches)
         }
         const result = await save('register', {
-            ...(hit ? {...hit,userName:name.trim(),userAddress:fullAddress} : {name:name.trim(), address:fullAddress}),
-            category, kind:purpose, memo:memo.trim(), pin,
+            ...(hit ? {...hit,userName:title,userAddress:fullAddress} : {name:title, address:fullAddress}),
+            category, kind:purpose, memo:memo.trim(), pin:{latitude,longitude}, resolved:true,
             ...(visiting ? {date} : {}),
         })
         if (result.id && ['existing_candidate','visited'].includes(result.error ?? '')) {
             detail({id:result.id, visit: visiting && result.error === 'existing_candidate'})
         } else if (result.ok && result.id) saved({id:result.id, kind:result.kind ?? purpose})
-        else setError(message(result))
+        else if (result.error === 'not_found' || result.error === 'ambiguous') {
+            invalidate()
+            setLookupError(locationError(result, !!hit))
+        } else setError(message(result))
     }
 
-    if (hit === undefined) return <Modal title="장소 찾기" close={close}>
+    if (hit === undefined) return <Modal key="search" title="장소 찾기" close={close}>
         <div className={styles.switches}>
             {(['visited','candidate'] as const).map(kind =>
                 <button key={kind} onClick={() => setPurpose(kind)} aria-pressed={kind === purpose}>{copy[kind]}</button>)}
@@ -138,48 +174,67 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 </span><ChevronRight/>
             </button>
         })}
-        <button onClick={() => choose()}>장소 직접 등록하기</button>
+        <button onClick={() => choose(null)}>장소 직접 등록하기</button>
     </Modal>
-    return <Modal title={copy[purpose]} close={close} busy={busy || loading}>
-        <form className={styles.stack} onSubmit={event => { event.preventDefault(); void submit() }}>
-            {hit && <div className={r.picked}>
-                <div><h3>{hit.name}</h3><small>{hit.roadAddress || hit.address}</small></div>
-                <button type="button" disabled={busy || loading} onClick={back}>다시 찾기</button>
-            </div>}
-            <label>{hit?'기록 이름':'장소 이름'}<input required value={name} maxLength={80} placeholder={hit?'예) 첫 데이트 식당':undefined} disabled={loading || busy}
-                onChange={e => {setName(e.target.value);setMatches(undefined)}}/></label>
-            {!hit && <div className={r.location}>
-                <label>지역<select aria-label="지역" required value={region} disabled={busy || loading} onChange={event => {
-                    setRegion(event.target.value);setDistrict('');setPin(null);setMatches(undefined)
-                }}>
-                    <option value="">선택</option>
-                    {REGION_NAMES.map(value => <option key={value}>{value}</option>)}
-                </select></label>
-                <label>시군구 (선택)<select aria-label="시군구 (선택)" value={district} disabled={busy || loading || !DISTRICTS[region]?.length}
-                    onChange={event => {setDistrict(event.target.value);setPin(null);setMatches(undefined)}}>
-                    <option value="">{region && !DISTRICTS[region].length ? '해당 없음' : '선택'}</option>
-                    {DISTRICTS[region]?.map(value => <option key={value}>{value}</option>)}
-                </select></label>
-            </div>}
-            <h3>어떤 곳인가요?</h3>
-            <div className={styles.switches}>
-                {categoryKeys.map(c => <button key={c} type="button"
-                    aria-pressed={category === c} onClick={() => setCategory(c)}>{categories[c]}</button>)}
-            </div>
-            {visiting && <VisitDate value={date} change={setDate}/>}
-            <label>메모 (선택)<input value={memo} maxLength={200} onChange={event=>setMemo(event.target.value)}/></label>
-            <PinPicker key={fullAddress} value={pin} onChange={setPin} address={fullAddress}/>
-            {matches && <article className={styles.box}>
-                <h3>비슷한 장소가 있어요</h3>
-                {matches.map(item => <button key={item.id} type="button" onClick={() => existing(item)}>
-                    {item.name}&ensp;{item.address}</button>)}
-            </article>}
-            {error && <p role="alert">{error}</p>}
-            <button className={styles.primary} disabled={busy || loading || !name.trim() || !fullAddress || !category ||
-                (visiting && date!==null && (!date || date>dayInKorea()))}>
-                {busy ? copy.busy : matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
-            </button>
-            {!hit && <button type="button" disabled={busy || loading} onClick={back}>검색으로 돌아가기</button>}
+    return <Modal key={hit ? 'selected' : 'direct'} title={copy[purpose]} close={close} busy={locked}>
+        <form onSubmit={event => { event.preventDefault(); void submit() }}>
+            <fieldset className={`${styles.stack} ${r.fields}`} disabled={locked}>
+                {hit ? <div className={r.picked}>
+                    <div><h3>{location?.name ?? hit.name}</h3>
+                        <small>{location?.address ?? (hit.roadAddress || hit.address)}</small>
+                    </div>
+                    <button type="button" onClick={() => choose()}>다시 찾기</button>
+                </div> : <>
+                    <label>장소 이름<input required value={name} maxLength={80}
+                        onChange={event => {invalidate(); setName(event.target.value)}}/></label>
+                    <div className={r.group}>
+                        <label>도로명 또는 지번 주소<input required value={address} maxLength={150}
+                            placeholder="시·도부터 건물 번호나 번지까지"
+                            onChange={event => {invalidate(); setAddress(event.target.value)}}/></label>
+                        {!location && <button type="button" onClick={() => void locate(null)}
+                            disabled={locating || !name.trim() || !address.trim()}>
+                            {lookupError ? '주소 다시 확인' : '주소 확인'}
+                        </button>}
+                    </div>
+                </>}
+                {locating && <p role="status">위치를 확인하고 있어요.</p>}
+                {lookupError && <div className={r.group}>
+                    <p role="alert">{lookupError}</p>
+                    {hit && <>
+                        <button type="button" onClick={() => void locate(hit)}>다시 시도</button>
+                        <button type="button" onClick={() => choose(null)}>장소 직접 등록하기</button>
+                    </>}
+                </div>}
+                {location && <div className={r.group}>
+                    <div role="status" className={r.confirmed}>
+                        <CheckCircle2 size={17} aria-hidden="true"/>위치 확인 완료
+                        <span className={styles.sr}>{title} {location.address}</span>
+                    </div>
+                    <LocationPreview location={location}/>
+                    <small className={r.source}>소상공인시장진흥공단 상가정보</small>
+                </div>}
+                {(!hit || location) && <>
+                    <div className={r.group}>
+                        <h3>어떤 곳인가요?</h3>
+                        <div className={styles.switches}>
+                            {categoryKeys.map(c => <button key={c} type="button"
+                                aria-pressed={category === c} onClick={() => setCategory(c)}>{categories[c]}</button>)}
+                        </div>
+                    </div>
+                    {visiting && <VisitDate value={date} change={setDate}/>}
+                    <label>메모 (선택)<input value={memo} maxLength={200} onChange={event=>setMemo(event.target.value)}/></label>
+                </>}
+                {matches && <article className={styles.box}>
+                    <h3>비슷한 장소가 있어요</h3>
+                    {matches.map(item => <button key={item.id} type="button" onClick={() => existing(item)}>
+                        {item.name}&ensp;{item.address}</button>)}
+                </article>}
+                {error && <p role="alert">{error}</p>}
+                <button className={styles.primary} disabled={locked || !title || !location || !category || !validDate}>
+                    {busy ? copy.busy : matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
+                </button>
+                {!hit && <button type="button" onClick={() => choose()}>검색으로 돌아가기</button>}
+            </fieldset>
         </form>
     </Modal>
 }

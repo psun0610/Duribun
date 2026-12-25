@@ -47,11 +47,42 @@
         }
     }
 }
-.location {
+.fields {
+    margin:0;
+    border:0;
+    padding:0;
+    min-inline-size:0;
+}
+.group {
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
-    gap:8px;
-    label, select { min-width:0; }
+    grid-template-columns:minmax(0,1fr);
+    gap:$space-label;
+}
+.group .confirmed {
+    display:flex; align-items:center; gap:6px;
+    font-weight:700; font-size:.875rem;
+    color:$color-pine; padding:0;
+}
+.source {
+    font-size:.75rem;
+    text-align:right;
+}
+.map {
+    position:relative;
+    overflow:hidden;
+    height:clamp(130px,20dvh,180px);
+    border-radius:$radius-control;
+    isolation:isolate;
+}
+.marker {
+    position:absolute;
+    left:50%;
+    top:50%;
+    translate:-50% -100%;
+    color:$color-pine;
+    stroke:white;
+    filter:drop-shadow(0 2px 2px rgba($color-pine,.24));
+    pointer-events:none;
 }
 .picked {
     display:flex; gap:12px; align-items:center; justify-content:space-between;
