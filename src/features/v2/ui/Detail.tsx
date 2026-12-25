@@ -7,6 +7,7 @@ import { copy, categories } from './const/journal.const'
 import { dayInKorea, message, formatDay } from './utils/journal.utils'
 import { useQuery } from './hooks/useJournal'
 import { Modal } from './Modal'
+import { Art } from './Art'
 import { Gallery } from './Gallery'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
@@ -97,6 +98,14 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         </Modal>}
     </Modal>
     if (write && target.write && visited) return <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>
+    if (target.done && visited && !place.myRated) return <Modal title="방문 기록을 남겼어요" close={close}>
+        <div className={s.identity}>
+            <Art category={category}/>
+            <div><strong>{name}</strong><small>{formatDay(place.date)}</small></div>
+        </div>
+        <button className={styles.primary} onClick={()=>setWrite(true)}>후기 남기기</button>
+        {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
+    </Modal>
     const complete=place.myRated&&place.partnerRated&&place.average!=null
     return <Modal title={name} close={close} busy={busy||uploading} className={photos.length?s.coverSheet:undefined}>
         {!!photos.length&&<div className={s.hero}>
@@ -118,7 +127,6 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             </div>
             {visited&&!photos.length&&<button className={s.link} onClick={()=>begin()}>{formatDay(place.date)} <Pencil size={14}/></button>}
             {place.memo&&<p>{place.memo}</p>}
-            {target.done && visited && !place.myRated && <small role="status">방문을 기록했어요.</small>}
             {error&&<p role="alert">{error}</p>}
             {visited?<Reviews session={session} place={place} tags={tags} waiting={waiting} write={write} setWrite={setWrite} view={view}/>
                 :<>
