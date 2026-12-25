@@ -3,7 +3,7 @@ import type { Action, Category, Hit, Input, Kind, Place, Result } from '../../ty
 export interface Api {
     run: (action: Action, input?: Input) => Promise<Result>
     search: (query: string) => Promise<Result>
-    locate: (input: Hit | {address:string}) => Promise<Result>
+    locate: (input: {address:string}) => Promise<Result>
     upload: (data: FormData) => Promise<Result>
     logout: () => Promise<void>
     photo?: (path:string, thumb?:boolean) => string

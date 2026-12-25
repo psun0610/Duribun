@@ -2,9 +2,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Category, Hit, Input } from './types'
 
 function signature(hit: Input, key: string) {
-    const { providerId, name, address, categoryHint, roadAddress, providerUrl } = hit
+    const { providerId, name, address, categoryHint, roadAddress, providerUrl, query } = hit
     return createHmac('sha256', key)
-        .update(JSON.stringify([providerId, name, address, categoryHint, roadAddress, providerUrl]))
+        .update(JSON.stringify([providerId, name, address, categoryHint, roadAddress, providerUrl, query]))
         .digest('hex')
 }
 
@@ -25,8 +25,10 @@ function category(group: string): Category | null {
     return null
 }
 
-export function kakaoHit(doc: Record<string, string>, key: string): Hit | null {
+export function kakaoHit(doc: Record<string, string>, key: string, query?: string): Hit | null {
+    const point = coordinates(doc)
     const hit = {
+        ...point,
         providerId: doc.id,
         name: doc.place_name,
         address: doc.address_name || doc.road_address_name,
@@ -36,5 +38,13 @@ export function kakaoHit(doc: Record<string, string>, key: string): Hit | null {
         category: category(doc.category_group_code),
     }
     if (!hit.name || !hit.address || !hit.providerId) return null
-    return { ...hit, token: signature(hit, key) }
+    return { ...hit, token: signature({ ...hit, query }, key) }
+}
+
+export function coordinates(doc: { x?: string; y?: string }) {
+    const latitude = Number(doc.y)
+    const longitude = Number(doc.x)
+    if (latitude >= 32 && latitude <= 39 && longitude >= 124 && longitude <= 132.3) {
+        return { latitude, longitude }
+    }
 }

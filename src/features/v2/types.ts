@@ -15,7 +15,7 @@ export type LocationMatch = Pin & {
     name?: string
     address: string
     category: Category | null
-    source: 'store' | 'address'
+    source: 'address'
 }
 export type PhotoCategory = 'private' | 'place'
 export type Photo = { id: string; path: string; mine: boolean; category?: PhotoCategory }
@@ -31,6 +31,9 @@ export type Review = {
 }
 export type Place = {
     id: string
+    providerId?: string | null
+    liveQuery?: string | null
+    live?: 'found' | 'missing'
     name: string
     address: string
     category: Category
@@ -62,6 +65,8 @@ export type Match = Pick<Place, 'id' | 'kind' | 'name' | 'address'> & {
     providerId: string | null
 }
 export type Hit = {
+    latitude?: number
+    longitude?: number
     name: string
     address: string
     category: Category | null

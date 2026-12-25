@@ -10,7 +10,7 @@ const candidate = (id:number, bits:number):Place => ({
 })
 
 const stub = (run:Api['run']):Api => ({
-    run, upload: vi.fn(), search: vi.fn(), logout: vi.fn(),
+    run, upload: vi.fn(), search: vi.fn(), locate: vi.fn(), logout: vi.fn(),
 })
 
 describe('데이트 뽑기', () => {

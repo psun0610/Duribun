@@ -5,7 +5,8 @@ import type { Place } from '../../types'
 import { dayInKorea, formatDay, sendChange, reviewStatus, unavailable } from './journal.utils'
 
 const stub = (run:Api['run']):Api => ({
-    run, upload: async () => unavailable(), search:async () => unavailable(), logout:async () => {},
+    run, upload: async () => unavailable(), search:async () => unavailable(), locate:async () => unavailable(),
+    logout:async () => {},
 })
 
 describe('private journal', () => {

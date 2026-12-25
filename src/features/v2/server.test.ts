@@ -9,11 +9,10 @@ import { locateV2, runV2, searchV2, uploadPart } from './actions'
 import { uploadV2 } from './upload'
 import { kakaoHit, isVerified } from './kakao'
 
-const { call, download, remove, rpc, upload, lookup, session, catalog } = vi.hoisted(() => ({
+const { call, download, remove, rpc, upload, session } = vi.hoisted(() => ({
     call: vi.fn(), download: vi.fn(), remove: vi.fn(), rpc: vi.fn(), upload: vi.fn(),
-    lookup: vi.fn(), session: vi.fn(), catalog: vi.fn(),
+    session: vi.fn(),
 }))
-vi.mock('./catalog', () => ({ lookupLocation: lookup, searchCatalog: catalog }))
 vi.mock('./gateway', async importOriginal => ({
     ...await importOriginal<typeof import('./gateway')>(),
     gateway: async () => session() === false ? null : { uid: 'user', call },
@@ -100,189 +99,93 @@ it('refuses internal actions and detects changes to search fields while permitti
     vi.stubEnv('KAKAO_REST_API_KEY', 'test')
     const hit = kakaoHit({ id: '1', place_name: '소담', address_name: '서울', x: '127', y: '37' }, 'test')
     expect(hit?.category).toBeNull()
-    expect(hit).not.toHaveProperty('latitude')
-    expect(hit).not.toHaveProperty('longitude')
+    expect(hit).toMatchObject({latitude:37,longitude:127})
     expect(isVerified({ ...hit, category: 'cafe' })).toBe(true)
     expect(isVerified({ ...hit, name: 'changed' })).toBe(false)
 })
 
-it('only persists the provider link, independently entered place and explicit pin', async () => {
-    vi.stubEnv('KAKAO_REST_API_KEY', 'test')
-    const hit = kakaoHit({
-        id:'17', place_url:'https://place.map.kakao.com/17', place_name:'검색',
-        address_name:'검색 주소', road_address_name:'도로명', category_name:'검색 카테고리',
-        x:'127', y:'37',
-    }, 'test')
-    const fields = {
-        requestId: crypto.randomUUID(), userName:'우리 별명', userAddress:'동네',
-        category:'cafe', kind:'visited', date:null, pin:{latitude:35.16,longitude:129.06},
-        memo:'메모',
-    }
-    call.mockResolvedValue({ok:true})
-    expect((await runV2('register', { ...hit, ...fields, latitude:37, longitude:127 })).ok).toBe(true)
-    expect(call).toHaveBeenCalledWith('register', {
-        ...fields, providerId:hit?.providerId, providerUrl:hit?.providerUrl,
-    })
-    expect((await runV2('register', { ...hit, ...fields, providerId:'other' })).error).toBe('invalid')
-    expect(call).toHaveBeenCalledOnce()
-})
-
-it('keeps manual entries independent of provider fields and supports pin removal', async () => {
-    const fields = {
-        requestId:crypto.randomUUID(), name:'동네 카페',address:'부산',category:'cafe',kind:'visited',
-    }
-    call.mockResolvedValue({ok:true})
-    await runV2('register', { ...fields, latitude:37, longitude:127, roadAddress:'도로명' })
-    expect(call.mock.calls[0][1]).toEqual(fields)
-    const edit = {id:crypto.randomUUID(),requestId:crypto.randomUUID(),version:1,pin:null,date:null}
-    await runV2('updatePlace',edit)
-    expect(call).toHaveBeenLastCalledWith('updatePlace',edit)
-})
-
-const selected = () => {
-    vi.stubEnv('KAKAO_REST_API_KEY', 'fixture')
-    const hit = kakaoHit({
-        id: '112', place_name: '검색 지점', address_name: '검색 지번', road_address_name: '검색 도로명',
-        category_name: '검색 업종', place_url: 'https://place.map.kakao.com/112',
-        get x(): string { throw new Error('provider coordinates must not be accessed') },
-        get y(): string { throw new Error('provider coordinates must not be accessed') },
-    }, 'fixture')
-    if (!hit) throw new Error('missing hit')
-    return hit
+const active = { ok:true, status:'active' }
+const store = {
+    id:'17', place_url:'https://place.map.kakao.com/17', place_name:'두리식당 본점',
+    address_name:'서울 중구 예시동 1', road_address_name:'서울 중구 예시길 2',
+    category_name:'음식점', x:'127', y:'37',
+}
+function provider(documents:unknown[] = [store]) {
+    vi.stubEnv('KAKAO_REST_API_KEY','test')
+    const fetcher = vi.fn().mockImplementation(async () => Response.json({documents}))
+    vi.stubGlobal('fetch',fetcher)
+    return fetcher
 }
 
-const pin = { latitude: 37.5, longitude: 127.1 }
-const store = { ...pin, name: '공공 지점', address: '공공 도로명 10', source: 'store', category: 'restaurant' }
-const register = () => ({
-    ...selected(), requestId: crypto.randomUUID(), resolved: true, userName: store.name,
-    userAddress: store.address, category: 'cafe', kind: 'candidate', pin,
-})
-const active = { ok: true, status: 'active' }
-
-const suggestion = { ...store, name:'모아 서울점', address:'서울 종로구 세종로 2' }
-const document = { id:'17', place_name:'모아서울점', road_address_name:'서울특별시 종로구 세종로 2' }
-
-it('starts neither search without an active couple', async () => {
-    const fetcher = vi.fn()
-    vi.stubGlobal('fetch',fetcher)
-    vi.stubEnv('KAKAO_REST_API_KEY','fixture')
+it('keeps keyword and address requests behind membership',async()=>{
+    const fetcher = provider()
     session.mockReturnValueOnce(false)
-    expect((await searchV2('모아')).error).toBe('unauthorized')
-    call.mockResolvedValueOnce({ok:true,status:'locked'})
-    expect((await searchV2('모아')).error).toBe('locked')
-    expect(catalog).not.toHaveBeenCalled()
+    expect((await searchV2('두리')).error).toBe('unauthorized')
+    call.mockResolvedValue({ok:true,status:'waiting'})
+    expect((await searchV2('두리')).error).toBe('locked')
+    expect((await locateV2({address:store.address_name})).error).toBe('locked')
     expect(fetcher).not.toHaveBeenCalled()
 })
 
-it.each(['no_key','offline','rate_limit'])('keeps public suggestions on %s', async reason => {
-    vi.stubEnv('KAKAO_REST_API_KEY',reason==='no_key' ? undefined : 'fixture')
-    vi.stubGlobal('fetch',reason==='offline' ? vi.fn().mockRejectedValue(new Error()) :
-        vi.fn().mockResolvedValue({ok:false,status:429}))
-    call.mockResolvedValue(active)
-    catalog.mockResolvedValue([suggestion])
-    expect(await searchV2('  모아  ')).toEqual({ok:true,hits:[],matches:[],suggestions:[suggestion]})
-    expect(catalog).toHaveBeenCalledWith('모아')
-    expect(call.mock.calls).toEqual([['state']])
-})
-
-it('keeps the provider result on public lookup failure and the provider error if both fail', async () => {
-    vi.stubEnv('KAKAO_REST_API_KEY','fixture')
-    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(Response.json({documents:[document]}))
-        .mockResolvedValueOnce({ok:false,status:429}))
-    call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:true,matches:[]}).mockResolvedValueOnce(active)
-    catalog.mockRejectedValue(new Error())
-    const result = await searchV2('모아')
-    expect(result.hits?.map(hit=>hit.providerId)).toEqual(['17'])
-    expect(result.suggestions).toEqual([])
-    expect((await searchV2('모아')).error).toBe('rate_limit')
-})
-
-it('bounds the extra wait for a stalled catalog without delaying the provider request', async () => {
-    vi.useFakeTimers()
-    try {
-        vi.stubEnv('KAKAO_REST_API_KEY','fixture')
-        const fetcher = vi.fn().mockResolvedValue(Response.json({ documents:[document] }))
-        vi.stubGlobal('fetch',fetcher)
-        call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:true,matches:[]})
-        catalog.mockReturnValue(new Promise(() => {}))
-        const search = searchV2('모아')
-        await vi.advanceTimersByTimeAsync(0)
-        expect(fetcher).toHaveBeenCalledOnce()
-        expect(catalog).toHaveBeenCalledOnce()
-        await vi.advanceTimersByTimeAsync(2500)
-        expect((await search).hits?.map(hit=>hit.providerId)).toEqual(['17'])
-    } finally {
-        vi.useRealTimers()
+it('binds the original query and sends only the user fields and ID to the database',async()=>{
+    const fetcher = provider()
+    call.mockResolvedValueOnce(active).mockResolvedValue({ok:true})
+    const hit = (await searchV2('  두리  ')).hits?.[0]
+    expect(hit).toMatchObject({name:store.place_name, latitude:37, longitude:127})
+    expect(fetcher).toHaveBeenCalledWith(expect.any(URL),expect.objectContaining({cache:'no-store'}))
+    expect(call).toHaveBeenLastCalledWith('match',{providerIds:['17']})
+    const fields = {requestId:crypto.randomUUID(), kind:'visited', category:'activity', memo:'메모', date:null}
+    const input = {...hit, ...fields, query:'두리'}
+    for (const changed of [{providerId:'27'},{query:store.place_name},{address:'서울'},{pin:{latitude:37,longitude:127}}]) {
+        expect((await runV2('register',{...input,...changed})).error).toBe('invalid')
     }
+    expect((await runV2('register',input)).ok).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('register',{
+        ...fields, providerId:'17', userName:'카카오맵 장소', userAddress:'미상', liveQuery:'두리',
+    })
 })
 
-it.each([true,false])('prefers an existing journal entry over a matching store only when saved=%s', async saved => {
-    vi.stubEnv('KAKAO_REST_API_KEY','fixture')
-    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({documents:[
-        document, {...document,id:'18',road_address_name:'서울 종로구 세종로 2-1'},
-        {...document,id:'19',place_name:'모아 강남점'},
-    ]})))
-    call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:true,matches:saved ? [{providerId:'17'}] : []})
-    catalog.mockResolvedValue([suggestion,suggestion])
-    const result = await searchV2('모아')
-    expect(result.hits?.map(hit=>hit.providerId)).toEqual(saved ? ['17','18','19'] : ['18','19'])
-    expect(result.suggestions).toEqual(saved ? [] : [suggestion])
-    expect(call.mock.calls).toEqual([['state'],['match',{providerIds:['17','18','19']}]])
-})
-
-it('checks the session, couple and search signature before looking up addresses', async () => {
-    session.mockReturnValueOnce(false)
-    expect((await locateV2(selected())).error).toBe('unauthorized')
-    call.mockResolvedValueOnce({ ok: true, status: 'locked' }).mockResolvedValue(active)
-    expect((await locateV2({ address: store.address })).error).toBe('locked')
-    expect((await locateV2({ ...selected(), roadAddress: '변경' })).error).toBe('invalid')
-    expect((await runV2('register', { ...register(), token: 'changed' })).error).toBe('invalid')
-    expect(lookup).not.toHaveBeenCalled()
-})
-
-it('rechecks the independent store and strips search metadata from writes and retries', async () => {
-    const record = register()
-    lookup.mockResolvedValue({ ok: true, location: store })
-    call.mockResolvedValueOnce(active).mockResolvedValueOnce(active)
-        .mockResolvedValueOnce({ok:false,error:'unavailable'}).mockResolvedValueOnce({ok:true,result:{ok:true}})
-    expect((await locateV2(selected())).location).toEqual(store)
-    const result = await runV2('register', { ...record, query: '일시 검색어', pin: { ...pin, token: 'discard' } })
-    expect(result.ok).toBe(true)
-    expect(lookup).toHaveBeenCalledTimes(2)
-    expect(call.mock.calls).toEqual([
-        ['state'], ['state'], ['register', {
-            requestId: record.requestId, providerId: record.providerId, providerUrl: record.providerUrl,
-            userName: store.name, userAddress: store.address, category: 'cafe', kind: 'candidate', pin,
-        }], ['receipt', { requestId: record.requestId }],
-    ])
-    await runV2('receipt', record)
-    expect(call).toHaveBeenLastCalledWith('receipt', {requestId:record.requestId})
-})
-
-it('refuses mismatched store data, legacy copies and unconfirmed catalog responses', async () => {
-    const record = register()
+it('checks the independently typed building again, storing neither coordinates nor geocoder fields',async()=>{
+    const address = '서울특별시 중구 예시길 2'
+    const fetcher = provider([{address_name:store.address_name,road_address:{address_name:store.road_address_name},x:'127',y:'37'}])
     call.mockResolvedValue(active)
-    lookup.mockResolvedValueOnce({ ok: false, error: 'rate_limit' })
-        .mockResolvedValue({ ok:true, location:store })
-    expect((await runV2('register',record)).error).toBe('rate_limit')
-    for (const patch of [
-        {userName:record.name}, {userAddress:record.address}, {pin:{...pin,longitude:126}},
-        {resolved:undefined,userName:record.name}, {resolved:undefined,userAddress:record.roadAddress},
-    ]) {
-        expect((await runV2('register',{...record,...patch})).error).toBe('invalid')
-    }
-    expect(call.mock.calls.every(([action])=>action==='state')).toBe(true)
-})
-
-it('keeps a manual title and accepts only the checked road address and its pin', async () => {
-    const fields = {requestId:crypto.randomUUID(), name:'직접 입력',address:store.address,
-        category:'activity',kind:'visited',date:null,pin}
-    call.mockResolvedValue(active)
-    lookup.mockResolvedValue({ok:true,location:{...store,source:'address'}})
-    expect((await runV2('register',{...fields,resolved:true,address:'다른 주소'})).error).toBe('invalid')
+    const result = await locateV2({address})
+    expect(result.location).toMatchObject({latitude:37,longitude:127,address})
+    const fields = {requestId:crypto.randomUUID(), name:'우리 장소', address, category:'cafe', kind:'candidate'}
     expect((await runV2('register',{...fields,resolved:true})).ok).toBe(true)
-    expect(lookup).toHaveBeenLastCalledWith({address:fields.address,name:fields.name})
-    expect(call).toHaveBeenLastCalledWith('register',fields)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(call).toHaveBeenLastCalledWith('register',{...fields,liveQuery:address})
+    for (const bad of ['서울 중구','서울 중구 예시길 21','서울 중구 예시길']) {
+        expect((await runV2('register',{...fields,address:bad,resolved:true})).error).toBe('not_found')
+    }
+    provider([store,store])
+    expect((await locateV2({address:store.address_name})).error).toBe('ambiguous')
+})
+
+it('deduplicates only within a read, matches strictly by ID and keeps the original review type',async()=>{
+    const fetcher = provider([{...store,id:'32',place_name:'다른 지점'},store])
+    const entry = {id:crypto.randomUUID(),providerId:'17',liveQuery:'두리',category:'activity',name:'카카오맵 장소'}
+    call.mockResolvedValueOnce({ok:true,items:[{...entry},{...entry,id:crypto.randomUUID(),providerId:'33'}]})
+    const result = await runV2('list')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(result.items?.[0]).toMatchObject({name:store.place_name,address:store.road_address_name,
+        category:'activity',live:'found',region:'서울',longitude:127})
+    expect(result.items?.[1]).toMatchObject({live:'missing',name:'카카오맵 장소'})
+    expect(JSON.stringify(result)).not.toContain('liveQuery')
+    call.mockResolvedValueOnce({ok:true,place:{...entry}})
+    fetcher.mockResolvedValueOnce(new Response('',{status:429}))
+    expect((await runV2('detail')).place).toMatchObject({live:'missing',name:'카카오맵 장소'})
+    expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('does not query for legacy places, already visible rows, or denied reads',async()=>{
+    const fetcher = provider()
+    const id = crypto.randomUUID()
+    call.mockResolvedValueOnce({ok:true,items:[{id,liveQuery:'두리'}, {name:'직접 등록'}]})
+    expect(await runV2('list',{},[id])).toEqual({ok:true,items:[{id},{name:'직접 등록'}]})
+    call.mockResolvedValueOnce({ok:false,error:'locked'})
+    expect((await runV2('detail')).error).toBe('locked')
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
 it('retains failed cleanup work and acknowledges only a successful retry', async () => {
