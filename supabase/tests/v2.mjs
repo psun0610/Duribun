@@ -77,6 +77,18 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await db.exec('rollback')
     assert.equal((await sql("select count(*)::int n from reviews")).n,3)
   }
+  if(file.includes('live_query')) {
+    // Exercise the existing RPC in this backend before renaming its private writer.
+    await as(E)
+    await fails('visit',{id:uuid()},'not_found')
+    await db.exec('reset role')
+    await db.exec('begin')
+    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    assert.equal((await sql('select count(live_query)::int n from couple_places')).n,0)
+    await db.exec('rollback')
+    assert.equal((await sql("select to_regprocedure('duribun.change_place_core(text,jsonb,uuid,uuid)') f")).f,null)
+    assert.equal((await sql("select count(*)::int n from information_schema.columns where table_schema='public' and table_name='couple_places' and column_name='live_query'")).n,0)
+  }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
 assert.equal((await sql("select count(*)::int n from couple_places where is_public")).n,0)
@@ -90,6 +102,8 @@ assert.equal(oldRecord.photos.length,11)
 assert.ok(oldRecord.photos.every(p=>p.category==='place'))
 assert.ok((await ok('detail',{id:records[2]})).place.myReview.incomplete)
 const oldTotal=await ok('detail',{id:oldVisit})
+assert.equal(oldTotal.place.liveQuery,null)
+assert.equal(oldTotal.place.providerId,'1')
 assert.equal(oldTotal.place.latitude,null)
 assert.equal(oldTotal.place.longitude,null)
 assert.deepEqual(oldTotal.place.myReview.metrics,[])
@@ -125,6 +139,69 @@ const input={userName:'test',userAddress:'서울 종로구',providerId:'42',cate
 await fails('register',{...input,userName:undefined,name:'search result'},'invalid')
 const pin={latitude:35.16,longitude:129.06}
 const direct={name:'기록',address:'부산',category:'restaurant',kind:'visited'}
+// Temporary fixtures do not change the pagination and photo counts below.
+await db.exec('begin')
+const live={...input,providerId:'4001',userName:'카카오맵 장소',userAddress:'미상',liveQuery:'우리 검색어'}
+for(const patch of [
+    {pin},{providerId:''},{providerId:'not an ID'},{providerId:null},{userName:'외부 상호'},
+    {userAddress:'외부 주소'},{liveQuery:null},{liveQuery:' '},{liveQuery:1},{liveQuery:'가'.repeat(81)},
+]) await fails('register',{...live,...patch},'invalid')
+await fails('register',{...direct,liveQuery:'다른 주소'},'invalid')
+await fails('register',{...direct,liveQuery:direct.address,pin},'invalid')
+await fails('register',{...direct,liveQuery:'가'.repeat(151),address:'가'.repeat(151)},'invalid')
+const queryRequest=uuid()
+const liveResult=await ok('register',{...live,requestId:queryRequest,providerUrl:'https://example.invalid',
+    name:'외부 상호',address:'외부 주소',categoryHint:'외부 분류',latitude:35,longitude:129})
+assert.equal(liveResult.liveQuery,undefined)
+assert.deepEqual((await ok('receipt',{requestId:queryRequest})).result,liveResult)
+assert.deepEqual(await ok('register',{...live,requestId:queryRequest}),liveResult)
+const liveId=liveResult.id
+const liveCard=async()=> (await ok('detail',{id:liveId})).place
+assert.equal((await liveCard()).name,live.userName)
+assert.equal((await liveCard()).address,live.userAddress)
+assert.equal((await liveCard()).latitude,null)
+assert.equal((await liveCard()).providerId,live.providerId)
+assert.equal((await liveCard()).liveQuery,live.liveQuery)
+assert.equal((await ok('list',{kind:'candidate'})).items[0].liveQuery,live.liveQuery)
+assert.equal((await ok('match',{providerIds:[live.providerId]})).matches[0].liveQuery,undefined)
+await fails('updatePlace',{id:liveId,version:(await liveCard()).version,pin},'invalid')
+await fails('updatePlace',{id:liveId,version:(await liveCard()).version,liveQuery:'변경'},'invalid')
+const manualId=(await ok('register',{...direct,liveQuery:direct.address})).id
+const manualCard=(await ok('detail',{id:manualId})).place
+assert.equal(manualCard.providerId,null)
+assert.equal(manualCard.liveQuery,direct.address)
+assert.equal(manualCard.name,direct.name)
+await as(B)
+assert.equal((await ok('register',{...live,liveQuery:'상대의 다른 검색어'})).id,liveId)
+assert.equal((await liveCard()).liveQuery,live.liveQuery)
+await ok('visit',{id:liveId,version:(await liveCard()).version})
+await ok('undo',{id:liveId,version:(await liveCard()).version})
+await ok('disconnect',{coupleId})
+await fails('detail',{id:liveId},'locked')
+await ok('restore',{coupleId})
+assert.equal((await liveCard()).liveQuery,live.liveQuery)
+const savedPin=(await ok('register',{...input,providerId:'4002',pin})).id
+assert.equal((await ok('register',{...live,providerId:'4002'})).id,savedPin)
+const stillLegacy=(await ok('detail',{id:savedPin})).place
+assert.equal(stillLegacy.liveQuery,null)
+assert.equal(stillLegacy.latitude,pin.latitude)
+assert.equal(stillLegacy.name,input.userName)
+await as(C)
+await fails('detail',{id:liveId},'not_found')
+const otherLive=(await ok('register',{...live,liveQuery:'다른 커플'})).id
+assert.notEqual(otherLive,liveId)
+assert.equal((await ok('detail',{id:otherLive})).place.liveQuery,'다른 커플')
+await db.exec('reset role')
+assert.equal((await sql("select count(*)::int n from places where provider_place_id='4001' and name='4001' and place_url is null and address is null and latitude is null and longitude is null and provider_category_name is null")).n,1)
+await as(A)
+await ok('disconnect',{coupleId})
+await db.exec("reset role; update couples set delete_after=now() where status='disconnect_pending';select v2_cleanup()")
+assert.equal((await sql('select count(*)::int n from couple_places where id in ($1,$2)',[liveId,manualId])).n,0)
+assert.equal((await sql('select live_query from couple_places where id=$1',[otherLive])).live_query,'다른 커플')
+await db.exec('rollback')
+await assert.rejects(sql('select live_query from public.couple_places'))
+await assert.rejects(sql('select * from duribun.cards'))
+console.log('PASS live query rollback, private inputs, registration, duplicate, pin rejection, lifecycle and isolation')
 await fails('register',{...direct,date:'2026-02-29'},'invalid')
 await fails('register',{...direct,date:'2999-01-01'},'invalid')
 await fails('register',{...direct,memo:'a'.repeat(201)},'invalid')
