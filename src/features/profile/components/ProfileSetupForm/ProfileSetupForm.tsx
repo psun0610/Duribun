@@ -2,10 +2,10 @@
 
 import Image from 'next/image'
 import { useActionState, useEffect, useRef, useState } from 'react'
-import { Camera, UserRound } from 'lucide-react'
+import { Camera, LockKeyhole, UserRound } from 'lucide-react'
 
+import { SetupFrame } from '@/features/auth/components/SetupFrame'
 import { usePrivateScreen } from '@/features/auth/usePrivateScreen'
-import { signOut } from '@/features/auth/actions'
 import { saveProfile } from '@/features/profile/actions'
 import type { ProfileSetupFormProps } from './types/profileSetupForm.types'
 import { PROFILE_COPY as copy } from './const/profileSetupForm.const'
@@ -23,6 +23,10 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
     const form = useRef<HTMLFormElement>(null)
     const title = useRef<HTMLHeadingElement>(null)
     const photo = initialValues.avatarUrl
+    const length = [...name.trim()].length
+    const tooLong = length > 20
+    const problem = tooLong ? 'name' : state.error
+    const isNameError = problem === 'name'
     const handleChoice = (provider: boolean) => {
         setSelected(provider)
         setPreview(false)
@@ -32,43 +36,65 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
         if (state.error) form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus()
     }, [state])
 
-    return <main className={shared.setup}>
+    const avatar = <span className={styles.avatar}>
+        {(preview || selected) && !broken
+            ? <Image src={photo} alt="" width={108} height={108} unoptimized
+                referrerPolicy="no-referrer" onError={() => { setBroken(true); setSelected(false) }} />
+            : [...name.trim()][0] || <UserRound aria-hidden size={42}/>}
+    </span>
+
+    return <SetupFrame busy={pending} back={preview ? () => setPreview(false) : undefined}>
         <h1 ref={title} tabIndex={-1}>{preview ? copy.choose : copy.title}</h1>
-        <div className={styles.avatar}>
-            {(preview || selected) && !broken
-                ? <Image src={photo} alt="" width={104} height={104} unoptimized
-                    referrerPolicy="no-referrer" onError={() => { setBroken(true); setSelected(false) }} />
-                : [...name.trim()][0] || <UserRound aria-hidden size={42} />}
-        </div>
-        {preview ? <>
-            <p>{broken ? copy.failedPreview : copy.preview}</p>
-            <button className={shared.primary} disabled={broken} onClick={() => handleChoice(true)}>{copy.accept}</button>
-            <button className={shared.soft} onClick={() => handleChoice(false)}>{copy.default}</button>
-            <button onClick={() => setPreview(false)}>{copy.back}</button>
-        </> : <>
-            {photo && !broken ?
-                <button disabled={pending} onClick={() => setPreview(true)}><Camera aria-hidden size={18}/>{copy.edit}</button>
-                : <p>{broken ? copy.failedPreview : copy.defaultPhoto}</p>}
-            <form action={submit} ref={form}>
-                <input type="hidden" name="owner" value={owner} />
-                <input type="hidden" name="photo" value={selected ? 'provider' : 'default'} />
-                <label>{copy.emailLabel}
-                    <input required name="email" type="email" autoComplete="email" readOnly={initialValues.isEmailDisabled || pending}
-                        value={email} onChange={event => setEmail(event.target.value)}
-                        aria-invalid={state.error === 'email'} aria-describedby={state.error === 'email' ? 'problem' : undefined} />
-                </label>
-                {initialValues.isEmailDisabled && <small>{copy.locked}</small>}
-                <label>{copy.nameLabel}
-                    <input required name="name" autoComplete="nickname" readOnly={pending} value={name}
-                        onChange={event => setName(event.target.value)}
-                        aria-invalid={state.error === 'name'} aria-describedby={state.error === 'name' ? 'problem' : undefined} />
-                </label>
-                <small>{copy.nameHint}</small>
-                {state.error && <p id="problem" role="alert">{copy[state.error]}</p>}
-                {state.error === 'session' ? <a href="/profile/setup">{copy.retry}</a> :
-                    <button disabled={pending} className={shared.primary}>{pending ? copy.pending : copy.next}</button>}
-            </form>
-            <form action={signOut}><button disabled={pending}>{copy.logout}</button></form>
-        </>}
-    </main>
+        {photo && !preview && !broken
+            ? <button className={styles.photo} aria-label={copy.edit} disabled={pending} onClick={() => setPreview(true)}>
+                {avatar}
+                <span className={styles.camera}><Camera aria-hidden size={17}/></span>
+            </button>
+            : <div className={styles.photo}>{avatar}</div>}
+        {broken && <p className={styles.failed} role="status">{copy.failedPreview}</p>}
+        {preview
+            ? <div className={shared.footer}>
+                {!broken && <button className={shared.submit} onClick={() => handleChoice(true)}>{copy.accept}</button>}
+                <button className={shared.secondary} onClick={() => handleChoice(false)}>{copy.default}</button>
+            </div>
+            : <form className={shared.form} action={submit} ref={form} aria-busy={pending}>
+                <input type="hidden" name="owner" value={owner}/>
+                <input type="hidden" name="photo" value={selected ? 'provider' : 'default'}/>
+                <div className={shared.inputs}>
+                    <div className={shared.field}>
+                        <div className={shared.fieldTop}>
+                            <label htmlFor="nickname">{copy.nameLabel}</label>
+                            <span aria-hidden className={tooLong ? shared.invalid : shared.count}>{length} / 20</span>
+                        </div>
+                        <input className={shared.control} id="nickname" name="name" autoComplete="nickname"
+                            required placeholder={copy.namePlaceholder} readOnly={pending} value={name}
+                            onChange={event => setName(event.target.value)}
+                            aria-invalid={isNameError} aria-describedby={isNameError ? 'problem' : 'name-hint'}/>
+                        <span id="name-hint" className={shared.srOnly}>{copy.nameHint}</span>
+                    </div>
+                    <div className={shared.field}>
+                        <label htmlFor="profile-email">{copy.emailLabel}</label>
+                        <div className={styles.email}>
+                            <input className={shared.control} id="profile-email" name="email" type="email"
+                                required placeholder={copy.emailPlaceholder} autoComplete="email"
+                                readOnly={initialValues.isEmailDisabled || pending} value={email}
+                                onChange={event => setEmail(event.target.value)} maxLength={254}
+                                aria-invalid={state.error === 'email'}
+                                aria-describedby={state.error === 'email' ? 'problem' : initialValues.isEmailDisabled ? 'locked' : undefined}/>
+                            {initialValues.isEmailDisabled && <>
+                                <LockKeyhole aria-hidden size={18}/>
+                                <span className={shared.srOnly} id="locked">{copy.locked}</span>
+                            </>}
+                        </div>
+                    </div>
+                    {problem && <p role="alert" id="problem">{copy[problem]}</p>}
+                </div>
+                <div className={shared.footer}>
+                    {state.error === 'session' ? <a className={shared.submit} href="/profile/setup">{copy.retry}</a> :
+                        <button className={shared.submit} disabled={pending || !length || tooLong || !email.trim()}>
+                            {pending ? copy.pending : copy.next}
+                        </button>}
+                </div>
+            </form>}
+    </SetupFrame>
 }

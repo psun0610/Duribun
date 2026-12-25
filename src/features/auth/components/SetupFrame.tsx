@@ -1,0 +1,36 @@
+'use client'
+
+import { ChevronLeft, Compass } from 'lucide-react'
+import { useFormStatus } from 'react-dom'
+
+import { signOut } from '@/features/auth/actions'
+import { StartDuri, StartScene } from './LoginPanel/StartScene'
+import type { SetupFrameProps } from './types/setupFrame.types'
+import styles from './Setup.module.scss'
+
+const Exit = ({busy}: Pick<SetupFrameProps, 'busy'>) => {
+    const {pending} = useFormStatus()
+    return <button className={styles.secondary} disabled={busy || pending}>
+        {pending ? '로그아웃 중…' : '로그아웃'}
+    </button>
+}
+
+export const SetupFrame = ({children, pose, choosing, busy, back, logout = signOut}: SetupFrameProps) => (
+    <main className={styles.page}>
+        <div className={styles.header}>
+            {back
+                ? <button className={styles.back} disabled={busy} onClick={back} aria-label="뒤로">
+                    <ChevronLeft size={22} aria-hidden/>
+                </button>
+                : <span className={styles.logo}><Compass size={26} aria-hidden/>두리번</span>}
+        </div>
+        <div className={styles.stage}>
+            <div className={styles.scene}><StartScene pose={pose ?? 'hello'}/></div>
+            <section className={styles.body} data-choosing={choosing}>
+                {pose && <StartDuri pose={pose}/>}
+                {children}
+                <form className={styles.exit} action={logout}><Exit busy={busy}/></form>
+            </section>
+        </div>
+    </main>
+)
