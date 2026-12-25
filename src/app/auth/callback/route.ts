@@ -1,9 +1,9 @@
-import { NextResponse, type NextRequest } from 'next/server'
-import { normalizeInternalRedirectPath } from '@/features/auth/routing'
+import type { NextRequest } from 'next/server'
+import { finishCallback, readReturnPath } from '@/features/auth/oauthReturn'
 import { createRouteHandlerSupabaseClient } from '@/lib/supabase/server'
 
 const buildLoginRedirect = (requestUrl: URL, next: string) => {
-    return NextResponse.redirect(
+    return finishCallback(
         new URL(
             `/login?authError=1&next=${encodeURIComponent(next)}`,
             requestUrl.origin
@@ -14,10 +14,7 @@ const buildLoginRedirect = (requestUrl: URL, next: string) => {
 export const GET = async (request: NextRequest) => {
     const requestUrl = new URL(request.url)
     const code = requestUrl.searchParams.get('code')
-    const next = normalizeInternalRedirectPath(
-        requestUrl.searchParams.get('next'),
-        '/app'
-    )
+    const next = readReturnPath(request)
 
     // 제공자나 Supabase가 실패를 알려온 경우입니다. 그냥 넘기면 로그인 화면을
     // 오가기만 해서 사용자는 이유를 알 수 없습니다.
@@ -40,16 +37,13 @@ export const GET = async (request: NextRequest) => {
         return buildLoginRedirect(requestUrl, next)
     }
 
-    const supabase = await createRouteHandlerSupabaseClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-
-    if (error) {
-        console.error('Failed to exchange auth code for session', {
-            message: error.message,
-        })
-
+    try {
+        const supabase = await createRouteHandlerSupabaseClient()
+        const { error } = await supabase.auth.exchangeCodeForSession(code)
+        if (error) return buildLoginRedirect(requestUrl, next)
+    } catch {
         return buildLoginRedirect(requestUrl, next)
     }
 
-    return NextResponse.redirect(new URL(next, requestUrl.origin))
+    return finishCallback(new URL(next, requestUrl.origin))
 }

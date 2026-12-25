@@ -16,7 +16,8 @@ export const normalizeInternalRedirectPath = (
     value: string | null | undefined,
     fallback: string
 ) => {
-    if (!value || !value.startsWith('/') || value.startsWith('//')) {
+    if (!value || !value.startsWith('/') || value.startsWith('//') ||
+        value.includes('\\') || Array.from(value).some(char => char.charCodeAt(0) < 32)) {
         return fallback
     }
 

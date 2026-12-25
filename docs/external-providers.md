@@ -48,7 +48,7 @@ When testing with the Supabase CLI locally, also register:
 http://localhost:54321/auth/v1/callback
 ```
 
-Add the app callback route, for example `http://localhost:3000/auth/callback`, to the Supabase redirect allow list before wiring client login buttons.
+Allow the exact OAuth URL `https://duribun.vercel.app/auth/callback` in Supabase and register each local or preview origin separately. The app stores the internal destination in a callback-only HttpOnly SameSite=Lax cookie for ten minutes and expires it on success or failure. Existing links and email login retain their explicit `next` query.
 
 ### Kakao Auth
 
