@@ -52,7 +52,9 @@ export const fixtures = (screen:string):Api => {
             return {ok:true}
         },
         search: async query => ({ok:true, hits:query === '없음' ? [] : [{
-            name:query,address:'서울 마포구 합정동 24',category:'cafe',providerId:'qa',
+            name:query,providerId:'qa',
+            address:query.startsWith('대구') ? '대구 중구 동성로 12' : '서울 마포구 합정동 24',
+            category:query.startsWith('대구') ? 'restaurant' : 'cafe',
             latitude:0,longitude:0,providerUrl:'',categoryHint:'',roadAddress:'',token:'',
         }]}),
         run:async (action,input={}) => {
@@ -88,7 +90,9 @@ export const fixtures = (screen:string):Api => {
             if (action === 'register') {
                 const kind = input.kind==='visited' ? 'visited' : 'candidate'
                 const id = crypto.randomUUID()
-                places.unshift({...sample(0,'detail'),id,name:String(input.name),address:String(input.address),
+                places.unshift({...sample(0,'detail'),id,
+                    name:String(input.userName ?? input.name),address:String(input.userAddress ?? input.address),
+                    category:input.category==='restaurant' || input.category==='activity' ? input.category : 'cafe',
                     kind,date:kind==='visited'?input.date as string|null:null,partner:false,mine:true, memo:String(input.memo??''),
                     latitude:undefined,longitude:undefined,...(input.pin??{})})
                 return {ok:true,id,kind}
