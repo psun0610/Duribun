@@ -1,40 +1,34 @@
-import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { ChevronLeft, X } from 'lucide-react'
 
+import { useModalDismiss } from './hooks/useModalDismiss'
 import styles from './Journal.module.scss'
+import motion from './Modal.module.scss'
 
 interface Props {
     back?: boolean
     className?: string
     title: string
     close: () => void
+    canDismiss?: () => boolean
     busy?: boolean
     children: ReactNode
 }
 
-export const Modal = ({title, close, busy, children, back, className = ''}: Props) => {
-    const ref = useRef<HTMLDialogElement>(null)
-    useLayoutEffect(() => {
-        const node = ref.current
-        const opener = document.activeElement
-        node?.showModal()
-        node?.querySelector('h2')?.focus()
-        return () => {
-            node?.close()
-            if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true})
-        }
-    }, [])
-    return <dialog ref={ref} className={[styles.sheet,className].join(' ')} aria-label={title}
+export const Modal = ({title, close, canDismiss, busy = false, children, back, className = ''}: Props) => {
+    const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss)
+    return <dialog ref={ref} className={[styles.sheet,motion.dialog,className].join(' ')} aria-label={title}
+        onPointerDown={onPointerDown} onClick={onClick}
         onCancel={event => {
             event.preventDefault()
             event.stopPropagation()
-            if (!busy) close()
+            dismiss()
         }}>
+        <span aria-hidden="true" className={motion.handle} data-busy={busy || undefined} {...handle}/>
         <header>
-            {back && <button aria-label="상세로 돌아가기" disabled={busy} onClick={close}><ChevronLeft/></button>}
+            {back && <button type="button" aria-label="상세로 돌아가기" disabled={busy} onClick={dismiss}><ChevronLeft/></button>}
             <h2 tabIndex={-1}>{title}</h2>
-            <button disabled={busy} aria-label="닫기" onClick={close}><X/></button>
+            <button type="button" disabled={busy} aria-label="닫기" onClick={dismiss}><X/></button>
         </header>
         <div className={styles.stack}>{children}</div>
     </dialog>

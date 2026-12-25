@@ -26,7 +26,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     const [uploading,setUploading] = useState(false)
     const [dirty,setDirty] = useState(false)
     const conflict = JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
-    const leave = () => { if (!dirty || window.confirm(copy.discard)) close() }
+    const canDismiss = () => !dirty || window.confirm(copy.discard)
     const options = REVIEW_RATING_OPTIONS[place.category]
     const metrics = options.map(({label})=>({label,score:scores[label]??0}))
     const missing = metrics.filter(m=>!m.score)
@@ -51,7 +51,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
         if (response.ok) close()
         else setError(message(response))
     }
-    return <Modal back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={leave}>
+    return <Modal back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={close} canDismiss={canDismiss}>
         <div className={s.identity}>
             <Art category={place.category}/>
             <div><strong>{place.name}</strong><small>{categories[place.category]}&ensp;{place.region}</small></div>

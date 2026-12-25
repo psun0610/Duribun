@@ -1,0 +1,42 @@
+@use '../../../styles/variables' as *;
+
+.dialog.dialog > header::before { content:none; }
+
+// Keep a single grip above the normal, photo-cover and full-screen headers.
+.handle {
+    display:block;
+    position:sticky;
+    top:0;
+    z-index:7;
+    width:min(132px, 45%);
+    height:28px;
+    margin:0 auto -28px;
+    touch-action:none;
+    user-select:none;
+    cursor:grab;
+
+    &::before {
+        content:'';
+        position:absolute;
+        top:8px;
+        left:50%;
+        transform:translateX(-50%);
+        width:38px;
+        height:5px;
+        border-radius:5px;
+        background:$color-field-line;
+        box-shadow:0 0 0 1px rgba(white,.72);
+    }
+    &:active { cursor:grabbing; }
+    &[data-busy] { opacity:.45; cursor:default; }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+    .dialog {
+        &:not([data-dragging], [data-closing]) {
+            transition:translate .3s cubic-bezier(.2,1.26,.32,1);
+        }
+        &::backdrop { transition:opacity .2s ease-out; }
+        &[data-closing]::backdrop { opacity:0; }
+    }
+}
