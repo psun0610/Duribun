@@ -115,7 +115,7 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                     <div>
                         <div aria-live="polite">
                             <h2>{place.name}</h2>
-                            <p>{place.memo || [shortRegion(place),categories[place.category]].join(' · ')}</p>
+                            <p>{place.memo || [shortRegion(place),categories[place.category]].join('\u2002')}</p>
                         </div>
                         <button aria-pressed={place.mine} className={styles.like}
                             aria-label={place.mine ? '내 픽 취소' : '나도 픽하기'} disabled={disabled}
@@ -142,7 +142,7 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
             {items.map(p => <button key={p.id} className={styles.mini} aria-pressed={p.id === place?.id}
                 onClick={() => select(p.id)}>
                 <span className={styles.thumbnail}><PlacePhoto session={session} place={p}/></span>
-                <span className={styles.summary}><b>{p.name}</b><small>{shortRegion(p)} · {categories[p.category]}</small></span>
+                <span className={styles.summary}><b>{p.name}</b><small>{shortRegion(p)}&ensp;{categories[p.category]}</small></span>
                 <span>{p.mine && p.partner && <Heart size={16}/>}{labels[picks(p)]}</span>
             </button>)}
         </section>
@@ -175,7 +175,7 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                     <span className={styles.badge}><Heart size={15}/>{labels[picks(winner)]}</span>
                 </div>
                 <div className={styles.winnerText} aria-live="polite">
-                    <h3>{winner.name}</h3><small>{winner.region} · {categories[winner.category]}</small>
+                    <h3>{winner.name}</h3><small>{winner.region}&ensp;{categories[winner.category]}</small>
                     {winner.memo && <p>{winner.memo}</p>}
                 </div>
                 <div className={styles.row}>

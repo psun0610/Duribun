@@ -14,7 +14,7 @@ export const DEFAULT_REVIEW_PHOTO_KIND = 'couple_private'
 
 export const REVIEW_KIND_OPTIONS = [
     {
-        label: '장소·음식',
+        label: '장소나 음식',
         value: 'place_food',
     },
     {
@@ -83,7 +83,7 @@ export const REVIEW_WRITER_COPY = {
     oneLinePlaceholder: '기억에 남은 순간을 적어보세요.',
     panelTitle: '어땠는지 들려주세요',
     photoHelp:
-        '사진마다 어디까지 보여줄지 골라주세요. 밖으로 나갈 수 있는 건 장소·음식 사진뿐이에요.',
+        '사진마다 어디까지 보여줄지 골라주세요. 밖으로 나갈 수 있는 건 장소나 음식 사진뿐이에요.',
     photoLabel: '사진도 남겨볼까요?',
     photoLimitHelp: '10장까지',
     photoRowLabel: '사진',

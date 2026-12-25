@@ -32,7 +32,7 @@ export const LegacyCard = ({session,place,detail}:Props) => {
     return <article className={styles.candidate}>
         <div className={styles.placeHeading}>
             <Art category={place.category}/>
-            <div><h2>{place.name}</h2><small>{categories[place.category]} · {place.address}</small></div>
+            <div><h2>{place.name}</h2><small>{categories[place.category]}&ensp;{place.address}</small></div>
         </div>
         <div className={styles.row}>
             <button disabled={session.busy} onClick={save}>데이트 픽에 두기</button>
@@ -57,7 +57,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
         </span>
         <span className={styles.summary}>
             <b>{name}</b>
-            <small>{list ? place.region : shortRegion(place)} · {list ? formatDay(place.date) : shortDate(place.date)}</small>
+            <small>{list ? place.region : shortRegion(place)}&ensp;{list ? formatDay(place.date) : shortDate(place.date)}</small>
             {list && <small>{status}</small>}
         </span>
         {list && <ChevronRight size={16}/>}

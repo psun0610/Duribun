@@ -50,7 +50,7 @@ const Stop = ({session,place,onOpen,walking}:PlaceCardProps & Pick<MapViewProps,
         <Thumb session={session} place={place}/>
         <span><strong>{place.name}</strong><small>
             {place.kind==='candidate'?'데이트 픽':formatDay(place.date).replace(/^\d{4}년 /,'')}
-            {walking?' · 추억 산책':''}
+            {walking?'\u2002추억 산책':''}
         </small></span>
         <ChevronRight size={15}/>
     </button>
@@ -97,7 +97,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                     aria-label={location+' 지도 보기'}><MapPin size={16}/><span>{location}</span><ChevronRight size={14}/></button>
                 <button type="button" className={s.nation} onClick={()=>onMap()}><AtlasIcon size={16}/>전국 지도</button>
                 {!pins.length && <button type="button" className={s.missing} onClick={()=>onPin(latest.id)}>
-                    <MapPin size={16}/>위치 미확인 · 위치 지정
+                    <MapPin size={16}/>위치 미확인&ensp;위치 지정
                 </button>}
             </MapSurface>
         </div>
@@ -122,7 +122,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
                     {rating!=null && <b>{!both && '내 별점 '}<Heart size={15} aria-hidden/>{rating.toFixed(1)}</b>}
                 </strong>
                 <small>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
-                    {' · '}{formatDay(place.date).replace(/^\d{4}년 /,'')}</small>
+                    &ensp;{formatDay(place.date).replace(/^\d{4}년 /,'')}</small>
                 {place.myRated && (place.preview || place.myReview?.comment) && <span><b>{self?.displayName ?? '나'}</b> {place.preview || place.myReview?.comment}</span>}
                 {both && (place.partnerPreview || place.partnerReview?.comment) && <span><b>{partner?.displayName ?? '상대'}</b> {place.partnerPreview || place.partnerReview?.comment}</span>}
                 {!both && <small>{reviewStatus(place)}</small>}
@@ -130,7 +130,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
             <ChevronRight size={14}/>
         </button>
         {!isLocated(place) && <button type="button" onClick={()=>onPin(place.id)}>
-            <MapPin size={15}/>위치 미확인 · 위치 지정
+            <MapPin size={15}/>위치 미확인&ensp;위치 지정
         </button>}
     </article>
 }
@@ -189,7 +189,7 @@ const Atlas = (props:MapViewProps) => {
         </div>
         <div className={s.places}>
             <div className={s.heading}>
-                <h2>{town || region || '전국'} 발자국 <small>{!region && regions.length+'개 지역 · '}{list.length}곳</small></h2>
+                <h2>{town || region || '전국'} 발자국 <small>{!region && regions.length+'개 지역\u2002'}{list.length}곳</small></h2>
                 <button type="button" onClick={onAdd}><Plus size={16}/>기록</button>
             </div>
             <div className={s.filters}>
@@ -214,7 +214,7 @@ const Atlas = (props:MapViewProps) => {
         {sheet==='help' && <Modal title="둘의 지도" close={close}>
             <p>두리는 최근 방문지 주변을 걸어요. 실제 이동 경로는 수집하지 않아요.</p>
             <p>직접 지정한 위치만 표시해요. 배경 지도가 바뀌어도 방문 당시의 기록은 그대로 남아요.</p>
-            <p>MapLibre · OpenFreeMap · © OpenMapTiles · © OpenStreetMap 기여자 · ODbL</p>
+            <p>MapLibre&ensp;OpenFreeMap&ensp;© OpenMapTiles&ensp;© OpenStreetMap 기여자&ensp;ODbL</p>
         </Modal>}
         {Array.isArray(sheet) && <Modal title="같은 위치의 장소" close={close}>
             {pins.filter(p=>sheet.includes(p.id)).map(row)}

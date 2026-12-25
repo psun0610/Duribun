@@ -75,15 +75,15 @@ export const Photos = ({session, place, categories, classify, uploading, setUplo
                 {classify && <select aria-label={'사진 '+(index+1)+' 분류'} value={categories?.[item.id]??item.category??'private'}
                     onChange={event=>classify(item.id,event.target.value as PhotoCategory)}>
                     <option value="private">우리끼리</option>
-                    <option value="place">장소·음식</option>
+                    <option value="place">장소나 음식</option>
                 </select>}
             </div>)}
         </div>}
-        <small>사진 추가·삭제는 즉시 반영돼요. 한 장당 10MiB 이하 JPEG, PNG, WebP</small>
+        <small>사진을 추가하거나 삭제하면 바로 반영돼요. 한 장당 10MiB 이하 JPEG, PNG, WebP</small>
         {error && <p role="alert">{error}</p>}
         <div aria-live="polite">
             {queue.map(({file, status, error}, index) => <div className={styles.row} key={index}>
-                <small>{file.name} · {error ?? ({ready:'대기', progress:'올리는 중', done:'저장 완료', error:'실패'})[status]}</small>
+                <small>{file.name}&ensp;{error ?? ({ready:'대기', progress:'올리는 중', done:'저장 완료', error:'실패'})[status]}</small>
                 {status === 'error' && <button disabled={locked} onClick={() => upload(queue.map((item,i) =>
                     i === index ? {file,status:'ready'} : item))}>다시 올리기</button>}
             </div>)}

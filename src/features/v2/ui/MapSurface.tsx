@@ -5,9 +5,9 @@ import s from './MapView.module.scss'
 
 export const MapCredits = () => <aside className={s.credits} aria-label="지도 출처">
     <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>
-    <span> · </span>
+    &ensp;
     <a href="https://openmaptiles.org" target="_blank" rel="noreferrer">© OpenMapTiles</a>
-    <span> · </span>
+    &ensp;
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
 </aside>
 

@@ -28,7 +28,7 @@ export const SETTINGS_COPY = {
     publicPoints: [
         '둘러보기에 나와요',
         '친구에게도 보여요',
-        '장소·음식 사진만 나가요',
+        '장소나 음식 사진만 보여요',
     ],
     privateTitle: '우리끼리만',
     privatePoints: [

@@ -1,7 +1,7 @@
 import type { Category, Filter } from '../../types'
 
 export const categories: Record<Category, string> = {
-    restaurant: '음식점', cafe: '카페', activity: '즐길거리',
+    restaurant: '음식점', cafe: '카페', activity: '액티비티',
 }
 export const categoryKeys = Object.keys(categories) as Category[]
 export const interests: [Filter, string][] = [
@@ -27,7 +27,7 @@ export const errors: Record<string, string> = {
 export const copy = {
     home: '홈', wish: '데이트 픽', map: '지도', me: '마이',
     add: '장소 추가', candidate: '데이트 후보 추가', visited: '다녀온 곳 기록',
-    profile: '내 프로필', disconnect: '연결 끊기', legacy: '이전 기록 · 방문 확인 필요',
+    profile: '내 프로필', disconnect: '연결 끊기', legacy: '방문 확인이 필요한 이전 기록',
     photo: '두 사람이 후기를 남기면 서로의 사진을 볼 수 있어요.',
     review: '두 사람이 별점을 남기면 서로의 평가가 열려요.',
     busy: '저장 결과를 확인하고 있어요.',

@@ -20,9 +20,9 @@ export const Access = ({session}: {session:Session}) => {
             <p>두 사람 모두 지금은 기록을 볼 수 없어요.</p>
             <article className={styles.box}>
                 <h2>되돌릴 수 있는 기간 7일</h2>
-                <small>신청한 시각 · 한국 시간</small>
+                <small>신청한 시각&ensp;한국 시간</small>
                 <strong>{localTime(state.requestedAt)}</strong>
-                <small>취소 마감과 삭제 예정 시각 · 한국 시간</small>
+                <small>취소 마감과 삭제 예정 시각&ensp;한국 시간</small>
                 <strong>{localTime(state.deleteAfter)}</strong>
                 <p>{copy.expire}</p>
             </article>

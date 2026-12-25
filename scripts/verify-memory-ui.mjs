@@ -62,7 +62,7 @@ try {
     await click('다녀왔어요')
     await see('방문을 기록했어요.')
     await page.getByText('기록 관리').click()
-    await click('방문일·위치 수정 또는 방문 취소')
+    await click('방문 정보 수정 또는 방문 취소')
     await click('날짜 모름')
     await click('변경 저장하기')
     await page.getByText('날짜 미상').first().waitFor()

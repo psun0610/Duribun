@@ -76,7 +76,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     const stop=()=>{setUndo(false);setEdit(null);setError('')}
     const visiting=!visited && (target.visit||kind==='legacy') && !pinOpen
     if(edit) return <Modal title={name} close={stop} busy={busy}>
-        <small>{categories[category]} · {address}</small>
+        <small>{categories[category]}&ensp;{address}</small>
         {(visited||visiting)&&<VisitDate value={date} change={setDate}/>}
         {!visiting&&<>
             <label>메모<input value={memo} maxLength={200} onChange={e=>setMemo(e.target.value)}/></label>
@@ -112,7 +112,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             </div>}
             {!photos.length&&complete&&<strong>둘의 평균 ♥ {place.average?.toFixed(1)}</strong>}
             <div className={s.between}>
-                <small>{categories[category]} · {address}</small>
+                <small>{categories[category]}&ensp;{address}</small>
                 <button className={s.link} onClick={()=>location&&onMap?onMap(id):begin(true)}>
                     <MapPin size={16}/>{location&&onMap?'지도 보기':'위치 지정'}</button>
             </div>
@@ -131,7 +131,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                 </>}
             <details className={s.manage}>
                 <summary>기록 관리</summary>
-                <button onClick={()=>begin()} disabled={waiting}>{visited?'방문일·위치 수정 또는 방문 취소':'메모·위치 수정'}</button>
+                <button onClick={()=>begin()} disabled={waiting}>{visited?'방문 정보 수정 또는 방문 취소':'메모와 위치 수정'}</button>
                 {place.myReview&&<button disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</button>}
                 <button onClick={refresh} disabled={waiting}>새로고침</button>
             </details>

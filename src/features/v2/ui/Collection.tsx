@@ -74,7 +74,7 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
                 }}/>
             <button onClick={clear}>닫기</button>
         </div>}
-        {legacyCount > 0 && <button onClick={() => open('legacy')}>{copy.legacy} · {legacyCount}곳</button>}
+        {legacyCount > 0 && <button onClick={() => open('legacy')}>{copy.legacy}&ensp;{legacyCount}곳</button>}
         {result?.ok && !pending && !filtered.length && <section className={styles.empty}>
             {due || term ? <>
                 <p>{term ? '일치하는 장소가 없어요.' : '내가 남길 별점은 모두 채웠어요.'}</p>

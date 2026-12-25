@@ -26,13 +26,13 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite,view}:Props) 
             <div>
                 <div className={s.byline}>
                     <span aria-hidden>{Array.from(name)[0]}</span>
-                    <b>{name}{self&&name!=='나'&&<small> · 나</small>}</b>
+                    <b>{name}{self&&name!=='나'&&<small>&ensp;나</small>}</b>
                     {!review.incomplete && <strong><Star size={16} fill="#fba52b" color="#fba52b" aria-label="별점"/> {review.rating.toFixed(1)}</strong>}
                     {self&&<button aria-label="내 후기 수정" disabled={waiting} onClick={()=>setWrite(true)}><Pencil size={14}/> 수정</button>}
                 </div>
                 {review.incomplete&&<p>저장이 끝나지 않아 평균에서 제외했어요.</p>}
                 {review.comment&&<p>{review.comment}</p>}
-                <small>{selected.map(t=>'#'+t.label).join(' ')}{review.edited?' · 수정됨':''}</small>
+                <small>{selected.map(t=>'#'+t.label).join(' ')}{review.edited?'\u2002수정됨':''}</small>
                 {review.previousRating!=null&&<small>이전 총점 {review.previousRating.toFixed(1)}</small>}
             </div>
             {index>=0&&<button onClick={()=>view(index)}><Image alt={name+'의 사진'} width={78} height={78}
@@ -53,7 +53,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite,view}:Props) 
                     <td>{r.mine?.toFixed(1)??'–'}</td>{open&&<td>{r.other?.toFixed(1)??'–'}</td>}</tr>)}</tbody>
             </table>
         </details>}
-        {open && !!place.commonTags?.length && <small>공통 태그 · {place.commonTags.join(' · ')}</small>}
+        {open && !!place.commonTags?.length && <small>공통 태그&ensp;{place.commonTags.map(tag=>'#'+tag).join(' ')}</small>}
         {write && <Writer place={place} tags={tags} session={session} close={()=>setWrite(false)} pending={waiting}/>}
     </section>
 }

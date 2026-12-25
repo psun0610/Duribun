@@ -24,7 +24,7 @@ export const REVIEW_DETAIL_COPY = {
     shareHint: '밖에도 보여주려면 여기서 바꿔주세요',
     sharePrivateTitle: '지금은 우리끼리만 봐요',
     sharePublicTitle: '지금은 밖에도 보여요',
-    shareWaiting: '둘 다 쓰고 장소·음식 사진이 있어야 보여줄 수 있어요',
+    shareWaiting: '둘 다 후기를 쓰고 장소나 음식 사진이 있어야 보여줄 수 있어요',
     tagsTitle: '태그',
     turnPrivate: '바꾸기',
     turnPublic: '바꾸기',
@@ -32,5 +32,5 @@ export const REVIEW_DETAIL_COPY = {
 
 export const REVIEW_PHOTO_KIND_LABEL = {
     couple_private: '우리끼리',
-    place_food: '장소·음식',
+    place_food: '장소나 음식',
 } as const

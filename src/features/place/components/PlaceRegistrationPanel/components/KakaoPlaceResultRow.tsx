@@ -25,7 +25,7 @@ export const KakaoPlaceResultRow = ({
                 <strong>{place.name}</strong>
                 <span>
                     {place.providerCategoryName
-                        ? `${place.providerCategoryName} · `
+                        ? `${place.providerCategoryName}\u2002`
                         : ''}
                     {place.roadAddress || place.address}
                 </span>

@@ -54,12 +54,12 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     return <Modal back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={leave}>
         <div className={s.identity}>
             <Art category={place.category}/>
-            <div><strong>{place.name}</strong><small>{categories[place.category]} · {place.region}</small></div>
+            <div><strong>{place.name}</strong><small>{categories[place.category]}&ensp;{place.region}</small></div>
         </div>
         <section id="metrics" tabIndex={-1}>
             <div className={s.between}><h3>항목별 별점</h3>
                 {!missing.length && <strong>평균 {rating.toFixed(1)}</strong>}</div>
-            {my && !my.metrics.length && <small>기존 총점 {my.rating.toFixed(1)} · 항목별로 새로 평가해 주세요.</small>}
+            {my && !my.metrics.length && <small>기존 총점은 {my.rating.toFixed(1)}점이에요. 항목별로 새로 평가해 주세요.</small>}
             {metrics.map(({label,score})=><ReviewStars key={label} label={label} score={score}
                 change={v=>{setDirty(true);setScores(prev=>({...prev,[label]:v}))}}/>)}
         </section>
@@ -83,10 +83,10 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
             <Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
                 categories={classifications} classify={(id,val)=>{setDirty(true);setClassifications(old=>({...old,[id]:val}))}}/>
         </div>
-        <small>둘 다 후기를 남기면 사진과 후기가 서로에게 보여요. 장소·음식 사진도 외부에는 공개되지 않아요.</small>
+        <small>둘 다 후기를 남기면 사진과 후기가 서로에게 보여요. 장소나 음식 사진도 외부에는 공개되지 않아요.</small>
         {conflict && <section className={styles.box}>
             <b>다른 화면에서 내 후기가 바뀌었어요.</b>
-            <p>{place.myReview ? place.myReview.rating + '점 · ' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
+            <p>{place.myReview ? place.myReview.rating + '점\u2002' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
             <button onClick={()=>{setOriginal(place);setError('')}}>확인하고 작성 이어가기</button>
         </section>}
         <footer className={s.save}>
