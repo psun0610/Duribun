@@ -7,9 +7,9 @@
 
     button {
         background: $color-surface;
-        box-shadow: $shadow-soft;
+        color: $color-pine;
         border: 1px solid $color-line;
-        border-radius: $radius-surface;
+        border-radius: $radius-control;
         padding: 1.25rem 1rem;
         gap: .875rem;
         text-align: left;
@@ -18,7 +18,7 @@
 
     svg { flex-shrink: 0; }
     svg:first-child {
-        background: $color-primary-tint;
+        background: $color-mint;
         padding: .625rem;
         width: 2.75rem;
         height: 2.75rem;
@@ -26,14 +26,14 @@
     }
     button:last-child svg:first-child { background: $color-secondary-tint; }
     span { flex: 1; }
-    small { display: block; margin-top: .375rem; font-weight: $weight-regular; }
+    small { display: block; margin-top: $space-label; font-weight: $weight-regular; }
 }
 
 .invite {
     display: grid;
     justify-items: center;
-    background: $gradient-brand;
-    border-radius: $radius-surface;
+    background: $color-mint;
+    border-radius: $radius-control;
     padding: 1.25rem;
     gap: 1rem;
     margin-block: .5rem;
@@ -68,5 +68,5 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     font-weight: $weight-bold;
-    div:first-child span { background: $color-primary-tint; }
+    div:first-child span { background: $color-mint; }
 }

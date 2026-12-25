@@ -1,0 +1,126 @@
+.between, .byline, .identity, .wait, .metric, .save>div {
+    display:flex; align-items:center; gap:8px; min-width:0;
+}
+.between { justify-content:space-between; flex-wrap:wrap; }
+.between h2 {flex:1; min-width:110px;}
+.between strong {font-size:20px;display:flex;gap:5px;align-items:center}
+.between small {flex:1;}
+.identity {padding-bottom:12px;border-bottom:1px solid #e6ebe8;}
+.identity svg[data-art]{width:46px;height:46px;border-radius:12px}
+.identity small{display:block;margin-top:4px}
+.writer.writer {
+    padding-bottom:0; max-height:92dvh;
+    >header {z-index:5; border-bottom:1px solid #e2e8e4;margin-inline:-20px;padding:8px 20px;}
+    >header h2 {font-size:18px;text-align:center;}
+    >header button {background:white;}
+    .identity {margin-top:12px;}
+    .save>button:disabled {opacity:1;text-shadow:none}
+    section {scroll-margin:80px 0 148px}
+    section h3 {font-size:15px;}
+    input {background:#f5f7f6;}
+}
+.metric {
+    min-height:44px; font-size:14px; font-weight:650; gap:3px;
+    >span {width:64px}
+    b {width:32px;text-align:right}
+}
+.scale {display:flex; flex:1; height:44px; align-items:center; touch-action:pan-y; cursor:pointer;user-select:none;
+    >span {flex:1; display:grid;place-items:center;height:100%;color:#dce4e0;}
+    svg {grid-area:1 / 1;width:27px;height:27px;}
+    svg+svg {color:#e99212;}
+}
+.tags {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+.tags.tags button {font-size:13px;padding:6px 1px;min-height:40px;border:1px solid #d9e4df;font-weight:600;}
+.tags.tags button[aria-pressed=true]{color:#134637;background:#e1f1e9;}
+.save {
+    position:sticky;bottom:0;z-index:3;padding:8px 0 max(14px,env(safe-area-inset-bottom));background:white;border-top:1px solid #e1eae5;
+    >button{width:100%;}
+    >div {justify-content:center;flex-wrap:wrap; font-size:12px;gap:6px;margin-bottom:4px}
+    >div button {border:none;padding:1px;min-height:30px;color:#245849;text-decoration:underline;text-underline-offset:4px;}
+}
+.uploads {
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(min(98px,100%),1fr));gap:8px;
+    >div {position:relative;}
+    button {width:100%;padding:0;overflow:hidden;}
+    img {width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+    button+button {position:absolute;right:3px;top:3px;min-height:32px; width:32px; background:#000c; color:white; border-radius:50%}
+    select {font-size:13px;padding:4px;min-height:40px;margin-top:4px;}
+}
+.gallery.gallery {
+    position:fixed;inset:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
+    border:0;border-radius:0;background:#000;color:white;
+    &::backdrop{background:#000}
+    >header {display:none;}
+}
+.viewer {
+    height:100dvh;position:relative;background:#000;color:white;touch-action:pan-y pinch-zoom;
+    img {object-fit:contain;}
+    >span,button {position:absolute;top:max(16px,env(safe-area-inset-top));background:#000a;color:white;
+        padding:10px; min-width:44px;min-height:44px;border:0;border-radius:40px}
+    >span {left:50%;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
+    button {right:12px;}
+    button+button {top:calc(50% - 22px);left:12px;right:auto;}
+    button+button+button {right:12px;left:auto;}
+}
+.coverSheet.coverSheet {
+    padding:0;
+    >header {position:absolute;top:10px;right:12px;padding:0;background:transparent;z-index:3}
+    >header::before{content:none}
+    >header h2 {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    >header button {border-radius:50%;background:#fffe;height:42px;min-height:42px;width:42px}
+    >div {gap:0}
+    .info {position:relative;margin-top:-20px;background:white;border-radius:22px 22px 0 0;padding:20px 21px max(18px,env(safe-area-inset-bottom));}
+}
+.hero {
+    position:relative; height:clamp(192px,30dvh,310px);background:#e8eeea;
+    button {color:white;border:0;background:transparent; border-radius:0; padding:0;}
+    .cover {position:absolute;inset:0;width:100%;height:100%;img{object-fit:cover;}
+        &::after {content:'';position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000b);}
+        span {position:absolute;bottom:34px;right:20px;display:flex;gap:5px;align-items:center;z-index:1;}
+    }
+    .day {position:absolute;left:12px;bottom:22px;font-size:14px;padding-inline:8px;text-shadow:0 1px 4px #111}
+}
+.info,.reviews {display:flex;flex-direction:column;gap:10px;}
+.info {color:#212625;
+    .link,.muted {padding:4px 0;min-height:34px;border:none;color:#245849;font-size:14px}
+    .muted {color:#626c69;font-size:13px;min-height:36px}
+    h2 {font-size:23px}
+    p {white-space:pre-wrap;color:#273637;}
+}
+.review {
+    display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #e5ece7;
+    >div {min-width:0;flex:1}
+    button {border:none;padding:0;color:#245849;min-height:34px;font-size:13px;}
+    >button {overflow:hidden;flex:none;}
+    img {object-fit:cover;border-radius:14px;}
+    small {display:block}
+    p {margin:5px 0;}
+}
+.byline {flex-wrap:wrap;font-size:14px;
+    >span{display:grid;place-items:center;background:#e0f1e8;color:#18513f;width:28px;height:28px;border-radius:50%;}
+    b small {display:inline;}
+    strong{display:flex;align-items:center;gap:4px;}
+    button {margin-left:auto;}
+}
+.wait {font-size:14px;color:#40584f;border-top:1px solid #e5ece7;padding:14px 0;}
+.compare {
+    background:#f2f6f3;padding:0 16px;border-radius:14px;
+    summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;color:#245849;font-weight:700;font-size:14px;min-height:50px;}
+    summary::after{content:'⌄';margin-left:auto;}
+    &[open] summary::after {transform:rotate(180deg)}
+    table{font-size:14px;width:100%;table-layout:fixed;text-align:center;padding:0 0 14px}
+    th,td {padding:6px 1px;}
+}
+@media(max-height:500px){.save {position:static}}
+@media(max-width:380px){.review img{width:62px;height:62px}.scale svg{width:23px;height:23px}.writer.writer>header{margin-inline:-12px}}
+.manage {
+    summary {cursor:pointer; text-align:center;color:#465d54;padding:8px;font-size:14px}
+    button {width:100%;margin-top:8px;}
+}
+.review .byline button,.info button.link,.info button.muted {background:transparent;}
+.info .muted {margin-left:auto;}
+.info .reviews {gap:6px;}
+.gallery.gallery .viewer button {background:#000a;color:white;min-height:44px}
+.writer.writer .save>div button {background:transparent}
+.writer.writer .save>button:disabled {background:#e9efeb;color:#41564d}
+.writer.writer .save>button {min-height:48px;}

@@ -5,21 +5,22 @@ import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
 const names = ['소담','연남 책방','노을 정원','동백 식당','산책로','고요 베이커리','온기','오후의 숲','작은 미술관']
 const tags = ['조용해요','커피 맛집','뷰 좋아요','대화하기 좋아요'].map((label,id) => ({label,id:String(id)}))
 const review = (rating:number, comment:string):Review => ({
-    rating, comment, tagIds:['0'], edited:false,legacy:false,incomplete:false,metrics:[],
+    rating, comment, tagIds:['0'], edited:false,legacy:false,incomplete:false,metrics:['커피맛','디저트','분위기','좌석편의','만족도'].map(label=>({label,score:rating})),
 })
 const sample = (i:number, screen:string):Place => {
     const candidate = i >= 24
     const myRated = !candidate && (i ? i % 2 === 0 : ['compare','waiting','home'].includes(screen))
     const partnerRated = !candidate && (i ? i % 4 < 2 : ['compare','write','home','photo'].includes(screen))
-    const shared = i === 0 && screen === 'photo'
+    const shared = i === 0 && myRated && partnerRated
+    const coordinates = [{latitude:37.5516,longitude:126.914},{latitude:37.5492,longitude:126.9105},{latitude:37.5478,longitude:126.9164}]
     return {
-        id:String(i),category:['cafe','activity','activity','restaurant','activity','cafe',
+        ...coordinates[i],id:String(i),category:['cafe','activity','activity','restaurant','activity','cafe',
             'restaurant','cafe','activity'][i % names.length] as Place['category'],
         name:names[i % names.length],address:'서울 마포구 합정동 '+(i+24),region:'서울 마포구',
         mine:i !== 25,partner:i !== 26, kind:candidate ? 'candidate':'visited',
         date:candidate ? null : dayInKorea(Date.now()-86400000*i),
         version:1,thumbnail:shared ? 'coast' : null,myRated,partnerRated,
-        photos:shared ? [{id:'coast',path:'coast',mine:false}] : [],canUndo:!myRated && !partnerRated && !shared,
+        photos:shared ? [{id:'coast',path:'coast',mine:true},{id:'peer',path:'peer',mine:false}] : [],canUndo:!myRated && !partnerRated && !shared,
         myReview:myRated ? review(4.5,'창가에 오래 앉아 있고 싶었어.') : null,
         partnerReview:myRated && partnerRated ? review(5,'해 질 때 또 오자.') : null,
         average:myRated && partnerRated ? 4.8:null,commonTags:myRated && partnerRated ? ['조용해요'] : [],
@@ -42,7 +43,14 @@ export const fixtures = (screen:string):Api => {
             '<path stroke="#ffd59f" stroke-linecap="round" stroke-width="6" d="M160 174h89m-59 14h34m-8 15h26m-61 22h34m-9 18h14"/>' +
             '<path stroke="#6f3c63" stroke-width="4" fill="none" d="M53 56q10-5 20 6 5-16 19-15"/></svg>'),
         logout: async () => { window.location.assign('/dev/v2-qa?screen=empty') },
-        upload: async () => ({ok:false,error:'unavailable'}),
+        upload: async data => {
+            const item=places.find(p=>p.id===data.get('id'))
+            if(!item)return {ok:false,error:'unavailable'}
+            const path=crypto.randomUUID()
+            item.photos=[...item.photos??[],{id:path,path,mine:true}]
+            item.thumbnail=path
+            return {ok:true}
+        },
         search: async query => ({ok:true, hits:query === '없음' ? [] : [{
             name:query,address:'서울 마포구 합정동 24',category:'cafe',providerId:'qa',
             latitude:0,longitude:0,providerUrl:'',categoryHint:'',roadAddress:'',token:'',
@@ -81,7 +89,8 @@ export const fixtures = (screen:string):Api => {
                 const kind = input.kind==='visited' ? 'visited' : 'candidate'
                 const id = crypto.randomUUID()
                 places.unshift({...sample(0,'detail'),id,name:String(input.name),address:String(input.address),
-                    kind,date:kind==='visited'?String(input.date):null,partner:false,mine:true})
+                    kind,date:kind==='visited'?input.date as string|null:null,partner:false,mine:true, memo:String(input.memo??''),
+                    latitude:undefined,longitude:undefined,...(input.pin??{})})
                 return {ok:true,id,kind}
             }
             const item = places.find(p=>p.id===input.id)
@@ -92,13 +101,19 @@ export const fixtures = (screen:string):Api => {
                     item.mine=!!input.value
                     if (!item.mine && !item.partner) places=places.filter(p=>p!==item)
                 }
+                if(action==='updatePlace'){
+                    if ('date' in input) item.date=input.date as string|null
+                    if ('pin' in input) Object.assign(item,input.pin??{latitude:null,longitude:null})
+                    if ('memo' in input) item.memo=String(input.memo)
+                }
+                if(action==='deletePhoto')item.photos=item.photos?.filter(p=>p.id!==input.photoId)
                 if (action === 'visit') {
                     if (item.kind==='candidate') {
                         item.fromCandidate=true
                         places=[item,...places.filter(p=>p!==item)]
                     }
                     item.kind='visited'
-                    item.date=String(input.date)
+                    item.date=input.date as string|null
                 }
                 if (action === 'undo') {
                     if (item.fromCandidate) item.kind='candidate'
@@ -106,7 +121,7 @@ export const fixtures = (screen:string):Api => {
                 }
                 if (action === 'review' || action === 'deleteReview') {
                     item.myRated=action==='review'
-                    item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[]} : null
+                    item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[],metrics:input.metrics as Review["metrics"]} : null
                     item.partnerReview=item.myRated && item.partnerRated ? review(5,'해 질 때 또 오자.') : null
                     item.average=item.partnerReview ? Math.round((Number(input.rating)+5)*5)/10 : null
                     item.canUndo=!item.myRated && !item.partnerRated && !item.photos?.length

@@ -1,134 +1,90 @@
 import { useState } from 'react'
-import { Bookmark, Camera, LayoutGrid, List } from 'lucide-react'
+import { Info, LayoutGrid, List, Mail } from 'lucide-react'
 
-import type { Category, Filter, Kind, Place } from '../types'
-import type { Session, Sheet, Tab, Target } from './types/ui.types'
-import { categories, categoryKeys, copy, interests } from './const/journal.const'
+import type { Place } from '../types'
+import type { CollectionProps } from './types/ui.types'
+import { categories, copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
-import { useQuery } from './hooks/useJournal'
-import { PlaceCard } from './PlaceCard'
+import { usePlaces } from './hooks/usePlaces'
+import { PlaceCard, LegacyCard } from './PlaceCard'
 import styles from './Journal.module.scss'
 
-interface Props {
-    session: Session
-    wish: boolean
-    legacy?: boolean
-    open: (sheet: Sheet) => void
-    show: (tab: Tab) => void
-    detail: (target: Target) => void
+export const ListState = ({session,data:{result,pending}}:Pick<CollectionProps,'session'|'data'>) => {
+    if (pending) return <p role="status" className={result ? styles.sr : ''}>{copy.loading}</p>
+    if (result && !result.ok) return <section className={styles.box}>
+        <p role="alert">{message(result)}</p>
+        <button onClick={session.refresh}>다시 불러오기</button>
+    </section>
+    return null
 }
 
-interface Query {kind:Kind; filter:Filter; category?:Category; region?:string}
-interface PageProps {
-    session:Session
-    query: Query
-    list:boolean
-    detail:Props['detail']
-}
-
-const Page = ({session, query, list, detail, items, hasMore, offset}:PageProps & {
-    items:Place[]; hasMore?:boolean; offset:number
-}) => {
-    const [more, setMore] = useState(false)
-    const firstUnknown = items.findIndex(place => !place.date && place.kind === 'visited')
-    const group = (places:Place[]) => <div className={list ? styles.stack : styles.album}>
-        {places.map(place => <PlaceCard key={place.id} session={session}
-            place={place} list={list} detail={detail}/>)}
-    </div>
+export const Legacy = ({session,detail}:Pick<CollectionProps,'session'|'detail'>) => {
+    const data = usePlaces(session,'legacy')
     return <>
-        {firstUnknown < 0 ? group(items) : <>
-            {group(items.slice(0, firstUnknown))}
-            {(offset === 0 || firstUnknown > 0) && <h2>날짜 미상</h2>}
-            {group(items.slice(firstUnknown))}
-        </>}
-        {hasMore && items.length > 0 && (more
-            ? <NextPage session={session} query={query} list={list} detail={detail} offset={offset + items.length}/>
-            : <button onClick={() => setMore(true)}>더 보기</button>)}
+        <ListState session={session} data={data}/>
+        {data.result?.ok && !data.places.length && <p>확인할 기록이 없어요</p>}
+        {data.places.map(place => <LegacyCard key={place.id} session={session} place={place} detail={detail}/>)}
     </>
 }
 
-const NextPage = ({offset, ...props}:PageProps & {offset:number}) => {
-    const {result} = useQuery(props.session, 'list', {...props.query, offset})
-    if (!result) return <p role="status">{copy.loading}</p>
-    if (!result.ok) return <button onClick={props.session.refresh}>더 불러오지 못했어요 · 다시 시도</button>
-    return <Page {...props} items={result.items ?? []} hasMore={result.hasMore} offset={offset}/>
+interface Props extends CollectionProps {
+    search: boolean
+    closeSearch: () => void
+    due: boolean
+    setDue: (next:boolean) => void
 }
 
-export const Collection = ({session, wish, legacy, show, open, detail}:Props) => {
-    const kind = legacy ? 'legacy' : wish ? 'candidate' : 'visited'
-    const [query, setQuery] = useState<Query>({kind, filter:'all'})
-    const {result, pending} = useQuery(session, 'list', {...query, offset:0})
+export const Collection = ({session,data,open,detail,search,closeSearch,due,setDue}:Props) => {
+    const {places,result,pending} = data
     const key = 'duribun.photo-view.' + session.state.self?.id
-    const [list, setList] = useState(() => {
-        if (wish || legacy) return true
+    const [list,setList] = useState(() => {
         try { return localStorage.getItem(key) === 'list' } catch { return false }
     })
-    const view = (next:boolean) => {
-        setList(next)
-        try { localStorage.setItem(key, next ? 'list' : 'photo') } catch { /* private browser */ }
-    }
-    const filter = (value:Filter) => setQuery({...query, filter:value})
+    const [query,setQuery] = useState('')
+    const term = search ? query.trim().toLowerCase() : ''
+    const filtered = places.filter(p => (!due || !p.myRated) &&
+        [p.name,p.address,p.region,categories[p.category]].join(' ').toLowerCase().includes(term))
     const legacyCount = result?.counts?.legacy ?? 0
-    const candidateCount = result?.counts?.candidate ?? 0
-    const empty = result?.ok && !result.items?.length
-    const filtered = query.filter !== 'all' || query.category || query.region
-    return <div className={styles.stack} aria-busy={pending}>
-        {wish && <>
-            <div className={styles.switches}>
-                {interests.map(([value, label]) => <button key={value}
-                    aria-pressed={query.filter === value} onClick={() => filter(value)}>{label}</button>)}
+    const view = () => {
+        setList(!list)
+        try { localStorage.setItem(key,list ? 'photo' : 'list') } catch { /* session only */ }
+    }
+    const clear = () => { setQuery(''); closeSearch() }
+    const group = (rows:Place[]) => !!rows.length && <div className={list ? styles.list : styles.album}>
+        {rows.map(place => <PlaceCard key={place.id} place={place} session={session} list={list} detail={detail}/>)}
+    </div>
+    const unknown = filtered.filter(p => !p.date)
+    return <section className={styles.records} aria-busy={pending}>
+        <div className={styles.bar}>
+            <h1>전체 발자국 <span aria-live="polite">{result?.ok ? filtered.length : ''}</span></h1>
+            <div>
+                <button className={styles.due} aria-pressed={due} onClick={() => setDue(!due)}>
+                    <Mail size={16} aria-hidden/>내 차례 <b>{places.filter(p => !p.myRated).length}</b>
+                </button>
+                <button aria-label={list ? '사진 보기' : '목록 보기'} onClick={view}>
+                    {list ? <LayoutGrid size={19}/> : <List size={19}/>}
+                </button>
+                <button aria-label="도장 의미 보기" onClick={() => open('legend')}><Info size={18}/></button>
             </div>
-            <div className={styles.row}>
-                <select aria-label="지역" value={query.region ?? ''}
-                    onChange={e => setQuery({...query, region:e.target.value || undefined})}>
-                    <option value="">전체 지역</option>
-                    {[...new Set([...(result?.regions ?? []), query.region])].map(region =>
-                        region && <option key={region}>{region}</option>)}
-                </select>
-                <select aria-label="분류" value={query.category ?? ''}
-                    onChange={e => setQuery({...query, category:(e.target.value || undefined) as Category | undefined})}>
-                    <option value="">모든 분류</option>
-                    {categoryKeys.map(c => <option key={c} value={c}>{categories[c]}</option>)}
-                </select>
-            </div>
-        </>}
-        {!wish && !legacy && (!empty || filtered) && <>
-            <div className={styles.toolbar}>
-                <h2>{result?.ok ? result.total + '곳' : '방문 기록'}</h2>
-                <button aria-pressed={query.filter === 'unrated'}
-                onClick={() => filter(query.filter === 'unrated' ? 'all' : 'unrated')}>내가 평가할 곳</button>
-                <div className={styles.switches}>
-                    <button aria-label="사진으로" aria-pressed={!list} onClick={() => view(false)}><LayoutGrid size={18}/></button>
-                    <button aria-label="목록으로" aria-pressed={list} onClick={() => view(true)}><List size={18}/></button>
-                </div>
-            </div>
-        </>}
-        {kind === 'visited' && legacyCount > 0 &&
-            <button onClick={() => open('legacy')}>{copy.legacy} · {legacyCount}곳</button>}
-        {pending && <p role="status">{copy.loading}</p>}
-        {result && !result.ok && <section className={styles.box}>
-            <p role="alert">{message(result)}</p>
-            <button onClick={session.refresh}>다시 불러오기</button>
-        </section>}
-        {empty && !pending && <section className={styles.empty}>
-            <span>{wish ? <Bookmark/> : <Camera/>}</span>
-            {filtered ? <>
-                <h2>조건에 맞는 곳이 없어요</h2>
-                <button onClick={() => setQuery({kind, filter:'all'})}>필터 초기화</button>
-            </> : legacy ? <h2>확인할 기록이 없어요</h2>
-            : wish ? <>
-                <h2>다음엔 어디에 갈까요?</h2>
-                <button className={styles.primary} onClick={() => open('candidate')}>가볼 곳 저장</button>
+        </div>
+        {search && <div className={styles.row}>
+            <input id="visit-search" type="search" aria-label="방문 기록 검색" placeholder="장소 이름, 동네, 분류"
+                value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {
+                    if (e.key === 'Escape' && !query) clear()
+                }}/>
+            <button onClick={clear}>닫기</button>
+        </div>}
+        {legacyCount > 0 && <button onClick={() => open('legacy')}>{copy.legacy} · {legacyCount}곳</button>}
+        {result?.ok && !pending && !filtered.length && <section className={styles.empty}>
+            {due || term ? <>
+                <p>{term ? '일치하는 장소가 없어요.' : '내가 남길 별점은 모두 채웠어요.'}</p>
+                <button onClick={() => { setDue(false); clear() }}>전체 보기</button>
             </> : <>
-                <h2>{candidateCount ? '가볼 곳에 ' + candidateCount + '곳이 있어요' : '첫 장소를 남겨 볼까요?'}</h2>
-                <p>{candidateCount ? '다녀온 뒤 가볼 곳에서 ‘다녀왔어요’를 눌러 주세요.'
-                    : '가고 싶은 곳을 모으거나 다녀온 곳을 바로 기록해요.'}</p>
-                <button className={styles.primary} onClick={() => candidateCount ? show('wish') : open('candidate')}>
-                    {candidateCount ? '가볼 곳 보기' : '가볼 곳 저장'}</button>
-                <button onClick={() => open('visited')}>{copy.visited}</button>
+                <p>아직 발자국이 없어요.</p>
+                <button onClick={() => open('add')}>{copy.add}</button>
             </>}
         </section>}
-        {result?.ok && !empty && <Page key={JSON.stringify(query)} query={query} session={session} list={list}
-            detail={detail} items={result.items ?? []} hasMore={result.hasMore} offset={0}/>}
-    </div>
+        {group(filtered.filter(p => p.date))}
+        {!!unknown.length && <><h2>날짜 모름</h2>{group(unknown)}</>}
+    </section>
 }

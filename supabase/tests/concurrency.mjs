@@ -109,12 +109,33 @@ try {
     const visit={id,version:(await info(a)).version,date:'2024-01-01'}
     await race(a,b,['visit',visit],['visit',{...visit,date:'2024-01-02'}],'conflict')
     assert.equal((await info(b)).date,visit.date)
-    const review={id,version:(await info(a)).version,rating:4.5}
-    await race(a,b,['review',review],['review',{...review,rating:5}])
+    const edit={id,version:(await info(a)).version,date:null}
+    await race(a,b,['updatePlace',edit],['updatePlace',{...edit,date:'2024-01-03'}],'conflict')
+    assert.equal((await info(b)).date,null)
+    const stage=async (db,user)=>{
+        const requestId=uuid(),path='v2/'+user+'/'+requestId+'.webp'
+        const data={id,requestId,path}
+        await ok(db,'stagePhoto',data)
+        await admin.query("insert into storage.objects(bucket_id,name) values('review-photos',$1)",[path])
+        return data
+    }
+    await ok(a,'addPhoto',await stage(a,A))
+    await ok(b,'addPhoto',await stage(b,B))
+    for(let i=1;i<9;i++) await ok(a,'addPhoto',await stage(a,A))
+    const a2=await connect()
+    await as(a2,A)
+    await race(a,a2,['addPhoto',await stage(a,A)],['addPhoto',await stage(a2,A)],'photo_limit')
+    assert.equal((await info(b)).photos.length,1)
+    const tagIds=[(await ok(a,'detail',{id})).tags[0].id]
+    const ratings=score=>['커피맛','디저트','분위기','좌석편의','만족도'].map(label=>({score,label}))
+    const review={id,version:(await info(a)).version,metrics:ratings(4.5),tagIds,comment:'fixture'}
+    await race(a,b,['review',review],['review',{...review,metrics:ratings(5)}])
     assert.equal((await info(a)).average,4.8)
     assert.equal((await info(b)).average,4.8)
+    assert.equal((await info(b)).photos.length,11)
     await ok(a,'deleteReview',{id,version:(await info(a)).version})
     assert.equal((await info(a)).partnerReview,undefined)
+    assert.equal((await info(b)).photos.length,1)
     await race(a,b,['disconnect',{coupleId}],['review',{...review,version:(await info(b)).version}],'locked')
     await ok(b,'restore',{coupleId})
     await ok(a,'disconnect',{coupleId})
@@ -136,7 +157,10 @@ try {
     assert.equal((await c.query('select count(*)::int n from couples where id=$1',[coupleId])).rows[0].n,1)
     await admin.query('commit')
     assert.equal((await restoring).error,'expired')
-    await admin.query('select v2_cleanup()')
+    await admin.query("update duribun.files set due=now()")
+    const {paths}=(await admin.query('select v2_cleanup() as result')).rows[0].result
+    await admin.query('delete from storage.objects where name=any($1)',[paths])
+    await admin.query('select v2_cleanup($1)',[paths])
     console.log('restore blocked past expiry → expired; cleanup skipped locked row then completed')
     assert.equal((await ok(a,'state')).status,'none')
     assert.equal((await admin.query('select id from couples')).rows[0].id,legacy)

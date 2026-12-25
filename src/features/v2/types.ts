@@ -1,7 +1,7 @@
 export const actions = [
     'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
     'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
-    'deleteReview', 'deletePhoto', 'profile',
+    'deleteReview', 'deletePhoto', 'profile', 'updatePlace',
 ] as const
 
 export type Action = typeof actions[number]
@@ -10,7 +10,9 @@ export type Category = 'restaurant' | 'cafe' | 'activity'
 export type Kind = 'candidate' | 'visited' | 'legacy'
 export type Filter = 'all' | 'mine' | 'partner' | 'both' | 'unrated'
 export type Tag = { id: string; label: string }
-export type Photo = { id: string; path: string; mine: boolean }
+export type Pin = { latitude: number; longitude: number }
+export type PhotoCategory = 'private' | 'place'
+export type Photo = { id: string; path: string; mine: boolean; category?: PhotoCategory }
 export type Review = {
     rating: number
     tagIds: string[]
@@ -19,6 +21,7 @@ export type Review = {
     legacy: boolean
     incomplete: boolean
     metrics: { label: string; score: number }[]
+    previousRating?: number | null
 }
 export type Place = {
     id: string
@@ -26,6 +29,13 @@ export type Place = {
     address: string
     category: Category
     region: string
+    latitude?: number | null
+    longitude?: number | null
+    memo?: string
+    preview?: string
+    myRating?: number | null
+    partnerPreview?: string
+    partnerRating?: number | null
     kind: Kind
     date: string | null
     mine: boolean
@@ -50,8 +60,6 @@ export type Hit = {
     address: string
     category: Category | null
     providerId: string
-    latitude: number
-    longitude: number
     providerUrl: string
     categoryHint: string
     roadAddress: string

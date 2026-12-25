@@ -98,8 +98,43 @@ it('refuses internal actions and detects changes to search fields while permitti
     vi.stubEnv('KAKAO_REST_API_KEY', 'test')
     const hit = kakaoHit({ id: '1', place_name: '소담', address_name: '서울', x: '127', y: '37' }, 'test')
     expect(hit?.category).toBeNull()
+    expect(hit).not.toHaveProperty('latitude')
+    expect(hit).not.toHaveProperty('longitude')
     expect(isVerified({ ...hit, category: 'cafe' })).toBe(true)
     expect(isVerified({ ...hit, name: 'changed' })).toBe(false)
+})
+
+it('only persists the provider link, independently entered place and explicit pin', async () => {
+    vi.stubEnv('KAKAO_REST_API_KEY', 'test')
+    const hit = kakaoHit({
+        id:'17', place_url:'https://place.map.kakao.com/17', place_name:'검색',
+        address_name:'검색 주소', road_address_name:'도로명', category_name:'검색 카테고리',
+        x:'127', y:'37',
+    }, 'test')
+    const fields = {
+        requestId: crypto.randomUUID(), userName:'우리 별명', userAddress:'동네',
+        category:'cafe', kind:'visited', date:null, pin:{latitude:35.16,longitude:129.06},
+        memo:'메모',
+    }
+    call.mockResolvedValue({ok:true})
+    expect((await runV2('register', { ...hit, ...fields, latitude:37, longitude:127 })).ok).toBe(true)
+    expect(call).toHaveBeenCalledWith('register', {
+        ...fields, providerId:hit?.providerId, providerUrl:hit?.providerUrl,
+    })
+    expect((await runV2('register', { ...hit, ...fields, providerId:'other' })).error).toBe('invalid')
+    expect(call).toHaveBeenCalledOnce()
+})
+
+it('keeps manual entries independent of provider fields and supports pin removal', async () => {
+    const fields = {
+        requestId:crypto.randomUUID(), name:'동네 카페',address:'부산',category:'cafe',kind:'visited',
+    }
+    call.mockResolvedValue({ok:true})
+    await runV2('register', { ...fields, latitude:37, longitude:127, roadAddress:'도로명' })
+    expect(call.mock.calls[0][1]).toEqual(fields)
+    const edit = {id:crypto.randomUUID(),requestId:crypto.randomUUID(),version:1,pin:null,date:null}
+    await runV2('updatePlace',edit)
+    expect(call).toHaveBeenLastCalledWith('updatePlace',edit)
 })
 
 it('retains failed cleanup work and acknowledges only a successful retry', async () => {

@@ -6,7 +6,7 @@ import { fixtures } from './fixtures'
 
 export const Preview = ({screen}:{screen:string}) => {
     const [api] = useState(() => fixtures(screen))
-    const tab = screen === 'me' ? 'me' : screen === 'wish' ? 'wish' : 'home'
+    const tab = screen === 'map' ? 'map' : screen === 'me' ? 'me' : screen === 'wish' ? 'wish' : 'home'
     const id = ['detail','write','compare','waiting','photo'].includes(screen) ? '0' : undefined
     return <Journal api={api} initialRoute={{tab,id,write:screen === 'write',add:screen === 'add'}}/>
 }

@@ -19,7 +19,15 @@
     --muted-light: #{$color-muted-light};
     --secondary: #{$color-secondary};
     --secondary-foreground: #{$color-text};
-    --ring: #{$color-primary};
+    --ring: #{$color-pine};
+    --pine: #{$color-pine};
+    --mint: #{$color-mint};
+    --ink: #{$color-text};
+    --rose: #{$color-rose};
+    --radius-control: #{$radius-control};
+    --space-label: #{$space-label};
+    --space-group: #{$space-group};
+    --ease-journal: #{$ease-journal};
     --radius: #{$radius-surface};
 }
 
@@ -39,6 +47,8 @@ body {
     font-family: $font-body;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
     text-rendering: optimizeLegibility;
 }
 

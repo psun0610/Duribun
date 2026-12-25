@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import Image from 'next/image'
-import { UserRound } from 'lucide-react'
+import { Camera, ChevronRight, Coffee, Footprints, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
 
-import type { Session, Sheet } from './types/ui.types'
+import type { Session, Sheet, PlaceList } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { Modal } from './Modal'
 import styles from './Journal.module.scss'
 
-interface Props { session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
+interface Props { data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
 
-export const Account = ({session, sheet, open}: Props) => {
+export const Account = ({data, session, sheet, open}: Props) => {
     const {state, api, busy, save} = session
     const [error, setError] = useState('')
     const [confirm, setConfirm] = useState(false)
@@ -28,7 +28,30 @@ export const Account = ({session, sheet, open}: Props) => {
         else setError(message(result))
     }
 
-    return <section className={styles.stack}>
+    const {places,result} = data
+    return <section className={styles.profile}>
+        <button className={styles.pose} onClick={() => open('book')} aria-label="두리의 수첩">
+            <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>
+        </button>
+        <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
+        <div className={styles.menus}>
+            <button onClick={() => open('book')} disabled={!result?.ok}>
+                <span><b>두리의 수첩</b>{result?.ok && <small>함께 모은 도장 {places.length}개</small>}</span>
+                <i data-seen={places.some(p => p.category === 'restaurant')}><Utensils size={16}/></i>
+                <i data-seen={places.some(p => p.category === 'cafe')}><Coffee size={16}/></i>
+                <i data-seen={places.some(p => p.category === 'activity')}><Camera size={16}/></i>
+                <ChevronRight size={17}/>
+            </button>
+            <button onClick={() => open('growth')} disabled={!result?.ok}>
+                <Footprints size={17}/><span>두리의 성장 여행</span><ChevronRight size={17}/>
+            </button>
+            <button onClick={() => open('settings')}>
+                <SlidersHorizontal size={17}/><span>홈 지도 설정</span><ChevronRight size={17}/>
+            </button>
+            <button onClick={() => open('legend')}>
+                <MailOpen size={17}/><span>도장 읽는 법</span><ChevronRight size={17}/>
+            </button>
+        </div>
         <article className={styles.identity}>
             {state.self?.avatarUrl ? <Image src={state.self.avatarUrl} width={72} height={72}
                 className={styles.avatar} alt="" unoptimized/> : <UserRound size={42}/>}

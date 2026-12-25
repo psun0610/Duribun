@@ -1,0 +1,173 @@
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import type { Map as LibreMap } from 'maplibre-gl'
+
+import type { Camera, Label, MapScene } from '../types/map.types'
+import { MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
+import { frame, markers, project } from '../utils/map.utils'
+import { drawPattern, mapStyle } from '../utils/mapStyle.utils'
+
+// Label the current viewport from the loaded vector tiles using the app font.
+// No glyph requests, private addresses or additional search API are involved.
+const roadLabels = (map:LibreMap, width:number, height:number): Label[] => {
+    if (!map.isStyleLoaded() || map.getZoom()<9) return []
+    const result: Label[] = []
+    for (const layer of ['place','transportation_name','poi']) {
+        if (layer==='poi' && map.getZoom()<15) continue
+        for (const f of map.querySourceFeatures('land',{sourceLayer:layer})) {
+            const text=f.properties['name:ko'] || f.properties.name
+            if (typeof text!=='string' || !/[가-힣]/.test(text) || text.length>13) continue
+            const geo=f.geometry
+            const pt=geo.type==='Point'?geo.coordinates:geo.type==='LineString'?
+                geo.coordinates[Math.floor(geo.coordinates.length/2)]:null
+            if (!pt) continue
+            const {x,y}=map.project([pt[0],pt[1]])
+            if (x<28 || y<35 || x>width-39 || y>height-30) continue
+            if (result.some(p=>p.text===text || Math.abs(x-p.x)<86 && Math.abs(y-p.y)<44)) continue
+            result.push({text,x,y})
+            if (result.length>=20) return result
+        }
+    }
+    return result
+}
+
+export const useMap = (scene:MapScene) => {
+    const container = useRef<HTMLDivElement>(null)
+    const active = useRef<LibreMap | null>(null)
+    const beforeFocus = useRef<Camera | null>(null)
+    const restorePending = useRef(false)
+    const [viewport,setViewport] = useState<{camera:Camera; width:number; height:number}>()
+    const [labels,setLabels] = useState<Label[]>([])
+    const [progress,setProgress] = useState<'loading'|'ready'|'failed'>('loading')
+    const [attempt,setAttempt] = useState(0)
+    const isHome = scene.mode==='home'
+    const currentScene = useEffectEvent(() => scene)
+    const scope = [scene.reset,scene.region,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
+        ...scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
+    const recenter = () => {
+        const element = container.current
+        if (element?.clientWidth) active.current?.easeTo({...frame(scene,element.clientWidth,element.clientHeight),
+            duration:matchMedia(MOTION_QUERY).matches?0:250})
+    }
+    useEffect(() => {
+        const element = container.current
+        if (!element) return
+        let isClosed = false
+        let map: LibreMap | undefined
+        let isStarted = false
+        let timeout: ReturnType<typeof setTimeout>
+        let isFailed = false
+        let raf = 0
+        const fail = () => {
+            if (!isClosed) {
+                isFailed = true
+                setProgress('failed')
+            }
+        }
+        const update = () => {
+            if (!map || isClosed || !element.clientWidth) return
+            setViewport({width:element.clientWidth,height:element.clientHeight,
+                camera:{center:map.getCenter().toArray(),zoom:map.getZoom()}})
+        }
+        const start = async () => {
+            isStarted = true
+            timeout = setTimeout(fail,14000)
+            try {
+                const { Map: MapLibre } = await import('maplibre-gl')
+                if (isClosed) return
+                const initial=frame(currentScene(),element.clientWidth,element.clientHeight)
+                map = new MapLibre({
+                    container:element,style:mapStyle(window.location.origin),...initial,
+                    dragRotate:false,touchPitch:false,pitchWithRotate:false,interactive:!isHome,
+                    attributionControl:false,renderWorldCopies:false,fadeDuration:0,maxTileCacheSize:36,
+                    minZoom:4.7,maxZoom:18,maxBounds:isHome?undefined:MAP_BOUNDS,
+                    locale:{'Map.Title':'두리번 지도'},
+                })
+                active.current = map
+                map.touchZoomRotate.disableRotation()
+                map.on('style.load',() => {
+                    for (const name of ['park','water']) {
+                        const canvas = document.createElement('canvas')
+                        canvas.width=canvas.height=128
+                        const ctx=canvas.getContext('2d')
+                        if (ctx && !map?.hasImage(name)) map?.addImage(name,drawPattern(ctx,name),{pixelRatio:2})
+                    }
+                })
+                map.on('movestart',()=>setLabels([]))
+                map.on('move',()=>{
+                    if (!raf) raf=requestAnimationFrame(()=>{raf=0;update()})
+                })
+                map.on('moveend',update)
+                map.on('idle',()=>{
+                    if (isClosed || !map) return
+                    clearTimeout(timeout)
+                    if (!isFailed) setProgress('ready')
+                    update()
+                    if (!isHome && element.clientWidth) setLabels(roadLabels(map,element.clientWidth,element.clientHeight))
+                })
+                map.on('error',fail)
+                map.on('webglcontextlost',fail)
+                update()
+            } catch { fail() }
+        }
+        const observer = new ResizeObserver(() => {
+            const width = element.clientWidth, height = element.clientHeight
+            if (!width || !height || isClosed) return
+            const camera=frame(currentScene(),width,height)
+            if (!isStarted) {
+                setViewport({width,height,camera})
+                void start()
+            } else if (map) {
+                map.resize()
+                if (isHome) map.jumpTo(camera)
+                update()
+            }
+        })
+        observer.observe(element)
+        return () => {
+            isClosed=true
+            observer.disconnect()
+            cancelAnimationFrame(raf)
+            clearTimeout(timeout)
+            active.current=null
+            map?.remove()
+        }
+    },[attempt,isHome])
+    useEffect(() => {
+        // Hidden tabs have no layout box. Reframe on first reveal without resetting ordinary tab changes.
+        const element=container.current
+        if (!element) return
+        const observer = new ResizeObserver(() => {
+            const width = element.clientWidth, height = element.clientHeight
+            if (!width || !height) return
+            const scene=currentScene()
+            const map=active.current
+            const camera=(restorePending.current && beforeFocus.current) || frame(scene,width,height)
+            if (scene.focus && map && !beforeFocus.current) {
+                beforeFocus.current={center:map.getCenter().toArray(),zoom:map.getZoom()}
+            }
+            restorePending.current=false
+            if (!scene.focus) beforeFocus.current=null
+            map?.jumpTo(camera)
+            setViewport({camera,width,height})
+            observer.disconnect()
+        })
+        observer.observe(element)
+        return () => observer.disconnect()
+    },[scope])
+
+    const pins=viewport?markers(scene,viewport.camera,viewport.width,viewport.height):[]
+    const names=viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
+        const pixel=project(point,viewport.camera,viewport.width,viewport.height)
+        return {text,...pixel}
+    }) : labels
+    return {
+        container,viewport,pins,progress,
+        names:names.filter((l,i)=>!pins.some(p=>Math.abs(l.x-p.x)<54 && Math.abs(l.y-p.y+16)<39) &&
+            !names.slice(0,i).some(p=>Math.abs(l.x-p.x)<46 && Math.abs(l.y-p.y)<24)),
+        zoom:(value:number)=>active.current?.zoomTo((active.current?.getZoom() ?? 0)+value,
+            {duration:matchMedia(MOTION_QUERY).matches?0:220}),
+        recenter,
+        restore:()=>{restorePending.current=true},
+        retry:()=>{setProgress('loading');setAttempt(n=>n+1)},
+    }
+}

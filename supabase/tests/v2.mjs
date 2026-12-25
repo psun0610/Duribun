@@ -19,9 +19,23 @@ const ok = async (...args) => {
     return result
 }
 const fails = async (action, input, reason) => assert.equal((await rpc(action,input)).error,reason,action)
+const addPhoto = async (user,id) => {
+    const requestId=uuid(), path='v2/'+user+'/'+requestId+'.webp'
+    const data={id,path,requestId}
+    await ok('stagePhoto',data)
+    await db.exec('reset role')
+    await sql("insert into storage.objects(bucket_id,name) values('review-photos',$1)",[path])
+    await as(user)
+    await ok('addPhoto',data)
+    await ok('addPhoto',data)
+    return path
+}
+const ratings = (score, labels=['커피맛','디저트','분위기','좌석편의','만족도']) =>
+    labels.map(label=>({label,score}))
 try {
 await db.exec(readFileSync(new URL('./isolated.sql',import.meta.url),'utf8'))
 const legacySpace=uuid(), records=[uuid(),uuid(),uuid()]
+const oldVisit=uuid()
 const base = new URL('../migrations/',import.meta.url)
 for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   if(file.includes('private_journal')) {
@@ -50,6 +64,19 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     assert.equal((await sql("select count(*)::int n from duribun.photos")).n,11)
     await db.exec('rollback')
   }
+  if(file.includes('private_memories')) {
+    // Existing v2 entries have a total only. Keep it, and never infer a new
+    // user-chosen pin from an old provider coordinate.
+    const place=uuid()
+    await sql("insert into places(id,provider,provider_place_id,name,category,latitude,longitude) values($1,'kakao','1','old','cafe',37,127)",[place])
+    await sql("insert into couple_places(id,couple_id,place_id,created_by,kind) values($1,$2,$3,$4,'visited')",[oldVisit,legacySpace,place,E])
+    await sql("insert into reviews(couple_place_id,author_id,rating,one_line_review) values($1,$2,3.5,'old')",[oldVisit,E])
+    await db.exec('begin')
+    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    assert.equal((await sql("select count(*)::int n from duribun.photos")).n,11)
+    await db.exec('rollback')
+    assert.equal((await sql("select count(*)::int n from reviews")).n,3)
+  }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
 assert.equal((await sql("select count(*)::int n from couple_places where is_public")).n,0)
@@ -60,9 +87,20 @@ assert.equal(oldRecord.date,null)
 assert.equal(oldRecord.myReview.metrics[0].score,4)
 assert.ok(oldRecord.photos.every(p=>p.mine))
 assert.equal(oldRecord.photos.length,11)
+assert.ok(oldRecord.photos.every(p=>p.category==='place'))
 assert.ok((await ok('detail',{id:records[2]})).place.myReview.incomplete)
+const oldTotal=await ok('detail',{id:oldVisit})
+assert.equal(oldTotal.place.latitude,null)
+assert.equal(oldTotal.place.longitude,null)
+assert.deepEqual(oldTotal.place.myReview.metrics,[])
+assert.equal(oldTotal.place.myReview.rating,3.5)
+await addPhoto(E,oldVisit)
+await ok('review',{id:oldVisit,version:oldTotal.place.version,comment:'new',metrics:ratings(5),tagIds:[oldTotal.tags[0].id]})
+assert.equal((await ok('detail',{id:oldVisit})).place.myReview.previousRating,3.5)
 await as(F)
 assert.ok(!(await ok('detail',{id:records[1]})).place.partnerReview)
+assert.equal((await ok('detail',{id:records[1]})).place.photos.length,0)
+await fails('photo',{path:'old/1'},'not_found')
 assert.ok(!(await ok('detail',{id:records[2]})).place.partnerRated)
 assert.equal((await sql("select count(*)::int n from storage.objects")).n,0)
 await as(A)
@@ -83,7 +121,68 @@ await as(D)
 await ok('join',{code:second.code})
 await as(A)
 await fails('cancelInvite',{coupleId},'connected')
-const input={name:'test',address:'서울 종로구',providerId:'42',category:'cafe',kind:'candidate'}
+const input={userName:'test',userAddress:'서울 종로구',providerId:'42',category:'cafe',kind:'candidate'}
+await fails('register',{...input,userName:undefined,name:'search result'},'invalid')
+const pin={latitude:35.16,longitude:129.06}
+const direct={name:'기록',address:'부산',category:'restaurant',kind:'visited'}
+await fails('register',{...direct,date:'2026-02-29'},'invalid')
+await fails('register',{...direct,date:'2999-01-01'},'invalid')
+await fails('register',{...direct,memo:'a'.repeat(201)},'invalid')
+for(const invalid of [{latitude:37},{latitude:0,longitude:0},{...pin,latitude:'35.1'},[]]){
+    await fails('register',{...direct,pin:invalid},'invalid')
+}
+const undated={...direct,pin,date:null,memo:'창가'}
+const unknown=(await ok('register',undated)).id
+const read=async id=>(await ok('detail',{id})).place
+assert.equal((await read(unknown)).kind,'visited')
+assert.equal((await read(unknown)).date,null)
+assert.equal((await read(unknown)).latitude,pin.latitude)
+assert.equal((await read(unknown)).memo,'창가')
+const update={id:unknown,version:(await read(unknown)).version}
+await fails('updatePlace',{...update,date:'2999-01-01'},'invalid')
+await ok('updatePlace',{...update,date:'2024-02-29',memo:'수정'})
+await fails('updatePlace',{...update,pin:null},'conflict')
+assert.equal((await read(unknown)).date,'2024-02-29')
+await as(C)
+await fails('updatePlace',{...update,pin:null},'not_found')
+await as(B)
+await ok('updatePlace',{id:unknown,version:(await read(unknown)).version,pin:null,date:null})
+assert.equal((await read(unknown)).longitude,null)
+assert.equal((await read(unknown)).memo,'수정')
+const defaultDay=(await ok('register',direct)).id
+const today=(await sql("select (clock_timestamp() at time zone 'Asia/Seoul')::date::text as day")).day
+assert.equal((await read(defaultDay)).date,today)
+assert.deepEqual((await ok('list',{kind:'visited'})).items.map(x=>x.id),[defaultDay,unknown])
+await ok('undo',{id:defaultDay,version:(await read(defaultDay)).version})
+await ok('undo',{id:unknown,version:(await read(unknown)).version})
+await fails('detail',{id:unknown},'not_found')
+await as(A)
+const pick=(await ok('register',{...input,providerId:'43',latitude:37,longitude:127,
+    address:'ignored',roadAddress:'ignored',name:'ignored',categoryHint:'ignored'})).id
+assert.equal((await read(pick)).latitude,null)
+assert.equal((await read(pick)).address,input.userAddress)
+await fails('updatePlace',{id:pick,version:(await read(pick)).version,date:null},'invalid')
+const cover=await addPhoto(A,pick)
+await as(C)
+await fails('photo',{path:cover},'not_found')
+await as(B)
+await ok('photo',{path:cover})
+assert.equal((await read(pick)).thumbnail,cover)
+await ok('visit',{id:pick,version:(await read(pick)).version})
+assert.equal((await read(pick)).date,today)
+assert.equal((await read(pick)).thumbnail,null)
+await fails('photo',{path:cover},'not_found')
+assert.ok((await read(pick)).canUndo)
+await ok('undo',{id:pick,version:(await read(pick)).version})
+await ok('photo',{path:cover})
+await as(A)
+await ok('interest',{id:pick,value:false,confirmed:true})
+await fails('photo',{path:cover},'not_found')
+await db.exec('reset role')
+assert.equal((await sql("select count(*)::int n from places where provider_place_id='43' and address is null and road_address is null and latitude is null and longitude is null and provider_category_name is null")).n,1)
+await sql("update couple_places set removed_at=now()-interval '6 minutes' where id=$1",[pick])
+assert.ok((await sql("select v2_cleanup() as result")).result.paths.includes(cover))
+await as(A)
 const {id}=await ok('register',input)
 const detail=async()=> (await ok('detail',{id})).place
 await fails('interest',{id,value:false},'confirm_removal')
@@ -99,6 +198,7 @@ await ok('interest',{id,value:true})
 assert.equal((await ok('list',{kind:'candidate',filter:'both'})).total,1)
 assert.equal((await ok('match',{providerIds:['42']})).matches[0].id,id)
 await fails('register',{...input,kind:'visited',date:'2024-01-01'},'existing_candidate')
+await fails('register',{...input,kind:'visited',date:null},'existing_candidate')
 const visit={id,date:'2024-01-01',version:(await detail()).version}
 await fails('visit',{...visit,date:'2999-01-01'},'invalid')
 await ok('visit',visit)
@@ -108,27 +208,65 @@ assert.ok((await detail()).partner)
 await ok('visit',{...visit,version:(await detail()).version})
 await as(C)
 await fails('detail',{id},'not_found')
-assert.notEqual((await ok('register',input)).id,id)
+const otherId=(await ok('register',{...input,userName:'다른 별명',category:'activity'})).id
+assert.notEqual(otherId,id)
+assert.equal((await ok('detail',{id:otherId})).place.name,'다른 별명')
 await as(A)
+assert.equal((await detail()).name,'test')
 const tag=(await ok('detail',{id})).tags[0].id
-const review={requestId:uuid(),id,version:(await detail()).version,rating:4.5,tagIds:[tag],comment:'private'}
+const review={requestId:uuid(),id,version:(await detail()).version,metrics:ratings(4.5),rating:1,tagIds:[tag],comment:'private'}
+await fails('review',review,'photo_required')
+const pathA=await addPhoto(A,id)
+const first=(await detail()).photos[0]
+assert.equal(first.category,'private')
+review.photoCategories={[first.id]:'place'}
+for(const changes of [
+  {metrics:undefined},{metrics:[]},{metrics:ratings(4.25)},{metrics:ratings(0)},{metrics:ratings(5.5)},
+  {metrics:ratings(4).fill({label:'분위기',score:4})},{metrics:ratings(4,['맛','청결도','가성비','만족도'])},
+  {tagIds:[]},{tagIds:[tag,tag]},{comment:' '},{comment:'가'.repeat(41)},{comment:'two\nlines'},
+  {photoCategories:{[uuid()]:'place'}},{photoCategories:{[first.id]:'public'}},
+]) await fails('review',{...review,...changes},'invalid')
 await ok('review',review)
 await ok('review',review)
+assert.equal((await detail()).myReview.rating,4.5)
+assert.deepEqual((await detail()).myReview.metrics,review.metrics)
+assert.equal((await detail()).photos[0].category,'place')
+await fails('deletePhoto',{id,photoId:first.id},'photo_required')
 assert.ok((await ok('receipt',{requestId:review.requestId})).result.ok)
 await as(B)
 assert.ok((await detail()).partnerRated)
 assert.ok(!(await detail()).partnerReview)
 assert.ok(!(await detail()).average)
+assert.equal((await detail()).photos.length,0)
+const hidden=(await ok('list',{kind:'visited'})).items[0]
+assert.equal(hidden.thumbnail,null)
+assert.equal(hidden.partnerRating,null)
+assert.equal(hidden.partnerPreview,'')
+assert.ok(!JSON.stringify(hidden).includes('private'))
+await fails('photo',{path:pathA},'not_found')
 await assert.rejects(sql('select * from reviews'))
+await assert.rejects(sql('select * from duribun.visible_photos'))
+await assert.rejects(sql('select * from duribun.entries'))
 await assert.rejects(sql('select * from friend_couple_place_summaries'))
 await assert.rejects(sql('select public.v2_cleanup()'))
-await ok('review',{id,version:review.version,rating:5,tagIds:[tag]})
+await addPhoto(B,id)
+const partnerReview={id,version:review.version,metrics:ratings(5),tagIds:[tag],comment:'좋아요'}
+await fails('review',{...partnerReview,photoCategories:{[first.id]:'private'}},'invalid')
+await ok('review',partnerReview)
 await fails('review',{id,version:review.version,rating:2},'conflict')
 assert.equal((await detail()).average,4.8)
 assert.equal((await detail()).commonTags.length,1)
+await ok('photo',{path:pathA})
+const shown=(await ok('list',{kind:'visited'})).items[0]
+assert.equal(shown.average,4.8)
+assert.equal(shown.partnerRating,4.5)
+assert.equal(shown.partnerPreview,'private')
 await ok('deleteReview',{id,version:(await detail()).version})
 assert.ok(!(await detail()).partnerReview)
-await ok('review',{id,version:(await detail()).version,rating:5})
+await fails('photo',{path:pathA},'not_found')
+await ok('deletePhoto',{id,photoId:(await detail()).photos[0].id})
+await addPhoto(B,id)
+await ok('review',{...partnerReview,version:(await detail()).version})
 assert.equal((await detail()).average,4.8)
 await fails('undo',{id,version:(await detail()).version},'has_data')
 const requestId=uuid(), path='v2/'+B+'/'+requestId+'.webp'
@@ -139,8 +277,8 @@ await db.exec('reset role')
 await sql("insert into storage.objects(bucket_id,name) values('review-photos',$1)",[path])
 await as(B)
 await ok('addPhoto',upload)
-assert.equal((await detail()).photos.length,1)
-for(let i=1;i<=10;i++){
+assert.equal((await detail()).photos.filter(p=>p.mine).length,2)
+for(let i=2;i<=10;i++){
     const token=uuid(), key='v2/'+B+'/'+token+'.webp'
     const data={id,path:key,requestId:token}
     if(i===10) {
@@ -153,11 +291,32 @@ for(let i=1;i<=10;i++){
         await ok('addPhoto',data)
     }
 }
-assert.equal((await detail()).photos.length,10)
+assert.equal((await detail()).photos.filter(p=>p.mine).length,10)
 await ok('deletePhoto',{id,photoId:(await detail()).photos[9].id})
 await as(A)
-await fails('deletePhoto',{id,photoId:(await detail()).photos[0].id},'not_found')
+await fails('deletePhoto',{id,photoId:(await detail()).photos.find(p=>!p.mine).id},'not_found')
 await ok('photo',{path})
+for(const [category,labels] of [
+    ['restaurant',['맛','청결도','가성비','만족도']],
+    ['activity',['재미','접근성','가성비','만족도']],
+]){
+    const {id}=await ok('register',{...direct,category})
+    const result=await ok('detail',{id})
+    await addPhoto(A,id)
+    const metrics=ratings(4,labels)
+    metrics[0].score=4.5
+    const input={id,version:result.place.version,metrics:[...metrics].reverse(),comment:'가'.repeat(40)}
+    await fails('review',{...input,tagIds:[tag]},'invalid')
+    await ok('review',{...input,tagIds:[result.tags[0].id]})
+    assert.equal((await read(id)).myReview.rating,4.1)
+    assert.deepEqual((await read(id)).myReview.metrics,metrics)
+}
+for(let i=0;i<21;i++) await ok('register',{...direct,kind:'candidate',name:'후보'+i})
+const page=await ok('list',{kind:'candidate'})
+assert.ok(page.hasMore)
+const tail=await ok('list',{kind:'candidate',offset:20})
+assert.equal(tail.hasMore,false)
+assert.equal(new Set([...page.items,...tail.items].map(x=>x.id)).size,21)
 await ok('disconnect',{coupleId})
 const locked=await ok('state')
 assert.equal(Date.parse(locked.deleteAfter)-Date.parse(locked.requestedAt),168*3600000)
@@ -180,7 +339,7 @@ await as(C)
 assert.equal((await ok('list',{kind:'candidate'})).total,1)
 await db.exec('reset role;set role anon')
 await assert.rejects(sql("select public.v2('state')"))
-console.log('PASS migrations, invite, interest, visits, blind review, storage queue, lock and deletion')
+console.log('PASS rollback, legacy totals, invite, picks, pins, dates, blind photos, category reviews, pagination, cleanup, lock and deletion')
 } catch(e) {
   console.error(e.message,e.where,e.detail,e.stack?.split('\n').slice(-3))
   process.exitCode=1

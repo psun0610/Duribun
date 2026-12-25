@@ -1,9 +1,7 @@
 @use '../../../../styles/variables' as *;
 
 .login {
-    background:
-        $wash-top no-repeat top / 100% 20rem,
-        $color-background;
+    background: $color-background;
     display: flex;
     flex-direction: column;
     margin: 0 auto;
@@ -21,11 +19,11 @@
     font-size: 1.25rem;
     font-weight: $weight-black;
     svg {
-        background: $gradient-brand;
-        color: $color-text;
-        width: 2.375rem;
-        height: 2.375rem;
-        padding: .5rem;
+        fill: $color-mint;
+        color: $color-pine;
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
         border-radius: $radius-block;
     }
 }
@@ -37,7 +35,7 @@
 }
 
 .title {
-    font-size: clamp(1.6rem,7.5vw,2rem);
+    font-size: clamp(1.4rem,6vw,1.65rem);
     font-weight: $weight-black;
     letter-spacing: -0.03em;
     line-height: 1.4;
@@ -63,7 +61,7 @@
 .providerList {
     display: flex;
     flex-direction: column;
-    gap: 0.6875rem;
+    gap: $space-group;
     margin-top: auto;
 }
 
@@ -72,7 +70,7 @@
 .providerButton {
     align-items: center;
     border: 0;
-    border-radius: $radius-pill;
+    border-radius: $radius-control;
     cursor: pointer;
     display: flex;
     font: inherit;
@@ -90,7 +88,7 @@
     }
 
     &:focus-visible {
-        outline: 3px solid rgba($color-primary, 0.34);
+        outline: 3px solid $color-pine;
         outline-offset: 3px;
     }
 }
@@ -142,7 +140,7 @@
 .emailForm {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: $space-group;
     margin-top: 1.125rem;
 }
 
@@ -160,17 +158,17 @@
     }
 
     &:focus-visible {
-        border: 1.5px solid $color-primary;
+        border: 1.5px solid $color-pine;
         box-shadow: 0 0 0 4px rgba($color-primary, 0.14);
         outline: none;
     }
 }
 
 .emailButton {
-    background: $color-primary-tint;
+    background: $color-mint;
     border: 0;
-    border-radius: $radius-pill;
-    color: $color-primary-deep;
+    border-radius: $radius-control;
+    color: $color-pine;
     cursor: pointer;
     font: inherit;
     font-size: 0.90625rem;
@@ -178,11 +176,11 @@
     height: $height-field;
 
     &:hover {
-        background: rgba($color-primary, 0.18);
+        fill: $color-mint;
     }
 
     &:focus-visible {
-        outline: 3px solid rgba($color-primary, 0.34);
+        outline: 3px solid $color-pine;
         outline-offset: 3px;
     }
 }

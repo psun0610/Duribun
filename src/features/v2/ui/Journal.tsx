@@ -1,16 +1,22 @@
 'use client'
 
 import { useState } from 'react'
-import { Home, RotateCw, Bookmark, Plus, UserRound } from 'lucide-react'
+import { Compass, Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
 
-import type { Api, Entry, Session, Sheet, Tab, Target } from './types/ui.types'
+import type { Place } from '../types'
+import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
-import { message } from './utils/journal.utils'
+import { dayInKorea, message } from './utils/journal.utils'
 import { useJournal } from './hooks/useJournal'
+import { useNavigation } from './hooks/useNavigation'
+import { usePlaces } from './hooks/usePlaces'
 import { Modal } from './Modal'
 import { Access } from './Access'
 import { Account } from './Account'
-import { Collection } from './Collection'
+import { Notebook } from './Notebook'
+import { Collection, Legacy, ListState } from './Collection'
+import { DatePick } from './DatePick'
+import { MapView } from './MapView'
 import { Register } from './Register'
 import { Detail } from './Detail'
 import styles from './Journal.module.scss'
@@ -29,7 +35,7 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
             : state.status !== 'active' ? <Access session={{...journal, state}}/>
             : journal.restored ? <section className={styles.quiet}>
                 <h1>연결 끊기를 취소했어요</h1>
-                <p>두 사람의 가볼 곳과 관심, 방문, 사진, 평가를 다시 볼 수 있어요.</p>
+                <p>두 사람의 데이트 픽, 방문, 사진, 후기를 다시 볼 수 있어요.</p>
                 <button className={styles.dark} onClick={journal.acknowledge}>기존 기록 보기</button>
             </section>
             : <Workspace key={state.coupleId + ':' + state.self?.id}
@@ -38,65 +44,121 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
 }
 
 const Workspace = ({session, route}: { session: Session; route: Entry }) => {
-    const [tab, setTab] = useState<Tab>(route.tab ?? 'home')
-    const [sheet, setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
-    const [target, setTarget] = useState<Target | undefined>(route.id ? {id: route.id, write: route.write} : undefined)
-    const [notice, setNotice] = useState('')
-    const [reset, setReset] = useState(0)
+    const {tab,mounted,showTab} = useNavigation(route.tab ?? 'home')
+    const [sheet,setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
+    const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write} : undefined)
+    const [resetIndex,setResetIndex] = useState(0)
+    const [focusId,setFocusId] = useState<string>()
+    const [notice,setNotice] = useState('')
+    const [error,setError] = useState('')
+    const [walking,setWalk] = useState(() => {
+        try { return localStorage.getItem('duribun.walk') !== 'off' } catch { return true }
+    })
+    const [search,setSearch] = useState(false)
+    const [due,setDue] = useState(false)
+    const visits = usePlaces(session,'visited')
+    const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId)
+    const {busy,state} = session
     const close = () => setSheet(undefined)
-    const show = (next: Tab, text = '') => {
+    const show = (next:Tab,text = '') => {
         setTarget(undefined)
         close()
-        setTab(next)
         setNotice(text)
-        setReset(v => v + 1)
-        window.scrollTo(0, 0)
+        setError('')
+        showTab(next)
     }
-    const {busy, refresh} = session
-    const addChoices = tab === 'wish' ? ['candidate', 'visited'] as const : ['visited', 'candidate'] as const
-    const nav = (key: Tab, Icon: typeof Home) => <button aria-current={tab === key ? 'page' : undefined}
-        onClick={() => show(key)}><Icon size={22}/>{key === 'home' ? '홈' : copy[key]}</button>
-
+    const saved = (id:string) => {
+        show('home')
+        setTarget({id,done:true})
+    }
+    const visit = async (place:Place) => {
+        setError('')
+        const {id,version} = place
+        const result = await session.save('visit',{id,version,date:dayInKorea()})
+        if (result.ok) saved(id)
+        else if (result.error === 'visited') setTarget({id})
+        else setError(message(result))
+    }
+    const onMap = (id?:string) => {
+        if (!id) setResetIndex(v => v+1)
+        setFocusId(id)
+        show('map')
+        window.requestAnimationFrame(() => window.scrollTo(0,0))
+    }
+    const focused = candidates.places.find(p => p.id === focusId)
+    const map: MapViewProps = {
+        session,places:visits.places,walking,onMap,
+        onOpen:id => setTarget({id}),onVisit:id => setTarget({id,visit:true}),
+        onPin:id => setTarget({id,pin:true}),onGrowth:() => setSheet('growth'),
+        onSettings:() => setSheet('settings'),onAdd:() => setSheet('visited'),
+    }
+    const addChoices = tab === 'wish' ? ['candidate','visited'] as const : ['visited','candidate'] as const
+    const nav = (key:Tab, Icon:typeof Home) => <button aria-current={tab === key ? 'page' : undefined}
+        onClick={() => show(key)}><Icon size={20} aria-hidden/>{copy[key]}</button>
+    const common = {session,open:setSheet,detail:setTarget}
     return <>
         <header className={styles.title}>
-            <h1>{copy[tab]}</h1>
-            <button onClick={refresh} aria-label="새로고침"><RotateCw size={19}/></button>
+            <button className={styles.brand} onClick={() => show('home')}><Compass aria-hidden/>두리번</button>
+            <div>
+                <button className={styles.pair} onClick={() => setSheet('book')} aria-label="두리의 수첩">
+                    <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
+                </button>
+                {tab === 'home' ? <button aria-label="장소 검색" aria-expanded={search} onClick={() => {
+                    setSearch(!search)
+                    if (search) return
+                    requestAnimationFrame(() => {
+                        const input = document.getElementById('visit-search')
+                        input?.focus()
+                        input?.scrollIntoView({block:'center'})
+                    })
+                }}><Search size={21}/></button> : <button aria-label="도장 읽는 법"
+                    onClick={() => setSheet('legend')}><Info size={20}/></button>}
+            </div>
         </header>
         {notice && <p role="status" className={styles.notice}>{notice}</p>}
-        {tab === 'me' ? <Account session={session} sheet={sheet} open={setSheet}/>
-            : <Collection key={reset} session={session} wish={tab === 'wish'}
-                open={setSheet} show={show} detail={setTarget}/>}
+        {error && <p role="alert">{error}</p>}
+        {tab !== 'wish' && <ListState session={session} data={visits}/>}
+        {mounted.includes('home') && <div hidden={tab !== 'home'}>
+            <section className={styles.panels}>
+                <div className={styles.side}>{visits.result?.ok && <MapView {...map} home/>}</div>
+                <Collection {...common} data={visits} search={search} closeSearch={() => setSearch(false)}
+                    due={due} setDue={setDue}/>
+            </section>
+        </div>}
+        {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
+            <DatePick {...common} data={candidates} visit={visit}/>
+        </div>}
+        {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
+            <MapView {...map} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
+        </div>}
+        {tab === 'me' && <Account session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
             <div>
-                {nav('home', Home)}
-                {nav('wish', Bookmark)}
-                {nav('me', UserRound)}
+                {nav('home',Home)}{nav('wish',Heart)}{nav('map',Map)}{nav('me',UserRound)}
             </div>
             <button className={styles.add} onClick={() => setSheet('add')} aria-label={copy.add}>
-                <Plus size={27}/>
+                <Plus size={21} aria-hidden/>추가
             </button>
         </nav>
+        <Notebook sheet={sheet} open={setSheet} places={visits.places} walking={walking}
+            onMap={onMap} setWalking={next => {
+                setWalk(next)
+                try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
+                catch { setNotice('설정은 이번 방문에만 적용돼요.') }
+            }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/>
         {sheet === 'add' && <Modal title="어디에 남길까요?" close={close}>
-            {addChoices.map((purpose, index) => <button key={purpose}
-                className={index === 0 ? styles.primary : undefined}
+            {addChoices.map((purpose,index) => <button key={purpose} className={index === 0 ? styles.primary : undefined}
                 onClick={() => setSheet(purpose)}>{copy[purpose]}</button>)}
-            <button onClick={close}>취소</button>
         </Modal>}
         {(sheet === 'candidate' || sheet === 'visited') &&
-            <Register session={session} initial={sheet} close={close}
-                detail={setTarget} saved={record => {
-                    if (record.kind === 'visited') {
-                        show('home')
-                        setTarget({id:record.id, done:true})
-                    } else show('wish', '가볼 곳에 저장했어요.')
-                }}/>}
+            <Register session={session} initial={sheet} close={close} detail={setTarget} saved={record => {
+                if (record.kind === 'visited') saved(record.id)
+                else show('wish','데이트 픽에 저장했어요.')
+            }}/>}
         {sheet === 'legacy' && <Modal title={copy.legacy} close={close} busy={busy}>
-            <Collection session={session} legacy wish={false} open={setSheet} show={show} detail={setTarget}/>
+            <Legacy session={session} detail={setTarget}/>
         </Modal>}
         {target && <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
-            close={() => setTarget(undefined)} show={show} saved={id => {
-                show('home')
-                setTarget({id, done:true})
-            }}/>}
+            close={() => setTarget(undefined)} show={show} saved={saved} onMap={onMap}/>}
     </>
 }

@@ -1,7 +1,7 @@
 @use '../../../styles/variables' as *;
 
 .setup {
-    background: $wash-top no-repeat top / 100% $wash-top-height, $color-background;
+    background: $color-background;
     margin: auto;
     max-width: 27rem;
     min-height: 100dvh;
@@ -15,7 +15,7 @@
 
     h1 {
         margin: 1rem 0 0;
-        font-size: clamp(1.5rem, 6.7vw, 1.75rem);
+        font-size: clamp(1.25rem, 5.8vw, 1.5rem);
         letter-spacing: -.04em;
         line-height: 1.4;
         outline: none;
@@ -30,7 +30,7 @@
 
     small { text-align: left; font-size: .8125rem; }
     [role='alert'] { color: color-mix(in srgb, $color-primary-deep 68%, $color-text); }
-    form { display: grid; gap: .75rem; }
+    form { display: grid; gap: $space-group; }
     form:last-child { margin-top: auto; }
 
     label {
@@ -38,14 +38,14 @@
         font-weight: $weight-bold;
         display: grid;
         gap: .5rem;
-        margin-top: .75rem;
+        margin-top: 0;
         font-size: .9375rem;
     }
 
     input {
         font-size: 1rem;
         font-weight: $weight-medium;
-        border: 1px solid $color-line-strong;
+        border: 1px solid $color-field-line;
         border-radius: $radius-control;
         width: 100%;
         min-width: 0;
@@ -55,7 +55,7 @@
 
         &:read-only { background: $color-muted-surface; }
         &[aria-invalid='true'] { border-color: $color-primary-deep; }
-        &:focus { outline: 2px solid $color-primary; box-shadow: 0 0 0 4px rgba($color-primary,.14); }
+        &:focus { outline: 2px solid $color-pine; box-shadow: 0 0 0 4px rgba($color-primary,.14); }
     }
 
     button, a {
@@ -68,7 +68,7 @@
         min-height: 2.75rem;
         font-size: .9375rem;
         font-weight: $weight-bold;
-        border-radius: $radius-pill;
+        border-radius: $radius-control;
         text-decoration: none;
         cursor: pointer;
         &:focus-visible { outline: 2px solid $color-text; outline-offset: 3px; }
@@ -76,6 +76,6 @@
     }
 
     .primary, .soft { min-height: $height-button; padding: .75rem; }
-    .primary { background: $color-primary; margin-top: 1rem; }
-    .soft { background: $color-primary-tint; }
+    .primary { background: $color-primary; color: $color-primary-foreground; }
+    .soft { background: $color-mint; color: $color-pine; }
 }

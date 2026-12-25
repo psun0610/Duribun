@@ -1,4 +1,4 @@
-import type { Action, Category, Hit, Input, Kind, Result } from '../../types'
+import type { Action, Category, Hit, Input, Kind, Place, Result } from '../../types'
 
 export interface Api {
     run: (action: Action, input?: Input) => Promise<Result>
@@ -7,7 +7,7 @@ export interface Api {
     logout: () => Promise<void>
     photo?: (path:string, thumb?:boolean) => string
 }
-export type Tab = 'home' | 'wish' | 'me'
+export type Tab = 'home' | 'wish' | 'map' | 'me'
 export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
     tab?: Tab
@@ -31,5 +31,55 @@ export interface Picked {
     hit?: Hit
 }
 export type Sheet = 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
-export type Target = { id: string; write?: boolean; done?: boolean; visit?: boolean }
+    | 'growth' | 'settings' | 'book' | 'legend'
+export type Target = { id: string; write?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
+
+export interface MapViewProps {
+    session: Session
+    places: Place[]
+    home?: boolean
+    walking: boolean
+    resetIndex?: number
+    focusId?: string
+    onOpen: (id:string) => void
+    onMap: (id?:string) => void
+    onVisit: (id:string) => void
+    onPin: (id:string) => void
+    onGrowth: () => void
+    onSettings: () => void
+    onAdd: () => void
+}
+
+export interface PlaceList {
+    reload: () => Promise<Place[] | undefined>
+    places: Place[]
+    pending: boolean
+    result?: Result
+}
+
+export interface CollectionProps {
+    session: Session
+    data: PlaceList
+    open: (sheet:Sheet) => void
+    detail: (target:Target) => void
+}
+
+export interface PlaceCardProps {
+    session: Session
+    place: Place
+}
+
+export interface PickProps extends CollectionProps {
+    visit: (place:Place) => void
+}
+
+export interface NotebookProps {
+    places: Place[]
+    sheet?: Sheet
+    open: (sheet?:Sheet) => void
+    walking: boolean
+    setWalking: (value:boolean) => void
+    onMap: () => void
+    onDue: () => void
+}

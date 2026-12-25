@@ -1,69 +1,65 @@
 import { useState } from 'react'
 import Image from 'next/image'
-import { Art } from './Art'
+import { ChevronRight, Clock3, Heart, Mail } from 'lucide-react'
 
-import { photoUrl, type Place } from '../types'
-import type { Session, Target } from './types/ui.types'
+import { photoUrl } from '../types'
+import type { PlaceCardProps, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
-import { message, reviewStatus, formatDay } from './utils/journal.utils'
-import { Modal } from './Modal'
+import { message, formatDay } from './utils/journal.utils'
+import { shortDate, shortRegion } from './utils/places.utils'
+import { Art } from './Art'
 import styles from './Journal.module.scss'
 
-interface Props {
-    session: Session
-    place: Place
-    list: boolean
+interface Props extends PlaceCardProps {
+    list?: boolean
     detail: (target:Target) => void
 }
 
-export const PlaceCard = ({session, place, list, detail}: Props) => {
-    const [broken, setBroken] = useState('')
-    const [error, setError] = useState('')
-    const [confirm, setConfirm] = useState(false)
-    const {id, name, category, thumbnail, mine, partner, myRated, partnerRated} = place
-    const setInterest = async (confirmed = false) => {
-        setError('')
-        const result = await session.save('interest', {id, value:!mine, confirmed})
-        if (result.error === 'confirm_removal') return setConfirm(true)
-        setConfirm(false)
-        if (result.error === 'visited' || result.kind === 'visited') detail({id})
-        else if (!result.ok) setError(message(result))
+export const PlacePhoto = ({place:{thumbnail,category},session,large}:PlaceCardProps & {large?:boolean}) => {
+    const [broken,setBroken] = useState('')
+    const size = large ? 640 : 220
+    if (!thumbnail || broken === thumbnail) return <Art category={category}/>
+    return <Image src={(session.api.photo ?? photoUrl)(thumbnail,!large)} unoptimized width={size} height={size}
+        alt="" draggable={false} onError={() => setBroken(thumbnail)}/>
+}
+
+export const LegacyCard = ({session,place,detail}:Props) => {
+    const [error,setError] = useState('')
+    const save = async () => {
+        const result = await session.save('interest',{id:place.id,value:true})
+        if (!result.ok) setError(message(result))
     }
-    if (place.kind !== 'visited') return <article className={styles.candidate}>
+    return <article className={styles.candidate}>
         <div className={styles.placeHeading}>
-            <Art category={category}/>
-            <div>
-                <h2>{name}</h2>
-                <small>{categories[category]} · {place.address}</small>
-            </div>
-            <strong>{place.kind === 'legacy' ? '방문 확인 필요' : mine ? partner ? '둘 다' : '나만' : '상대만'}</strong>
+            <Art category={place.category}/>
+            <div><h2>{place.name}</h2><small>{categories[place.category]} · {place.address}</small></div>
         </div>
         <div className={styles.row}>
-            <button className={!mine ? styles.primary : undefined} disabled={session.busy} onClick={() => void setInterest()}>
-                {place.kind === 'legacy' ? '가볼 곳에 두기' : mine ? '내 관심 취소' : '나도 가고 싶어'}
-            </button>
-            <button className={mine ? styles.primary : undefined} disabled={session.busy}
-                onClick={() => detail({id,visit:true})}>다녀왔어요</button>
+            <button disabled={session.busy} onClick={save}>데이트 픽에 두기</button>
+            <button disabled={session.busy} onClick={() => detail({id:place.id,visit:true})}>방문 확인</button>
         </div>
         {error && <p role="alert">{error}</p>}
-        {confirm && <Modal title="내 관심을 취소할까요?" busy={session.busy} close={() => setConfirm(false)}>
-            <p>마지막 관심을 취소하면 둘의 목록에서 {name}이 사라져요.</p>
-            <button disabled={session.busy} onClick={() => setConfirm(false)}>그대로 두기</button>
-            <button disabled={session.busy} onClick={() => void setInterest(true)}>내 관심 취소</button>
-        </Modal>}
     </article>
+}
 
-    return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}>
+export const PlaceCard = ({session,place,list,detail}:Props) => {
+    const {id,name,myRated,partnerRated,average} = place
+    const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
+        : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
+    return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
+        aria-label={[name,place.region,formatDay(place.date),status].join(', ')}>
         <span className={styles.thumbnail}>
-            {thumbnail && broken !== thumbnail ? <Image src={(session.api.photo ?? photoUrl)(thumbnail, true)}
-                unoptimized width={140} height={140} alt="" onError={() => setBroken(thumbnail)}/>
-                : <Art category={category}/>}
-            {!(myRated && partnerRated) && <i data-status={myRated ? 'wait' : partnerRated ? 'turn' : 'none'}/>}
+            <PlacePhoto session={session} place={place}/>
+            <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
+                {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
+                    : <><Heart size={13}/>{average?.toFixed(1)}</>}
+            </span>
         </span>
         <span className={styles.summary}>
-            <span><b>{name}</b>{myRated && partnerRated && place.average != null && <em>★{place.average.toFixed(1)}</em>}</span>
-            {list && <small>{formatDay(place.date)}</small>}
-            <small>{reviewStatus(place)}</small>
+            <b>{name}</b>
+            <small>{list ? place.region : shortRegion(place)} · {list ? formatDay(place.date) : shortDate(place.date)}</small>
+            {list && <small>{status}</small>}
         </span>
+        {list && <ChevronRight size={16}/>}
     </button>
 }

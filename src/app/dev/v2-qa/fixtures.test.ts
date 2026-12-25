@@ -16,12 +16,14 @@ describe('private mobile preview', () => {
         await run('undo',{id})
         expect((await run('list',query)).items?.[0]).toMatchObject({id,mine:true,partner:true})
     })
-    it('keeps the partner photo visible without sharing their unfinished comparison', async () => {
+    it('withholds partner photos and thumbnails until both reviews are complete', async () => {
         const {run} = fixtures('photo')
         const place = (await run('detail',{id:'0'})).place
         expect(place).toMatchObject({
             myRated:false,partnerRated:true,partnerReview:null,average:null,
-            commonTags:[],photos:[{mine:false}],canUndo:false,
+            commonTags:[],photos:[],thumbnail:null,canUndo:false,
         })
+        const complete = (await fixtures('compare').run('detail',{id:'0'})).place
+        expect(complete?.photos?.some(photo=>!photo.mine)).toBe(true)
     })
 })

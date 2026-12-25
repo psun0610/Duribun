@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { MapPin } from 'lucide-react'
+import { Compass } from 'lucide-react'
 
 import { FieldMessage } from '@/components/ui'
 import { allowEmailLogin } from '@/lib/env'
@@ -17,7 +17,7 @@ export const LoginPanel = ({
 }: LoginPanelProps) => (
     <main className={styles.login}>
         <div className={styles.navBar}>
-            <MapPin aria-hidden />{copy.brand}
+            <Compass aria-hidden />{copy.brand}
         </div>
         <section className={styles.content} aria-labelledby="login-title">
             <h1 className={styles.title} id="login-title">{copy.title}</h1>

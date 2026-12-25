@@ -1,26 +1,29 @@
 import { useState } from 'react'
 import Image from 'next/image'
-import { Camera } from 'lucide-react'
+import { Camera, X } from 'lucide-react'
 import { maxPhotoBytes, photoUrl, type Place } from '../types'
 import type { Session } from './types/ui.types'
-import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
-import { Modal } from './Modal'
+import { Gallery } from './Gallery'
+import s from './Memory.module.scss'
+import type { PhotoCategory } from '../types'
 import styles from './Journal.module.scss'
 
 interface Item { file:File; status:'ready'|'progress'|'done'|'error'; error?:string }
 interface Props {
     session:Session
     place:Place
+    categories?:Record<string,PhotoCategory>
+    classify?:(id:string,category:PhotoCategory)=>void
     uploading:boolean
     setUploading:(value:boolean)=>void
 }
 
-export const Photos = ({session, place, uploading, setUploading}: Props) => {
+export const Photos = ({session, place, categories, classify, uploading, setUploading}: Props) => {
     const [queue, setQueue] = useState<Item[]>([])
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
-    const photos = place.photos ?? []
+    const photos = place.photos?.filter(photo => photo.mine) ?? []
     const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
     const locked = session.busy || uploading
@@ -42,34 +45,41 @@ export const Photos = ({session, place, uploading, setUploading}: Props) => {
             }
         } finally { setUploading(false) }
     }
-    const remove = async () => {
-        if (!current?.mine || !window.confirm('내 사진을 지울까요? 마지막 사진을 지워도 방문 기록은 남아요.')) return
+    const remove = async (current: typeof photos[number]) => {
+        if (!current?.mine || !window.confirm('내 사진을 지울까요? 삭제하면 복구할 수 없어요.')) return
         const response = await session.save('deletePhoto', { id:place.id, photoId:current.id })
         if (response.ok) setId(undefined)
-        else setError(message(response))
+        else setError(response.error==='photo_required'?'후기에는 사진이 한 장 이상 필요해요. 새 사진을 먼저 추가해 주세요.':message(response))
     }
 
     return <section className={styles.stack}>
-        <h3>함께 보는 사진 · {photos.length}장</h3>
-        <p>{copy.photo}</p>
-        {!!photos.length && <div className={styles.album}>
-            {photos.map((item, index) => <button key={item.id} className={styles.tile}
-                onClick={() => { setError(''); setId(item.id) }}>
-                <Image src={imageUrl(item.path,true)} width={140} height={140} unoptimized
-                    alt={(item.mine ? '내' : '상대') + ' 사진 ' + (index + 1)}/>
-            </button>)}
+        <div className={s.between}>
+            <h3>사진 <small>{photos.length} / 10장</small></h3>
+            {photos.length < 10 && <label className={styles.upload}>
+                <Camera size={18}/>사진 추가
+                <input type="file" multiple disabled={locked} accept="image/jpeg,image/png,image/webp" onChange={event=>{
+                    const files = Array.from(event.target.files ?? [])
+                    event.target.value = ''
+                    if(files.length > 10-photos.length) return setError('사진을 '+(10-photos.length)+'장까지 골라 주세요.')
+                    setError('')
+                    if(files.length) void upload(files.map(file=>({file,status:'ready'})))
+                }}/>
+            </label>}
+        </div>
+        {!!photos.length && <div className={s.uploads}>
+            {photos.map((item,index)=><div key={item.id}>
+                <button onClick={()=>setId(item.id)}>
+                    <Image src={imageUrl(item.path,true)} width={120} height={120} unoptimized alt={'내 사진 '+(index+1)}/>
+                </button>
+                <button aria-label={'내 사진 '+(index+1)+' 삭제'} disabled={locked} onClick={()=>remove(item)}><X size={16}/></button>
+                {classify && <select aria-label={'사진 '+(index+1)+' 분류'} value={categories?.[item.id]??item.category??'private'}
+                    onChange={event=>classify(item.id,event.target.value as PhotoCategory)}>
+                    <option value="private">우리끼리</option>
+                    <option value="place">장소·음식</option>
+                </select>}
+            </div>)}
         </div>}
-        <small>방문당 10장 · 한 장에 최대 10MiB · JPEG · PNG · WebP</small>
-        {photos.length < 10 ? <label className={styles.upload}>
-            <Camera size={18}/>사진 추가하기
-            <input type="file" multiple disabled={locked} accept="image/jpeg,image/png,image/webp" onChange={event => {
-                const files = Array.from(event.target.files ?? [])
-                event.target.value = ''
-                if (files.length > 10 - photos.length) return setError('사진을 ' + (10 - photos.length) + '장까지 골라 주세요.')
-                setError('')
-                if (files.length) void upload(files.map(file => ({ file, status:'ready' })))
-            }}/>
-        </label> : <p>사진이 가득 찼어요. 내가 올린 사진을 지우면 자리가 생겨요.</p>}
+        <small>사진 추가·삭제는 즉시 반영돼요. 한 장당 10MiB 이하 JPEG, PNG, WebP</small>
         {error && <p role="alert">{error}</p>}
         <div aria-live="polite">
             {queue.map(({file, status, error}, index) => <div className={styles.row} key={index}>
@@ -78,11 +88,6 @@ export const Photos = ({session, place, uploading, setUploading}: Props) => {
                     i === index ? {file,status:'ready'} : item))}>다시 올리기</button>}
             </div>)}
         </div>
-        {current && <Modal title={current.mine ? '내가 올린 사진' : '상대가 올린 사진'}
-            busy={locked} close={() => setId(undefined)}>
-            <Image src={imageUrl(current.path)} className={styles.full} unoptimized alt="방문 사진" width={760} height={760}/>
-            {error && <p role="alert">{error}</p>}
-            {current.mine && <button onClick={remove} disabled={locked}>이 사진 지우기</button>}
-        </Modal>}
+        {current && <Gallery photos={photos} initial={photos.indexOf(current)} url={imageUrl} close={()=>setId(undefined)}/>}
     </section>
 }

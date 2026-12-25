@@ -13,10 +13,11 @@ export const useJournal = (api: Api) => {
     const saving = useRef(false)
     const sequence = useRef(0)
     const uncertain = useRef(new Map<string, string>())
-    const refresh = useCallback(async () => {
+    const readState = useCallback(async (background:boolean) => {
         const current = ++sequence.current
         const next = await api.run('state').catch(unavailable)
         if (current !== sequence.current) return
+        if (background && next.error === 'unavailable') return
         if (next.error === 'unauthorized') {
             window.location.replace('/login?next=' + encodeURIComponent(location.pathname))
         }
@@ -34,6 +35,7 @@ export const useJournal = (api: Api) => {
         setState(next)
         setRevision(value => value + 1)
     }, [api])
+    const refresh = useCallback(() => readState(false), [readState])
     useEffect(() => {
         const counter = sequence
         const resume = () => { if (!document.hidden) void refresh() }
@@ -43,17 +45,23 @@ export const useJournal = (api: Api) => {
         }
         const restore = (event: PageTransitionEvent) => { if (event.persisted) resume() }
         const initial = window.setTimeout(refresh, 0)
+        // Keep two visible devices in sync. Do not interrupt in-progress edits or uploads.
+        const poll = window.setInterval(() => {
+            if (document.hidden || saving.current || document.querySelector('dialog[open] :is(form,input,textarea)')) return
+            void readState(true)
+        }, 30_000)
         window.addEventListener('pagehide', hide)
         window.addEventListener('pageshow', restore)
         document.addEventListener('visibilitychange', resume)
         return () => {
             window.clearTimeout(initial)
+            window.clearInterval(poll)
             counter.current++
             window.removeEventListener('pagehide', hide)
             window.removeEventListener('pageshow', restore)
             document.removeEventListener('visibilitychange', resume)
         }
-    }, [refresh])
+    }, [refresh,readState])
     useEffect(() => {
         if (state?.status !== 'locked' || !state.now || !state.deleteAfter) return
         const remaining = Date.parse(state.deleteAfter) - Date.parse(state.now)

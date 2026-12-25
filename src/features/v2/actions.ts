@@ -44,8 +44,19 @@ export async function runV2(action: Action, input: Input = {}): Promise<Result> 
             } else if (avatar !== 'keep') return failure('invalid')
             return db.call(action, fields)
         }
-        if (action === 'register' && input.providerId != null && !isVerified(input)) {
-            return failure('invalid')
+        if (action === 'register') {
+            if (input.providerId != null && !isVerified(input)) return failure('invalid')
+            // Keep search results transient. Only the provider link and the couple's
+            // own entry (including a separately placed pin) cross the RPC boundary.
+            const { requestId, kind, category, memo, pin, providerId, providerUrl,
+                name, address, userName, userAddress } = input
+            input = {
+                requestId, kind, category, memo, pin,
+                ...('date' in input ? { date: input.date } : {}),
+                ...(providerId == null ? { name, address } : {
+                    providerId, providerUrl, userName, userAddress,
+                }),
+            }
         }
         const result = await db.call(action, input)
         if (!read && action !== 'receipt' && result.error === 'unavailable') {

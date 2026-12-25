@@ -1,0 +1,52 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import type { Place } from '../../types'
+import type { Api } from '../types/ui.types'
+import { chooseDate, drawPool, loadPlaces } from './places.utils'
+
+const candidate = (id:number, bits:number):Place => ({
+    id:String(id), name:'장소', mine:!!(bits & 1), partner:!!(bits & 2), kind:'candidate', version:1,
+    category:'cafe', address:'', region:'', thumbnail:null, date:null, myRated:false, partnerRated:false,
+})
+
+const stub = (run:Api['run']):Api => ({
+    run, upload: vi.fn(), search: vi.fn(), logout: vi.fn(),
+})
+
+describe('데이트 뽑기', () => {
+    it('우선순위, 균등 구간, 직전 결과 제외와 단독 후보를 0~6곳 모든 조합에서 확인한다', () => {
+        for (let n = 0; n <= 6; n++) {
+            for (let code = 0; code < 4 ** n; code++) {
+                const places = Array.from({length:n},(_,i) => candidate(i,(code >> (i*2)) & 3))
+                const counts = places.map(p => Number(p.mine) + Number(p.partner))
+                const expected = places.filter((_,i) => counts[i] === Math.max(1,...counts))
+                const pool = drawPool(places)
+                expect(pool).toEqual(expected)
+                if (!expected.length) expect(chooseDate(pool)).toBeUndefined()
+                for (const [i,p] of pool.entries()) {
+                    expect(chooseDate(pool,undefined,() => (i+0.5)/pool.length)).toBe(p)
+                    expect(chooseDate(pool,p.id,() => 0)).toBe(i === 0 && pool.length > 1 ? pool[1] : pool[0])
+                }
+            }
+        }
+    })
+    it('첫 페이지와 무관하게 두 번째 페이지의 공동 픽을 뽑는다', async () => {
+        const api = stub(vi.fn<Api['run']>()
+            .mockResolvedValueOnce({ok:true,items:Array.from({length:20},(_,i)=> candidate(i,i%3)),hasMore:true,total:21})
+            .mockResolvedValueOnce({ok:true,items:[candidate(20,3)],hasMore:false,total:21}))
+        const list = await loadPlaces(api,'candidate')
+        expect(api.run).toHaveBeenLastCalledWith('list',{kind:'candidate',filter:'all',offset:20})
+        expect(drawPool(list.items ?? [])).toEqual([candidate(20,3)])
+        expect(list.items?.some(p => !p.mine && !p.partner)).toBe(false)
+        expect(drawPool([{...candidate(1,3),kind:'visited'},{...candidate(2,3),kind:'legacy'}])).toEqual([])
+    })
+    it('늦은 실패나 불안정한 페이지에서는 부분 목록으로 뽑지 않는다', async () => {
+        for (const last of [{ok:false},{ok:true,items:[],hasMore:true},{ok:true,items:[candidate(0,1)]}]) {
+            const api = stub(vi.fn<Api['run']>().mockResolvedValueOnce({ok:true,items:[candidate(0,1)],hasMore:true})
+                .mockResolvedValueOnce(last))
+            const result = await loadPlaces(api,'candidate')
+            expect(result.ok).toBe(false)
+            expect(result.items).toBeUndefined()
+        }
+    })
+})

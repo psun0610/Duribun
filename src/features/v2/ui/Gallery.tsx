@@ -1,0 +1,43 @@
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import Image from 'next/image'
+import { useRef, useState } from 'react'
+import { Modal } from './Modal'
+import type { Photo } from '../types'
+import s from './Memory.module.scss'
+
+export const Gallery = ({photos, initial, url, close}: {
+    photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void
+}) => {
+    const [position,setPosition] = useState(initial)
+    const index = Math.min(position, photos.length-1)
+    const start = useRef<{x:number;y:number}|null>(null)
+    const current = photos[index]
+    if (!current) return null
+    const move = (delta:number) => setPosition((index + delta + photos.length) % photos.length)
+    return <Modal title="사진 크게 보기" className={s.gallery} close={close}>
+        <div className={s.viewer} tabIndex={0} role="group" aria-label="사진 보기"
+            onKeyDown={e=>{
+                if (e.key==='ArrowRight'||e.key==='ArrowLeft') {
+                    e.preventDefault()
+                    move(e.key==='ArrowRight'?1:-1)
+                }
+            }}
+            onTouchStart={e=>{const p=e.touches[0];start.current=e.touches.length===1?{x:p.clientX,y:p.clientY}:null}}
+            onTouchEnd={e=>{
+                const p=e.changedTouches[0]
+                if(!start.current || !p) return
+                const dx=p.clientX-start.current.x
+                if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(p.clientY-start.current.y)) move(dx<0?1:-1)
+                start.current=null
+            }}>
+            <Image src={url(current.path)} fill unoptimized alt={'방문 사진 '+(index+1)} />
+            <span aria-live="polite">{index+1} / {photos.length}</span>
+            <button ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
+                aria-label="사진 닫기" onClick={close}><X/></button>
+            {photos.length>1 && <>
+                <button aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></button>
+                <button aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></button>
+            </>}
+        </div>
+    </Modal>
+}

@@ -1,72 +1,104 @@
-import { Star, StarHalf } from 'lucide-react'
 import { useState } from 'react'
-import type { Place, Tag } from '../types'
+import { REVIEW_RATING_OPTIONS, REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
+import type { Place, Tag, PhotoCategory } from '../types'
 import type { Session } from './types/ui.types'
-import { copy, scores } from './const/journal.const'
+import { copy, categories } from './const/journal.const'
 import { message } from './utils/journal.utils'
+import { meanScore } from './utils/ratings'
 import { Modal } from './Modal'
+import { Art } from './Art'
+import { Photos } from './Photos'
+import { ReviewStars } from './ReviewStars'
 import styles from './Journal.module.scss'
+import s from './Memory.module.scss'
 
-interface Props { place:Place; tags:Tag[]; session:Session; close:()=>void }
+interface Props { place:Place; tags:Tag[]; session:Session; close:()=>void; pending:boolean }
 
-export const Writer = ({place, tags, session, close}:Props) => {
-    const [original] = useState(place)
+export const Writer = ({place, tags, session, close, pending}:Props) => {
+    const [original,setOriginal] = useState(place)
     const my = original.myReview
-    const initialRating = my && !my.legacy && !my.incomplete ? my.rating : undefined
-    const [rating, setRating] = useState(initialRating)
-    const [comment, setComment] = useState(my?.comment ?? '')
-    const [selected, setSelected] = useState(() => (my?.tagIds ?? []).filter(id => tags.some(t => t.id === id)).slice(0, 5))
-    const [error, setError] = useState('')
-    const [version, setVersion] = useState(place.version)
-    const conflict = version !== place.version
-    const dirty = rating !== initialRating || comment !== (my?.comment ?? '') ||
-        selected.join() !== (my?.tagIds ?? []).join()
+    const [scores,setScores] = useState<Record<string,number>>(() =>
+        Object.fromEntries(my?.metrics?.map(m=>[m.label,m.score]) ?? []))
+    const [comment,setComment] = useState(my?.comment ?? '')
+    const [selected,setSelected] = useState(()=>my?.tagIds ?? [])
+    const [classifications,setClassifications] = useState<Record<string,PhotoCategory>>({})
+    const [error,setError] = useState('')
+    const [uploading,setUploading] = useState(false)
+    const [dirty,setDirty] = useState(false)
+    const conflict = JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
     const leave = () => { if (!dirty || window.confirm(copy.discard)) close() }
+    const options = REVIEW_RATING_OPTIONS[place.category]
+    const metrics = options.map(({label})=>({label,score:scores[label]??0}))
+    const missing = metrics.filter(m=>!m.score)
+    const rating = meanScore(metrics.map(m=>m.score))
+    const photos = (place.photos??[]).filter(p=>p.mine)
+    const count = Array.from(comment).length
+    const todo = [
+        missing.length && ['별점 '+missing.length+'개','metrics'],
+        !selected.length && ['좋았던 점','tags'],
+        (!comment.trim() || count>40) && ['한 줄 후기','line'],
+        !photos.length && ['사진','files'],
+    ].filter((pair):pair is string[]=>Array.isArray(pair))
+    const locked = session.busy || pending || uploading
+    const preferred = REVIEW_TAG_OPTIONS[place.category].map(t=>t.label)
+    const filtered = tags.filter(t=>preferred.includes(t.label))
+    const choices = filtered.length ? tags.filter(t=>preferred.includes(t.label)||selected.includes(t.id)) : tags
     const submit = async () => {
-        if (!rating || conflict) return
-        const response = await session.save('review', {id:place.id, version, rating, tagIds:selected, comment})
+        if(todo.length || conflict || locked) return
+        const photoCategories = Object.fromEntries(photos.map(p=>[p.id,classifications[p.id]??p.category??'private']))
+        const response = await session.save('review', {id:place.id, version:place.version, rating,
+            metrics, tagIds:selected, comment:comment.trim(),photoCategories})
         if (response.ok) close()
         else setError(message(response))
     }
-    return <Modal title={place.name + ' · 별점 남기기'} busy={session.busy} close={leave}>
-        <h2>얼마나 좋았나요?</h2>
-        <small>아래 숫자로 별점을 골라 주세요.</small>
-        <div className={styles.stars} aria-hidden>
-            {[1,2,3,4,5].map(value => value === (rating ?? 0) + .5
-                ? <StarHalf key={value} fill="currentColor" size={28}/>
-                : <Star key={value} fill={value <= (rating ?? 0) ? 'currentColor' : 'none'} size={28}/>)}
+    return <Modal back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={leave}>
+        <div className={s.identity}>
+            <Art category={place.category}/>
+            <div><strong>{place.name}</strong><small>{categories[place.category]} · {place.region}</small></div>
         </div>
-        <div className={styles.ratings} aria-label="별점" role="group">
-            {scores.map(value => <button key={value} aria-pressed={value === rating}
-                onClick={() => setRating(value)}>{value.toFixed(1)}</button>)}
-        </div>
-        <small>{rating ? rating.toFixed(1) + '점 선택' : '0.5점부터 5점까지 골라 주세요.'}</small>
-        {!!tags.length && <>
-            <h3>어떤 점이 좋았나요? · 선택</h3>
-            <small>최대 5개 · {selected.length}개 선택</small>
-            <div className={styles.chips}>
-                {tags.map(({id,label}) => {
-                    const checked = selected.includes(id)
-                    return <button key={id} aria-pressed={checked} disabled={!checked && selected.length >= 5}
-                        onClick={() => setSelected(checked ? selected.filter(item => item !== id) : [...selected, id])}>
-                        {checked ? '✓ ' : ''}{label}
+        <section id="metrics" tabIndex={-1}>
+            <div className={s.between}><h3>항목별 별점</h3>
+                {!missing.length && <strong>평균 {rating.toFixed(1)}</strong>}</div>
+            {my && !my.metrics.length && <small>기존 총점 {my.rating.toFixed(1)} · 항목별로 새로 평가해 주세요.</small>}
+            {metrics.map(({label,score})=><ReviewStars key={label} label={label} score={score}
+                change={v=>{setDirty(true);setScores(prev=>({...prev,[label]:v}))}}/>)}
+        </section>
+        <section id="tags" tabIndex={-1}>
+            <div className={s.between}><h3>좋았던 점</h3><small>1개 이상</small></div>
+            {selected.length>=5 && <small>최대 5개까지 선택할 수 있어요.</small>}
+            <div className={s.tags}>
+                {choices.map(({id,label})=>{
+                    const checked=selected.includes(id)
+                    return <button key={id} aria-pressed={checked} disabled={!checked&&selected.length>=5}
+                        onClick={()=>{setDirty(true);setSelected(checked?selected.filter(v=>v!==id):[...selected,id])}}>
+                        {checked?'✓ ':''}{label}
                     </button>
                 })}
             </div>
-        </>}
-        <label>한 줄로 남긴다면? · 선택
-            <input value={comment} maxLength={100} onChange={event => setComment(event.target.value)}/>
+        </section>
+        <label><span className={s.between}>한 줄 후기 <small>{count} / 40</small></span>
+            <input id="line" value={comment} onChange={e=>{setDirty(true);setComment(Array.from(e.target.value).slice(0,40).join(''))}}/>
         </label>
-        <small>{comment.length}자 · 최대 100자</small>
-        <p>{copy.review}</p>
-        {error && <p role="alert">{error}</p>}
+        <div id="files" tabIndex={-1}>
+            <Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
+                categories={classifications} classify={(id,val)=>{setDirty(true);setClassifications(old=>({...old,[id]:val}))}}/>
+        </div>
+        <small>둘 다 후기를 남기면 사진과 후기가 서로에게 보여요. 장소·음식 사진도 외부에는 공개되지 않아요.</small>
         {conflict && <section className={styles.box}>
-            <b>최근 변경을 확인해 주세요.</b>
-            <p>{place.myReview ? '현재 내 평가 · ' + place.myReview.rating + '점 · ' + place.myReview.comment : '현재 내 평가가 없어요.'}</p>
-            <button onClick={() => {setVersion(place.version); setError('')}}>확인하고 작성 이어가기</button>
+            <b>다른 화면에서 내 후기가 바뀌었어요.</b>
+            <p>{place.myReview ? place.myReview.rating + '점 · ' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
+            <button onClick={()=>{setOriginal(place);setError('')}}>확인하고 작성 이어가기</button>
         </section>}
-        <button disabled={!rating || session.busy || conflict} className={styles.primary} onClick={submit}>
-            {session.busy ? copy.busy : place.myRated ? '변경 저장하기' : '별점 남기기'}
-        </button>
+        <footer className={s.save}>
+            {error && <p role="alert">{error}</p>}
+            {!!todo.length && <div>남은 항목 {todo.map(([label,id])=><button key={id} onClick={()=>{
+                const el=document.getElementById(id)
+                el?.focus()
+                el?.scrollIntoView({block:'center'})
+            }}>{label}</button>)}</div>}
+            <button disabled={!!todo.length || locked || conflict} className={styles.primary} onClick={submit}>
+                {session.busy ? copy.busy : place.myRated ? '변경 저장하기' : '저장하고 함께 보기'}
+            </button>
+        </footer>
     </Modal>
 }

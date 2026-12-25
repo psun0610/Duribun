@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+import type { useMap } from '../hooks/useMap'
+import type { Pin, Place } from '../../types'
+
+
+export type Point = [number, number]
+export type Located = Place & Pin
+export type Camera = { center: Point; zoom: number }
+export type Pixel = { x: number; y: number }
+export type Marker = Pixel & { places: Located[]; region?: string }
+export type Label = Pixel & { text: string }
+export type DuriProps = {
+    count: number
+    pose?: 'hello' | 'full' | 'letter' | 'trip' | 'coffee' | 'meal' | 'ticket'
+}
+export type PinPickerProps = {
+    value: Pin | null
+    onChange: (pin: Pin | null) => void
+    address?: string
+    expanded?: boolean
+}
+export type MapScene = {
+    mode: 'home' | 'map' | 'pick'
+    pins: Located[]
+    region: string
+    focus?: Located
+    start?: Pin | null
+    reset?: number
+}
+
+export type MapSurfaceProps = {
+    map: ReturnType<typeof useMap>
+    home?: boolean
+    children?: ReactNode
+    onTap?: (p:Pixel) => void
+}

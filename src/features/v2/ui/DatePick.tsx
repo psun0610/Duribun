@@ -1,0 +1,195 @@
+import { useRef, useState } from 'react'
+import Image from 'next/image'
+import { Check, ChevronLeft, ChevronRight, Dices, Ellipsis, Heart, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
+
+import type { Filter, Place } from '../types'
+import type { PickProps } from './types/ui.types'
+import { categories, categoryKeys, copy, interests } from './const/journal.const'
+import { message } from './utils/journal.utils'
+import { chooseDate, drawPool, picks, shortRegion } from './utils/places.utils'
+import { ListState } from './Collection'
+import { Modal } from './Modal'
+import { PlacePhoto } from './PlaceCard'
+import styles from './Journal.module.scss'
+
+export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
+    const {places,pending,result} = data
+    const [segment,setSegment] = useState<Filter>('all')
+    const [region,setRegion] = useState('')
+    const [category,setCategory] = useState('')
+    const [filters,setFilters] = useState(false)
+    const [active,setActive] = useState('')
+    const [draw,setDraw] = useState<{id?:string}>()
+    const [confirm,setConfirm] = useState<Place>()
+    const [error,setError] = useState('')
+    const start = useRef<number | null>(null)
+    const deck = useRef<HTMLElement>(null)
+    const lastDraw = useRef<string | undefined>(undefined)
+    const partner = session.state.partner?.displayName ?? '상대'
+    const labels = {mine:'나만',both:'둘 다',partner:partner + '만'}
+    const [drawing,setDrawing] = useState(false)
+    const disabled = pending || session.busy || drawing
+    const pool = drawPool(places)
+    const winner = pool.find(p => p.id === draw?.id)
+    const items = places.filter(p => (segment === 'all' || picks(p) === segment) &&
+        (!region || region === p.region) && (!category || category === p.category))
+    const place = items.find(p => p.id === active) ?? items[0]
+    const reset = () => { setSegment('all'); setRegion(''); setCategory('') }
+    const select = (id:string) => {
+        setActive(id)
+        setError('')
+        requestAnimationFrame(() => {
+            deck.current?.focus({preventScroll:true})
+            deck.current?.scrollIntoView({block:'nearest'})
+        })
+    }
+    const cycle = (delta:number) => {
+        if (items.length > 1 && !disabled) setActive(items[(items.indexOf(place)+delta+items.length)%items.length].id)
+        setError('')
+    }
+    const choose = async () => {
+        setDrawing(true)
+        const latest = await data.reload()
+        setDrawing(false)
+        if (!latest) return
+        const id = chooseDate(drawPool(latest),lastDraw.current)?.id
+        lastDraw.current = id
+        setDraw({id})
+    }
+    const toggle = async (p:Place, confirmed = false) => {
+        setError('')
+        if (p.mine && !p.partner && !confirmed) return setConfirm(p)
+        const response = await session.save('interest',{id:p.id,value:!p.mine,confirmed})
+        if (response.error === 'confirm_removal') return setConfirm(p)
+        if (response.error === 'visited' || response.kind === 'visited') {
+            setConfirm(undefined)
+            return detail({id:p.id})
+        }
+        if (!response.ok) return setError(message(response))
+        setConfirm(undefined)
+        if (segment !== 'all' && p.partner) setSegment(p.mine ? 'partner' : 'both')
+        setActive(p.id)
+    }
+
+    return <section className={styles.panels}>
+        <div className={styles.side}>
+            <div className={styles.bar}>
+                <h1>데이트 픽</h1>
+                <button className={styles.dice} disabled={disabled || !result?.ok} onClick={choose}>
+                    <Dices size={18}/>{drawing ? '뽑는 중…' : '데이트 뽑기'}
+                </button>
+            </div>
+            <div className={styles.switches}>
+                {interests.map(([value,label]) => <button key={value} aria-pressed={segment === value}
+                    onClick={() => setSegment(value)}><span>{value === 'partner' ? labels.partner : label}</span></button>)}
+            </div>
+            <ListState session={session} data={data}/>
+            {!place && !pending && result?.ok && <section className={styles.empty}>
+                <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
+                {places.length ? <>
+                    <p>조건에 맞는 후보가 없어요.</p><button onClick={reset}>전체 후보 보기</button>
+                </> : <>
+                    <p>아직 후보가 없어요.</p><button onClick={() => open('candidate')}>후보 추가</button>
+                </>}
+            </section>}
+            {place && <>
+                <article ref={deck} className={styles.deck} tabIndex={-1} aria-label={place.name}
+                    onPointerDown={e => {
+                        if ((e.target as Element).closest('button')) return
+                        start.current = e.clientX
+                        e.currentTarget.setPointerCapture(e.pointerId)
+                    }}
+                    onPointerCancel={() => { start.current = null }}
+                    onPointerUp={e => {
+                        const delta = e.clientX - (start.current ?? e.clientX)
+                        if (Math.abs(delta) > 45) cycle(delta < 0 ? 1 : -1)
+                        start.current = null
+                    }}>
+                    <div key={place.id} className={styles.cover}><PlacePhoto session={session} place={place} large/></div>
+                    <div>
+                        <span className={styles.badge}><Heart size={16}/>
+                            {place.mine ? place.partner ? '둘 다 픽한 곳' : '내가 픽한 곳' : partner + '가 픽한 곳'}
+                        </span>
+                        <button aria-label="후보 자세히 보기" onClick={() => detail({id:place.id})}><Ellipsis size={20}/></button>
+                    </div>
+                    <div>
+                        <div aria-live="polite">
+                            <h2>{place.name}</h2>
+                            <p>{place.memo || [shortRegion(place),categories[place.category]].join(' · ')}</p>
+                        </div>
+                        <button aria-pressed={place.mine} className={styles.like}
+                            aria-label={place.mine ? '내 픽 취소' : '나도 픽하기'} disabled={disabled}
+                            onClick={() => toggle(place)}><Heart size={27}/></button>
+                    </div>
+                </article>
+                <div className={styles.cycle}>
+                    <button aria-label="이전 후보" disabled={disabled || items.length < 2} onClick={() => cycle(-1)}><ChevronLeft size={20}/></button>
+                    <button disabled={disabled}
+                        onClick={() => visit(place)}><Check size={19}/>다녀왔어요</button>
+                    <button aria-label="다음 후보" disabled={disabled || items.length < 2} onClick={() => cycle(1)}><ChevronRight size={20}/></button>
+                </div>
+                {error && !confirm && <p role="alert">{error}</p>}
+            </>}
+        </div>
+        <section className={styles.choices}>
+            <div className={styles.bar}>
+                <h2>후보 <span aria-live="polite">{items.length}</span></h2>
+                <div>
+                    <button aria-pressed={!!region || !!category} onClick={() => setFilters(true)}><SlidersHorizontal size={16}/>필터</button>
+                    <button aria-label="후보 추가" onClick={() => open('candidate')}><Plus size={20}/></button>
+                </div>
+            </div>
+            {items.map(p => <button key={p.id} className={styles.mini} aria-pressed={p.id === place?.id}
+                onClick={() => select(p.id)}>
+                <span className={styles.thumbnail}><PlacePhoto session={session} place={p}/></span>
+                <span className={styles.summary}><b>{p.name}</b><small>{shortRegion(p)} · {categories[p.category]}</small></span>
+                <span>{p.mine && p.partner && <Heart size={16}/>}{labels[picks(p)]}</span>
+            </button>)}
+        </section>
+
+        {filters && <Modal title="후보 필터" close={() => setFilters(false)}>
+            <label>지역<select value={region} onChange={e => setRegion(e.target.value)}>
+                <option value="">전체 지역</option>
+                {[...new Set(places.map(p => p.region))].map(r => r && <option key={r}>{r}</option>)}
+            </select></label>
+            <label>분류<select value={category} onChange={e => setCategory(e.target.value)}>
+                <option value="">모든 분류</option>
+                {categoryKeys.map(c => <option key={c} value={c}>{categories[c]}</option>)}
+            </select></label>
+            <div className={styles.row}>
+                <button onClick={() => {setRegion('');setCategory('')}}>초기화</button>
+                <button className={styles.primary} onClick={() => setFilters(false)}>{items.length}곳 보기</button>
+            </div>
+        </Modal>}
+        {confirm && <Modal title="후보에서 뺄까요?" busy={session.busy} close={() => setConfirm(undefined)}>
+            <p>마지막 픽을 취소하면 ‘{confirm.name}’이 둘의 후보에서 삭제돼요.</p>
+            {error && <p role="alert">{error}</p>}
+            <button disabled={session.busy} onClick={() => setConfirm(undefined)}>그대로 두기</button>
+            <button disabled={session.busy} className={styles.dark} onClick={() => toggle(confirm,true)}>후보에서 빼기</button>
+        </Modal>}
+        {draw && <Modal title="데이트 뽑기" close={() => setDraw(undefined)}>
+            <ListState session={session} data={data}/>
+            {result?.ok && (winner ? <>
+                <div className={styles.winner} key={winner.id}>
+                    <PlacePhoto session={session} place={winner} large/>
+                    <span className={styles.badge}><Heart size={15}/>{labels[picks(winner)]}</span>
+                </div>
+                <div className={styles.winnerText} aria-live="polite">
+                    <h3>{winner.name}</h3><small>{winner.region} · {categories[winner.category]}</small>
+                    {winner.memo && <p>{winner.memo}</p>}
+                </div>
+                <div className={styles.row}>
+                    {pool.length > 1 && <button disabled={disabled} onClick={choose}><Shuffle size={17}/>{drawing ? '뽑는 중…' : '다시 뽑기'}</button>}
+                    <button className={styles.primary} disabled={disabled} onClick={() => {
+                        reset(); select(winner.id); setDraw(undefined)
+                    }}>이 장소 보기</button>
+                </div>
+            </> : pool.length ? <button disabled={disabled} onClick={choose}>다시 뽑기</button> :
+                <div className={styles.empty}>
+                    <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
+                    <p>뽑을 후보가 없어요.</p>
+                    <button onClick={() => { setDraw(undefined); open('candidate') }}>{copy.candidate}</button>
+                </div>)}
+        </Modal>}
+    </section>
+}
