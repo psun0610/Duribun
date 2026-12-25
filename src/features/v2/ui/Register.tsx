@@ -21,6 +21,26 @@ interface Props {
     saved: (record: Saved) => void
 }
 
+type Store = LocationMatch & { source: 'store'; name: string }
+const storesIn = (result?: Result) => result?.suggestions?.filter((place): place is Store =>
+    place.source === 'store' && !!place.name?.trim() && !!place.address.trim() && hasPin(place)
+) ?? []
+
+const StoreList = ({stores, title, select}: {
+    stores: Store[]
+    title: string
+    select: (store: Store) => void
+}) => <section className={r.stores} aria-label={title}>
+    <div className={r.heading}><h3>{title}</h3><small>소상공인시장진흥공단 상가정보</small></div>
+    {stores.map(store => <button type="button" className={styles.result}
+        key={JSON.stringify([store.name, store.address, store.latitude, store.longitude, store.category])}
+        onClick={() => select(store)}>
+        <span><b>{store.name}</b><small>{store.address}</small>
+            {store.category && <span className={r.suggestion}>{categories[store.category]}</span>}
+        </span><ChevronRight aria-hidden/>
+    </button>)}
+</section>
+
 const locationError = (result: Result, selected: boolean) => {
     switch (result.error) {
         case 'ambiguous': return selected ? '같은 이름의 장소가 여러 곳이에요. 정확한 주소로 직접 등록해 주세요.'
@@ -39,7 +59,8 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [query, setQuery] = useState('')
     const [response, setResponse] = useState<Result>()
     const [loading, setLoading] = useState(false)
-    const [hit, setHit] = useState<Hit | null>()
+    const [selection, setSelection] = useState<Hit | Store | null>()
+    const hit = selection && !('source' in selection) ? selection : undefined
     const [name, setName] = useState('')
     const [date, setDate] = useState<string|null>(dayInKorea)
     const [memo, setMemo] = useState('')
@@ -55,7 +76,10 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const { api, busy, save, check } = session
     const visiting = purpose === 'visited'
     const locked = busy || loading
-    const title = hit ? location?.name : name.trim()
+    const title = selection ? location?.name : name.trim()
+    const stores = storesIn(response)
+    const alternatives = selection ? storesIn(lookupError) : []
+    const hasResults = !!(stores.length || response?.hits?.length)
     const validDate = !visiting || date === null || Boolean(date && date <= dayInKorea())
     const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const cancelLookup = () => {
@@ -104,21 +128,24 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         if (!found?.address.trim() || !hasPin(found) || (item
             ? found.source !== 'store' || !found.name?.trim()
             : found.source !== 'address')) {
-            return setLookupError({ok:false,error:'not_found'})
+            return setLookupError({ok:false,error:'not_found',suggestions:result.suggestions})
         }
         setLocation(found)
         if (!item) setAddress(found.address)
     }
-    const choose = (item?: Hit | null) => {
+    const choose = (item?: Hit | Store | null) => {
         setLoading(false)
         setQuery('')
         setResponse(undefined)
-        setHit(item)
+        setSelection(item)
         setName('')
         setAddress('')
         setCategory(undefined)
-        if (item) void locate(item)
-        else invalidate()
+        if (item && !('source' in item)) void locate(item)
+        else {
+            invalidate()
+            if (item) setLocation(item)
+        }
     }
     const existing = (match: Match) => detail({id:match.id, visit:visiting && match.kind !== 'visited'})
     const submit = async () => {
@@ -146,7 +173,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         } else setError(message(result))
     }
 
-    if (hit === undefined) return <Modal key="search" title="장소 찾기" close={close}>
+    if (selection === undefined) return <Modal key="search" title="장소 찾기" close={close}>
         <div className={styles.switches}>
             {(['visited','candidate'] as const).map(kind =>
                 <button key={kind} onClick={() => setPurpose(kind)} aria-pressed={kind === purpose}>{copy[kind]}</button>)}
@@ -158,9 +185,11 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         </form>
         {error && <p role="alert">{error}</p>}
         {loading && <p role="status">장소를 찾고 있어요.</p>}
-        {response?.ok === false && <p role="alert">{message(response)}</p>}
-        {response?.ok && !response.hits?.length && <p>검색 결과가 없어요.</p>}
-        {response && !response.hits?.length && <button disabled={loading} onClick={()=>void search(query)}>다시 검색하기</button>}
+        {!hasResults && response?.ok === false && <p role="alert">{message(response)}</p>}
+        {!hasResults && response?.ok && <p>검색 결과가 없어요.</p>}
+        {!hasResults && response && <button disabled={loading} onClick={()=>void search(query)}>다시 검색하기</button>}
+        {stores.length > 0 && <StoreList stores={stores} title="바로 등록" select={choose}/>}
+        {stores.length > 0 && !!response?.hits?.length && <h3>카카오 검색 결과</h3>}
         {response?.hits?.map(item => {
             const hint = suggestedCategory(item)
             const match = response.matches?.find(row => row.providerId === item.providerId)
@@ -176,12 +205,12 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         })}
         <button onClick={() => choose(null)}>장소 직접 등록하기</button>
     </Modal>
-    return <Modal key={hit ? 'selected' : 'direct'} title={copy[purpose]} close={close} busy={locked}>
+    return <Modal key={hit ? 'selected' : selection ? 'store' : 'direct'} title={copy[purpose]} close={close} busy={locked}>
         <form onSubmit={event => { event.preventDefault(); void submit() }}>
             <fieldset className={`${styles.stack} ${r.fields}`} disabled={locked}>
-                {hit ? <div className={r.picked}>
-                    <div><h3>{location?.name ?? hit.name}</h3>
-                        <small>{location?.address ?? (hit.roadAddress || hit.address)}</small>
+                {selection ? <div className={r.picked}>
+                    <div><h3>{location?.name ?? selection.name}</h3>
+                        <small>{location?.address ?? (hit?.roadAddress || selection.address)}</small>
                     </div>
                     <button type="button" onClick={() => choose()}>다시 찾기</button>
                 </div> : <>
@@ -199,9 +228,11 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 </>}
                 {locating && <p role="status">위치를 확인하고 있어요.</p>}
                 {lookupError && <div className={r.group}>
-                    <p role="alert">{locationError(lookupError, !!hit)}</p>
-                    {hit && <>
-                        {lookupError.error === 'unavailable' &&
+                    {alternatives.length
+                        ? <StoreList stores={alternatives} title="같은 주소의 등록 상호" select={choose}/>
+                        : <p role="alert">{locationError(lookupError, !!selection)}</p>}
+                    {selection && <>
+                        {hit && lookupError.error === 'unavailable' &&
                             <button type="button" onClick={() => void locate(hit)}>다시 시도</button>}
                         <button type="button" onClick={() => choose(null)}>장소 직접 등록하기</button>
                     </>}
@@ -214,7 +245,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                     <LocationPreview location={location}/>
                     <small className={r.source}>소상공인시장진흥공단 상가정보</small>
                 </div>}
-                {(!hit || location) && <>
+                {(!selection || location) && <>
                     <div className={r.group}>
                         <h3>어떤 곳인가요?</h3>
                         <div className={styles.switches}>
@@ -234,7 +265,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 <button className={styles.primary} disabled={locked || !title || !location || !category || !validDate}>
                     {busy ? copy.busy : matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
                 </button>
-                {!hit && <button type="button" onClick={() => choose()}>검색으로 돌아가기</button>}
+                {!selection && <button type="button" onClick={() => choose()}>검색으로 돌아가기</button>}
             </fieldset>
         </form>
     </Modal>
