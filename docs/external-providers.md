@@ -42,7 +42,12 @@ node scripts/validate-env.mjs --runtime && npm run build
 
 Vercel Production의 로그인 화면에는 기본으로 카카오만 표시한다. 각 제공자의 연동을 검증한 뒤 Production 환경에서 `DURIBUN_GOOGLE_LOGIN=true` 또는 `DURIBUN_NAVER_LOGIN=true`로 지정하고 재배포하면 해당 버튼이 표시된다. 로컬과 Preview에는 세 버튼을 모두 표시한다. 이 설정은 로그인 화면에만 적용된다.
 
-[Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)은 Supabase Google 제공자에 등록한다. Google과 네이버 모두 첫 프로필에서 이메일을 직접 입력한다.
+Google과 네이버 모두 첫 프로필에서 이메일을 직접 입력한다.
+
+#### Google 설정 및 검수
+
+- Google OAuth 웹 클라이언트를 [서울 Supabase의 Google 제공자](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)에 연결했다. 인가 요청으로 이동하는 302 응답에서 요청 범위가 `email profile`뿐임을 확인했다. [Google의 기본 로그인 예외](https://support.google.com/cloud/answer/15549945?hl=en)에 따라 이 범위에서는 Testing 상태에서도 테스트 사용자 목록에 등록할 필요가 없다. 예외를 유지하려면 추가 권한을 요청하지 않는다.
+- 2026-12-26 로컬 실계정으로 동의 취소, 프로필 화면 진입, 새로고침 후 세션 유지, 로그아웃과 재로그인을 확인했다. 운영 버튼은 Vercel의 `DURIBUN_GOOGLE_LOGIN`으로 제어하고 OAuth 앱 게시 상태는 Google Cloud 콘솔에서 별도로 관리한다. 동의 화면 브랜딩 보완이 남아 있다.
 
 #### 네이버 설정 및 검수
 
