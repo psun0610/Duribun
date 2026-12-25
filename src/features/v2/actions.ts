@@ -4,9 +4,10 @@ import { getServerUser } from '@/lib/supabase/server'
 import { getProfileInitialValues } from '@/features/profile/utils/profileMetadata.utils'
 import { failure, gateway, isId } from './gateway'
 import { isVerified, kakaoHit } from './kakao'
-import { lookupLocation } from './catalog'
+import { lookupLocation, searchCatalog } from './catalog'
+import { addressKey, normalizeTitle } from './catalogAddress'
 import { savePart } from './photos'
-import { actions, type Action, type Hit, type Input, type Pin, type Result } from './types'
+import { actions, type Action, type Hit, type Input, type LocationMatch, type Pin, type Result } from './types'
 
 type Session = NonNullable<Awaited<ReturnType<typeof gateway>>>
 
@@ -141,6 +142,50 @@ export async function runV2(action: Action, input: Input = {}): Promise<Result> 
     }
 }
 
+async function searchKakao(query: string): Promise<Result> {
+    try {
+        const key = process.env.KAKAO_REST_API_KEY
+        if (!key) return failure()
+        const url = new URL('/v2/local/search/keyword.json',
+            process.env.KAKAO_LOCAL_API_BASE_URL || 'https://dapi.kakao.com')
+        if (process.env.NODE_ENV === 'production' && url.origin !== 'https://dapi.kakao.com') {
+            return failure()
+        }
+        url.searchParams.set('query', query)
+        url.searchParams.set('size', '15')
+        const response = await fetch(url, {
+            cache: 'no-store',
+            redirect: 'error',
+            signal: AbortSignal.timeout(3500),
+            headers: { Authorization: 'KakaoAK ' + key },
+        })
+        if (!response.ok) return failure(response.status === 429 ? 'rate_limit' : 'unavailable')
+        const { documents } = await response.json() as { documents: Record<string, string>[] }
+        const hits = documents.map(doc => kakaoHit(doc, key)).filter((hit): hit is Hit => !!hit)
+        return { ok: true, hits }
+    } catch {
+        return failure()
+    }
+}
+
+async function suggestionsFor(query: string): Promise<LocationMatch[]> {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+        return await Promise.race([
+            searchCatalog(query),
+            new Promise<LocationMatch[]>(resolve => { timer = setTimeout(() => resolve([]), 2500) }),
+        ])
+    } catch {
+        return []
+    } finally {
+        clearTimeout(timer)
+    }
+}
+
+function branchKey(name: string, address: string) {
+    return JSON.stringify([normalizeTitle(name), addressKey(address) || address.trim()])
+}
+
 export async function searchV2(query: string): Promise<Result> {
     if (typeof query !== 'string' || !query.trim() || query.length > 200) return failure('invalid')
     try {
@@ -149,27 +194,30 @@ export async function searchV2(query: string): Promise<Result> {
         const state = await db.call('state')
         if (!state.ok) return state
         if (state.status !== 'active') return failure('locked')
-        const key = process.env.KAKAO_REST_API_KEY
-        if (!key) return failure()
-        const url = new URL('/v2/local/search/keyword.json',
-            process.env.KAKAO_LOCAL_API_BASE_URL || 'https://dapi.kakao.com')
-        if (process.env.NODE_ENV === 'production' && url.origin !== 'https://dapi.kakao.com') {
-            return failure()
-        }
-        url.searchParams.set('query', query.trim())
-        url.searchParams.set('size', '15')
-        const response = await fetch(url, {
-            cache: 'no-store',
-            redirect: 'error',
-            signal: AbortSignal.timeout(8000),
-            headers: { Authorization: 'KakaoAK ' + key },
+        const text = query.trim()
+        const [provider, catalog] = await Promise.all([searchKakao(text), suggestionsFor(text)])
+        if (!provider.ok && !catalog.length) return provider
+        const hits = provider.hits ?? []
+        const records = hits.length
+            ? await db.call('match', { providerIds: hits.map(hit => hit.providerId) })
+            : { ok: true, matches: [] }
+        if (!records.ok) return records
+
+        // Compare only complete branch identities. The provider ID takes priority
+        // for saved entries, otherwise use the independently sourced store.
+        const saved = new Set(records.matches?.map(match => match.providerId))
+        const stores = new Map(catalog.map(row => [branchKey(row.name ?? '', row.address), row]))
+        const existing = new Set<string>()
+        const keep = hits.filter(hit => {
+            const key = branchKey(hit.name, hit.roadAddress || hit.address)
+            if (existing.has(key)) return false
+            if (!stores.has(key)) return true
+            if (!saved.has(hit.providerId)) return false
+            stores.delete(key)
+            existing.add(key)
+            return true
         })
-        if (!response.ok) return failure(response.status === 429 ? 'rate_limit' : 'unavailable')
-        const { documents } = await response.json() as { documents: Record<string, string>[] }
-        const hits = documents.map(doc => kakaoHit(doc, key)).filter((hit): hit is Hit => !!hit)
-        if (!hits.length) return { ok: true, hits, matches: [] }
-        const result = await db.call('match', { providerIds: hits.map(hit => hit.providerId) })
-        return result.ok ? { ...result, hits } : result
+        return { ...records, hits: keep, suggestions: [...stores.values()] }
     } catch {
         return failure()
     }

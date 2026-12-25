@@ -9,11 +9,11 @@ import { locateV2, runV2, searchV2, uploadPart } from './actions'
 import { uploadV2 } from './upload'
 import { kakaoHit, isVerified } from './kakao'
 
-const { call, download, remove, rpc, upload, lookup, session } = vi.hoisted(() => ({
+const { call, download, remove, rpc, upload, lookup, session, catalog } = vi.hoisted(() => ({
     call: vi.fn(), download: vi.fn(), remove: vi.fn(), rpc: vi.fn(), upload: vi.fn(),
-    lookup: vi.fn(), session: vi.fn(),
+    lookup: vi.fn(), session: vi.fn(), catalog: vi.fn(),
 }))
-vi.mock('./catalog', () => ({ lookupLocation: lookup }))
+vi.mock('./catalog', () => ({ lookupLocation: lookup, searchCatalog: catalog }))
 vi.mock('./gateway', async importOriginal => ({
     ...await importOriginal<typeof import('./gateway')>(),
     gateway: async () => session() === false ? null : { uid: 'user', call },
@@ -158,6 +158,77 @@ const register = () => ({
     userAddress: store.address, category: 'cafe', kind: 'candidate', pin,
 })
 const active = { ok: true, status: 'active' }
+
+const suggestion = { ...store, name:'모아 서울점', address:'서울 종로구 세종로 2' }
+const document = { id:'17', place_name:'모아서울점', road_address_name:'서울특별시 종로구 세종로 2' }
+
+it('starts neither search without an active couple', async () => {
+    const fetcher = vi.fn()
+    vi.stubGlobal('fetch',fetcher)
+    vi.stubEnv('KAKAO_REST_API_KEY','fixture')
+    session.mockReturnValueOnce(false)
+    expect((await searchV2('모아')).error).toBe('unauthorized')
+    call.mockResolvedValueOnce({ok:true,status:'locked'})
+    expect((await searchV2('모아')).error).toBe('locked')
+    expect(catalog).not.toHaveBeenCalled()
+    expect(fetcher).not.toHaveBeenCalled()
+})
+
+it.each(['no_key','offline','rate_limit'])('keeps public suggestions on %s', async reason => {
+    vi.stubEnv('KAKAO_REST_API_KEY',reason==='no_key' ? undefined : 'fixture')
+    vi.stubGlobal('fetch',reason==='offline' ? vi.fn().mockRejectedValue(new Error()) :
+        vi.fn().mockResolvedValue({ok:false,status:429}))
+    call.mockResolvedValue(active)
+    catalog.mockResolvedValue([suggestion])
+    expect(await searchV2('  모아  ')).toEqual({ok:true,hits:[],matches:[],suggestions:[suggestion]})
+    expect(catalog).toHaveBeenCalledWith('모아')
+    expect(call.mock.calls).toEqual([['state']])
+})
+
+it('keeps the provider result on public lookup failure and the provider error if both fail', async () => {
+    vi.stubEnv('KAKAO_REST_API_KEY','fixture')
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(Response.json({documents:[document]}))
+        .mockResolvedValueOnce({ok:false,status:429}))
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:true,matches:[]}).mockResolvedValueOnce(active)
+    catalog.mockRejectedValue(new Error())
+    const result = await searchV2('모아')
+    expect(result.hits?.map(hit=>hit.providerId)).toEqual(['17'])
+    expect(result.suggestions).toEqual([])
+    expect((await searchV2('모아')).error).toBe('rate_limit')
+})
+
+it('bounds the extra wait for a stalled catalog without delaying the provider request', async () => {
+    vi.useFakeTimers()
+    try {
+        vi.stubEnv('KAKAO_REST_API_KEY','fixture')
+        const fetcher = vi.fn().mockResolvedValue(Response.json({ documents:[document] }))
+        vi.stubGlobal('fetch',fetcher)
+        call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:true,matches:[]})
+        catalog.mockReturnValue(new Promise(() => {}))
+        const search = searchV2('모아')
+        await vi.advanceTimersByTimeAsync(0)
+        expect(fetcher).toHaveBeenCalledOnce()
+        expect(catalog).toHaveBeenCalledOnce()
+        await vi.advanceTimersByTimeAsync(2500)
+        expect((await search).hits?.map(hit=>hit.providerId)).toEqual(['17'])
+    } finally {
+        vi.useRealTimers()
+    }
+})
+
+it.each([true,false])('prefers an existing journal entry over a matching store only when saved=%s', async saved => {
+    vi.stubEnv('KAKAO_REST_API_KEY','fixture')
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({documents:[
+        document, {...document,id:'18',road_address_name:'서울 종로구 세종로 2-1'},
+        {...document,id:'19',place_name:'모아 강남점'},
+    ]})))
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:true,matches:saved ? [{providerId:'17'}] : []})
+    catalog.mockResolvedValue([suggestion,suggestion])
+    const result = await searchV2('모아')
+    expect(result.hits?.map(hit=>hit.providerId)).toEqual(saved ? ['17','18','19'] : ['18','19'])
+    expect(result.suggestions).toEqual(saved ? [] : [suggestion])
+    expect(call.mock.calls).toEqual([['state'],['match',{providerIds:['17','18','19']}]])
+})
 
 it('checks the session, couple and search signature before looking up addresses', async () => {
     session.mockReturnValueOnce(false)
