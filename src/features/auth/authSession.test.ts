@@ -6,13 +6,20 @@ import { allowEmailLogin, getSiteUrl } from '@/lib/env'
 import { GET } from '@/app/auth/callback/route'
 import { normalizeInternalRedirectPath } from './routing'
 import { signInWithEmail, signInWithProvider } from './actions'
+import { submitEmail } from './emailActions'
 
 const setCookie = vi.hoisted(() => vi.fn())
 vi.mock('next/headers', () => ({ cookies: async () => ({ set: setCookie }) }))
 const auth = vi.hoisted(() => ({
     getUser: vi.fn(), exchangeCodeForSession: vi.fn(), signOut: vi.fn(),
-    signInWithOAuth: vi.fn(), signInWithOtp: vi.fn(),
+    signInWithOAuth: vi.fn(), signInWithOtp: vi.fn(), signInWithPassword: vi.fn(),
+    signUp: vi.fn(), resend: vi.fn(),
 }))
+const recovery = vi.hoisted(() => ({
+    resetPasswordForEmail: vi.fn(), exchangeCodeForSession: vi.fn(), signOut: vi.fn(),
+    getUser: vi.fn(), updateUser: vi.fn(),
+}))
+vi.mock('./recovery', () => ({ createRecoveryClient: async () => ({ auth: recovery }) }))
 
 vi.mock('@supabase/ssr', () => ({
     createServerClient: (_url: string, _key: string, config: {
@@ -111,5 +118,104 @@ describe('session and return routing', () => {
         expect(auth.signInWithOtp).not.toHaveBeenCalled()
         vi.stubEnv('VERCEL_ENV','preview')
         expect(allowEmailLogin()).toBe(true)
+    })
+})
+
+const emailForm = (mode: string, next = '/app/wish') => {
+    const form = new FormData()
+    for (const [key, value] of Object.entries({
+        mode, next, email: ' Demo@Example.com ', password: ' fixture ', confirm: ' fixture ',
+    })) form.set(key, value)
+    return form
+}
+const confirmed = { app_metadata: { provider: 'email' }, email_confirmed_at: '2026-01-01' }
+const unconfirmed = { app_metadata: { provider: 'email' } }
+
+describe('email accounts in production', () => {
+    it.each([
+        ['/app/wish', '/profile/setup?next=%2Fapp%2Fwish'],
+        ['//other.example', '/profile/setup'],
+    ])('routes confirmed password login through profile setup for %s', async (next, path) => {
+        auth.signInWithPassword.mockResolvedValue({ data: { user: confirmed, session: {} } })
+        await expect(submitEmail({}, emailForm('email', next))).rejects.toMatchObject({
+            digest: expect.stringContaining(';' + path + ';'),
+        })
+        expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'demo@example.com', password: ' fixture ' })
+        expect(auth.signInWithOtp).not.toHaveBeenCalled()
+    })
+    it('never returns credentials on a failed request', async () => {
+        auth.signInWithPassword.mockRejectedValue(new Error('fixture'))
+        const result = await submitEmail({}, emailForm('email'))
+        expect(result.error).toBeTruthy()
+        expect(JSON.stringify(result)).not.toContain('fixture')
+    })
+    it('revokes unexpected unconfirmed sessions and offers verification', async () => {
+        auth.signInWithPassword.mockResolvedValue({ data: { user: unconfirmed, session: {} } })
+        expect(await submitEmail({}, emailForm('email'))).toMatchObject({ screen: 'verify', email: 'demo@example.com' })
+        expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+        auth.getUser.mockResolvedValue({ data: { user: unconfirmed } })
+        const response = await updateSession(request('/app'))
+        expect(response.headers.get('location')).toContain('/login')
+        expect(response.cookies.get('sb-test-auth-token')?.maxAge).toBe(0)
+    })
+    it('accepts confirmed email sessions in production', async () => {
+        auth.getUser.mockResolvedValue({ data: { user: confirmed } })
+        expect((await updateSession(request('/app'))).headers.get('location')).toBeNull()
+    })
+    it('requests verification and resends only signup emails', async () => {
+        auth.signUp.mockResolvedValue({ data: { session: null } })
+        auth.resend.mockResolvedValue({ error: null })
+        for (const mode of ['signup', 'resend']) {
+            expect((await submitEmail({}, emailForm(mode))).screen).toBe('verify')
+        }
+        expect(auth.resend).toHaveBeenCalledWith({
+            type: 'signup', email: 'demo@example.com',
+            options: { emailRedirectTo: 'https://journal.example/auth/callback' },
+        })
+    })
+    it.each(['signup', 'password'])('rejects mismatched confirmation for %s', async mode => {
+        const form = emailForm(mode)
+        form.set('confirm', 'other')
+        expect((await submitEmail({}, form)).error).toBeTruthy()
+        expect(auth.signUp).not.toHaveBeenCalled()
+        expect(recovery.updateUser).not.toHaveBeenCalled()
+    })
+    it('sends recovery through an isolated PKCE client', async () => {
+        recovery.resetPasswordForEmail.mockResolvedValue({ error: null })
+        expect((await submitEmail({}, emailForm('forgot'))).screen).toBe('sent')
+        expect(recovery.resetPasswordForEmail).toHaveBeenCalledWith('demo@example.com', {
+            redirectTo: 'https://journal.example/auth/callback',
+        })
+        expect(setCookie).toHaveBeenCalledWith(expect.objectContaining({ value: 'recovery', httpOnly: true }))
+        expect(setCookie).toHaveBeenCalledWith(expect.objectContaining({ value: '/app/wish', httpOnly: true }))
+    })
+    it('reports failed delivery without claiming success', async () => {
+        recovery.resetPasswordForEmail.mockResolvedValue({ error: { code: 'over_email_send_rate_limit' } })
+        const result = await submitEmail({}, emailForm('forgot'))
+        expect(result.error).toBeTruthy()
+        expect(result.screen).toBeUndefined()
+        expect(setCookie).not.toHaveBeenCalled()
+    })
+    it.each(['recovery', null])('checks the exchanged recovery type %s', async redirectType => {
+        recovery.exchangeCodeForSession.mockResolvedValue({ data: { user: confirmed, session: {}, redirectType } })
+        const callback = request('/auth/callback?code=ok')
+        callback.cookies.set('duribun-auth-flow', 'recovery')
+        const result = await GET(callback)
+        expect(result.headers.get('location')).toContain(redirectType ? '/login?mode=password' : '/login?authError=1')
+        expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+        expect(recovery.signOut).toHaveBeenCalledTimes(redirectType ? 0 : 1)
+    })
+    it('does not authorize a password change with a social login', async () => {
+        auth.getUser.mockResolvedValue({ data: { user: { app_metadata: { provider: 'google' } } } })
+        recovery.getUser.mockResolvedValue({ data: { user: null } })
+        expect((await updateSession(request('/login?mode=password'))).headers.get('location')).toBeNull()
+        expect((await submitEmail({}, emailForm('password'))).error).toBeTruthy()
+        expect(recovery.updateUser).not.toHaveBeenCalled()
+    })
+    it('closes the recovery session after saving the new password', async () => {
+        recovery.getUser.mockResolvedValue({ data: { user: confirmed } })
+        recovery.updateUser.mockResolvedValue({ error: null })
+        expect((await submitEmail({}, emailForm('password'))).screen).toBe('updated')
+        expect(recovery.signOut).toHaveBeenCalledWith({ scope: 'local' })
     })
 })

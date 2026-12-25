@@ -7,7 +7,7 @@ import { allowEmailLogin, getEnv, getSiteUrl } from '@/lib/env'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { normalizeInternalRedirectPath } from '@/features/auth/routing'
 import { getKakaoAuthorizationUrl } from './kakaoAuthorization'
-import { oauthReturnCookie } from './oauthReturn'
+import { flowCookie, oauthReturnCookie } from './oauthReturn'
 
 const providerMap = {
     kakao: 'kakao',
@@ -77,6 +77,7 @@ export const signInWithProvider = async (formData: FormData) => {
         : url
     if (destination) {
         const store = await cookies()
+        store.set(flowCookie(getSiteUrl()))
         store.set(oauthReturnCookie(nextPath, getSiteUrl()))
         redirect(destination)
     }

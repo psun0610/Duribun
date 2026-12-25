@@ -3,6 +3,7 @@ import { normalizeInternalRedirectPath } from './routing'
 
 const name = 'duribun-oauth-next'
 const path = '/auth/callback'
+export const flowCookieName = 'duribun-auth-flow'
 
 export const oauthReturnCookie = (next: string, site: string) => ({
     name,
@@ -12,6 +13,12 @@ export const oauthReturnCookie = (next: string, site: string) => ({
     httpOnly: true,
     sameSite: 'lax' as const,
     secure: site.startsWith('https://'),
+})
+
+// This selects the verifier namespace only. The exchange must still prove recovery.
+export const flowCookie = (site: string, recovery = false) => ({
+    ...oauthReturnCookie(recovery ? 'recovery' : 'login', site),
+    name: flowCookieName,
 })
 
 export const readReturnPath = (request: NextRequest) => {
@@ -27,5 +34,7 @@ export const readReturnPath = (request: NextRequest) => {
 export const finishCallback = (url: URL) => {
     const response = NextResponse.redirect(url)
     response.cookies.set({ ...oauthReturnCookie('', url.origin), maxAge: 0 })
+    response.cookies.set({ ...flowCookie(url.origin), maxAge: 0 })
+    response.headers.set('Cache-Control', 'private, no-store')
     return response
 }

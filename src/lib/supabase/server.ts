@@ -54,6 +54,10 @@ export const getServerUserId = async (
             return null
         }
 
+        if (data.claims.app_metadata?.provider === 'email') {
+            const user = await getServerUser(supabase)
+            return user?.email_confirmed_at && user.id === data.claims.sub ? user.id : null
+        }
         return data.claims.sub
     } catch (error) {
         if (isStaleRefreshTokenError(error)) {
@@ -72,6 +76,7 @@ export const getServerUser = async (
             data: { user },
         } = await supabase.auth.getUser()
 
+        if (user?.app_metadata.provider === 'email' && !user.email_confirmed_at) return null
         return user
     } catch (error) {
         if (isStaleRefreshTokenError(error)) {

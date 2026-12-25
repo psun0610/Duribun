@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { Database } from '@/types/database'
 import { getAuthGateRedirect, isProtectedPath } from '@/features/auth/routing'
 import { isStaleRefreshTokenError } from '@/lib/supabase/authError'
-import { getEnv, allowEmailLogin } from '@/lib/env'
+import { getEnv } from '@/lib/env'
 
 const isSupabaseAuthCookie = (cookieName: string) => {
     return cookieName.startsWith('sb-') && cookieName.includes('auth-token')
@@ -68,7 +68,8 @@ export const updateSession = async (request: NextRequest) => {
             error,
         } = await supabase.auth.getUser()
 
-        isAuthenticated = Boolean(user) && (user?.app_metadata.provider !== 'email' || allowEmailLogin())
+        isAuthenticated = Boolean(user && !error &&
+            (user.app_metadata.provider !== 'email' || user.email_confirmed_at))
         if (user && !isAuthenticated) hasStaleAuthTokens = true
 
         // getUser는 대부분 던지지 않고 error를 반환합니다. 반환된 쪽도 검사합니다.
@@ -100,7 +101,8 @@ export const updateSession = async (request: NextRequest) => {
         next: request.nextUrl.searchParams.get('next'),
     })
 
-    if (redirectPath) {
+    const resetting = pathname === '/login' && request.nextUrl.searchParams.get('mode') === 'password'
+    if (redirectPath && !resetting) {
         const redirectResponse = NextResponse.redirect(
             new URL(redirectPath, request.url)
         )

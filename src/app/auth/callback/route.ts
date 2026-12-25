@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
-import { finishCallback, readReturnPath } from '@/features/auth/oauthReturn'
-import { getSiteUrl, allowEmailLogin } from '@/lib/env'
+import { finishCallback, flowCookieName, readReturnPath } from '@/features/auth/oauthReturn'
+import { getSiteUrl } from '@/lib/env'
+import { createRecoveryClient } from '@/features/auth/recovery'
 import { createRouteHandlerSupabaseClient } from '@/lib/supabase/server'
 import { profilePath } from '@/features/auth/routing'
 
@@ -14,13 +15,17 @@ export const GET = async (request: NextRequest) => {
     ))
     if (!code || params.has('error') || params.has('error_code')) return failed()
     try {
-        const supabase = await createRouteHandlerSupabaseClient()
+        const recovery = request.cookies.get(flowCookieName)?.value === 'recovery'
+        const supabase = recovery ? await createRecoveryClient() : await createRouteHandlerSupabaseClient()
         const { data, error } = await supabase.auth.exchangeCodeForSession(code)
         if (error || !data.session || !data.user) return failed()
-        if (data.user.app_metadata.provider === 'email' && !allowEmailLogin()) {
+        const recoveryCode = 'redirectType' in data && data.redirectType === 'recovery'
+        if (recoveryCode !== recovery ||
+            ((recovery || data.user.app_metadata.provider === 'email') && !data.user.email_confirmed_at)) {
             await supabase.auth.signOut({ scope: 'local' })
             return failed()
         }
+        if (recovery) return finishCallback(new URL('/login?mode=password&next=' + encodeURIComponent(next), site))
         return finishCallback(new URL(profilePath(next), site))
     } catch {
         return failed()
