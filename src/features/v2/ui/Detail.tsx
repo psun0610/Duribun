@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { SkeletonImage } from './SkeletonImage'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
-import { CalendarDays, Heart, Images, MapPin, Pencil } from 'lucide-react'
+import { CalendarDays, Heart, MapPin, Pencil } from 'lucide-react'
 import { photoUrl, type Pin, type Place } from '../types'
 import type { Session, Tab, Target } from './types/ui.types'
 import { copy, categories } from './const/journal.const'
@@ -11,7 +10,7 @@ import { isLocated } from './utils/map.utils'
 import { useQuery } from './hooks/useJournal'
 import { Modal } from './Modal'
 import { Art } from './Art'
-import { Gallery } from './Gallery'
+import { PhotoCarousel } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
 import { Reviews } from './Reviews'
@@ -54,7 +53,6 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     const [memo,setMemo]=useState(place.memo??'')
     const [pin,setPin]=useState<Pin|null|undefined>()
     const [pinOpen,setPinOpen]=useState(manual && target.pin)
-    const [index,view]=useState<number>()
     const {save,busy,refresh}=session
     const waiting=busy||pending||uploading
     const photos=place.photos??[]
@@ -123,13 +121,10 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </Modal>
     const complete=place.myRated&&place.partnerRated&&place.average!=null
-    return <Modal title={name} close={close} busy={busy||uploading} className={photos.length?s.coverSheet:undefined}>
-        {!!photos.length&&<div className={s.hero}>
-            <button className={s.cover} onClick={()=>view(0)} aria-label={'사진 크게 보기 '+photos.length+'장'}>
-                <SkeletonImage src={imageUrl(photos[0].path)} fill unoptimized alt={name+' 장소 사진'}/>
-                <span><Images size={18}/> {photos.length}</span>
-            </button>
-        </div>}
+    const reading=visited && (place.myRated || place.partnerRated)
+    const layout=[photos.length?s.coverSheet:'',reading?s.reading:''].filter(Boolean).join(' ')
+    return <Modal title={name} close={close} busy={busy||uploading} className={layout}>
+        {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}/>}
         <div className={s.info}>
             {!!photos.length&&<div className={s.between}><h2>{name}</h2>
                 {complete&&<strong><small>둘의 평균 </small><Heart size={18} fill="var(--primary)" stroke="none"/> {place.average?.toFixed(1)}</strong>}
@@ -163,6 +158,5 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                         onClick={()=>kind==='legacy'?begin():process('visit')}>다녀왔어요</button>
                 </>}
         </div>
-        {index!==undefined&&<Gallery photos={photos} initial={index} url={imageUrl} close={()=>view(undefined)}/>}
     </Modal>
 }

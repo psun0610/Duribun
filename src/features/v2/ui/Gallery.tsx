@@ -6,15 +6,19 @@ import type { Photo } from '../types'
 import loadingStyle from './Skeleton.module.scss'
 import s from './Memory.module.scss'
 
-export const Gallery = ({photos, initial, url, close}: {
-    photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void
+export const Gallery = ({photos, initial, url, close, onChange}: {
+    photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void;onChange?:(index:number)=>void
 }) => {
     const [position,setPosition] = useState(initial)
     const index = Math.min(position, photos.length-1)
     const start = useRef<{x:number;y:number}|null>(null)
     const current = photos[index]
     if (!current) return null
-    const move = (delta:number) => setPosition((index + delta + photos.length) % photos.length)
+    const move = (delta:number) => {
+        const next=(index + delta + photos.length) % photos.length
+        setPosition(next)
+        onChange?.(next)
+    }
     return <Modal title="사진 크게 보기" className={s.gallery} close={close}>
         <div className={`${s.viewer} ${loadingStyle.dark}`} tabIndex={0} role="group" aria-label="사진 보기"
             onKeyDown={e=>{

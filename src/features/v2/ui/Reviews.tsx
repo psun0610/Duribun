@@ -1,15 +1,29 @@
-import { Clock3, Pencil, SlidersHorizontal, Star } from 'lucide-react'
+import { Clock3, Heart, Pencil, SlidersHorizontal, Star } from 'lucide-react'
 import type { Place, Review, Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { scoreRows } from './utils/ratings'
 import { Writer } from './Writer'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
+import ratings from './ReviewHearts.module.scss'
 
 interface Props {
     session:Session; place:Place; tags:Tag[]; waiting:boolean; write:boolean
     setWrite:(value:boolean)=>void
 }
+
+const hearts = (score?:number) => score==null ? '–' : (
+    <span className={ratings.score}>
+        <span className={ratings.hearts} role="img" aria-label={`5점 만점에 ${score}점`}>
+            {[1,2,3,4,5].map(point=>
+                <span key={point} aria-hidden="true">
+                    <Heart fill={score>=point?'currentColor':'none'}/>
+                    {score===point-.5 && <Heart className={ratings.half} fill="currentColor"/>}
+                </span>)}
+        </span>
+        <b aria-hidden="true">{score.toFixed(1)}</b>
+    </span>
+)
 
 export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
     const {myReview:mine,partnerReview:other} = place
@@ -41,9 +55,9 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
         {!place.myRated && <button className={styles.primary} disabled={session.busy} onClick={()=>setWrite(true)}>후기 남기기</button>}
         {!!rows.length && <details className={s.compare}>
             <summary><SlidersHorizontal size={17}/> {open?'항목별 별점 비교':'내 항목별 별점'}</summary>
-            <table><thead><tr><th scope="col">항목</th><th scope="col">나</th>{open&&<th scope="col">{partner}</th>}</tr></thead>
+            <table className={ratings.table}><thead><tr><th scope="col">항목</th><th scope="col">나</th>{open&&<th scope="col">{partner}</th>}</tr></thead>
                 <tbody>{rows.map(r=><tr key={r.label}><th scope="row">{r.label}</th>
-                    <td>{r.mine?.toFixed(1)??'–'}</td>{open&&<td>{r.other?.toFixed(1)??'–'}</td>}</tr>)}</tbody>
+                    <td>{hearts(r.mine)}</td>{open&&<td>{hearts(r.other)}</td>}</tr>)}</tbody>
             </table>
         </details>}
         {open && !!place.commonTags?.length && <small>공통 태그&ensp;{place.commonTags.map(tag=>'#'+tag).join(' ')}</small>}

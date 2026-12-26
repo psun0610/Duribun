@@ -1,0 +1,26 @@
+.table {
+    th { overflow-wrap:anywhere; }
+    th:first-child { width:23%; text-align:left; }
+}
+
+.score {
+    display:flex;
+    gap:4px;
+    align-items:center;
+    justify-content:center;
+    b { font-size:.8125rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+}
+@media (max-width:420px) {
+    details:has(> .table) { margin-inline:-8px; padding-inline:8px; }
+}
+.hearts {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2%;
+    width:min(100%,6.25rem);
+    min-width:0;
+    color:var(--primary);
+    >span { position:relative; }
+    svg { display:block; width:100%; height:auto; }
+    .half { position:absolute; inset:0; clip-path:inset(0 50% 0 0); }
+}

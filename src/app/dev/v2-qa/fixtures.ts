@@ -98,7 +98,11 @@ export const fixtures = (screen:string,first=false):Api => {
     let lookupFailed = false
     const start = Date.now()
     const api:Api = {
-        photo: () => 'data:image/svg+xml,' + encodeURIComponent(
+        photo: path => 'data:image/svg+xml,' + encodeURIComponent(path==='peer' ?
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
+            '<path fill="#d1ecf1" d="M0 0h300v300H0z"/><circle cx="91" cy="110" r="39" fill="#fffde0"/>' +
+            '<path fill="#74a899" d="M0 190L160 86l140 97v117H0z"/><path fill="#427878" d="M0 125l300 86v89H0z"/>' +
+            '<path fill="#9bceda" d="M0 186h300v114H0z"/></svg>' :
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
             '<path fill="#ffdcca" d="M0 0h300v300H0z"/><circle cx="214" cy="107" r="48" fill="#fff4b2"/>' +
             '<path fill="#e46d75" d="M0 110Q50 73 112 144L170 170H0Z"/>' +
@@ -137,7 +141,7 @@ export const fixtures = (screen:string,first=false):Api => {
             if (action === 'state') return {
                 ok:true,status,coupleId:'qa',name:coupleName,pair,growth,
                 self:{id:'qa',email:'qa@example.test',displayName,avatarUrl:null},
-                partner:{displayName:'지우',avatarUrl:null},
+                partner:{displayName:'지우',avatarUrl:screen==='couple-avatar'?'https://profile.example.invalid/avatar.svg':null},
                 now:new Date().toISOString(),requestedAt:new Date(start).toISOString(),
                 deleteAfter:new Date(start + 604800000).toISOString(),
             }
