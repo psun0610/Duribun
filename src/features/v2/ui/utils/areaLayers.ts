@@ -121,11 +121,11 @@ function addLayers(map:LibreMap,areas:Areas) {
         'line-opacity':opacity('selected',.98),
     }})
     map.addLayer({...line,id:'area-selected',paint:{
-        'line-color':'#245849','line-width':['interpolate',['linear'],['zoom'],6.4,1.3,8,2.6,10,3,13,2],
+        'line-color':THEMES.pink.ink,'line-width':['interpolate',['linear'],['zoom'],6.4,1.3,8,2.6,10,3,13,2],
         'line-opacity':['interpolate',['linear'],['zoom'],6.25,0,7,opacity('selected',.98),11.65,opacity('selected',.98),12.75,0],
     }})
     map.addLayer({...line,id:'area-detail',paint:{
-        'line-color':'#245849','line-width':2.1,'line-dasharray':[3,2.5],
+        'line-color':THEMES.pink.ink,'line-width':2.1,'line-dasharray':[3,2.5],
         'line-opacity':['interpolate',['linear'],['zoom'],11.65,0,12.7,opacity('selected',.95)],
     }})
     map.addLayer({...line,id:'area-inner-rim',paint:{
@@ -141,7 +141,10 @@ function addLayers(map:LibreMap,areas:Areas) {
 export function paintAreas(map:LibreMap,areas:Areas,counts:Record<string,number>,region:string,theme:Theme='pink'):void {
     if (!map.getSource(source)) addLayers(map,areas)
     const focused=areas.index.has(region)
-    const {steps}=THEMES[theme]
+    const {steps,ink}=THEMES[theme]
+    for (const layer of ['area-selected','area-detail']) {
+        if (map.getPaintProperty(layer,'line-color')!==ink) map.setPaintProperty(layer,'line-color',ink)
+    }
     for (const id of REGION_NAMES) {
         const selected=id===region, quiet=focused && !selected
         let shade='#fff0e6'

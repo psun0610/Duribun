@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import sharp from 'sharp'
 
 // Verify the displayed palette independently of the application's theme definition.
 const THEMES={
@@ -27,6 +28,7 @@ const mapRef=node=>{
     throw Error('Local MapLibre ref missing')
 }
 const rgb=color=>'rgb('+color.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')'
+const ink={pink:'#96234f',green:'#11553f',sky:'#105579',black:'#25282c'}
 
 async function verify(width,blocked=false){
     const mobile=width===390
@@ -68,6 +70,31 @@ async function verify(width,blocked=false){
     await canvas.locator('canvas').waitFor()
     const map=await canvas.evaluateHandle(mapRef)
     const position=()=>map.evaluate(m=>[m.getZoom(),...m.getCenter().toArray()])
+    const daegu=async theme=>{
+        await button('대구').click()
+        await page.waitForFunction(m=>m.loaded() && !m.isMoving() &&
+            m.getFeatureState({source:'duribun-areas',id:'대구'}).selected,map)
+        await canvas.scrollIntoViewIfNeeded()
+        await capture(theme,'daegu')
+        const colors=await map.evaluate(m=>['area-selected','area-detail','area-rim','area-inner-rule']
+            .map(layer=>m.getPaintProperty(layer,'line-color')))
+        assert.deepEqual(colors,[ink[theme],ink[theme],'#ffffff','#617f79'])
+        // Sample the public Daegu–Gyeongbuk border itself, avoiding badges and controls.
+        const clip=await map.evaluate(m=>{
+            const b=m.getContainer().getBoundingClientRect()
+            const p=m.project([128.627779,36.068193])
+            return {x:Math.round(p.x+b.x)-15,y:Math.round(p.y+b.y)-15,width:30,height:30}
+        })
+        const data=await sharp(await page.screenshot({clip})).removeAlpha().raw().toBuffer()
+        const channels=ink[theme].slice(1).match(/../g).map(v=>parseInt(v,16))
+        let pixels=0
+        for(let i=0;i<data.length;i+=3) if(channels.every((v,j)=>Math.abs(data[i+j]-v)<20)) pixels++
+        console.log(theme,'border pixels',pixels)
+        assert.ok(pixels>=16)
+        await button('전국으로 돌아가기').click()
+        await page.locator('[data-atlas=region]').first().waitFor()
+        await ready(theme)
+    }
     const ready=async theme=>{
         const {steps}=THEMES[theme]
         await page.waitForFunction(({m,steps})=>m.loaded() && !m.isMoving() &&
@@ -114,6 +141,7 @@ async function verify(width,blocked=false){
         await ready(theme)
         assert.deepEqual(await position(),baseline)
         await capture(theme,'map')
+        if (!blocked && mobile) await daegu(theme)
     }
     await page.reload()
     await button('마이').waitFor()

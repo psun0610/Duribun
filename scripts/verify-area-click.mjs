@@ -65,16 +65,19 @@ const verify=async(browser,touch)=>{
             await canvas.scrollIntoViewIfNeeded()
             await map.evaluate((m,center)=>{m.jumpTo({center,zoom:10.65})},[edge-sign*.016,lat])
             await select(from)
-            // The same physical border is green only when the enclosed city is selected.
+            // The same border uses the theme ink only when the enclosed city is selected.
             const {x,y}=await project([edge,lat])
             const clip={x:Math.round(x)-12,y:Math.round(y)-12,width:24,height:24}
             const data=await sharp(await page.screenshot({clip})).removeAlpha().raw().toBuffer()
-            let green=0
+            const ink=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent-ink').trim())
+            const channels=ink.slice(1).match(/../g).map(value=>parseInt(value,16))
+            assert.equal(channels.length,3)
+            let colored=0
             for(let i=0;i<data.length;i+=3) {
-                if(Math.abs(data[i]-36)<20 && Math.abs(data[i+1]-88)<20 && Math.abs(data[i+2]-73)<20) green++
+                if(channels.every((value,k)=>Math.abs(data[i+k]-value)<20)) colored++
             }
-            console.log(touch?'touch':'mouse',from,'→',to,'green pixels before selection',green)
-            assert.ok(from===city?green>=18:green<6)
+            console.log(touch?'touch':'mouse',from,'→',to,'accent pixels before selection',colored)
+            assert.ok(from===city?colored>=18:colored<6)
             await clickArea([edge+sign*.016,lat])
             await select(to)
         }

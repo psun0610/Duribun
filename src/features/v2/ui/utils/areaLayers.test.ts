@@ -49,9 +49,13 @@ describe('시도 경계',()=>{
 
     it('카메라와 선택 지역을 유지하고 테마 전환 시 경계 소스를 재사용한다',()=>{
         let sources=0
+        const colors=new Map<string,string>()
         const states=new Map<string,object>()
         const map={
-            addSource:()=>sources++, getSource:()=>sources,addLayer:()=>{},
+            addSource:()=>sources++, getSource:()=>sources,
+            addLayer:({id,paint}:{id:string;paint:Record<string,string>})=>colors.set(id,paint['line-color']),
+            getPaintProperty:(id:string)=>colors.get(id),
+            setPaintProperty:(id:string,key:string,color:string)=>colors.set(id,color),
             getFeatureState:({id}:{id:string})=>states.get(id)??{},
             setFeatureState:({id}:{id:string},value:object)=>states.set(id,value),
         } as unknown as LibreMap
@@ -64,6 +68,10 @@ describe('시도 경계',()=>{
         for (const theme of ['green','sky','black','pink'] as const) {
             paintAreas(map,areas,counts,'대구',theme)
             const {steps}=THEMES[theme]
+            expect(colors.get('area-selected')).toBe(THEMES[theme].ink)
+            expect(colors.get('area-detail')).toBe(THEMES[theme].ink)
+            expect(colors.get('area-rim')).toBe('#ffffff')
+            expect(colors.get('area-inner-rule')).toBe('#617f79')
             expect(states.get('인천')).toMatchObject({shade:steps[0]})
             expect(states.get('경북')).toMatchObject({shade:steps[1]})
             expect(states.get('서울')).toMatchObject({shade:steps[2]})
