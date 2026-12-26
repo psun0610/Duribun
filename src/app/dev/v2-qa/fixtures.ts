@@ -1,5 +1,5 @@
 import type { Api } from '@/features/v2/ui/types/ui.types'
-import type { Hit, Place, Result, Review } from '@/features/v2/types'
+import type { Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
 import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
 
 const names = ['소담','연남 책방','노을 정원','동백 식당','산책로','고요 베이커리','온기','오후의 숲','작은 미술관']
@@ -37,7 +37,10 @@ const sample = (i:number, screen:string):Place => {
     }
 }
 
-export const fixtures = (screen:string):Api => {
+export const fixtures = (screen:string,first=false):Api => {
+    let coupleName = first ? '' : '산책단'
+    let pair:PairState | undefined = first
+        ? {ready:false,startedOn:null,guide:'new',revision:0,pet:null} : undefined
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
     // Exercise both sides of a provincial border in the local map QA route.
     if (screen === 'map') {
@@ -102,11 +105,27 @@ export const fixtures = (screen:string):Api => {
         run:async (action,input={}) => {
             if (action === 'state' && listFailed) listRecovered = true
             if (action === 'state') return {
-                ok:true,status,coupleId:'qa',name:'산책단',
+                ok:true,status,coupleId:'qa',name:coupleName,pair,
                 self:{id:'qa',email:'qa@example.test',displayName,avatarUrl:null},
                 partner:{displayName:'지우',avatarUrl:null},
                 now:new Date().toISOString(),requestedAt:new Date(start).toISOString(),
                 deleteAfter:new Date(start + 604800000).toISOString(),
+            }
+            if (pair && action === 'guide') {
+                pair = {...pair,guide:input.guide==='done' ? 'done' : 'skipped'}
+                return {ok:true}
+            }
+            if (pair && (action === 'pairSettings' || action === 'proposePet' || action === 'acceptPet')) {
+                if (input.coupleId !== 'qa' || input.revision !== pair.revision) return {ok:false,error:'conflict'}
+                const revision = pair.revision+1
+                if (action === 'pairSettings') {
+                    coupleName = String(input.name)
+                    const startedOn = typeof input.startedOn === 'string' ? input.startedOn : null
+                    pair = {...pair,ready:true,startedOn,revision}
+                } else if (action === 'proposePet' && !pair.pet?.accepted) {
+                    pair = {...pair,revision,pet:{name:String(input.name),species:input.species as PetSpecies,mine:true,accepted:false}}
+                } else return {ok:false,error:'conflict'}
+                return {ok:true}
             }
             if (action === 'disconnect') status='locked'
             if (action === 'restore') status='active'

@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { Journal } from '@/features/v2/ui/Journal'
 import { fixtures } from './fixtures'
 
-export const Preview = ({screen}:{screen:string}) => {
-    const [api] = useState(() => fixtures(screen))
+export const Preview = ({screen,first}:{screen:string;first:boolean}) => {
+    const [api] = useState(() => fixtures(screen,first))
     const tab = screen === 'map' ? 'map' : screen === 'me' ? 'me' : screen === 'wish' ? 'wish' : 'home'
     const id = ['detail','write','compare','waiting','photo'].includes(screen) ? '0' : undefined
     return <Journal api={api} initialRoute={{tab,id,write:screen === 'write',add:screen === 'add'}}/>
