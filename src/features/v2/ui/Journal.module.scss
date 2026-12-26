@@ -50,7 +50,7 @@ $width: 520px;
         text-decoration:none;
         touch-action:manipulation;
     }
-    :where(button:active:not(:disabled)) { transform:scale(.97); }
+    :where(button:active:not(:disabled):not([data-lng])) { transform:scale(.97); }
     :where(button:disabled) { cursor:default; opacity:.58; box-shadow:none; }
     :where(button[aria-pressed=true]) { background:$color-mint; color:$ink; }
     :where(svg) { flex-shrink:0; }
@@ -398,7 +398,8 @@ $width: 520px;
 }
 @media(prefers-reduced-motion:reduce) {
     .app :where(button,input,select,a) { transition:none; }
-    .app button:active:not(:disabled) { transform:none; }
+    // Map controls use transform to anchor the hit area to geographic coordinates.
+    .app button:active:not(:disabled):where(:not([data-lng])) { transform:none; }
 }
 @media(prefers-contrast:more) {
     .nav .add,.app .primary,.deck .like[aria-pressed=false] { background:$ink; color:white; }
