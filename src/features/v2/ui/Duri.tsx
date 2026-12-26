@@ -18,7 +18,7 @@ export const Duri = ({count,pose:option='hello'}: DuriProps) => {
         <path d="M25 50C13 29 37 14 53 32Q68 26 84 30C105 9 122 34 110 49Q122 58 117 68C130 96 82 99 56 96Q10 96 17 73Q11 68 20 61Q15 59 25 50Z"/>
         <path d="M31 44Q24 24 46 36M92 34Q111 24 105 43" fill="#ffa6a2" stroke="none"/>
         <path d="M21 77Q39 98 114 81Q105 96 64 95Q26 95 21 77" stroke="none" fill="#f4d6bd"/>
-        <g stroke="none" fill="#ffb3a7"><ellipse cx="43" cy="73" rx="12" ry="8"/><ellipse cx="106" cy="70" rx="10" ry="8"/></g>
+        <g className={s.cheeks} stroke="none" fill="#ffb3a7"><ellipse cx="43" cy="73" rx="12" ry="8"/><ellipse cx="106" cy="70" rx="10" ry="8"/></g>
         <g className={s.eyes} fill="#492820" stroke="none"><ellipse cx="53" cy="62" rx="5.3" ry="6.3"/><ellipse cx="96" cy="59" rx="5.3" ry="6.3"/><circle cx="54" cy="60" r="1.9" fill="white"/><circle cx="97" cy="57" r="1.9" fill="white"/></g>
         <path className={s.smile} d="M47 64q5-10 12-1M90 61q6-10 12-1" fill="none"/>
         <path d="M69 66q4 7 8-1q5 6 8-1" fill="none"/>

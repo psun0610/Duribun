@@ -3,23 +3,25 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Marker, Pixel } from '../types/map.types'
 import { GREETINGS, MOTION_QUERY } from '../const/map.const'
 import { closest, walkingStops } from '../utils/map.utils'
+import { bindDuriTouch } from './duriTouch'
 
 export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
     const [stop, setStop] = useState('')
-    const [greeting, setGreeting] = useState('')
+    const note = useRef<HTMLSpanElement>(null)
     const mascot = useRef<HTMLButtonElement>(null)
-    const action = useRef<{call:(at:Pixel)=>void; greet:()=>void} | null>(null)
+    const action = useRef<((at:Pixel)=>void) | null>(null)
     const currentPoints = useEffectEvent(()=>points)
     const layout = points.map(m=>[m.x,m.y,m.places[0].id].join(',')).join('/')
     useEffect(()=>{
         const element=mascot.current
         const map=element?.parentElement
-        if (!element || !map || !enabled || !layout) return
+        const bubble=note.current
+        if (!element || !map || !bubble || !enabled || !layout) return
         const targets=currentPoints()
         const positions=walkingStops(targets,height)
         const motion=matchMedia(MOTION_QUERY)
         let step=1, index=0, hello=0
-        let timer:number, clearNote:number
+        let timer:number
         let walk:Animation | undefined
         const schedule = (ms:number) => {
             window.clearTimeout(timer)
@@ -40,7 +42,11 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
             const from={x:element.offsetLeft,y:element.offsetTop}
             const to=positions[destination]
             const distance=Math.hypot(from.x-to.x,from.y-to.y)
-            walk?.cancel()
+            if (walk) {
+                walk.onfinish=null
+                walk.cancel()
+                walk=undefined
+            }
             index=destination
             const land=()=>{
                 element.dataset.walk='false'
@@ -61,30 +67,38 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
                 {duration:Math.min(3000,Math.max(900,distance*14)),easing:'ease-in-out'})
             walk.onfinish=land
         }
-        const greet=()=>{
-            setGreeting(GREETINGS[hello++ % GREETINGS.length])
-            window.clearTimeout(clearNote)
-            clearNote=window.setTimeout(()=>setGreeting(''),1800)
-            schedule(4000)
+        const pause=()=>{
+            window.clearTimeout(timer)
+            if (walk?.playState==='running') walk.pause()
+            element.dataset.walk='false'
         }
-        action.current={call:at=>{
+        const resume=()=>{
+            if (walk?.playState==='paused') {
+                element.dataset.walk='true'
+                walk.play()
+            } else schedule(2400)
+        }
+        const touch=bindDuriTouch(element,bubble,map,pause,resume)
+        action.current=at=>{
+            if (touch.touching()) return
             const nearest=closest(targets,at)
-            if (index===nearest) greet()
+            if (index===nearest) touch.greet(GREETINGS[hello++ % GREETINGS.length])
             else {
-                window.clearTimeout(timer)
+                touch.reset()
                 go(nearest)
             }
-        },greet}
-        const reset = ()=>go(index,true)
+        }
+        const reset = ()=>{touch.reset();go(index,true)}
         motion.addEventListener('change',reset)
         go(0,true)
         return ()=>{
             action.current=null
             motion.removeEventListener('change',reset)
-            window.clearTimeout(clearNote)
+            touch.destroy()
             window.clearTimeout(timer)
+            if (walk) walk.onfinish=null
             walk?.cancel()
         }
     },[enabled,layout,height])
-    return {mascot,stop,greeting,call:(at:Pixel)=>action.current?.call(at),greet:()=>action.current?.greet()}
+    return {mascot,note,stop,call:(at:Pixel)=>action.current?.(at)}
 }

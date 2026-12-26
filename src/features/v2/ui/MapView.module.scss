@@ -12,7 +12,8 @@ $border: rgba(41,61,49,.11);
 .cover { height:264px; }
 .frame { aspect-ratio:1/1.09; min-height:360px; max-height:67dvh; }
 .picker { height:244px; border-radius:14px; }
-.surface,.canvas { position:absolute; inset:0; overflow:hidden; }
+// MapLibre adds position:relative at startup. Keep the map's height independent of CSS load order.
+.surface,.surface > .canvas { position:absolute; inset:0; overflow:hidden; }
 .surface { background:#e8eddb; }
 .canvas {
     :global(.maplibregl-canvas-container) {width:100%; height:100%;}
@@ -24,12 +25,6 @@ $border: rgba(41,61,49,.11);
     background:#ffffffed; border-top-left-radius:8px; padding:1px 6px; max-width:100%;
     a {min-height:0; padding:0; border:0; display:inline; background:none; color:inherit; font:inherit; white-space:nowrap;}
 }
-.surface .loading {
-    position:absolute; inset:0; pointer-events:none; background:#d6e6cb42;
-    i {position:absolute; right:20px; top:60px; width:18px; height:18px; border:2px solid #ffffffa1;
-        border-top-color:$pine; border-radius:50%; animation:rotate 1s linear infinite;}
-}
-@keyframes rotate {to {transform:rotate(360deg);}}
 .street {
     position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:.73rem; color:$quiet;
     text-shadow:0 0 2px #fff,1px 1px 2px #fff,-1px -1px 2px #fff,0 0 4px white; font-weight:700; pointer-events:none;
@@ -145,10 +140,34 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
 .surface .walker {
     position:absolute; width:65px; min-width:0; padding:0; border:0; background:none; translate:-50% 0;
     z-index:1; filter:drop-shadow(0 2px 1px #72473527); transition:none;
+    touch-action:none; user-select:none; -webkit-touch-callout:none; cursor:grab;
+    >svg {pointer-events:none;}
+    &:active:not(:disabled) {transform:none; cursor:grabbing;}
 }
 .surface .note {
-    position:absolute; bottom:10%; left:50%; translate:-50% 0; border-radius:30px; padding:6px 11px;
+    position:absolute; top:0; left:0; border-radius:14px; padding:6px 10px; white-space:nowrap;
     background:white; font-size:.8rem; color:$pine; font-weight:700; z-index:3; pointer-events:none;
+    box-shadow:0 2px 7px rgba($pine,.14);
+    &:not([data-side]) {clip-path:inset(50%);}
+    &::before {
+        content:''; position:absolute; top:calc(50% - 4px); width:8px; height:8px;
+        transform:rotate(45deg); background:inherit;
+    }
+    &[data-side=left]::before {right:-3px;}
+    &[data-side=right]::before {left:-3px;}
+}
+.sparks {
+    position:absolute; inset:0; pointer-events:none; display:none;
+    >svg {
+        position:absolute; color:$color-primary-deep; fill:currentColor; stroke:white; stroke-width:1.6px;
+        &:first-child {left:1%; top:0;}
+        &:nth-child(2) {right:6%; top:5%; color:$color-secondary;}
+        &:last-child {left:2%; top:24%;color:$color-primary;}
+    }
+}
+.surface .walker[data-reaction] {
+    .sparks {display:block;}
+    .cheeks {fill:$color-primary;}
 }
 svg.duri {
     display:block; width:100%; overflow:visible; transform:scaleX(var(--dir,1)); transform-origin:center bottom; stroke-width:3.5;
@@ -177,6 +196,51 @@ svg.duri {
 @keyframes twig {0%,100% {transform:rotate(-7deg);} 50% {transform:rotate(10deg);}}
 @keyframes stride {0%,100% {transform:rotate(-3deg);} 25%,75% {transform:translateY(-4px);} 50% {transform:rotate(3deg);}}
 @keyframes stroll {0%,100% {transform:translate(-6px,0) rotate(-12deg);} 50% {transform:translate(7px,-5px) rotate(13deg);}}
+@media(prefers-reduced-motion:no-preference) {
+    .surface .walker {
+        .face {transform-origin:50% 82%; transition:transform .24s $ease-journal;}
+        .cheeks {transition:fill .22s;}
+        &[data-held] {
+            .face {transform:translateY(3px) rotate(calc(var(--tilt,0deg) * var(--dir,1))); transition-duration:.11s;}
+            .bounce {animation:none;transform:scale(1.025,.965);}
+            .eyes {display:none;}
+            .smile {display:block;}
+        }
+        &[data-reaction=tap] {
+            .bounce {animation:hello-hop .56s ease-in-out;}
+            .face {transform:rotate(-9deg);}
+        }
+        &[data-reaction=pet] {
+            .wave {animation:none;transform:rotate(-24deg);}
+            .bud {animation:twig .44s ease-in-out infinite;}
+            .paw {animation:snuggle .54s ease-in-out infinite;}
+        }
+        &[data-reaction] .sparks svg {
+            animation:affection 1.1s $ease-journal both;
+            &:nth-child(2) {animation-delay:.13s;--drift:8px;}
+            &:last-child {animation-delay:.25s;--drift:-5px;}
+        }
+        &[data-held][data-reaction] .sparks svg {animation-iteration-count:infinite;}
+    }
+    .surface .note[data-side] {animation:hello-note .25s $ease-journal both;}
+}
+@keyframes hello-hop {
+    0%,100% {transform:none;}
+    16% {transform:scale(1.05,.92);}
+    48% {transform:translateY(-19px) rotate(-6deg);}
+    80% {transform:scale(1.03,.96);}
+}
+@keyframes snuggle {50% {transform:translate(3px,-5px) rotate(10deg);}}
+@keyframes affection {
+    from {opacity:0;transform:translateY(9px) scale(.55);}
+    24% {opacity:1;transform:rotate(-10deg) scale(1.13);}
+    65% {opacity:1;}
+    to {opacity:0;transform:translate(var(--drift,-9px),-22px) rotate(9deg) scale(.75);}
+}
+@keyframes hello-note {
+    from {opacity:0;transform:translateY(3px) scale(.92);}
+    to {opacity:1;transform:none;}
+}
 @media (prefers-reduced-motion:reduce) {
     svg.duri g,.surface .loading i {animation:none!important;}
     .surface button.pin {transition:none;}

@@ -1,8 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, Footprints, Heart, Info, Map as AtlasIcon, MapPin, Plus, SlidersHorizontal } from 'lucide-react'
+import { useId, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, Footprints, Heart, Info, Map as AtlasIcon, MapPin, Plus, SlidersHorizontal, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { photoUrl, type Place } from '../types'
@@ -60,7 +60,8 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
     const region=latest?regionOf(latest):''
     const map=useMap({mode:'home',pins,region})
     const hasWalk=walking && pins.length>0
-    const {mascot,stop:walkStop,greeting,call,greet}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk)
+    const gestureHelp=useId()
+    const {mascot,note,stop:walkStop,call}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk)
     if (!latest) return <button type="button" className={s.empty} onClick={()=>onMap()}>
         <AtlasIcon size={19}/>전국 지도에서 발자국 보기
     </button>
@@ -87,11 +88,16 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                 {map.pins.map(marker=><PhotoPin key={marker.places[0].id} marker={marker} session={session}
                     current={current.id} select={()=>onOpen(marker.places[0].id)}/>)}
                 {hasWalk && map.pins.length>0 && <>
-                    <button type="button" ref={mascot} className={s.walker} data-greet={!!greeting}
-                        aria-label="두리 쓰다듬기" onClick={greet}>
+                    <button type="button" ref={mascot} className={s.walker}
+                        aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
+                        aria-describedby={gestureHelp}>
                         <Duri count={places.length} pose={STAMPS[current.category][1]}/>
+                        <span className={s.sparks} aria-hidden="true">
+                            <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
+                        </span>
                     </button>
-                    {greeting && <span role="status" className={s.note}>{greeting}</span>}
+                    <span id={gestureHelp} hidden>누르면 인사하고, 문지르거나 좌우 방향키를 누르면 두리가 좋아해요.</span>
+                    <span ref={note} role="status" aria-atomic="true" className={s.note}/>
                 </>}
                 {(!latest.live || pins.length>0) && <button type="button" className={s.region} onClick={()=>onMap(latest.id)}
                     aria-label={location+' 지도 보기'}><MapPin size={16}/><span>{location}</span><ChevronRight size={14}/></button>}
