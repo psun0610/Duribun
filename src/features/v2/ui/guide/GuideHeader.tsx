@@ -1,0 +1,16 @@
+import { ChevronLeft, Compass } from 'lucide-react'
+
+import s from './Guide.module.scss'
+
+export function GuideHeader({step, back, skip, busy}: {
+    step: number; back?: () => void; skip?: () => void; busy: boolean
+}) {
+    return <div className={s.top}>
+        {back ? <button type="button" onClick={back} disabled={busy}>
+            <ChevronLeft size={19}/>이전</button> : <strong><Compass size={22}/>두리번</strong>}
+        <span role="img" aria-label={`4단계 중 ${step}번째`}>
+            {[1,2,3,4].map(n => <i key={n} data-current={n === step}/>)}
+        </span>
+        {skip && <button type="button" onClick={skip} disabled={busy}>홈으로</button>}
+    </div>
+}

@@ -1,0 +1,61 @@
+.couple {
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    margin:auto;
+    width:min(100%,320px);
+    padding:16px 0;
+    align-items:start;
+    gap:8px;
+    & svg { grid-area:1/2; margin-top:34px; color:var(--primary); }
+    & span {
+        position:relative;
+        display:grid;
+        place-items:center;
+        margin:0 auto 12px;
+        width:94px;
+        height:94px;
+        border-radius:50%;
+        overflow:hidden;
+        background:var(--primary-tint);
+        color:var(--choice-ink);
+        font-size:2rem;
+        font-weight:800;
+    }
+    & img { object-fit:cover; width:100%; height:100%; }
+    & div:nth-child(2) span { color:#245545; background:#e8f5ef; }
+}
+.form {
+    display:grid;
+    gap:16px;
+    text-align:left;
+    & label { display:flex; font-size:.95rem; font-weight:700; margin-bottom:8px; justify-content:space-between; }
+    & label span { color:#667169; font-size:.875rem; font-weight:500; }
+    & [role=alert] { display:block; color:#ac2343; padding-block:6px; }
+    & div button, & input {
+        font-size:1rem;
+        box-sizing:border-box;
+        width:100%;
+        min-height:54px;
+        display:flex;
+        align-items:center;
+        gap:8px;
+        font-weight:500;
+        border-radius:14px;
+        padding:12px 14px;
+        background:#f6f8f7;
+        border:1px solid #e5e9e6;
+        color:inherit;
+        justify-content:flex-start;
+    }
+    & input::placeholder { color:#657169; }
+    & svg:last-child { margin-left:auto; }
+    & strong { color:var(--choice-ink); }
+    & footer { margin-top:clamp(4px,6svh,52px); display:grid; gap:8px; }
+}
+.picker {
+    text-align:center;
+    & strong { display:inline-block; padding:8px 18px; border-radius:25px; color:var(--choice-ink); background:var(--primary-tint); font-size:1.25rem; }
+    & div { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; margin:24px 0 16px; }
+    & select { appearance:auto; padding:6px; min-height:52px; min-width:0; text-align:center; font-size:1rem; color:inherit; border:0; background:#f2f5f3; border-radius:14px; }
+    & p { margin:12px 0 20px; color:#535d57; }
+}
