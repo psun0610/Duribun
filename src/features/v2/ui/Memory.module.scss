@@ -81,7 +81,7 @@
 }
 .info,.reviews {display:flex;flex-direction:column;gap:10px;}
 .info {color:#212625;
-    .link,.muted {padding:4px 0;min-height:34px;border:none;color:#245849;font-size:14px}
+    .link,.muted {padding:4px 0;min-height:34px;border:none;color:var(--choice-ink);font-size:14px}
     .muted {color:#626c69;font-size:13px;min-height:36px}
     h2 {font-size:23px}
     p {white-space:pre-wrap;color:#273637;}
@@ -89,7 +89,7 @@
 .review {
     display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #e5ece7;
     >div {min-width:0;flex:1}
-    button {border:none;padding:0;color:#245849;min-height:34px;font-size:13px;}
+    button {border:none;padding:0;color:var(--choice-ink);min-height:34px;font-size:13px;}
     >button {overflow:hidden;flex:none;}
     img {object-fit:cover;border-radius:14px;}
     small {display:block}
@@ -116,7 +116,7 @@
     display:flex; align-items:center; gap:12px; min-height:44px; margin-block:-5px;
     color:#606865; font-size:.875rem;
     span {display:inline-flex; align-items:center; gap:5px;}
-    button {min-height:44px; margin-left:auto; padding:0 3px; background:transparent; color:#245849;}
+    button {min-height:44px; margin-left:auto; padding:0 3px; background:transparent; color:var(--choice-ink);}
 }
 .location {display:grid; gap:7px; min-width:0; line-height:1.45;}
 .danger {

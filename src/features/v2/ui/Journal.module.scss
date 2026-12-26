@@ -185,7 +185,7 @@ $width: 520px;
 .switches {
     padding:4px; gap:2px; border-radius:$radius-control; background:$group; margin:0 0 12px;
     button { flex:1; min-height:38px; background:none; color:$quiet; font-size:.875rem; padding:5px 2px; border-radius:11px; }
-    button[aria-pressed=true] { background:white; color:$color-text; box-shadow:0 2px 6px rgba(black,.1); }
+    button[aria-pressed=true] { background:var(--choice); color:var(--choice-ink); box-shadow:0 2px 6px rgba(black,.1); }
     button span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
 }
 .deck {
@@ -262,7 +262,7 @@ $width: 520px;
         h2 { font-size:1.31rem; overflow-wrap:anywhere; &:focus {outline:none;} }
     }
     .empty { padding:26px 0; }
-    progress { width:100%; accent-color:$ink; }
+    progress { width:100%; accent-color:var(--choice-ink); }
 }
 :global(body):has(.sheet[open]) { overflow:hidden; }
 .result { text-align:left; padding:15px 0; border-radius:0; background:none; border-bottom:1px solid $separator; }
@@ -280,8 +280,8 @@ $width: 520px;
     >strong { font-size:1.56rem; letter-spacing:-.04em; }
 }
 .app .upload {
-    position:relative; display:flex; align-items:center; justify-content:center; background:$color-mint;
-    border-radius:$radius-control; min-height:48px; color:$ink; overflow:hidden;
+    position:relative; display:flex; align-items:center; justify-content:center; background:var(--choice);
+    border-radius:$radius-control; min-height:48px; color:var(--choice-ink); overflow:hidden;
     input { position:absolute; inset:0; opacity:0; cursor:pointer; }
 }
 .full { width:100%; height:auto; max-height:65dvh; object-fit:contain; border-radius:22px; }
@@ -329,7 +329,7 @@ $width: 520px;
     i:nth-of-type(2) { color:$color-rose; background:$color-primary-tint; }
     i:nth-of-type(3) { color:$ink; background:$color-mint; }
     i[data-seen=false] { filter:grayscale(1); opacity:.55; }
-    &[aria-pressed=true], &[aria-pressed=true]>svg { color:$ink; }
+    &[aria-pressed=true], &[aria-pressed=true]>svg { color:var(--choice-ink); }
 }
 .legend { display:grid; grid-template-columns:auto 1fr; gap:20px 16px; align-items:center; }
 .legend svg { color:$ink; }

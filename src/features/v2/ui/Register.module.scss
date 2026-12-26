@@ -36,7 +36,7 @@
             background:var(--primary);
             &::after { transform:translateY(-1px) rotate(45deg); }
         }
-        &:focus-visible { outline:3px solid var(--pine); outline-offset:3px; }
+        &:focus-visible { outline:3px solid var(--ring); outline-offset:3px; }
         @media (prefers-reduced-motion:no-preference) {
             transition:background-color .14s, border-color .14s;
             &::after { transition:transform .16s cubic-bezier(.2,.9,.3,1.25); }
@@ -83,7 +83,7 @@
 .picked {
     display:flex; gap:12px; align-items:center; justify-content:space-between;
     padding-bottom:12px; border-bottom:1px solid var(--line,#e2e6e4);
-    button { flex:none; padding-inline:8px; color:var(--pine); }
+    button { flex:none; padding-inline:8px; color:var(--choice-ink); }
     h3 { margin-bottom:4px; }
 }
 .suggestion {

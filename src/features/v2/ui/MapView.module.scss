@@ -36,7 +36,7 @@ $border: rgba(41,61,49,.11);
     &::before {content:''; position:absolute; width:15px; height:15px; bottom:-5px; left:calc(50% - 7.5px);
         background:inherit; border-radius:3px; transform:rotate(45deg); z-index:-1;}
     img,svg[data-art] {position:absolute; width:100%; height:100%; border-radius:50%; border:1.5px solid white; object-fit:cover;}
-    &[data-selected=true] {background:$pine; border-color:$pine; scale:1.06;}
+    &[data-selected=true] {background:var(--choice-ink); border-color:var(--choice-ink); scale:1.06;}
     &[data-region=true] {width:44px; height:44px; translate:-50% -65%;}
     b,span {position:absolute; background:$pine; color:white; font-size:.75rem; font-weight:800; white-space:nowrap;}
     b {right:-10px; top:-5px; border-radius:50%; min-width:24px; line-height:20px; border:2px solid white;}
@@ -156,7 +156,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     width:100%; min-height:54px; justify-content:flex-start; gap:8px; padding:12px 2px;
     border:0; border-radius:0; background:transparent; border-bottom:1px solid $border; color:$ink;
     strong {font-size:.96rem;}
-    span {margin-left:auto; font-size:.9rem; color:$pine;}
+    span {margin-left:auto; font-size:.9rem; color:var(--choice-ink);}
     svg {color:$quiet;}
 }
 .missingList summary {padding:14px 0; color:$quiet; cursor:pointer; font-size:.92rem;}
@@ -164,7 +164,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
     button {display:grid; padding:8px 0; gap:2px; font-size:.96rem; font-weight:700;
         small {font-size:.78rem; font-weight:500;}
-        &[aria-pressed=true] {border-color:$pine; color:$pine; background:#eaf3ef;}
+        &[aria-pressed=true] {border-color:var(--choice-ink); color:var(--choice-ink); background:var(--choice);}
     }
 }
 .row {
