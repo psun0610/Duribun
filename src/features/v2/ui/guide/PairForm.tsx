@@ -64,15 +64,17 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
     }
     const fields = <form className={p.form} onSubmit={e => {e.preventDefault(); void save()}}>
         <div>
-            <label htmlFor={id}>우리 커플 이름 <span>{count} / 20</span></label>
+            <label htmlFor={id}>우리 커플 이름 <span aria-hidden>{count} / 20</span></label>
             <input id={id} value={name} placeholder="커플 이름 입력" autoComplete="off" disabled={busy}
+                aria-description="최대 20자"
                 aria-invalid={count > 20} onChange={e => setName(e.target.value)}/>
             {count > 20 && <span role="alert">20자 이내로 입력해 주세요.</span>}
         </div>
         <div>
-            <label htmlFor={id+'-date'}>사귀기 시작한 날</label>
-            <button type="button" id={id+'-date'} aria-haspopup="dialog" disabled={busy} onClick={() => setPicker(true)}>
-                <CalendarDays size={19}/>{date ? date.replaceAll('-', '. ') : '날짜 선택'}
+            <label htmlFor={id+'-date'} id={id+'-date-label'}>사귀기 시작한 날</label>
+            <button type="button" id={id+'-date'} aria-haspopup="dialog" disabled={busy}
+                aria-labelledby={id+'-date-label '+id+'-date'} onClick={() => setPicker(true)}>
+                <CalendarDays size={19}/>{date ? date.split('-').map((n,i) => Number(n) + ['년','월','일'][i]).join(' ') : '날짜 선택'}
                 {date && <strong>D+{togetherDays(date, dayInKorea())}</strong>}<ChevronDown size={18}/>
             </button>
         </div>

@@ -13,6 +13,7 @@
     flex-direction:column;
     gap:16px;
     text-align:center;
+    & button:not(:disabled) { cursor:pointer; }
     & h1 { margin:0; font-size:clamp(1.38rem,7vw,1.75rem); font-weight:800; letter-spacing:-.05em; line-height:1.32; outline:none; }
     & p { color:#606963; line-height:1.55; margin:8px 0 0; }
     & p strong { color:var(--choice-ink); }
