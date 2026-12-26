@@ -4,6 +4,7 @@ import { randomUUID as uuid } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import { verifyGrowth } from './growth.mjs'
 
 const db = new PGlite({ extensions: { pgcrypto } })
 const sql = async (query, params = []) => (await db.query(query, params)).rows[0]
@@ -124,6 +125,10 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(new URL(file,base),'utf8'))
     await db.exec('rollback')
     assert.equal(await sql("select 1 from information_schema.columns where table_schema='duribun' and table_name='photos' and column_name='share_included'"),undefined)
+  }
+  if(file==='20270102000000_growth.sql') {
+    await verifyGrowth(readFileSync(new URL(file,base),'utf8'),
+      {db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }

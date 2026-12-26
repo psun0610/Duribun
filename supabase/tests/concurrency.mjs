@@ -109,6 +109,13 @@ try {
     const visit={id,version:(await info(a)).version,date:'2024-01-01'}
     await race(a,b,['visit',visit],['visit',{...visit,date:'2024-01-02'}],'conflict')
     assert.equal((await info(b)).date,visit.date)
+    const growth = async user => (await ok(user,'state')).growth
+    const shared = await growth(a)
+    assert.equal(shared.xp,22)
+    assert.equal(shared.cherry,true)
+    const equip = {coupleId,revision:shared.revision,item:'cherry',pose:'none'}
+    await race(a,b,['equip',equip],['equip',{...equip,item:'none'}],'conflict')
+    assert.equal((await growth(b)).item,'cherry')
     const edit={id,version:(await info(a)).version,date:null}
     await race(a,b,['updatePlace',edit],['updatePlace',{...edit,date:'2024-01-03'}],'conflict')
     assert.equal((await info(b)).date,null)
@@ -130,6 +137,19 @@ try {
     const ratings=score=>['커피맛','디저트','분위기','좌석편의','만족도'].map(label=>({score,label}))
     const review={id,version:(await info(a)).version,metrics:ratings(4.5),tagIds,comment:'fixture'}
     await race(a,b,['review',review],['review',{...review,metrics:ratings(5)}])
+    assert.equal((await growth(a)).xp,26)
+    assert.equal((await growth(b)).weekly.reviewed,true)
+    // The time window is covered in PGlite. Force this disposable cluster's
+    // snack to have appeared before racing the two reservations.
+    await admin.query(`create or replace function duribun.snack_at(space_id uuid,monday date)
+        returns timestamptz language sql immutable set search_path='' as $$
+            select monday::timestamp at time zone 'Asia/Seoul'
+        $$`)
+    const meal={coupleId,revision:(await growth(a)).revision}
+    await race(a,b,['snack',meal],['snack',meal],'conflict')
+    assert.equal((await growth(b)).xp,28)
+    assert.equal((await growth(a)).snack,false)
+    console.log('PASS two-session visit, equip, snack and joint review XP under row contention')
     assert.equal((await info(a)).average,4.8)
     assert.equal((await info(b)).average,4.8)
     assert.equal((await info(b)).photos.length,11)
