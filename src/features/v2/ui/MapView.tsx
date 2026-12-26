@@ -123,7 +123,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
         <div className={s.meta}>
             <Stop place={current} session={session} onOpen={onOpen}/>
             <div className={s.mapActions}>
-                <button type="button" className={s.growth} onClick={onGrowth} aria-label="성장 보기"><Footprints size={17}/>{session.state.growth ? session.state.growth.xp+' XP' : '성장 보기'}</button>
+                <button type="button" className={s.growth} onClick={onGrowth} aria-label={session.state.growth ? '성장 보기 '+session.state.growth.xp+' XP' : '성장 보기'}><Footprints size={17}/>{session.state.growth ? session.state.growth.xp+' XP' : '성장 보기'}</button>
                 <button type="button" aria-label="홈 지도 설정" onClick={onSettings}><SlidersHorizontal size={19}/></button>
             </div>
         </div>
@@ -232,7 +232,7 @@ const Atlas = (props:MapViewProps) => {
                             <span>많음</span>
                         </div>}
                     {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>:
-                        <button type="button" className={s.mapGrow} onClick={onGrowth} aria-label="성장 보기"><Footprints size={17}/>{session.state.growth ? session.state.growth.xp+' XP' : '성장 보기'}</button>}
+                        <button type="button" className={s.mapGrow} onClick={onGrowth} aria-label={session.state.growth ? '성장 보기 '+session.state.growth.xp+' XP' : '성장 보기'}><Footprints size={17}/>{session.state.growth ? session.state.growth.xp+' XP' : '성장 보기'}</button>}
                 </MapSurface>
             </div>
             <GrowthSnack session={session}/>

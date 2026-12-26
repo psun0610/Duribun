@@ -40,23 +40,24 @@
     small { color:inherit; }
 }
 .choices {
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5rem),1fr));
     button { font-size:.81rem; min-height:78px; }
     >button>svg:not(.check) { width:29px; height:29px; }
     button>svg.check { width:14px; height:14px; }
-    small { font-size:.69rem; letter-spacing:-.05em; }
+    small { font-size:.75rem; letter-spacing:-.04em; flex-wrap:wrap; justify-content:center; }
 }
 .poses { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .check { position:absolute; right:3px; top:4px; }
 .footer {
     margin-top:8px; flex-wrap:wrap;
     >p { flex-basis:100%; font-size:.9rem; }
+    >button:disabled { background:#edf0ef; color:#404945; opacity:1; text-shadow:none; }
     >button { flex:auto; font-size:.94rem; }
 }
 .history {
     border-block:1px solid #edf0ef;
     summary { line-height:48px; cursor:pointer; font-weight:700; }
-    p { font-size:.86rem; margin:8px 0; }
+    p { font-size:.9rem; margin:8px 0; }
     h3 { margin-top:16px; font-size:.94rem; }
     ul { list-style:none; display:grid; gap:8px; padding:0; margin:8px 0 16px; }
     li { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.83rem; }
