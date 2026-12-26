@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { verifyGrowth, verifyReactions } from './growth.mjs'
 import { verifyDelivery } from './wardrobe.mjs'
+import { verifyJournalDelivery } from './journalDelivery.mjs'
 
 const db = new PGlite({ extensions: { pgcrypto } })
 const sql = async (query, params = []) => (await db.query(query, params)).rows[0]
@@ -137,6 +138,9 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   if(file==='20270104000000_wardrobe_delivery.sql') {
     await verifyDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
   }
+  if(file==='20270107000000_journal_delivery.sql') {
+    await verifyJournalDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok})
+  }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
 {
@@ -210,7 +214,13 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await db.exec('reset role')
     const signals=await db.query('select event,payload,private from realtime.messages where topic=$1',['journal:'+coupleId])
     // Only create + join + 6 committed shared changes. No private guide choice.
-    assert.deepEqual(signals.rows,Array(8).fill({event:'changed',payload:{kind:'state'},private:true}))
+    assert.equal(signals.rows.length,8)
+    assert.equal(new Set(signals.rows.map(row=>row.payload.delivery)).size,8)
+    for (const {event,payload,private:privateOnly} of signals.rows) {
+        const {delivery,...legacy}=payload
+        if (delivery) assert.match(delivery,/^[0-9a-f]{64}$/)
+        assert.deepEqual({event,legacy,privateOnly},{event:'changed',legacy:{kind:'state'},privateOnly:true})
+    }
     await as(A)
     await ok('disconnect',{coupleId})
     await as(B)
@@ -312,7 +322,12 @@ const expectSignals=async expected=>{
         assert.equal(message.private,true)
     }
     const canonical=rows=>rows.map(row=>JSON.stringify([row.kind,row.id??null,Object.keys(row).sort()])).sort()
-    assert.deepEqual(canonical(actual.map(row=>row.payload)),canonical(expected))
+    assert.equal(actual.filter(row=>row.payload.delivery===undefined).length,1)
+    assert.equal(new Set(actual.map(row=>row.payload.delivery)).size,actual.length)
+    assert.deepEqual(canonical(actual.map(({payload:{delivery,...legacy}})=>{
+        if(delivery!==undefined) assert.match(delivery,/^[0-9a-f]{64}$/)
+        return legacy
+    })),canonical(expected))
 }
 const stateSignal={kind:'state'}
 const expected=[stateSignal,stateSignal]
