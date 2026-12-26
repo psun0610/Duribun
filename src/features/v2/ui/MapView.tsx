@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useId, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Footprints, Heart, Info, Map as AtlasIcon, MapPin, Plus, SlidersHorizontal, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -17,6 +17,8 @@ import { STAMPS } from './const/journal.const'
 import { dayInKorea, formatDay, reviewStatus } from './utils/journal.utils'
 import { district, homeStops, isLocated, regionOf, visitsByDate } from './utils/map.utils'
 import { useMap } from './hooks/useMap'
+import { AREA_STEPS } from './utils/areaLayers'
+import { inView } from './utils/atlasCamera'
 import { useWalk } from './hooks/useWalk'
 import s from './MapView.module.scss'
 
@@ -154,85 +156,129 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
 
 const Atlas = (props:MapViewProps) => {
     const {session,places,onMap,onOpen,onAdd,onPin,onGrowth,focusId}=props
-    const reset=props.resetIndex ?? 0
-    const [saved,setFilter]=useState({region:'',town:'',reset})
-    const filter=saved.reset===reset?saved:{region:'',town:''}
-    const [sheet,setSheet]=useState<'help'|'regions'|string[]>()
-    const visits=visitsByDate(places)
+    const [sheet,setSheet]=useState<'help'|'regions'|'districts'|string[]>()
+    const visits=useMemo(()=>visitsByDate(places),[places])
+    const counts=useMemo(()=>{
+        const totals=Object.fromEntries(REGION_NAMES.map(name=>[name,0]))
+        for (const visit of visits) {
+            const name=regionOf(visit)
+            if (name) totals[name]++
+        }
+        return totals
+    },[visits])
+    const regions=REGION_NAMES.slice().sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b,'ko'))
+    const visited=regions.filter(name=>counts[name])
     const target=places.find(p=>p.id===focusId)
     const focus=target && isLocated(target)?target:undefined
-    const region=target?regionOf(target):filter.region
-    const all=region?visits.filter(p=>regionOf(p)===region):visits
-    const town=target?district(target):filter.town
-    const list=town?all.filter(p=>district(p)===town):all
-    const pins=list.filter(isLocated).filter(p=>p.id!==focus?.id)
+    const pins=visits.filter(isLocated).filter(p=>p.id!==focus?.id)
     if (focus) pins.unshift(focus)
-    const map=useMap({mode:'map',region,pins,focus,reset})
-    const regions=[...new Set(visits.map(regionOf).filter(Boolean))]
-    const towns=[...new Set(all.map(district).filter(Boolean))]
-    const choose=(region:string,town='')=>{
-        setSheet(undefined)
-        setFilter({region,town,reset:reset+(focusId?1:0)})
-        if (focusId) onMap()
-    }
-    const returnToMap=()=>{
-        map.restore()
-        choose(filter.region,filter.town)
+    const map=useMap({mode:'map',region:'',pins,focus,counts,reset:props.resetIndex})
+    const {country,region}=map.position
+    const failed=map.progress==='failed'
+    const visible=visits.filter(p=>isLocated(p) && map.viewport && inView(p,map.viewport))
+    const inFrame=[...new Set(visible.map(regionOf))]
+    const summary=inFrame.length===2 && !inFrame.includes('')
+        ? inFrame.map(name=>name+' '+visible.filter(p=>regionOf(p)===name).length+'곳').join(' ')
+        : visible.length+'곳'
+    const missing=visits.filter(p=>!isLocated(p) && (country || !region || regionOf(p)===region))
+    const regional=region?visits.filter(p=>regionOf(p)===region):[]
+    const towns=[...new Set(regional.map(district).filter(Boolean))]
+    const close=()=>setSheet(undefined)
+    const filters=useRef<HTMLDivElement>(null)
+    useEffect(()=>{
+        const group=filters.current
+        const button=group?.querySelector<HTMLElement>('[aria-pressed=true]')
+        if (group) group.scrollLeft=button?button.offsetLeft-(group.clientWidth-button.offsetWidth)/2:0
+    },[country,region])
+    const choose=(name:string)=>{
+        close()
+        if (focusId) {
+            map.afterFocus(name)
+            onMap()
+        } else map.choose(name)
+        const frame=map.container.current
+        const box=frame?.getBoundingClientRect()
+        if (box && (box.top<0 || box.bottom>innerHeight)) frame?.scrollIntoView({block:'center'})
     }
     const select=(marker:Marker)=>{
-        if (marker.region) choose(marker.region)
-        else if (marker.places.length>1) setSheet(marker.places.map(p=>p.id))
-        else onOpen(marker.places[0].id)
+        if (!map.expand(marker.places)) setSheet(marker.places.map(p=>p.id))
     }
-    const close=()=>setSheet(undefined)
     const row=(place:Place)=><PlaceRow key={place.id} place={place} session={session}
         onOpen={id=>{close();onOpen(id)}} onPin={onPin}/>
+    const areaRow=(name:string)=><button type="button" key={name} className={s.areaRow}
+        aria-label={name+' '+counts[name]+'곳 보기'} onClick={()=>choose(name)}>
+        <strong>{name}</strong><span>{counts[name]}곳</span><ChevronRight size={16}/>
+    </button>
     return <section className={s.atlas}>
         <div>
             <div className={s.frame}>
-                <MapSurface map={map}>
-                    {map.pins.map(marker=><PhotoPin key={marker.places[0].id} marker={marker} session={session}
-                        atlas current={focus?.id} select={()=>select(marker)}/>)}
+                <MapSurface map={map} atlas={{wide:map.wide,counts,onRegion:choose,onGroup:select}}>
+                    {map.pins.filter(marker=>marker.places.length===1).map(marker=>
+                        <PhotoPin key={marker.places[0].id} marker={marker} session={session}
+                            atlas current={focus?.id} select={()=>onOpen(marker.places[0].id)}/>)}
                     <div className={s.tools}>
-                        {target && <button type="button" aria-label="이전 지도" onClick={returnToMap}><ChevronLeft size={18}/></button>}
-                        <button type="button" onClick={()=>setSheet('regions')}>{region || '전국'}<ChevronDown size={16}/></button>
+                        {target && <button type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></button>}
+                        <button type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
+                            <AtlasIcon size={16}/>{country?'전국':region?region+' 중심':'현재 지도'}
+                        </button>
                     </div>
-                    <button type="button" aria-label="지도 안내" className={s.help} onClick={()=>setSheet('help')}><Info size={17}/></button>
+                    {!target && !map.unavailable && (map.viewport?.camera.zoom ?? 0)<11.65 &&
+                        <div className={s.legend} aria-label="방문 장소 수"><span>적음</span>
+                            {AREA_STEPS.map(step=><i key={step.min} style={{backgroundColor:step.color}}/>)}
+                            <span>많음</span>
+                        </div>}
                     {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>:
                         <button type="button" className={s.mapGrow} onClick={onGrowth}><Footprints size={17}/>성장 보기</button>}
                 </MapSurface>
             </div>
             <MapFailure map={map}/>
+            {map.unavailable && <div role="status" className={s.filters}>지역 경계를 불러오지 못했어요.
+                <button type="button" onClick={map.retryAreas}>다시 시도</button></div>}
         </div>
         <div className={s.places}>
             <div className={s.heading}>
-                <h2>{town || region || '전국'} 발자국 <small>{!region && regions.length+'개 지역\u2002'}{list.length}곳</small></h2>
+                <h2>{failed?'전체 기록':country?'전국 발자국':'화면 안의 장소'} <small aria-live="polite">
+                    {failed?visits.length+'곳':country?visited.length+'개 지역 '+visits.length+'곳':summary}
+                </small></h2>
+                <button type="button" aria-label="지도 안내" onClick={()=>setSheet('help')}><Info size={17}/></button>
                 <button type="button" onClick={onAdd}><Plus size={16}/>기록</button>
             </div>
-            <div className={s.filters}>
-                <button type="button" aria-pressed={!region} onClick={()=>choose('')}>전국</button>
-                {region?<button type="button" aria-pressed={!town} onClick={()=>choose(region)}>{region} 전체</button>:
-                    regions.slice(0,3).map(name=><button type="button" key={name} onClick={()=>choose(name)}>{name}</button>)}
-                {region && towns.map(name=><button type="button" key={name} aria-pressed={name===town}
-                    onClick={()=>choose(region,name)}>{name}</button>)}
+            {!failed && <div className={s.filters}>
+                <button type="button" aria-pressed={country} onClick={()=>choose('')}>전국</button>
+                <div ref={filters} className={s.tabs} aria-label="지역 이동">
+                    {regions.map(name=><button type="button" key={name}
+                        aria-pressed={name===region} onClick={()=>choose(name)}>{name}</button>)}
+                </div>
                 <button type="button" onClick={()=>setSheet('regions')}>지역 선택<ChevronDown size={15}/></button>
-            </div>
-            {list.map(row)}
-            {!list.length && <p>아직 다녀온 곳이 없어요.</p>}
+            </div>}
+            {failed?visits.map(row):country?visited.map(areaRow):visible.map(row)}
+            {!visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
+            {!failed && !country && towns.length>0 && <div className={s.filters}>
+                <button type="button" onClick={()=>setSheet('districts')}>{region} 동네별 보기<ChevronDown size={15}/></button>
+            </div>}
+            {!failed && country && visits.filter(p=>isLocated(p)&&!regionOf(p)).map(row)}
+            {!failed && missing.length>0 && <details className={s.missingList}>
+                <summary>위치 미확인 {missing.length}곳</summary>{missing.map(row)}
+            </details>}
         </div>
         {sheet==='regions' && <Modal title="지역 선택" close={close}>
             <div className={s.regions}>
-                {['',...REGION_NAMES].map(name=><button type="button" key={name} aria-pressed={name===region}
-                    onClick={()=>choose(name)}>{name || '전국'}<small>
-                        {name?visits.filter(p=>regionOf(p)===name).length:visits.length}곳
-                    </small></button>)}
+                {['',...regions].map(name=><button type="button" key={name} aria-pressed={name?name===region:country}
+                    onClick={()=>choose(name)}>{name || '전국'}<small>{name?counts[name]:visits.length}곳</small></button>)}
             </div>
         </Modal>}
+        {sheet==='districts' && <Modal title={region+' 동네별 보기'} close={close}>
+            {towns.map(town=><details key={town} className={s.missingList}>
+                <summary>{town}</summary>{regional.filter(p=>district(p)===town).map(row)}
+            </details>)}
+        </Modal>}
         {sheet==='help' && <Modal title="둘의 지도" close={close}>
+            <p>방문한 장소 수에 따라 지역 색이 진해져요. 위치를 모르는 기록도 지역이 있으면 포함해요.</p>
             <p>두리는 최근 방문지 주변을 걸어요. 실제 이동 경로는 수집하지 않아요.</p>
             <p>MapLibre&ensp;OpenFreeMap&ensp;© OpenMapTiles&ensp;© OpenStreetMap 기여자&ensp;ODbL</p>
+            <a href="/maps/ux17/credits.txt" target="_blank" rel="noreferrer">지역 경계 출처와 가공 정보</a>
         </Modal>}
-        {Array.isArray(sheet) && <Modal title="같은 위치의 장소" close={close}>
+        {Array.isArray(sheet) && <Modal title="모여 있는 장소" close={close}>
             {pins.filter(p=>sheet.includes(p.id)).map(row)}
         </Modal>}
     </section>

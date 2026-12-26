@@ -125,9 +125,41 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     font-size:.8125rem; font-weight:600;
 }
 .filters {
-    padding:24px 0 7px;
+    padding:16px 0 7px;
     button[aria-pressed=true] {background:#eaf3ef; color:$pine; font-weight:800;}
 }
+.places {min-width:0;}
+.heading h2 {
+    display:flex; align-items:baseline; flex-wrap:wrap; column-gap:8px; row-gap:2px;
+    flex:1; margin-right:auto;
+    small {white-space:nowrap; font-size:.85rem; color:$quiet;}
+}
+.frame .credits {padding-right:13px;}
+.frame .mapGrow,.frame .focus {bottom:32px;}
+.frame .mapGrow {right:13px;}
+.frame .surface .zoom {right:10px;}
+.frame .surface .zoom button {min-height:40px;}
+.surface .tools button[aria-label="전국으로 돌아가기"] {width:auto; padding:0 11px;}
+.legend {
+    position:absolute; top:13px; right:11px; display:flex; align-items:center; gap:2px;
+    font-size:.7rem; color:$ink; font-weight:600; background:#fffffff2; border-radius:14px;
+    padding:7px 8px; pointer-events:none;
+    i {width:11px; height:11px; border-radius:3px;}
+    span {padding:0 2px;}
+}
+.tabs {
+    flex:1; min-width:0; position:relative; display:flex; gap:5px; overflow-x:auto; scrollbar-width:none;
+    button {flex:none; min-width:48px;}
+    button:focus-visible {outline-offset:-3px;}
+}
+.places button.areaRow {
+    width:100%; min-height:54px; justify-content:flex-start; gap:8px; padding:12px 2px;
+    border:0; border-radius:0; background:transparent; border-bottom:1px solid $border; color:$ink;
+    strong {font-size:.96rem;}
+    span {margin-left:auto; font-size:.9rem; color:$pine;}
+    svg {color:$quiet;}
+}
+.missingList summary {padding:14px 0; color:$quiet; cursor:pointer; font-size:.92rem;}
 .regions {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
     button {display:grid; padding:8px 0; gap:2px; font-size:.96rem; font-weight:700;
