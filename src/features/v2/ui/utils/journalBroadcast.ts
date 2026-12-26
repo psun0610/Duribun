@@ -87,6 +87,7 @@ export function subscribeJournal(
         if (event === 'SIGNED_OUT' || (owner && session && session.user.id !== owner)) {
             stop()
             onStatus(false)
+            if (typeof window !== 'undefined') window.location.reload()
         }
     })
     const retry = () => {

@@ -88,7 +88,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const visits = usePlaces(session,'visited')
     const latest = latestVisit(visitsByDate(visits.places),dayInKorea())
     const needsRecord = mounted.includes('home') && !!visits.result?.ok && (!latest || !isLocated(latest))
-    const loadPicks = needsRecord && visits.result?.counts?.candidate!==0
+    const loadPicks = needsRecord
     const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId || loadPicks)
     const recentRecord = needsRecord ? latestRecord(visits.places,loadPicks ? candidates.places : []) : undefined
     const waitingForMap = !visits.result || (loadPicks && !candidates.result)

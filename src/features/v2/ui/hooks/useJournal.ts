@@ -23,8 +23,11 @@ export const useJournal = (api: Api) => {
     const lockedCouple = useRef<string | undefined>(undefined)
     const saving = useRef(false)
     const sequence = useRef(0)
+    // A targeted update can supersede an in-flight reconnect read.
+    const needsFullRefresh = useRef(false)
     const uncertain = useRef(new Map<string, string>())
     const readState = useCallback(async (background:boolean, growthOnly=false) => {
+        if (!growthOnly) needsFullRefresh.current = true
         const version=commits.version()
         const current = ++sequence.current
         const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
@@ -46,7 +49,8 @@ export const useJournal = (api: Api) => {
         }
         if (next.ok) setApplied(version)
         setState(previous=>keepNewerGrowth(previous,next))
-        if (growthOnly && next.status === 'active') return
+        if (!needsFullRefresh.current && next.status === 'active') return
+        needsFullRefresh.current = false
         setRevision(value => value + 1)
     }, [api,commits])
     const refresh = useCallback(() => readState(false), [readState])
