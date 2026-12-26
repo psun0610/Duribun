@@ -1,0 +1,14 @@
+두리번 시도 경계 | 2026년 2월 1일 기준
+
+본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서
+공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor,
+https://github.com/vuski/admdongkor), CC BY 4.0으로 배포됩니다.
+
+두리번은 시도별 간소화 자료를 지도 표시용 GeoJSON으로 변환하고
+시도 이름을 줄여 표기했으며 좌표는 소수점 아래 여섯 자리로 반올림했습니다.
+표시용 경계는 측량이나 법정 경계 판정에 사용할 수 없습니다.
+
+공공누리 제1유형 https://www.kogl.or.kr/info/licenseType1.do
+가공 자료의 이용 조건 https://github.com/vuski/admdongkor/blob/master/LICENSE-DATA
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+간소화 자료 https://github.com/vuski/admdongkor/blob/master/parquet/simplified/sido_20260201_light.parquet
