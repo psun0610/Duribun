@@ -1,0 +1,19 @@
+.current,.active {display:inline-flex; align-items:center; gap:6px; font-size:.875rem; font-weight:600;}
+.current {color:var(--muted-foreground);}
+.dot {width:18px; height:18px; border-radius:50%; background:var(--primary); flex:none;}
+.options {
+    display:grid; gap:8px; margin:0; padding:0; border:none; min-width:0;
+    label {
+        display:flex; position:relative; align-items:center; gap:12px; padding:14px;
+        border:1px solid var(--line-strong, #dedfe1); min-height:58px; border-radius:14px;
+        font-size:1rem; cursor:pointer; background:white;
+        &[data-active=true] {background:var(--primary-tint);border-color:var(--accent-ink);}
+        &:focus-within {outline:3px solid var(--ring);outline-offset:2px;}
+    }
+    input {position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%);}
+    .dot {width:28px; height:28px;}
+    .active {margin-left:auto; color:var(--accent-ink);}
+}
+@media (forced-colors:active) {
+    .options label[data-active=true] {outline:2px solid Highlight;}
+}

@@ -6,6 +6,7 @@ import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
+import { ThemeMenu, ThemePanel } from './ThemePanel'
 import { Skeleton } from './Skeleton'
 import loadingStyle from './Skeleton.module.scss'
 import styles from './Journal.module.scss'
@@ -54,6 +55,7 @@ export const Account = ({data, session, sheet, open}: Props) => {
             <button onClick={() => open('settings')}>
                 <SlidersHorizontal size={17}/><span>홈 지도 설정</span><ChevronRight size={17}/>
             </button>
+            <ThemeMenu open={()=>open('theme')}/>
             <button onClick={() => open('legend')}>
                 <MailOpen size={17}/><span>도장 읽는 법</span><ChevronRight size={17}/>
             </button>
@@ -72,6 +74,7 @@ export const Account = ({data, session, sheet, open}: Props) => {
             <button onClick={() => open('disconnect')}>{copy.disconnect}</button>
             <button onClick={() => void api.logout()}>로그아웃</button>
         </article>
+        {sheet === 'theme' && <ThemePanel close={close}/>}
         {sheet === 'profile' && <Modal title={copy.profile} busy={busy} close={close}>
             <form className={styles.stack} onSubmit={event => {
                 event.preventDefault()
