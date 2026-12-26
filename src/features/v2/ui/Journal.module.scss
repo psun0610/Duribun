@@ -127,8 +127,8 @@ $width: 520px;
     }
     button { background:none; border:0; min-height:53px; flex-direction:column; font-size:.76rem;
         color:$quiet; padding:2px 0; gap:2px; border-radius:32px; white-space:nowrap; }
-    button[aria-current] { background:var(--choice,#{$color-selected}); color:var(--choice-ink,#{$ink}); font-weight:800; }
-    button[aria-current] svg { fill:var(--choice-icon,#{$color-active-icon}); stroke-width:2.2; }
+    button[aria-current] { background:var(--tab-bg); color:var(--tab-fg); font-weight:800; }
+    button[aria-current] svg { fill:var(--tab-fill); stroke-width:2.2; }
     .add {
         flex:0 0 57px; height:57px; border-radius:50%; background:var(--primary); color:white;
         box-shadow:0 3px 12px rgba($color-text,.12); gap:0;
@@ -141,7 +141,7 @@ $width: 520px;
     h1 span,h2 span { color:$quiet; font-weight:500; }
     >div { gap:2px; }
     button { background:none; min-width:36px; min-height:44px; padding:0 5px; font-size:.8125rem; }
-    button[aria-pressed=true] { color:var(--choice-ink,#245849); background:var(--choice,#eaf4ee); }
+    button[aria-pressed=true] { color:var(--tab-fg); background:var(--tab-bg); }
     .due { padding:0 9px; min-height:36px; background:$group; white-space:nowrap; }
     .due b,.dice { color:$ink; }
 }
@@ -185,7 +185,7 @@ $width: 520px;
 .switches {
     padding:4px; gap:2px; border-radius:$radius-control; background:$group; margin:0 0 12px;
     button { flex:1; min-height:38px; background:none; color:$quiet; font-size:.875rem; padding:5px 2px; border-radius:11px; }
-    button[aria-pressed=true] { background:var(--choice); color:var(--choice-ink); box-shadow:0 2px 6px rgba(black,.1); }
+    button[aria-pressed=true] { background:var(--tab-bg); color:var(--tab-fg); box-shadow:0 2px 6px rgba(black,.1); }
     button span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
 }
 .deck {
@@ -229,7 +229,8 @@ $width: 520px;
     >span:last-child { display:flex; align-items:center; gap:4px; max-width:28%; color:$ink; font-size:.82rem; }
     >span:last-child svg { fill:var(--primary); color:var(--primary); }
     &[aria-pressed=true] {
-        background:var(--choice,#{$color-mint});
+        background:var(--choice);
+        :global(html[data-theme=black]) & {box-shadow:inset 0 0 0 2px var(--choice-ink);}
         .summary b { color:var(--choice-ink,#{$color-pine}); font-weight:800; }
         .summary small { color:var(--choice-ink,#{$color-pine}); }
     }
@@ -280,8 +281,8 @@ $width: 520px;
     >strong { font-size:1.56rem; letter-spacing:-.04em; }
 }
 .app .upload {
-    position:relative; display:flex; align-items:center; justify-content:center; background:var(--choice);
-    border-radius:$radius-control; min-height:48px; color:var(--choice-ink); overflow:hidden;
+    position:relative; display:flex; align-items:center; justify-content:center; background:$group;
+    border-radius:$radius-control; min-height:48px; color:$color-text; overflow:hidden;
     input { position:absolute; inset:0; opacity:0; cursor:pointer; }
 }
 .full { width:100%; height:auto; max-height:65dvh; object-fit:contain; border-radius:22px; }
@@ -301,10 +302,10 @@ $width: 520px;
 .candidate { display:grid; gap:12px; padding:15px; border-radius:18px; background:white; border:1px solid $separator; }
 .identity {
     padding:20px 0;
-    svg,img { background:var(--choice,#eaf4ee); color:var(--choice-ink,#245849); border-radius:50%; width:54px; height:54px; }
+    svg,img { background:$group; color:#484b50; border-radius:50%; width:54px; height:54px; }
     svg { padding:14px; }
     h2 { flex:1; }
-    button { flex:none; background:var(--choice,#eaf4ee); color:var(--choice-ink,#245849); border:none; min-width:64px; }
+    button { flex:none; background:$group; color:#34363b; border:none; min-width:64px; }
 }
 .group {
     display:grid; gap:6px; padding:18px 18px 6px; background:$group; border-radius:18px;

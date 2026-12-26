@@ -11,7 +11,7 @@ button:is(.region,.group,.district,.province)[data-atlas] {
     min-width:30px;
     border:0;
     border-radius:6px;
-    color:#475b51;
+    color:#484b50;
     background:transparent;
     white-space:nowrap;
     font-size:12px;
@@ -24,17 +24,16 @@ button:is(.region,.group,.district,.province)[data-atlas] {
     &:hover span { background:white; border-radius:6px; }
 
     &.region[data-visited=true] span, &.district span {
-        color:var(--choice-ink);
+        color:#292b30;
         padding:0 4px;
-        background:var(--choice);
+        background:#ffffffef;
         box-shadow:0 1px 4px #59203512;
         border-radius:6px;
         font-weight:780;
         text-shadow:none;
     }
-    &.district span { background:#fffdf9ed; }
     &.province {
-        color:var(--choice-ink);
+        color:#2c3035;
         font-size:15px;
         font-weight:800;
         text-shadow:0 0 6px white,0 1px 3px white,0 -1px 3px white,2px 0 2px white,-2px 0 2px white;

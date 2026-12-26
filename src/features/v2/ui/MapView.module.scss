@@ -1,6 +1,6 @@
 @use '../../../styles/variables' as *;
 
-$pine: #245849;
+$pine: #414449;
 $ink: #222926;
 $quiet: #54645a;
 $shade: #f5f5f7;
@@ -76,23 +76,23 @@ $border: rgba(41,61,49,.11);
 .focus {right:11px; background:white; border-radius:14px; padding:8px; box-shadow:0 2px 14px #172d331c;}
 .home {
     margin-bottom:18px; border-radius:22px; overflow:hidden;
-    background:$color-mint;
+    background:$shade;
     .cover {border-radius:0;}
     .meta {display:flex; align-items:center; gap:8px; padding:9px 6px 9px 12px;}
     .failure {padding:0 12px 8px;}
 }
 .mapActions {
     display:flex; align-items:center; flex:none; gap:2px;
-    &::before {content:''; width:1px; height:24px; background:$color-active-icon; margin-right:6px;}
+    &::before {content:''; width:1px; height:24px; background:$border; margin-right:6px;}
     button[aria-label] {width:40px; padding:0;}
 }
 .home .meta .stop {
-    gap:10px; color:$color-pine;
+    gap:10px; color:$pine;
     img,svg[data-art] {
         width:40px; height:40px; flex:none; border-radius:50%;
-        outline:2px solid $color-pine; border:2px solid $color-surface;
+        outline:2px solid $border; border:2px solid $color-surface;
     }
-    strong {color:$color-pine;}
+    strong {color:$ink;}
     >svg:not([data-art]) {flex:none;}
 }
 .meta button,.focus button {
@@ -126,7 +126,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
 }
 .filters {
     padding:16px 0 7px;
-    button[aria-pressed=true] {background:var(--choice,#eaf3ef); color:var(--choice-ink,#245849); font-weight:800;}
+    button[aria-pressed=true] {background:var(--tab-bg); color:var(--tab-fg); font-weight:800;}
 }
 .places {min-width:0;}
 .heading h2 {
@@ -156,7 +156,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     width:100%; min-height:54px; justify-content:flex-start; gap:8px; padding:12px 2px;
     border:0; border-radius:0; background:transparent; border-bottom:1px solid $border; color:$ink;
     strong {font-size:.96rem;}
-    span {margin-left:auto; font-size:.9rem; color:var(--choice-ink);}
+    span {margin-left:auto; font-size:.9rem; color:$pine;}
     svg {color:$quiet;}
 }
 .missingList summary {padding:14px 0; color:$quiet; cursor:pointer; font-size:.92rem;}
@@ -164,7 +164,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
     button {display:grid; padding:8px 0; gap:2px; font-size:.96rem; font-weight:700;
         small {font-size:.78rem; font-weight:500;}
-        &[aria-pressed=true] {border-color:var(--choice-ink); color:var(--choice-ink); background:var(--choice);}
+        &[aria-pressed=true] {border-color:var(--choice-ink); color:var(--tab-fg); background:var(--tab-bg);}
     }
 }
 .row {
@@ -192,7 +192,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     width:23px; height:23px; position:absolute; top:50%; left:50%; border:3px solid $pine; border-radius:50%;
     transform:translate(-50%,-50%); pointer-events:none; box-shadow:0 0 0 2px white,inset 0 0 0 2px white;
     &::before,&::after {content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-        height:2px; width:30px; background:#13493b;}
+        height:2px; width:30px; background:$pine;}
     &::after {transform:translate(-50%,-50%) rotate(90deg);}
 }
 .stamp {

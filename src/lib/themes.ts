@@ -15,6 +15,7 @@ export const validTheme = (key:unknown):Theme =>
 export const themeStyles = themeNames.map(key=>{
     const {accent,ink,tint}=THEMES[key]
     return `html[data-theme="${key}"]{--primary:${accent};--accent:${accent};--accent-ink:${ink};--primary-tint:${tint};`+
-        `--choice:${tint};--choice-ink:${ink};--choice-icon:${THEMES[key].steps[0]};--ring:${ink};--primary-deep:${key==='pink'?'#e8437e':ink};}`
+        `--choice:${tint};--choice-ink:${ink};--ring:${ink};--primary-deep:${key==='pink'?'#e8437e':ink};`+
+        `--tab-bg:${key==='black'?accent:tint};--tab-fg:${key==='black'?'white':ink};--tab-fill:${key==='black'?'none':THEMES[key].steps[0]};}`
 }).join('')
 export const initializeTheme = `(function(){var t;try{t=localStorage.getItem('${THEME_KEY}')}catch{}document.documentElement.dataset.theme=${JSON.stringify(themeNames)}.includes(t)?t:'pink'})()`
