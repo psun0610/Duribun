@@ -420,6 +420,10 @@ export type Database = {
             };
         };
         Functions: {
+            wardrobe_signal: {
+                Args: { p_couple: string; p_revision: number; p_signal: string };
+                Returns: boolean;
+            };
             v2: {
                 Args: { p_action: string; p_input: Json };
                 Returns: Json;
