@@ -1,0 +1,8 @@
+.mark {
+    display: inline-block;
+    flex: none;
+    width: .94em;
+    height: 1.2em;
+    // The symbol occupies two thirds of the square artwork. Trim only its transparent padding.
+    background: url('./heart-pin.svg') center / auto 145% no-repeat;
+}

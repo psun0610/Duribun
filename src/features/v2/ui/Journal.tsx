@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Compass, Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
+import { Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
 
+import { BrandMark } from '@/components/BrandMark'
 import type { Place } from '../types'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
@@ -149,7 +150,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     {wardrobe && <WardrobePage session={session} back={() => history.back()}/>}
     <main className={styles.app} hidden={wardrobe}>
         <header className={styles.title}>
-            <button className={styles.brand} onClick={() => show('home')}><Compass aria-hidden/>두리번</button>
+            <button className={styles.brand} onClick={() => show('home')}><BrandMark/>두리번</button>
             <div>
                 <button className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
                     <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>

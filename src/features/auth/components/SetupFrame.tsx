@@ -1,9 +1,10 @@
 'use client'
 
 import { Skeleton } from '@/features/v2/ui/Skeleton'
-import { ChevronLeft, Compass } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 
+import { BrandMark } from '@/components/BrandMark'
 import { signOut } from '@/features/auth/actions'
 import { StartDuri, StartScene } from './LoginPanel/StartScene'
 import type { SetupFrameProps } from './types/setupFrame.types'
@@ -23,7 +24,7 @@ export const SetupFrame = ({children, pose, choosing, busy, back, logout = signO
                 ? <button className={styles.back} disabled={busy} onClick={back} aria-label="뒤로">
                     <ChevronLeft size={22} aria-hidden/>
                 </button>
-                : <span className={styles.logo}><Compass size={26} aria-hidden/>두리번</span>}
+                : <span className={styles.logo}><BrandMark/>두리번</span>}
         </div>
         <div className={styles.stage}>
             <div className={styles.scene}><StartScene pose={pose ?? 'hello'}/></div>

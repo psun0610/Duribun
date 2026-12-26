@@ -1,7 +1,8 @@
-import { Compass, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { BrandMark } from '@/components/BrandMark'
 import { signInWithProvider } from '@/features/auth/actions'
 import { EmailPanel } from './EmailPanel'
 import { StartScene } from './StartScene'
@@ -22,7 +23,7 @@ export const LoginPanel = ({ hasAuthError = false, mode, next = '/app' }: LoginP
     return (
         <main className={styles.login}>
             <header className={styles.navBar}>
-                <Compass aria-hidden />{copy.brand}
+                <BrandMark />{copy.brand}
             </header>
             <div className={styles.stage}>
                 <div className={styles.art}><StartScene /></div>
