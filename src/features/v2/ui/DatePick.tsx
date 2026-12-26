@@ -144,7 +144,10 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
             {pending && !result && <Skeleton variant="list" label="후보 불러오는 중"/>}
             {items.map(p => <button key={p.id} className={styles.mini} aria-pressed={p.id === place?.id}
                 onClick={() => select(p.id)}>
-                <span className={styles.thumbnail}><PlacePhoto session={session} place={p}/></span>
+                <span className={styles.thumbnail}>
+                    <PlacePhoto session={session} place={p}/>
+                    {p.id===place?.id && <Check className={styles.activePick} size={21} strokeWidth={3} aria-hidden/>}
+                </span>
                 <span className={styles.summary}><b>{p.name}</b><small>{shortRegion(p)}&ensp;{categories[p.category]}</small></span>
                 <span>{p.mine && p.partner && <Heart size={16}/>}{labels[picks(p)]}</span>
             </button>)}
