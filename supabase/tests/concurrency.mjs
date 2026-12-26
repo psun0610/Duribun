@@ -114,8 +114,9 @@ try {
     assert.equal(shared.xp,22)
     assert.equal(shared.cherry,true)
     const equip = {coupleId,revision:shared.revision,item:'cherry',pose:'none'}
-    await race(a,b,['equip',equip],['equip',{...equip,item:'none'}],'conflict')
+    await race(a,b,['equip',{...equip,reaction:'spin'}],['equip',{...equip,item:'none',reaction:'wiggle'}],'conflict')
     assert.equal((await growth(b)).item,'cherry')
+    assert.equal((await growth(b)).reaction,'spin')
     const duplicate=await ok(b,'register',{name:'ab',address:'서울',category:'cafe',kind:'visited',date:visit.date})
     const repeated={id:duplicate.id,version:(await ok(b,'detail',{id:duplicate.id})).place.version}
     await race(a,b,['visit',{...repeated,date:'2024-01-08'}],['visit',{...repeated,date:'2024-01-09'}],'conflict')

@@ -273,3 +273,49 @@ export async function verifyGrowth(migration,{db,sql,A,B,E,as,ok,fails,ratings,a
     await db.exec('rollback')
     console.log('PASS growth migration, isolation, weekly limits, late reviews, replay, awards and 13/16/21/25 weeks')
 }
+
+export async function verifyReactions(migration,{db,sql,A,B,E,as,ok,fails}) {
+    const growth=async ()=>(await ok('state')).growth
+    await db.exec('begin')
+    await as(A)
+    await ok('create',{name:'fixture'})
+    const {coupleId,code}=await ok('state')
+    await as(B)
+    await ok('join',{code})
+    await ok('register',{kind:'visited',name:'카페',address:'서울',category:'cafe',date:'2024-01-01'})
+    const outfit={coupleId,item:'cherry',pose:'none'}
+    await ok('equip',{...outfit,revision:(await growth()).revision})
+    const old=await growth()
+    await db.exec('reset role; savepoint before_reaction')
+    await db.exec(migration)
+    for(const role of ['anon','authenticated']){
+        const {exposed}=await sql(`select has_table_privilege($1,'duribun.growth_book','select,insert,update,delete')
+          or has_function_privilege($1,'duribun.change_growth(uuid,text,jsonb,timestamptz)','execute')
+          or has_function_privilege($1,'duribun.growth_state(uuid,timestamptz)','execute') exposed`,[role])
+        assert.equal(exposed,false)
+    }
+    await as(A)
+    assert.deepEqual(await growth(),{...old,reaction:'heart'})
+    const base={...outfit,revision:old.revision}
+    for(const reaction of [null,'','nuzzle',false,['spin'],42]) {
+        await fails('equip',{...base,reaction},'invalid')
+    }
+    const input={...base,reaction:'wiggle',requestId:uuid()}
+    await ok('equip',input)
+    await ok('equip',input)
+    await as(B)
+    await fails('equip',{...base,reaction:'spin'},'conflict')
+    assert.deepEqual(await growth(),{...old,reaction:'wiggle',revision:old.revision+1})
+    await ok('equip',{...outfit,revision:old.revision+1})
+    assert.equal((await growth()).reaction,'wiggle','legacy client must not reset the reaction')
+    await ok('equip',{...outfit,revision:old.revision+2,reaction:'spin'})
+    await as(A)
+    assert.deepEqual(await growth(),{...old,reaction:'spin',revision:old.revision+3})
+    await as(E)
+    await fails('equip',{...outfit,revision:old.revision+3,reaction:'heart'},'forbidden')
+    await db.exec('rollback to before_reaction')
+    await as(A)
+    assert.deepEqual(await growth(),old)
+    await db.exec('rollback')
+    console.log('PASS pet reactions, migration rollback, permissions, revision, replay, legacy equip and unchanged growth')
+}
