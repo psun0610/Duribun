@@ -10,6 +10,7 @@ import { verifyRecordedAt } from './recorded-at.mjs'
 import { verifyDelivery } from './wardrobe.mjs'
 import { verifyJournalDelivery } from './journalDelivery.mjs'
 import { verifyReviewComment } from './review-comment.mjs'
+import { verifyPlaceCover } from './place-cover.mjs'
 
 const db = new PGlite({ extensions: { pgcrypto } })
 const sql = async (query, params = []) => (await db.query(query, params)).rows[0]
@@ -175,6 +176,9 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file==='20270109000000_review_comment.sql') {
     await verifyReviewComment(readFileSync(new URL(file,base),'utf8'),{db,sql,E,F,as,ok,fails,ratings})
+  }
+  if(file==='20270110000000_place_cover.sql') {
+    await verifyPlaceCover(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
