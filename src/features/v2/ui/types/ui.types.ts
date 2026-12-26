@@ -43,6 +43,7 @@ export interface MapViewProps {
     session: Session
     places: Place[]
     home?: boolean
+    recentRecord?: Place
     walking: boolean
     resetIndex?: number
     focusId?: string
