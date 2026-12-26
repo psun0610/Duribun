@@ -31,6 +31,38 @@ const probe=map=>{
     }
 }
 
+const checkMouse=async browser=>{
+    const page=await browser.newPage()
+    const button=name=>page.getByRole('button',{name,exact:true})
+    const label=button('대구 지역 확대')
+    await page.goto(site)
+    await label.waitFor()
+    const map=await page.locator('[aria-label="확대할 수 있는 전국 지도"]').evaluateHandle(instance)
+    for(const [width,height] of [[1265,712],[1280,720]]) {
+        await page.setViewportSize({width,height})
+        await page.waitForTimeout(300)
+        for(const reducedMotion of ['reduce','no-preference']) {
+            await page.emulateMedia({reducedMotion})
+            await label.waitFor()
+            await page.waitForFunction(m=>m.loaded() && !m.isMoving(),map)
+            const before=await label.boundingBox()
+            await page.mouse.move(before.x+before.width/2,before.y+before.height/2)
+            await page.mouse.down()
+            // A global :active transform must not override the marker's anchor.
+            await page.waitForTimeout(770)
+            const down=await label.boundingBox()
+            await page.mouse.up()
+            const delta=Math.hypot(down.x-before.x,down.y-before.y)
+            console.log('mouse',width,reducedMotion,'anchor shift',delta)
+            assert.ok(delta<.5,'Pressed region moved away from the mouse')
+            await page.locator('[aria-label="지역 이동"] button[aria-pressed=true]')
+                .filter({hasText:/^대구$/}).waitFor({timeout:5000})
+            await button('전국으로 돌아가기').click()
+        }
+    }
+    await page.close()
+}
+
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge'})
 try {
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,
@@ -195,6 +227,8 @@ try {
     await page.getByRole('dialog').waitFor()
     assert.deepEqual(errors,[])
     console.log('PASS group zoom and place detail')
+    await page.close()
+    await checkMouse(browser)
 } finally {
     await browser.close()
 }
