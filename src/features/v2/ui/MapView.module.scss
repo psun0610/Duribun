@@ -98,7 +98,7 @@ $border: rgba(41,61,49,.11);
 .meta button,.focus button {
     font-size:.8125rem; color:$quiet; border:0; min-height:44px; padding:0 3px; font-weight:700; background:none;
 }
-.meta .growth {color:$ink; gap:4px; flex:none; white-space:nowrap; svg {color:$quiet;}}
+.meta .growth, .surface .mapGrow {color:$ink; gap:7px; flex:none; white-space:nowrap;}
 button.stop {
     flex:1; min-width:0; justify-content:flex-start; text-align:left; border-radius:12px; padding:0; gap:7px;
     img,svg[data-art] {width:41px; height:41px; border-radius:11px; object-fit:cover;}

@@ -332,6 +332,7 @@ $width: 520px;
 .profile>h1 { text-align:center; margin:16px 0 8px; font-size:1.3rem; }
 .pose { display:grid; place-items:center; margin:auto; padding:0; background:transparent; }
 .pose img,.stamps img { object-fit:contain; }
+.menus button > span.miniGauge { width:min(27%,96px); flex:none; }
 .menus button {
     display:flex; gap:8px; min-height:60px; width:100%; padding:16px 0; border-radius:0;
     background:none; text-align:left; border-bottom:1px solid $separator;

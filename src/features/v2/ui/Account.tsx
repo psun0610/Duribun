@@ -7,6 +7,7 @@ import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
 import { PairForm } from './guide/PairForm'
+import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
 import { ThemeMenu, ThemePanel } from './ThemePanel'
 import { Skeleton } from './Skeleton'
@@ -54,7 +55,9 @@ export const Account = ({data, session, sheet, open, choose, replay}: Props) => 
                 <ChevronRight size={17}/>
             </button>
             <button onClick={() => open('growth')} disabled={!result?.ok}>
-                <Footprints size={17}/><span>두리의 성장 여행{state.growth && <small>{pet?.accepted ? pet.name : '두리'} {state.growth.xp} XP</small>}</span><ChevronRight size={17}/>
+                <Footprints size={17}/><span>두리의 성장 여행{state.growth && <small>{pet?.accepted ? pet.name : '두리'}</small>}</span>
+                {state.growth && <span className={styles.miniGauge}><GrowthGauge xp={state.growth.xp}/></span>}
+                <ChevronRight size={17}/>
             </button>
             <button onClick={() => open('settings')}>
                 <SlidersHorizontal size={17}/><span>홈 지도 설정</span><ChevronRight size={17}/>

@@ -11,12 +11,12 @@ export function GrowthSnack({session}:{session:Session}) {
     const feed = async () => {
         if (busy || !growth?.snack) return
         const result = await save('snack',{coupleId,revision:growth.revision})
-        setStatus(result.ok ? '간식을 먹었어요! +2 XP' :
+        setStatus(result.ok ? '간식을 먹었어요!' :
             result.error === 'conflict' ? '간식 상태가 바뀌었어요.' : '잠시 후 다시 시도해 주세요.')
     }
     return <div className={s.snack}>
         {growth?.snack && <button type="button" disabled={busy} onClick={feed}>
-            <Cookie size={21} aria-hidden/>간식 주기 <strong>+2 XP</strong>
+            <Cookie size={21} aria-hidden/>간식 주기
         </button>}
         {status && <button type="button" onClick={()=>setStatus('')}><span role="status">{status}</span>닫기</button>}
     </div>

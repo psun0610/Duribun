@@ -1,7 +1,8 @@
-import { Footprints, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 
 import type { Result } from '../types'
 import { useModalDismiss } from './hooks/useModalDismiss'
+import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
 import map from './MapView.module.scss'
 import shared from './Journal.module.scss'
@@ -16,7 +17,7 @@ interface Props {
 
 export const GrowthMoment = ({state,previous,title,close}:Props) => {
     const {ref,dismiss,onPointerDown,onClick} = useModalDismiss(close,false)
-    return <dialog ref={ref} className={s.moment} aria-labelledby="growth-name" aria-describedby="growth-count"
+    return <dialog ref={ref} className={s.moment} aria-labelledby="growth-name"
         onPointerDown={onPointerDown} onClick={onClick} onCancel={event => {
             event.preventDefault()
             event.stopPropagation()
@@ -27,7 +28,7 @@ export const GrowthMoment = ({state,previous,title,close}:Props) => {
             <div className={`${s.after} ${map.walker}`} data-greet="true"><Companion state={state}/></div>
             <Star/><Star/><Star/><Star/><Star/>
         </div>
-        <p id="growth-count"><Footprints size={18} aria-hidden="true"/>{state.growth?.xp} XP</p>
+        <p><GrowthGauge xp={state.growth?.xp ?? 0}/></p>
         <h2 id="growth-name" tabIndex={-1}>{title}</h2>
         <button className={shared.primary} onClick={dismiss}>확인</button>
     </dialog>

@@ -6,6 +6,7 @@ import type { Category } from '../types'
 import type { NotebookProps } from './types/ui.types'
 import { STAGES, STAMPS, categoryKeys, COUNTRY, SLOTS } from './const/journal.const'
 import { regionOf } from './utils/map.utils'
+import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
 import { GrowthJourney } from './GrowthJourney'
 import { Modal } from './Modal'
@@ -41,7 +42,6 @@ export const Notebook = ({session,sheet,open,places,walking,setWalking,onMap,onD
     const close = () => open()
     const xp = session.state.growth?.xp ?? 0
     const current = STAGES.filter(([n]) => n <= xp).at(-1)
-    const next = STAGES.find(([n]) => n > xp)
     if (sheet === 'settings') return <Modal title="홈 지도 설정" close={close}>
         <small>이 기기에만 적용돼요.</small>
         <div className={styles.menus}>
@@ -68,8 +68,8 @@ export const Notebook = ({session,sheet,open,places,walking,setWalking,onMap,onD
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'
     return <Modal title="두리의 수첩" close={close}>
         <div className={styles.pose}>{!stamp ? <span className={styles.pet}><Companion state={session.state}/></span> : <Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt="두리" width={138} height={145}/>}</div>
-        <div className={styles.row}><h3>{current?.[1]} {xp} XP</h3><small>도장 {places.length}개</small></div>
-        {next && <progress aria-label="다음 성장까지 모은 XP" value={xp} max={next[0]}/>}
+        <div className={styles.row}><h3>{current?.[1]}</h3><small>도장 {places.length}개</small></div>
+        {session.state.growth && <GrowthGauge xp={xp}/>}
         <div className={styles.stamps}>
             {categoryKeys.map(c => {
                 const amount = places.filter(p => p.category === c).length
