@@ -93,11 +93,14 @@ export type PairState = {
     revision: number
     pet: { species: PetSpecies; name: string; mine: boolean; accepted: boolean } | null
 }
+export const petReactions = ['heart', 'wiggle', 'spin'] as const
+export type PetReaction = typeof petReactions[number]
 export type Growth = {
     xp: number
     cherry: boolean
     item: 'none' | 'cherry' | 'clover' | 'sticker' | 'tiara'
     pose: 'none' | 'wave' | 'special'
+    reaction?: PetReaction
     revision: number
     snack: boolean
     weekly: { visits: number; registered: boolean; reviewed: boolean; snacked: boolean }

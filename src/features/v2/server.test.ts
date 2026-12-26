@@ -40,6 +40,8 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
         ['guide', { coupleId, guide: 'done' }],
         ['proposePet', { coupleId, name: '두리', species: 'bear', revision: 1 }],
         ['acceptPet', { coupleId, revision: 2 }],
+        ['equip', { coupleId, revision: 0, item: 'none', pose: 'none' }],
+        ['equip', { coupleId, revision: 1, item: 'none', pose: 'none', reaction: 'wiggle' }],
     ] as const
     for (const [action, fields] of changes) {
         const requestId = crypto.randomUUID()
@@ -54,6 +56,14 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
         expect(call.mock.calls).toEqual([[action, input], ['receipt', { requestId }]])
         call.mockClear()
     }
+})
+
+it('rejects invalid reactions before sending the equip action', async () => {
+    const input = { requestId: crypto.randomUUID(), coupleId: crypto.randomUUID(), revision: 1, item: 'none', pose: 'none' }
+    for (const reaction of [null, 'unknown', ' spin', ['heart'], 0, false]) {
+        expect((await runV2('equip', { ...input, reaction })).error).toBe('invalid')
+    }
+    expect(call).not.toHaveBeenCalled()
 })
 
 it.each(['jpeg','png','webp'] as const)('re-encodes %s, discards EXIF and limits thumbnails', async format => {

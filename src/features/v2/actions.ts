@@ -6,7 +6,7 @@ import { failure, gateway, isId } from './gateway'
 import { isVerified } from './kakao'
 import { addressLocation, livePlaces, searchKakao } from './live'
 import { savePart } from './photos'
-import { actions, type Action, type Input, type Result } from './types'
+import { actions, petReactions, type Action, type Input, type Result } from './types'
 
 type Session = NonNullable<Awaited<ReturnType<typeof gateway>>>
 
@@ -43,7 +43,7 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
         const read = ['state', 'list', 'detail', 'match'].includes(action)
         if (!read && !isId(input.requestId)) return failure('invalid')
         if (action === 'equip' || action === 'snack') {
-            const { requestId, coupleId, revision, item, pose } = input
+            const { requestId, coupleId, revision, item, pose, reaction } = input
             if (!isId(coupleId) || typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
                 return failure('invalid')
             }
@@ -51,6 +51,10 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
                 !['none', 'cherry', 'clover', 'sticker', 'tiara'].includes(item) ||
                 !['none', 'wave', 'special'].includes(pose))) return failure('invalid')
             input = action === 'equip' ? { requestId, coupleId, revision, item, pose } : { requestId, coupleId, revision }
+            if (action === 'equip' && reaction !== undefined) {
+                if (!petReactions.some(value => value === reaction)) return failure('invalid')
+                input.reaction = reaction
+            }
         }
         if ('photoConsents' in input) {
             const choices = input.photoConsents
