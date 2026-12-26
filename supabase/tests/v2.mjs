@@ -5,6 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { verifyGrowth, verifyReactions } from './growth.mjs'
+import { verifyRestaurantMood } from './restaurant-mood.mjs'
+import { verifyRecordedAt } from './recorded-at.mjs'
 import { verifyDelivery } from './wardrobe.mjs'
 import { verifyJournalDelivery } from './journalDelivery.mjs'
 
@@ -134,6 +136,35 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file==='20270103000000_pet_reaction.sql') {
     await verifyReactions(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
+  }
+  if(file==='20270104010000_optional_review_photos.sql') {
+    const migration=readFileSync(new URL(file,base),'utf8')
+    await as(E)
+    const {place,tags}=await ok('detail',{id:oldVisit})
+    const edit={id:oldVisit,version:place.version,metrics:ratings(5),comment:'edited',tagIds:[tags[0].id]}
+    await fails('review',edit,'photo_required')
+    await db.exec('reset role; begin')
+    await db.exec(migration)
+    await as(E)
+    await ok('review',edit)
+    assert.equal((await ok('detail',{id:oldVisit})).place.myReview.previousRating,3.5)
+    await db.exec('reset role')
+    assert.equal((await sql(`select count(*)::int n from pg_proc
+      where oid='duribun.change_place_core(text,jsonb,uuid,uuid)'::regprocedure
+        and (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute')
+          or has_function_privilege('service_role',oid,'execute'))`)).n,0)
+    await assert.rejects(db.exec(migration),/Unexpected review photo checks/)
+    await db.exec('rollback')
+    await as(E)
+    assert.deepEqual((await ok('detail',{id:oldVisit})).place,place)
+    await fails('review',edit,'photo_required')
+    await db.exec('reset role')
+  }
+  if(file==='20270105000000_restaurant_mood.sql') {
+    await verifyRestaurantMood(readFileSync(new URL(file,base),'utf8'),{db,sql,E,F,as,ok,fails})
+  }
+  if(file==='20270106000000_list_recorded_at.sql') {
+    await verifyRecordedAt(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,F,as,ok,ratings})
   }
   if(file==='20270104000000_wardrobe_delivery.sql') {
     await verifyDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
@@ -506,19 +537,15 @@ await as(A)
 const categoryTag=async cat=>(await pendingDetails()).tags.find(t=>t.category===cat&&t.label==='분위기').id
 const cafeTag=await categoryTag('cafe'),mealTag=await categoryTag('restaurant')
 assert.notEqual(cafeTag,mealTag)
-const mealRatings=ratings(4,['맛','청결도','가성비','만족도'])
+const mealRatings=ratings(4,['맛','분위기','가성비','만족도'])
 const post={id:pendingId,version:(await awaiting()).version,metrics:ratings(4),tagIds:[cafeTag],comment:'nice'}
-await fails('review',post,'photo_required')
-await awaiting()
-await addPhoto(A,pendingId)
-await as(B)
-await addPhoto(B,pendingId)
-await as(A)
-post.version=(await awaiting()).version
+assert.deepEqual((await awaiting()).photos,[])
+const xpBeforeReviews=(await ok('state')).growth.xp
 for(const patch of [
     {metrics:ratings(4.25)},{metrics:ratings(4,['맛','만족도','만족도','가성비'])},
     {metrics:[]},{metrics:null},{metrics:ratings(3,['만족도'])},{tagIds:[mealTag]},
-    {comment:''},{photoCategories:{[uuid()]:'place'}},
+    {comment:''},{tagIds:[]},{photoCategories:null},{photoCategories:[]},{photoConsents:null},
+    {photoCategories:{[uuid()]:'place'}},{photoConsents:{[uuid()]:true}},
 ]){
     await fails('review',{...post,...patch},'invalid')
     assert.equal((await awaiting()).version,post.version)
@@ -532,14 +559,32 @@ assert.equal(committedCard.category,'cafe')
 assert.equal(committedCard.autoCategory,undefined)
 assert.equal(fixedPlace.version,post.version+1)
 assert.deepEqual(fixedPlace.myReview.metrics,post.metrics)
+assert.equal(fixedPlace.canUndo,false)
+assert.equal((await ok('state')).growth.xp,xpBeforeReviews)
 assert.equal((await pendingDetails()).tags.some(t=>t.id===mealTag),false)
 await as(B)
 assert.equal((await pendingDetails()).place.partnerReview,undefined)
 assert.equal((await pendingDetails()).place.category,'cafe')
 await fails('review',{...post,metrics:mealRatings,tagIds:[mealTag]},'conflict')
-await ok('review',{...post,comment:'also nice'})
-assert.equal((await pendingDetails()).place.partnerReview.comment,'nice')
+const secondPost={...post,comment:'also nice',photoCategories:{},photoConsents:{},requestId:uuid()}
+await ok('review',secondPost)
+await ok('review',secondPost)
+const opened=(await pendingDetails()).place
+assert.equal(opened.partnerReview.comment,'nice')
+assert.deepEqual(opened.photos,[])
+assert.equal(opened.average,4)
+assert.equal(opened.version,fixedPlace.version+1)
+await ok('review',{...post,version:opened.version,metrics:ratings(5),comment:'edited'})
+await fails('review',{...post,version:opened.version},'conflict')
+assert.equal((await ok('state')).growth.xp,xpBeforeReviews+4)
+await as(A)
+const edited=(await pendingDetails()).place
+assert.equal(edited.partnerReview.comment,'edited')
+assert.equal(edited.partnerReview.edited,true)
+assert.equal(edited.average,4.5)
+assert.deepEqual(edited.photos,[])
 await as(C)
+await fails('review',{...post,version:edited.version},'not_found')
 assert.equal((await chosen()).category,'activity')
 await db.exec('reset role')
 assert.equal((await shared()).category,null)
@@ -558,14 +603,20 @@ for(const [category,metrics] of [['restaurant',mealRatings],['activity',ratings(
     assert.equal((await view()).place.date,null)
     await addPhoto(A,entry.id)
     const {place,tags}=await view()
-    await ok('review',{id:entry.id,version:place.version,comment:'rating',metrics,tagIds:[tags.find(t=>t.category===category).id]})
+    const submission={id:entry.id,version:place.version,comment:'rating',metrics,tagIds:[tags.find(t=>t.category===category).id]}
+    if(category==='restaurant') {
+        await fails('review',{...submission,metrics:ratings(4,['맛','청결도','가성비','만족도'])},'invalid')
+        assert.equal((await view()).place.category,null)
+    }
+    await ok('review',submission)
     assert.equal((await view()).place.category,category)
+    assert.deepEqual((await view()).place.myReview.metrics,metrics)
     await ok('deleteReview',{id:entry.id,version:(await view()).place.version})
     assert.equal((await view()).place.category,category)
 }
 await db.exec('rollback')
 await as(A)
-console.log('PASS deferred rubric, isolation, tag validation, rollback and competing first reviews')
+console.log('PASS photo-free reviews, edits, validation, replay, joint XP, rollback and competing first rubrics')
 await fails('register',{...direct,date:'2026-02-29'},'invalid')
 await fails('register',{...direct,date:'2999-01-01'},'invalid')
 await fails('register',{...direct,memo:'a'.repeat(201)},'invalid')
@@ -656,7 +707,9 @@ await as(A)
 assert.equal((await detail()).name,'test')
 const tag=(await ok('detail',{id})).tags[0].id
 const review={requestId:uuid(),id,version:(await detail()).version,metrics:ratings(4.5),rating:1,tagIds:[tag],comment:'private'}
-await fails('review',review,'photo_required')
+await db.exec('reset role; set role anon')
+await assert.rejects(rpc('review',review),{code:'42501'})
+await as(A)
 const pathA=await addPhoto(A,id)
 const first=(await detail()).photos[0]
 assert.equal(first.category,'private')
@@ -664,7 +717,7 @@ assert.equal(first.shareIncluded,false)
 review.photoCategories={[first.id]:'place'}
 for(const changes of [
   {metrics:undefined},{metrics:[]},{metrics:ratings(4.25)},{metrics:ratings(0)},{metrics:ratings(5.5)},
-  {metrics:ratings(4).fill({label:'분위기',score:4})},{metrics:ratings(4,['맛','청결도','가성비','만족도'])},
+  {metrics:ratings(4).fill({label:'분위기',score:4})},{metrics:mealRatings},
   {tagIds:[]},{tagIds:[tag,tag]},{comment:' '},{comment:'가'.repeat(41)},{comment:'two\nlines'},
   {photoCategories:{[uuid()]:'place'}},{photoCategories:{[first.id]:'public'}},
   {photoConsents:{[uuid()]:true}},{photoConsents:{[first.id]:'true'}},
@@ -699,7 +752,6 @@ await db.exec('rollback')
 assert.equal((await detail()).myReview.rating,4.5)
 assert.deepEqual((await detail()).myReview.metrics,review.metrics)
 assert.equal((await detail()).photos[0].category,'place')
-await fails('deletePhoto',{id,photoId:first.id},'photo_required')
 assert.ok((await ok('receipt',{requestId:review.requestId})).result.ok)
 await as(B)
 assert.ok((await detail()).partnerRated)
@@ -733,6 +785,42 @@ const shown=(await ok('list',{kind:'visited'})).items[0]
 assert.equal(shown.average,4.8)
 assert.equal(shown.partnerRating,4.5)
 assert.equal(shown.partnerPreview,'private')
+// Removing my last photo keeps both reviews, the partner's photo preference,
+// and the award. The file is no longer readable and is queued exactly once.
+await db.exec('begin')
+const beforeDelete=await detail()
+const last=beforeDelete.photos.find(p=>p.mine)
+const removal={id,photoId:last.id,requestId:uuid()}
+const xpBeforeDelete=(await ok('state')).growth.xp
+await as(C)
+await fails('deletePhoto',removal,'not_found')
+await as(A)
+await fails('deletePhoto',removal,'not_found')
+await as(B)
+await ok('deletePhoto',removal)
+await ok('deletePhoto',removal)
+await fails('photo',{path:last.path},'not_found')
+const afterDelete=await detail()
+assert.equal(afterDelete.version,beforeDelete.version+1)
+assert.deepEqual(afterDelete.myReview,beforeDelete.myReview)
+assert.deepEqual(afterDelete.partnerReview,beforeDelete.partnerReview)
+assert.equal(afterDelete.average,4.8)
+assert.deepEqual(afterDelete.photos,beforeDelete.photos.filter(p=>!p.mine))
+await fails('review',{...partnerReview,version:afterDelete.version,photoConsents:{[last.id]:true}},'invalid')
+await ok('review',{...partnerReview,version:afterDelete.version,photoConsents:{},photoCategories:{}})
+await as(A)
+await fails('photo',{path:last.path},'not_found')
+assert.equal((await detail()).photos[0].shareIncluded,true)
+await ok('deletePhoto',{id,photoId:first.id})
+assert.deepEqual((await detail()).photos,[])
+assert.equal((await detail()).thumbnail,null)
+assert.equal((await detail()).average,4.8)
+assert.equal((await ok('state')).growth.xp,xpBeforeDelete)
+await db.exec('reset role')
+assert.equal((await sql('select count(*)::int n from duribun.files where path in ($1,$2) and due<=clock_timestamp()',[last.path,pathA])).n,2)
+await db.exec('rollback')
+assert.deepEqual(await detail(),beforeDelete)
+console.log('PASS last photo removal, ownership, private preferences, cleanup, unchanged reviews and XP')
 await ok('deleteReview',{id,version:(await detail()).version})
 assert.ok(!(await detail()).partnerReview)
 await fails('photo',{path:pathA},'not_found')
@@ -764,12 +852,19 @@ for(let i=2;i<=10;i++){
     }
 }
 assert.equal((await detail()).photos.filter(p=>p.mine).length,10)
+const capped={...partnerReview,version:(await detail()).version}
+await db.exec('begin; reset role')
+await sql("insert into duribun.photos(place,actor,path) values($1,$2,'legacy/overflow')",[id,B])
+await as(B)
+await fails('review',capped,'photo_limit')
+await db.exec('rollback')
+await ok('review',capped)
 await ok('deletePhoto',{id,photoId:(await detail()).photos[9].id})
 await as(A)
 await fails('deletePhoto',{id,photoId:(await detail()).photos.find(p=>!p.mine).id},'not_found')
 await ok('photo',{path})
 for(const [category,labels] of [
-    ['restaurant',['맛','청결도','가성비','만족도']],
+    ['restaurant',['맛','분위기','가성비','만족도']],
     ['activity',['재미','접근성','가성비','만족도']],
 ]){
     const {id}=await ok('register',{...direct,category})
@@ -788,6 +883,9 @@ const page=await ok('list',{kind:'candidate'})
 assert.ok(page.hasMore)
 const tail=await ok('list',{kind:'candidate',offset:20})
 assert.equal(tail.hasMore,false)
+assert.equal(page.items.length,20)
+assert.equal(tail.items.length,1)
+assert.ok([...page.items,...tail.items].every(item=>Number.isFinite(Date.parse(item.recordedAt))))
 assert.equal(new Set([...page.items,...tail.items].map(x=>x.id)).size,21)
 await ok('disconnect',{coupleId})
 const locked=await ok('state')
