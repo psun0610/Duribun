@@ -1,0 +1,48 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'})
+try {
+    const page=await browser.newPage({viewport:{width:360,height:720},isMobile:true,hasTouch:true})
+    const button=name=>page.getByRole('button',{name,exact:true})
+    const couple=button('커플 정보 보기')
+    const sheet=page.getByRole('dialog',{name:'커플 정보',exact:true})
+    page.setDefaultTimeout(9000)
+    await page.route('**/api/tiles/**',route=>route.fulfill({status:204}))
+    await page.goto('http://127.0.0.1:'+(process.env.PORT||3276)+'/dev/v2-qa?screen=xp200-cat',{timeout:35000})
+    await couple.waitFor()
+    await page.getByRole('button',{name:'두리 쓰다듬기',exact:true}).waitFor()
+    assert.equal(await page.getByText('모찌',{exact:true}).count(),0)
+    await couple.tap()
+    await sheet.getByText('모찌',{exact:true}).waitFor()
+    await sheet.getByText('산책단',{exact:true}).waitFor()
+    assert.equal(await sheet.getByText(/^D\+/).count(),0)
+    await button('커플 정보 수정').tap()
+    await page.getByPlaceholder('커플 이름 입력').fill('우리 산책단')
+    await sheet.getByRole('button',{name:/사귀기 시작한 날/}).tap()
+    await button('이 날짜로 정하기').tap()
+    await button('저장하기').tap()
+    await sheet.getByText('D+1',{exact:true}).waitFor()
+    await sheet.getByText('우리 산책단',{exact:true}).waitFor()
+    if(process.argv.includes('--capture')){
+        await page.waitForTimeout(400)
+        await page.screenshot({path:'../qa-buttons/couple.png'})
+    }
+    await button('닫기').tap()
+    await sheet.waitFor({state:'hidden'})
+    assert.equal(await page.getByText('D+1',{exact:true}).count(),0)
+    if(process.argv.includes('--capture')) await page.screenshot({path:'../qa-buttons/couple-home.png'})
+    await couple.tap()
+    await sheet.getByText('D+1',{exact:true}).waitFor()
+    await button('닫기').tap()
+    await sheet.waitFor({state:'hidden'})
+    await button('마이').tap()
+    await button('두리의 수첩').last().tap()
+    await page.getByRole('dialog',{name:'두리의 수첩'}).waitFor()
+    await page.route('https://profile.example.invalid/**',route=>route.fulfill({contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68"><circle cx="34" cy="34" r="30"/></svg>'}))
+    await page.goto('http://127.0.0.1:'+(process.env.PORT||3276)+'/dev/v2-qa?screen=couple-avatar')
+    await couple.tap()
+    await page.waitForFunction(()=>document.querySelector('dialog[open] img')?.naturalWidth>0)
+    console.log('PASS home, couple profile, D+1, edit and reopen, notebook in My and remote avatar')
+}finally{ await browser.close() }

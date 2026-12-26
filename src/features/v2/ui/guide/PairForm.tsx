@@ -103,7 +103,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
                 <div className={p.couple}>
                     {[state.self, state.partner].map((person, i) => <div key={i}>
                         <span>{person?.avatarUrl
-                            ? <SkeletonImage src={person.avatarUrl} width={94} height={94} alt=""/>
+                            ? <SkeletonImage unoptimized src={person.avatarUrl} width={94} height={94} alt=""/>
                             : Array.from(person?.displayName ?? '')[0]}</span>
                         <b>{person?.displayName}</b>
                     </div>)}

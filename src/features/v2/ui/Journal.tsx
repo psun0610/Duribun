@@ -151,7 +151,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         <header className={styles.title}>
             <button className={styles.brand} onClick={() => show('home')}><Compass aria-hidden/>두리번</button>
             <div>
-                <button className={styles.pair} disabled={!visits.result?.ok} onClick={() => setSheet('book')} aria-label="두리의 수첩">
+                <button className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
                     <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
                 </button>
                 {tab === 'home' ? <button aria-label="장소 검색" aria-expanded={search} onClick={() => {
@@ -170,7 +170,6 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {error && <p role="alert">{error}</p>}
         {tab !== 'wish' && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
-            <PairStatus session={session} choose={() => setJourney('choose')}/>
             <section className={styles.panels}>
                 <div className={styles.side}>
                     {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
@@ -196,6 +195,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <Plus size={21} aria-hidden/>추가
             </button>
         </nav>
+        {sheet==='couple' && <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/>}
         <Notebook wardrobe={() => { close(); openWardrobe() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)

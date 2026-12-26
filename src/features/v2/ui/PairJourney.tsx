@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Session } from './types/ui.types'
-import { dayInKorea, message } from './utils/journal.utils'
+import { formatDay, dayInKorea, message } from './utils/journal.utils'
+import { Heart, Pencil } from 'lucide-react'
+import { Modal } from './Modal'
+import { Companion } from './Companion'
+import { SkeletonImage } from './SkeletonImage'
 import { PairForm } from './guide/PairForm'
 import { FirstGuide } from './guide/FirstGuide'
 import { togetherDays } from './guide/utils/pair.utils'
@@ -43,8 +47,9 @@ export function PairJourney({session,step,change,finish}:Props) {
     </>
 }
 
-export function PairStatus({session,choose}:{session:Session;choose:()=>void}) {
-    const {pair,name} = session.state
+export function PairStatus({session,choose,close}:{session:Session;choose:()=>void;close:()=>void}) {
+    const {pair,name,self,partner} = session.state
+    const [editing,setEditing] = useState(false)
     const [today,setToday] = useState(() => dayInKorea())
     useEffect(() => {
         if (!pair?.startedOn) return
@@ -57,13 +62,28 @@ export function PairStatus({session,choose}:{session:Session;choose:()=>void}) {
             document.removeEventListener('visibilitychange',refresh)
         }
     },[pair?.startedOn,today])
-    if (!pair) return null
-    const {pet,startedOn} = pair
-    if (!startedOn && !pet) return null
-    return <div className={styles.together}>
-        <span>{name}</span>
-        {startedOn && <strong>D+{togetherDays(startedOn,today)}</strong>}
-        {pet?.accepted ? <span>{pet.name}</span> : pet &&
-            <button onClick={choose}>{pet.mine ? '두리 제안 확인' : '받은 두리 제안'}</button>}
-    </div>
+    if (editing && pair) return <PairForm session={session} editing onContinue={()=>setEditing(false)}/>
+    const {pet,startedOn} = pair ?? {}
+    return <Modal title="커플 정보" close={close}>
+        <div className={styles.together}>
+            <div className={styles.portraits}>
+                {[self,partner].map((person,i)=><div key={i}>
+                    <span aria-hidden>{person?.avatarUrl
+                        ? <SkeletonImage unoptimized src={person.avatarUrl} width={68} height={68} alt=""/>
+                        : Array.from(person?.displayName ?? '')[0]}</span>
+                    <b>{person?.displayName}</b>
+                </div>)}
+                <Heart size={22} fill="currentColor" aria-hidden/>
+            </div>
+            {name && <h3>{name}</h3>}
+            {startedOn && <>
+                <strong>D+{togetherDays(startedOn,today)}</strong>
+                <time dateTime={startedOn}>{formatDay(startedOn)}부터</time>
+            </>}
+        </div>
+        {pet?.accepted ? <div className={styles.ourPet}>
+            <span aria-hidden><Companion state={session.state}/></span>두리 이름<b>{pet.name}</b>
+        </div> : pet && <button onClick={choose}>{pet.mine ? '두리 제안 확인' : '받은 두리 제안'}</button>}
+        {pair && <button onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden/>커플 정보 수정</button>}
+    </Modal>
 }
