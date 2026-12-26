@@ -32,6 +32,30 @@ const image = () => sharp({
     create: { width: 800, height: 400, channels: 3, background: 'pink' },
 })
 
+it('routes pair writes through authenticated, idempotent RPCs', async () => {
+    const coupleId = crypto.randomUUID()
+    const changes = [
+        ['create', {}],
+        ['pairSettings', { coupleId, name: '', startedOn: null, revision: 0 }],
+        ['guide', { coupleId, guide: 'done' }],
+        ['proposePet', { coupleId, name: '두리', species: 'bear', revision: 1 }],
+        ['acceptPet', { coupleId, revision: 2 }],
+    ] as const
+    for (const [action, fields] of changes) {
+        const requestId = crypto.randomUUID()
+        const input = { ...fields, requestId }
+        expect((await runV2(action, fields)).error).toBe('invalid')
+        session.mockReturnValueOnce(false)
+        expect((await runV2(action, input)).error).toBe('unauthorized')
+        expect(call).not.toHaveBeenCalled()
+        call.mockResolvedValueOnce({ ok: false, error: 'unavailable' })
+            .mockResolvedValueOnce({ ok: true, result: { ok: true } })
+        expect(await runV2(action, input)).toEqual({ ok: true })
+        expect(call.mock.calls).toEqual([[action, input], ['receipt', { requestId }]])
+        call.mockClear()
+    }
+})
+
 it.each(['jpeg','png','webp'] as const)('re-encodes %s, discards EXIF and limits thumbnails', async format => {
     const input = await image().withMetadata({ orientation: 6 }).toFormat(format).toBuffer()
     expect((await sharp(input).metadata()).exif).toBeDefined()
