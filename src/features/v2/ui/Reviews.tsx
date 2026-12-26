@@ -46,7 +46,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite,view}:Props) 
         {!open && <div className={s.wait}>
             <Clock3 size={18}/>{place.myRated ? partner+'의 후기 대기 중' : place.partnerRated ? '내 후기를 남길 차례예요' : '둘 다 후기를 남기면 서로의 사진과 후기가 열려요.'}
         </div>}
-        {!place.myRated && <button className={styles.primary} disabled={waiting} onClick={()=>setWrite(true)}>후기 남기기</button>}
+        {!place.myRated && <button className={styles.primary} disabled={session.busy} onClick={()=>setWrite(true)}>후기 남기기</button>}
         {!!rows.length && <details className={s.compare}>
             <summary><SlidersHorizontal size={17}/> {open?'항목별 별점 비교':'내 항목별 별점'}</summary>
             <table><thead><tr><th scope="col">항목</th><th scope="col">나</th>{open&&<th scope="col">{partner}</th>}</tr></thead>

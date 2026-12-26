@@ -1,6 +1,7 @@
 import type { Action, Category, Hit, Input, Kind, Place, Result } from '../../types'
 
 export interface Api {
+    subscribe?: typeof import('../utils/journalBroadcast').subscribeJournal
     run: (action: Action, input?: Input) => Promise<Result>
     search: (query: string) => Promise<Result>
     locate: (input: {address:string}) => Promise<Result>
@@ -21,6 +22,7 @@ export interface Session {
     state: Result
     busy: boolean
     revision: number
+    updates?: { visited:number; candidate:number; all:number; details:Map<string,number> }
     refresh: () => void
     save: (action: Action | 'upload', input: Input, file?: File) => Promise<Result>
     check: (result: Result) => Result

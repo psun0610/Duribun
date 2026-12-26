@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react'
 import { sessionLookup } from './utils/sessionLookup'
+import { subscribeJournal } from './utils/journalBroadcast'
 import { signOut } from '@/features/auth/actions'
 import { locateV2, runV2, searchV2 } from '../actions'
 import { uploadV2 } from '../upload'
@@ -12,6 +13,7 @@ export const ProductionJournal = (initialRoute: Entry) => {
     const lookup = useMemo(() => sessionLookup(runV2), [])
     const api = useMemo(() => ({
         run: lookup.run, search: searchV2, locate: locateV2, upload: uploadV2, logout: signOut,
+        subscribe: subscribeJournal,
     }), [lookup])
     useEffect(() => {
         const clear = () => { if (document.hidden) lookup.clear() }

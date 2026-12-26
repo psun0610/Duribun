@@ -4,7 +4,8 @@ import type { Kind, Result } from '../../types'
 import type { PlaceList, Session } from '../types/ui.types'
 import { loadPlaces } from '../utils/places.utils'
 
-export const usePlaces = ({api,revision,check}:Session, kind:Kind, enabled = true):PlaceList => {
+export const usePlaces = ({api,revision,check,updates}:Session, kind:Kind, enabled = true):PlaceList => {
+    const version = kind === 'legacy' ? updates?.all : updates?.[kind]
     const [data,setData] = useState<{revision:number;result:Result}>()
     const sequence = useRef(0)
     const reload = useCallback(async () => {
@@ -20,6 +21,6 @@ export const usePlaces = ({api,revision,check}:Session, kind:Kind, enabled = tru
         const counter = sequence
         void reload()
         return () => { counter.current++ }
-    }, [reload,enabled])
+    }, [reload,enabled,version])
     return {result:data?.result, places:data?.result.items ?? [], pending:data?.revision !== revision, reload}
 }

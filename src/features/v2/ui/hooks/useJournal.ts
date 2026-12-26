@@ -3,10 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Api, Session } from '../types/ui.types'
 import type { Action, Input, Result } from '../../types'
 import { sendChange, unavailable } from '../utils/journal.utils'
+import { watchJournal, invalidate } from '../utils/watchJournal'
 
 export const useJournal = (api: Api) => {
     const [state, setState] = useState<Result>()
     const [revision, setRevision] = useState(0)
+    const [updates, setUpdates] = useState({visited:0,candidate:0,all:0,details:new Map<string,number>()})
     const [busy, setBusy] = useState(false)
     const [restored, setRestored] = useState(false)
     const lockedCouple = useRef<string | undefined>(undefined)
@@ -45,23 +47,24 @@ export const useJournal = (api: Api) => {
         }
         const restore = (event: PageTransitionEvent) => { if (event.persisted) resume() }
         const initial = window.setTimeout(refresh, 0)
-        // Keep two visible devices in sync. Do not interrupt in-progress edits or uploads.
-        const poll = window.setInterval(() => {
-            if (document.hidden || saving.current || document.querySelector('dialog[open] :is(form,input,textarea)')) return
-            void readState(true)
-        }, 30_000)
         window.addEventListener('pagehide', hide)
         window.addEventListener('pageshow', restore)
         document.addEventListener('visibilitychange', resume)
         return () => {
             window.clearTimeout(initial)
-            window.clearInterval(poll)
             counter.current++
             window.removeEventListener('pagehide', hide)
             window.removeEventListener('pageshow', restore)
             document.removeEventListener('visibilitychange', resume)
         }
     }, [refresh,readState])
+    const coupleId = state?.coupleId
+    const userId = state?.self?.id
+    useEffect(() => {
+        if (!coupleId || !api.subscribe) return
+        return watchJournal(api.subscribe, coupleId, () => readState(true),
+            events => setUpdates(current => invalidate(current,events)))
+    }, [api, coupleId, userId, readState])
     useEffect(() => {
         if (state?.status !== 'locked' || !state.now || !state.deleteAfter) return
         const remaining = Date.parse(state.deleteAfter) - Date.parse(state.now)
@@ -96,11 +99,12 @@ export const useJournal = (api: Api) => {
             setBusy(false)
         }
     }
-    return { state, refresh, busy, revision, api, save, check, restored, acknowledge: () => setRestored(false) }
+    return { state, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {
     const { api, revision, check } = session
+    const version = session.updates?.details.get(String(input.id)) ?? session.updates?.all
     const key = JSON.stringify(input)
     const [data, setData] = useState<{ key:string; result:Result; revision:number }>()
     useEffect(() => {
@@ -109,7 +113,7 @@ export const useQuery = (session: Session, action: Action, input: Input) => {
             if (alive) setData({key, result: check(result), revision})
         })
         return () => { alive = false }
-    }, [api, action, check, key, revision])
+    }, [api, action, check, key, revision, version])
     return {
         result: data?.key === key ? data.result : undefined,
         pending: data?.key !== key || data?.revision !== revision,
