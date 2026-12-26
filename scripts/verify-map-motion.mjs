@@ -89,6 +89,10 @@ try {
             await send('touchEnd',[])
             await page.waitForFunction(m=>!m.isMoving(),map)
             await page.waitForTimeout(180)
+            const selected=(await page.getByRole('button',{name:'전국으로 돌아가기'}).textContent()).trim()
+            if(area==='전국') assert.equal(selected,'전국')
+            assert.equal(await page.getByRole('button',{name:selected,exact:true}).getAttribute('aria-pressed'),'true')
+            assert.equal(await page.locator('[data-atlas=region]').count()>0,selected==='전국')
             const result={area,gesture,...await probe.evaluate(p=>p.finish())}
             console.log(JSON.stringify(result))
             results.push(result)

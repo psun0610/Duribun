@@ -81,6 +81,8 @@ try {
     const checked=async name=>{
         await page.waitForFunction(name=>[...document.querySelectorAll('button[aria-pressed=true]')]
             .some(node=>node.textContent.trim()===name),name,{timeout:5000})
+        assert.equal((await button('전국으로 돌아가기').textContent()).trim(),name)
+        await page.locator('h2').filter({hasText:name==='전국'?'전국 발자국':'화면 안의 장소'}).waitFor()
     }
     await canvas.locator('canvas').waitFor()
     const map=await canvas.evaluateHandle(instance)
@@ -178,7 +180,7 @@ try {
     await neighbors()
 
     const send=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
-    const gesture=async(pinch)=>{
+    const gesture=async(points)=>{
         await canvas.scrollIntoViewIfNeeded()
         const box=await canvas.boundingBox()
         const x=box.x+box.width/2,y=box.y+box.height/2
@@ -189,8 +191,7 @@ try {
             return ()=>{m.off('movestart',moved);return count}
         })
         for(let i=0;i<=15;i++){
-            const gap=115-6*i
-            const pts=pinch?[{x:x-gap,y,id:1},{x:x+gap,y,id:2}]:[{x:x+53-i*6,y:y-82,id:1}]
+            const pts=points(x,y,i)
             await send(i?'touchMove':'touchStart',pts)
             await page.waitForTimeout(20)
         }
@@ -202,16 +203,59 @@ try {
         await events.dispose()
         assert.equal(moves,1,'Auto tab triggered a second camera move')
     }
-    await gesture(false)
+    const pinch=(start,step)=>gesture((x,y,i)=>{
+        const gap=start+step*i
+        return [{x:x-gap,y,id:1},{x:x+gap,y,id:2}]
+    })
+    await gesture((x,y,i)=>[{x:x+53-i*6,y:y-82,id:1}])
     await checked('경북')
     await neighbors()
     await capture('border')
-    for(let i=0;i<3 && await button('전국').getAttribute('aria-pressed')!=='true';i++) {
-        await gesture(true)
-        console.log('pinch',await map.evaluate(m=>[m.getZoom(),m.getCenter().toArray()]))
-    }
+    await pinch(115,-6)
+    const after=await map.evaluate(m=>({zoom:m.getZoom(),jeju:m.project([126.5,33.4]).y,
+        bottom:m.getContainer().clientHeight}))
+    console.log('pinch return',after)
+    assert.ok(after.zoom<6.5 && after.jeju>after.bottom)
     await overview()
     console.log('PASS automatic border transition and pinch return')
+
+    // The exact same intermediate zoom must preserve the mode we came from.
+    await nationwide()
+    await settled()
+    await button('지도 확대').tap()
+    await settled()
+    const [dx,dy]=await map.evaluate(m=>{
+        const city=m.project([127.3845,36.3504]),center=m.project(m.getCenter())
+        return [center.x-city.x,center.y-city.y]
+    })
+    await gesture((x,y,i)=>[{x:x-110+dx*i/15,y:y-90+dy*i/15,id:1}])
+    await overview()
+    await pinch(62,2.5)
+    const mid=await map.evaluate(m=>({zoom:m.getZoom(),error:m.project(m.getCenter()).dist(m.project([127.3845,36.3504]))}))
+    console.log('Daejeon wide',mid)
+    assert.ok(mid.zoom>=6.5 && mid.zoom<6.98 && mid.error<3)
+    await overview()
+    await capture('daejeon-wide')
+    await button('지도 확대').tap()
+    await checked('대전')
+    await settled()
+    assert.ok(await map.evaluate(m=>m.getZoom())>=6.98)
+    assert.equal(await labels.count(),0)
+    await button('지도 축소').tap()
+    await settled()
+    await checked('대전')
+    assert.ok(Math.abs(await map.evaluate(m=>m.getZoom())-mid.zoom)<.01)
+    assert.equal(await labels.count(),0)
+    await capture('daejeon-regional')
+    const visible=await page.locator('article strong').count()
+    const total=await groups.evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+Number(node.textContent),0))
+    console.log('Daejeon regional',visible,total)
+    assert.equal(total,visible)
+    assert.ok(total>0)
+    await button('지도 축소').tap()
+    await settled()
+    await overview()
+    console.log('PASS same Daejeon center and zoom, tab and markers follow direction')
 
     await page.emulateMedia({reducedMotion:'reduce'})
     await move('대구',()=>button('대구 9곳 보기').tap(),'reduced')
