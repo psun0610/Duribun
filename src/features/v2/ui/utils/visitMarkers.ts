@@ -1,6 +1,6 @@
-import type { Camera, Located, Marker } from '../types/map.types'
-import { COMPACT_ZOOM } from '../const/visitMarkers.const'
-import { lngLat, project, regionOf } from './map.utils'
+import type { Camera, Label, Located, Marker, Point } from '../types/map.types'
+import { AREA_LABELS, LABEL_OFFSETS } from '../const/visitMarkers.const'
+import { inverse, lngLat, mercator, project, regionOf } from './map.utils'
 
 export function visitMarkers(pins:Located[], camera:Camera, width:number, height:number, wide:boolean):Marker[] {
     if (wide) return []
@@ -21,17 +21,84 @@ export function visitMarkers(pins:Located[], camera:Camera, width:number, height
             byRegion.set(region,local)
         }
     }
-    // Merge only entire groups when there is no room for both touch targets.
-    const result:Marker[] = []
-    for (const group of groups) {
-        const overlap = result.find(m=>{
-            const compact = camera.zoom<COMPACT_ZOOM && group.places.length>1 && m.places.length>1
-            return Math.hypot(group.x-m.x,group.y-m.y)<(compact?33:46)
-        })
-        if (overlap) overlap.places.push(...group.places)
-        else result.push(group)
-    }
-    return result
+    return groups
 }
 
-export const groupName = (marker:Marker) => [...new Set(marker.places.map(regionOf).filter(Boolean))].join(' ')
+export const groupName = (marker:Marker) => regionOf(marker.places[0])
+
+// Never pool visits across a boundary. Move only the count badge when two
+// different provinces have targets closer than the diameter of the badge.
+export function arrangeMarkers(markers:Marker[],compact:boolean,width:number,height:number) {
+    const size=compact?33:40
+    const used = markers.filter(m=>m.places.length===1).map(m=>({x:m.x,y:m.y-24,r:24}))
+    return markers.map(marker=>{
+        const {x,y}=marker
+        if (marker.places.length===1) return {...marker,dx:0,dy:0}
+        const r=size/2
+        const offsets=[[0,0]]
+        for (const delta of [8,18,28,size+4]) {
+            offsets.push([delta,0],[-delta,0],[0,-delta],[0,delta])
+        }
+        const [dx,dy]=offsets.find(([a,b])=>x+a>=r && y+b>=r && x+a<=width-r && y+b<=height-r-16 &&
+            used.every(p=>Math.hypot(p.x-x-a,p.y-y-b)>=p.r+r)) ?? [0,0]
+        used.push({x:x+dx,y:y+dy,r})
+        return {...marker,dx,dy}
+    })
+}
+
+// Keep all 17 city targets distinct on short phone screens. Offsets only affect
+// the label, never the underlying region or its click destination.
+export function regionLabels(camera:Camera,width:number,height:number) {
+    const ratio=Math.max(0,(6-camera.zoom)/(6-4.7))
+    return Object.entries(AREA_LABELS).flatMap(([text,point])=>{
+        const {x,y} = project(point,camera,width,height)
+        if (x<0 || x>width || y<0 || y>height) return []
+        const [dx,dy]=LABEL_OFFSETS[text] ?? [0,0]
+        return [{text,point,x,y,dx:dx*ratio,dy:dy*ratio}]
+    })
+}
+
+export function districtLabels(markers:ReturnType<typeof arrangeMarkers>,compact:boolean,width:number,height:number) {
+    const used = new Set<string>()
+    const labels:(Label & {dx:number;dy:number})[] = []
+    for (const marker of markers) {
+        const {x,y,places,dx} = marker
+        const text = groupName(marker)
+        if (!text || used.has(text) || x<18 || x>width-18) continue
+        const below = compact && places.length>1 ? 30 : 35
+        const above = places.length===1 ? -65 : -below
+        const dy = [below,above].map(v=>v+marker.dy).find(offset=>{
+            const top = y+offset
+            return top>18 && top<height-38 &&
+                !markers.some(m=>m!==marker && Math.abs(m.x+m.dx-x-dx)<37 && Math.abs(m.y+m.dy-(m.places.length===1?24:0)-top)<32) &&
+                !labels.some(l=>Math.abs(l.x+l.dx-x-dx)<36 && Math.abs(l.y+l.dy-top)<21)
+        })
+        if (dy!==undefined) {
+            labels.push({text,point:lngLat(places[0]),x,y,dx,dy})
+            used.add(text)
+        }
+    }
+    return labels
+}
+
+// Sample the visible area, not the centroid of a province that may be far away.
+// Only label both sides if there is room to fit the text inside each boundary.
+export function borderLabels(camera:Camera,width:number,height:number,pins:Marker[],regionAt:(p:Point)=>string) {
+    const [cx,cy] = mercator(camera.center)
+    const scale = 512 * 2**camera.zoom
+    const at = (x:number,y:number) => inverse([cx+(x-width/2)/scale,cy+(y-height/2)/scale])
+    const labels:Label[] = []
+    for (const [u,v] of [[.29,.34],[.71,.64],[.3,.65],[.7,.34],[.48,.22],[.5,.8],[.18,.49],[.77,.5],
+        [.16,.2],[.84,.2],[.16,.78],[.84,.78]]) {
+        const x=width*u,y=height*v
+        if (x>width-74 && Math.abs(y-height/2)<82) continue
+        if (pins.some(p=>Math.abs(p.x-x)<52 && Math.abs(p.y-(p.places.length===1?24:0)-y)<42)) continue
+        const point=at(x,y)
+        const text=regionAt(point)
+        if (!text || labels.some(l=>l.text===text || Math.abs(l.x-x)<55 && Math.abs(l.y-y)<35)) continue
+        if ([[25,0],[-25,0],[0,19],[0,-19]].every(([dx,dy])=>regionAt(at(x+dx,y+dy))===text)) {
+            labels.push({x,y,text,point})
+        }
+    }
+    return labels.length>1 ? labels : []
+}

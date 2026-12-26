@@ -8,5 +8,11 @@ export const AREA_LABELS: Record<string,Point> = {
     부산:[129.12,35.04], 광주:[126.85,35.20], 대전:[127.4,36.29], 제주:[126.55,33.37], 세종:[127.16,36.57],
 }
 
+// Pixel offsets at minimum zoom keep the 30×24 targets apart. Taper to zero at zoom 6.
+export const LABEL_OFFSETS: Record<string,Point> = {
+    서울:[6,-9], 경기:[0,-4], 인천:[-10,0], 충남:[-15,0], 충북:[5,4], 경북:[5,0],
+    세종:[0,-7], 대전:[0,6], 경남:[0,4], 전북:[0,4], 광주:[0,8], 전남:[0,12],
+}
+
 export const COMPACT_ZOOM = 8.35
 export const DETAIL_ZOOM = 11.65

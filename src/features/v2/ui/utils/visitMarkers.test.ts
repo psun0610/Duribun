@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Camera, Located } from '../types/map.types'
 import { REGION_NAMES } from '../const/map.const'
 import { AREA_LABELS } from '../const/visitMarkers.const'
-import { groupName, visitMarkers } from './visitMarkers'
+import { arrangeMarkers, borderLabels, groupName, regionLabels, visitMarkers } from './visitMarkers'
 
 const place = (region:string, longitude:number, index=0):Located => ({
     id:region+index, region, longitude, latitude:35.87, date:null, name:region, address:region,
@@ -24,9 +24,23 @@ describe('atlas markers',()=>{
         expect(markers.map(m=>m.places.length)).toEqual([9,3])
     })
     it('keeps both names when two targets occupy the same point',()=>{
-        const markers = visitMarkers([daegu[0],place('경북',128.6)],camera,390,400,false)
-        expect(markers).toHaveLength(1)
-        expect(groupName(markers[0])).toBe('대구 경북')
+        const markers = visitMarkers([...daegu,place('경북',128.6),place('경북',128.61,1)],camera,390,400,false)
+        expect(markers.map(groupName)).toEqual(['대구','경북'])
+        const [a,b] = arrangeMarkers(markers,true,390,400)
+        expect(Math.hypot(a.dx-b.dx,a.dy-b.dy)).toBeGreaterThanOrEqual(33)
+    })
+    it.each([4.7,4.85,5.2,5.6,6])('leaves all region labels reachable at zoom %s',zoom=>{
+        const names = regionLabels({center:[127.62,36.06],zoom},zoom>5?768:328,zoom>5?720:360)
+        expect(names).toHaveLength(17)
+        for (const a of names) for (const b of names) if (a!==b) {
+            expect(Math.abs(a.x+a.dx-b.x-b.dx)>=30 || Math.abs(a.y+a.dy-b.y-b.dy)>=24).toBe(true)
+        }
+    })
+    it('only labels a detailed boundary if both sides can be identified',()=>{
+        const detail = {...camera,zoom:13}
+        const labels = borderLabels(detail,360,380,[],p=>p[0]<128.7?'대구':'경북')
+        expect(labels.map(l=>l.text)).toEqual(['대구','경북'])
+        expect(borderLabels(detail,360,380,[],()=>'대구')).toEqual([])
     })
     it('expands to individual pins without including visits outside the viewport',()=>{
         const markers = visitMarkers([daegu[0],...north],{center:[128.8,35.87],zoom:13},390,400,false)
