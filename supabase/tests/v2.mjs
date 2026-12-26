@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { verifyGrowth, verifyReactions } from './growth.mjs'
+import { verifyDelivery } from './wardrobe.mjs'
 
 const db = new PGlite({ extensions: { pgcrypto } })
 const sql = async (query, params = []) => (await db.query(query, params)).rows[0]
@@ -132,6 +133,9 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file==='20270103000000_pet_reaction.sql') {
     await verifyReactions(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
+  }
+  if(file==='20270104000000_wardrobe_delivery.sql') {
+    await verifyDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
   }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
