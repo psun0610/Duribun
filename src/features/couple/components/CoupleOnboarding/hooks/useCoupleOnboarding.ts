@@ -5,6 +5,7 @@ import { runV2 } from '@/features/v2/actions'
 import type { Result } from '@/features/v2/types'
 import type { Mode } from '../types/coupleOnboarding.types'
 import { COPY, ERROR } from '../const/coupleOnboarding.const'
+import { useMembershipUpdates } from './useMembershipUpdates'
 
 export const useCoupleOnboarding = (initial: Result, run = runV2) => {
     const [state, setState] = useState(initial)
@@ -13,7 +14,9 @@ export const useCoupleOnboarding = (initial: Result, run = runV2) => {
     const [error, setError] = useState('')
     const [notice, setNotice] = useState('')
     const [uncertain, setUncertain] = useState(false)
+    const [joined, setJoined] = useState<string>()
     const inFlight = useRef(false)
+    const manual = useRef(0)
     const title = useRef<HTMLHeadingElement>(null)
 
     const navigate = (target: Mode) => {
@@ -23,21 +26,40 @@ export const useCoupleOnboarding = (initial: Result, run = runV2) => {
     }
     useEffect(() => { title.current?.focus() }, [mode])
 
+    useMembershipUpdates({
+        state, joined, manual, inFlight, enabled: run === runV2,
+        apply: latest => {
+            setState(latest)
+            setUncertain(false)
+            setError('')
+            if (latest.status === 'active') {
+                setMode('active')
+                setNotice(mode === 'cancel' ? COPY.connected : '')
+            } else if (latest.status === 'none') {
+                navigate('select')
+            } else if (mode !== 'cancel') {
+                setMode('waiting')
+            }
+        },
+    })
+
     const sync = useCallback(async (action?: 'create' | 'join' | 'cancelInvite', value = '', after: Mode = 'select') => {
         if (inFlight.current) return
+        manual.current++
         inFlight.current = true
         setBusy(true)
         setError('')
         setNotice('')
         try {
             const payload = action === 'join' ? { code: value } : action === 'create' ? {} : { coupleId: state.coupleId }
-            const { change, latest } = await resolveMembership(run, action, payload)
+            const { change, latest, joined } = await resolveMembership(run, action, payload)
             if (latest.error === 'unauthorized') return window.location.replace('/login')
             if (latest.error === 'forbidden') return window.location.replace('/profile/setup')
             if (!latest.ok || !latest.status) throw new Error()
             if (latest.status === 'locked' || latest.status === 'deleting') return window.location.replace('/app')
             if (latest.self?.id !== state.self?.id) return window.location.reload()
             setUncertain(false)
+            if (joined || latest.status !== 'active') setJoined(joined)
             setState(latest)
             if (latest.status === 'active') {
                 setMode('active')
@@ -60,18 +82,6 @@ export const useCoupleOnboarding = (initial: Result, run = runV2) => {
             setBusy(false)
         }
     }, [state.coupleId, state.self, mode, run])
-
-    useEffect(() => {
-        const resume = () => {
-            if (!document.hidden && mode === 'waiting') void sync()
-        }
-        document.addEventListener('visibilitychange', resume)
-        window.addEventListener('focus', resume)
-        return () => {
-            document.removeEventListener('visibilitychange', resume)
-            window.removeEventListener('focus', resume)
-        }
-    }, [mode, sync])
 
     const handleSave = (value: string) => {
         if (mode !== 'join' && mode !== 'create') return
