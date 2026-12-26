@@ -28,7 +28,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite,view}:Props) 
                 <div className={s.byline}>
                     <span aria-hidden>{Array.from(name)[0]}</span>
                     <b>{name}{self&&name!=='나'&&<small>&ensp;나</small>}</b>
-                    {!review.incomplete && <strong><Star size={16} fill="#fba52b" color="#fba52b" aria-label="별점"/> {review.rating.toFixed(1)}</strong>}
+                    {!review.incomplete && <strong><Star size={16} fill="var(--primary)" color="var(--primary)" aria-label="별점"/> {review.rating.toFixed(1)}</strong>}
                     {self&&<button aria-label="내 후기 수정" disabled={waiting} onClick={()=>setWrite(true)}><Pencil size={14}/> 수정</button>}
                 </div>
                 {review.incomplete&&<p>저장이 끝나지 않아 평균에서 제외했어요.</p>}

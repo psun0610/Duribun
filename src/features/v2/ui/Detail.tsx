@@ -132,7 +132,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         </div>}
         <div className={s.info}>
             {!!photos.length&&<div className={s.between}><h2>{name}</h2>
-                {complete&&<strong><small>둘의 평균 </small><Heart size={18} fill="#ff6b9d" stroke="none"/> {place.average?.toFixed(1)}</strong>}
+                {complete&&<strong><small>둘의 평균 </small><Heart size={18} fill="var(--primary)" stroke="none"/> {place.average?.toFixed(1)}</strong>}
             </div>}
             {!photos.length&&complete&&<strong>둘의 평균 ♥ {place.average?.toFixed(1)}</strong>}
             <div className={s.facts}>

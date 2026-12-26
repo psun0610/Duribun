@@ -126,7 +126,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
 }
 .filters {
     padding:16px 0 7px;
-    button[aria-pressed=true] {background:#eaf3ef; color:$pine; font-weight:800;}
+    button[aria-pressed=true] {background:var(--choice,#eaf3ef); color:var(--choice-ink,#245849); font-weight:800;}
 }
 .places {min-width:0;}
 .heading h2 {
@@ -179,7 +179,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
         small {font-size:.78rem; color:$quiet;}
         strong {font-size:.975rem; display:flex; align-items:baseline; justify-content:space-between; gap:6px;}
         strong b {display:flex; align-items:center; white-space:nowrap; gap:4px; font-size:.91rem;}
-        strong b svg {fill:$color-primary; stroke:$color-primary;}
+        strong b svg {fill:var(--primary); stroke:var(--primary);}
     }
     >button+button {color:$pine; font-size:.8rem; min-height:38px; padding:0; margin:-4px 0 6px 78px;}
 }
@@ -225,7 +225,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
         position:absolute; color:$color-primary-deep; fill:currentColor; stroke:white; stroke-width:1.6px;
         &:first-child {left:1%; top:0;}
         &:nth-child(2) {right:6%; top:5%; color:$color-secondary;}
-        &:last-child {left:2%; top:24%;color:$color-primary;}
+        &:last-child {left:2%; top:24%;color:var(--primary);}
     }
 }
 .surface .walker[data-reaction] {

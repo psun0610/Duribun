@@ -52,7 +52,7 @@ $width: 520px;
     }
     :where(button:active:not(:disabled):not([data-lng])) { transform:scale(.97); }
     :where(button:disabled) { cursor:default; opacity:.58; box-shadow:none; }
-    :where(button[aria-pressed=true]) { background:$color-mint; color:$ink; }
+    :where(button[aria-pressed=true]) { background:var(--choice,#eaf4ee); color:var(--choice-ink,#245849); }
     :where(svg) { flex-shrink:0; }
     :where(label) { display:grid; gap:$space-label; font-size:.875rem; font-weight:700; }
     :where(input,select,textarea) {
@@ -62,7 +62,7 @@ $width: 520px;
     :where(select) { appearance:auto; }
     :where(input[type=date]) { display:block; min-height:52px; text-align:left; }
     :where(input:disabled) { background:$group; }
-    :focus-visible,.upload:focus-within { outline:3px solid $ink; outline-offset:2px; }
+    :focus-visible,.upload:focus-within { outline:3px solid var(--ring); outline-offset:2px; }
     [role=alert] { color:$color-rose; }
     :where([role=status]) { padding:12px 0; color:$quiet; }
     :where(summary) { min-height:44px; padding:10px 0; cursor:pointer; }
@@ -85,7 +85,7 @@ $width: 520px;
 }
 .pair {
     font-size:.8125rem; gap:4px;
-    svg { color:$color-primary; fill:currentColor; }
+    svg { color:var(--primary); fill:currentColor; }
     span { max-width:18vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 }
 .stack,.box,.empty,.quiet,.score {
@@ -105,8 +105,8 @@ $width: 520px;
 }
 .primary,.dark {
     min-height:48px; border:0; border-radius:$radius-control;
-    background:$color-primary; color:$color-primary-foreground; font-weight:800;
-    text-shadow:0 1px 2px rgba($color-rose,.42);
+    background:var(--primary); color:$color-primary-foreground; font-weight:800;
+    text-shadow:0 1px 2px color-mix(in srgb,var(--accent-ink) 42%,transparent);
 }
 .dark { background:$ink; text-shadow:none; }
 .quiet { background:white; padding:38px 0; min-height:100svh; max-width:27rem; margin:auto; }
@@ -127,12 +127,12 @@ $width: 520px;
     }
     button { background:none; border:0; min-height:53px; flex-direction:column; font-size:.76rem;
         color:$quiet; padding:2px 0; gap:2px; border-radius:32px; white-space:nowrap; }
-    button[aria-current] { background:$color-selected; color:$ink; font-weight:800; }
-    button[aria-current] svg { fill:$color-active-icon; stroke-width:2.2; }
+    button[aria-current] { background:var(--choice,#{$color-selected}); color:var(--choice-ink,#{$ink}); font-weight:800; }
+    button[aria-current] svg { fill:var(--choice-icon,#{$color-active-icon}); stroke-width:2.2; }
     .add {
-        flex:0 0 57px; height:57px; border-radius:50%; background:$color-primary; color:white;
+        flex:0 0 57px; height:57px; border-radius:50%; background:var(--primary); color:white;
         box-shadow:0 3px 12px rgba($color-text,.12); gap:0;
-        text-shadow:0 1px 2px rgba($color-rose,.45); font-weight:800;
+        text-shadow:0 1px 2px color-mix(in srgb,var(--accent-ink) 45%,transparent); font-weight:800;
         svg { stroke-width:2.35; }
     }
 }
@@ -141,7 +141,7 @@ $width: 520px;
     h1 span,h2 span { color:$quiet; font-weight:500; }
     >div { gap:2px; }
     button { background:none; min-width:36px; min-height:44px; padding:0 5px; font-size:.8125rem; }
-    button[aria-pressed=true] { color:$ink; background:$color-mint; }
+    button[aria-pressed=true] { color:var(--choice-ink,#245849); background:var(--choice,#eaf4ee); }
     .due { padding:0 9px; min-height:36px; background:$group; white-space:nowrap; }
     .due b,.dice { color:$ink; }
 }
@@ -174,7 +174,7 @@ $width: 520px;
     &[data-seal=turn] { color:$ink; background:$color-mint; transform:rotate(-10deg); }
     &[data-seal=turn]::after { content:''; background:$ink; width:7px; height:7px; position:absolute; right:3px; top:3px; border:1px solid white; border-radius:50%; }
     &[data-seal=wait] { color:$color-honey; background:$color-secondary-tint; }
-    &[data-seal=done] svg { color:$color-primary; fill:currentColor; }
+    &[data-seal=done] svg { color:var(--primary); fill:currentColor; }
 }
 .summary {
     flex:1; min-width:0; width:100%; display:flex; flex-direction:column;
@@ -199,11 +199,11 @@ $width: 520px;
     p { margin-top:3px; font-weight:600; }
     button { background:white; border-radius:50%; flex:0 0 44px; padding:0; min-height:44px; }
     .like {
-        background:$color-primary; color:white; border:2px solid white; flex-basis:53px; height:53px;
+        background:var(--primary); color:white; border:2px solid white; flex-basis:53px; height:53px;
         box-shadow:0 2px 9px rgba(black,.22); outline-color:white;
         svg { stroke-width:2.6; }
-        &[aria-pressed=true] { background:white; color:$color-rose; }
-        &[aria-pressed=true] svg { fill:$color-primary; stroke-width:1.6; }
+        &[aria-pressed=true] { background:white; color:var(--accent-ink); }
+        &[aria-pressed=true] svg { fill:var(--primary); stroke-width:1.6; }
     }
 }
 .cover,.winner {
@@ -215,7 +215,7 @@ $width: 520px;
 .badge {
     display:flex; align-items:center; gap:6px; background:white; padding:9px 13px;
     border-radius:24px; font-size:.875rem; font-weight:750;
-    svg { color:$color-primary; fill:currentColor; }
+    svg { color:var(--primary); fill:currentColor; }
 }
 .cycle {
     margin-top:16px;
@@ -227,15 +227,15 @@ $width: 520px;
     padding:10px; margin-block:3px; border-bottom:0; border-radius:$radius-control;
     .thumbnail { width:60px; }
     >span:last-child { display:flex; align-items:center; gap:4px; max-width:28%; color:$ink; font-size:.82rem; }
-    >span:last-child svg { fill:$color-primary; color:$color-primary; }
+    >span:last-child svg { fill:var(--primary); color:var(--primary); }
     &[aria-pressed=true] {
-        background:$color-mint;
-        .summary b { color:$color-pine; font-weight:800; }
-        .summary small { color:$color-pine; }
+        background:var(--choice,#{$color-mint});
+        .summary b { color:var(--choice-ink,#{$color-pine}); font-weight:800; }
+        .summary small { color:var(--choice-ink,#{$color-pine}); }
     }
     .activePick {
         position:absolute; right:-3px; bottom:-3px; padding:2px; border-radius:50%;
-        border:2px solid $color-surface; background:$color-pine; color:$color-surface;
+        border:2px solid $color-surface; background:var(--choice-ink,#{$color-pine}); color:$color-surface;
     }
     @media (hover:hover) { &[aria-pressed=false]:hover { background:$group; } }
 }
@@ -271,7 +271,7 @@ $width: 520px;
 .result strong { color:$ink; font-size:.8125rem; }
 .ratings { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 .ratings button { padding:0; }
-.ratings button[aria-pressed=true] { background:$color-primary; color:white; }
+.ratings button[aria-pressed=true] { background:var(--primary); color:white; }
 .chips { display:flex; gap:8px; flex-wrap:wrap; }
 .chips button { font-size:.875rem; padding:7px 12px; }
 .scores { display:flex; gap:8px; }
@@ -301,10 +301,10 @@ $width: 520px;
 .candidate { display:grid; gap:12px; padding:15px; border-radius:18px; background:white; border:1px solid $separator; }
 .identity {
     padding:20px 0;
-    svg,img { background:$color-mint; color:$ink; border-radius:50%; width:54px; height:54px; }
+    svg,img { background:var(--choice,#eaf4ee); color:var(--choice-ink,#245849); border-radius:50%; width:54px; height:54px; }
     svg { padding:14px; }
     h2 { flex:1; }
-    button { flex:none; background:$color-mint; color:$ink; border:none; min-width:64px; }
+    button { flex:none; background:var(--choice,#eaf4ee); color:var(--choice-ink,#245849); border:none; min-width:64px; }
 }
 .group {
     display:grid; gap:6px; padding:18px 18px 6px; background:$group; border-radius:18px;

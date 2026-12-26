@@ -18,6 +18,8 @@ import { dayInKorea, formatDay, reviewStatus } from './utils/journal.utils'
 import { district, homeStops, isLocated, regionOf, visitsByDate } from './utils/map.utils'
 import { useMap } from './hooks/useMap'
 import { AREA_STEPS } from './utils/areaLayers'
+import { THEMES } from '@/lib/themes'
+import { useTheme } from '@/components/ThemeProvider'
 import { inView } from './utils/atlasCamera'
 import { useWalk } from './hooks/useWalk'
 import s from './MapView.module.scss'
@@ -155,6 +157,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
 }
 
 const Atlas = (props:MapViewProps) => {
+    const {theme}=useTheme()
     const {session,places,onMap,onOpen,onAdd,onPin,onGrowth,focusId}=props
     const [sheet,setSheet]=useState<'help'|'regions'|'districts'|string[]>()
     const visits=useMemo(()=>visitsByDate(places),[places])
@@ -224,7 +227,7 @@ const Atlas = (props:MapViewProps) => {
                     </div>
                     {!target && !map.unavailable && (map.viewport?.camera.zoom ?? 0)<11.65 &&
                         <div className={s.legend} aria-label="방문 장소 수"><span>적음</span>
-                            {AREA_STEPS.map(step=><i key={step.min} style={{backgroundColor:step.color}}/>)}
+                            {THEMES[theme].steps.map((color,i)=><i key={AREA_STEPS[i]} style={{backgroundColor:color}}/>)}
                             <span>많음</span>
                         </div>}
                     {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>:

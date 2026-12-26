@@ -76,7 +76,7 @@
     }
 
     .primary, .soft { min-height: $height-button; padding: .75rem; }
-    .primary { background: $color-primary; color: $color-primary-foreground; }
+    .primary { background: var(--primary); color: $color-primary-foreground; }
     .soft { background: $color-mint; color: $color-pine; }
 }
 
@@ -206,7 +206,7 @@
     gap: $space-label;
     justify-content: center;
     width: 100%;
-    background: $color-primary;
+    background: var(--primary);
     color: $color-primary-foreground;
     border-radius: $radius-control;
     font-weight: $weight-bold;

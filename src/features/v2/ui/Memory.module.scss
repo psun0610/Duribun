@@ -27,11 +27,11 @@
 .scale {display:flex; flex:1; height:44px; align-items:center; touch-action:pan-y; cursor:pointer;user-select:none;
     >span {flex:1; display:grid;place-items:center;height:100%;color:#dce4e0;}
     svg {grid-area:1 / 1;width:27px;height:27px;}
-    svg+svg {color:#e99212;}
+    svg+svg {color:var(--primary);}
 }
 .tags {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
 .tags.tags button {font-size:13px;padding:6px 1px;min-height:40px;border:1px solid #d9e4df;font-weight:600;}
-.tags.tags button[aria-pressed=true]{color:#134637;background:#e1f1e9;}
+.tags.tags button[aria-pressed=true]{color:var(--choice-ink,#134637);background:var(--choice,#e1f1e9);}
 .save {
     position:sticky;bottom:0;z-index:3;padding:8px 0 max(14px,env(safe-area-inset-bottom));background:white;border-top:1px solid #e1eae5;
     >button{width:100%;}
