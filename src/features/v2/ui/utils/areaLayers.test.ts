@@ -55,12 +55,19 @@ describe('시도 경계',()=>{
             setFeatureState:({id}:{id:string},value:object)=>states.set(id,value),
         } as unknown as LibreMap
         paintAreas(map,areas,{인천:1,경북:3,서울:5,대구:8},'대구')
-        expect(states.get('대구')).toEqual({shade:'#ff6b9d',selected:true,quiet:false})
-        expect(states.get('경북')).toEqual({shade:'#ffbdd1',selected:false,quiet:true})
+        expect(states.get('대구')).toEqual({shade:'#ff6b9d',selected:true,quiet:false,inner:false})
+        expect(states.get('경북')).toEqual({shade:'#ffbdd1',selected:false,quiet:true,inner:false})
         expect(states.get('인천')).toMatchObject({shade:'#ffdee7'})
         expect(states.get('서울')).toMatchObject({shade:'#ff95b6'})
+        for (const [province,city] of [['경북','대구'],['경기','서울'],['전남','광주']]) {
+            paintAreas(map,areas,{},province)
+            expect(states.get(city)).toMatchObject({inner:true,selected:false,quiet:true})
+            paintAreas(map,areas,{},city)
+            expect(states.get(city)).toMatchObject({inner:false,selected:true,quiet:false})
+            expect(states.get(province)).toMatchObject({inner:false,selected:false,quiet:true})
+        }
         paintAreas(map,areas,{},'')
-        expect(states.get('대구')).toEqual({shade:'#fff0e6',selected:false,quiet:false})
+        expect(states.get('대구')).toEqual({shade:'#fff0e6',selected:false,quiet:false,inner:false})
         expect(sources).toBe(1)
     })
 })

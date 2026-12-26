@@ -1,4 +1,4 @@
-import type { Map as LibreMap, PointLike } from 'maplibre-gl'
+import type { Map as LibreMap } from 'maplibre-gl'
 
 import { REGION_NAMES } from '../const/map.const'
 import type { Point } from '../types/map.types'
@@ -88,10 +88,9 @@ export function areaAt(map:LibreMap,areas:Areas,previous:string):string {
 const source='duribun-areas'
 const fill='area-visits'
 
-export function areaFromClick(map:LibreMap,point:PointLike):string {
-    if (!map.getLayer(fill)) return ''
-    return map.queryRenderedFeatures(point,{layers:[fill]})[0]?.properties.region ?? ''
-}
+// These cities share almost their entire perimeter with one province. Keep their
+// own boundary neutral when highlighting the surrounding province.
+const enclosed:Record<string,string>={경북:'대구',경기:'서울',전남:'광주'}
 
 function addLayers(map:LibreMap,areas:Areas) {
     map.addSource(source,{type:'geojson',data:areas.geo,tolerance:.25,promoteId:'region'})
@@ -130,6 +129,14 @@ function addLayers(map:LibreMap,areas:Areas) {
         'line-color':'#245849','line-width':2.1,'line-dasharray':[3,2.5],
         'line-opacity':['interpolate',['linear'],['zoom'],11.65,0,12.7,opacity('selected',.95)],
     }})
+    map.addLayer({...line,id:'area-inner-rim',paint:{
+        'line-color':'#fffefa','line-width':5,
+        'line-opacity':['interpolate',['linear'],['zoom'],11.65,opacity('inner',1),12.7,0],
+    }})
+    map.addLayer({...line,id:'area-inner-rule',paint:{
+        'line-color':'#617f79','line-width':1.2,'line-dasharray':[3,2.6],
+        'line-opacity':['interpolate',['linear'],['zoom'],11.65,opacity('inner',.7),12.7,0],
+    }})
 }
 
 export function paintAreas(map:LibreMap,areas:Areas,counts:Record<string,number>,region:string):void {
@@ -140,8 +147,9 @@ export function paintAreas(map:LibreMap,areas:Areas,counts:Record<string,number>
         let shade='#fff0e6'
         for (const {min,color} of AREA_STEPS) if (counts[id]>=min) shade=color
         const current=map.getFeatureState({source,id})
-        if (current.shade!==shade || current.selected!==selected || current.quiet!==quiet) {
-            map.setFeatureState({source,id},{selected,quiet,shade})
+        const inner=enclosed[region]===id
+        if (current.shade!==shade || current.selected!==selected || current.quiet!==quiet || current.inner!==inner) {
+            map.setFeatureState({source,id},{selected,quiet,shade,inner})
         }
     }
 }

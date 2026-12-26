@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Map as LibreMap } from 'maplibre-gl'
 
-import { areaAt, areaFromClick, loadAreas, paintAreas, type Areas } from '../utils/areaLayers'
+import { areaAt, regionAt, loadAreas, paintAreas, type Areas } from '../utils/areaLayers'
 import { countryVisible, expandGroup, regionCamera, reveal } from '../utils/atlasCamera'
 import type { Located } from '../types/map.types'
 
@@ -43,9 +43,10 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
         if (!map) return
         const moved=(event:{atlasRegion?:string;type:string})=>settle(map,event.atlasRegion)
         const click=(event:import('maplibre-gl').MapMouseEvent)=>{
-            if (!areas) return
-            const name=areaFromClick(map,event.point)
-            if (name && map.getZoom()<11.65) reveal(map,regionCamera(name,map.getContainer().clientWidth,map.getContainer().clientHeight),name)
+            if (!areas || map.getZoom()>=11.65) return
+            // Hit-test the original rings, independent of tile simplification and layer order.
+            const name=regionAt(areas,event.lngLat.toArray())
+            if (name) reveal(map,regionCamera(name,map.getContainer().clientWidth,map.getContainer().clientHeight),name)
         }
         map.on('moveend',moved)
         map.on('click',click)
