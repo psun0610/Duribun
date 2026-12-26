@@ -135,6 +135,7 @@ export type Result = {
     kind?: Kind
     matches?: Match[]
     hits?: Hit[]
+    nextPage?: number
     location?: LocationMatch
     result?: Result
 }

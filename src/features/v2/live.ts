@@ -3,6 +3,10 @@ import type { Hit, Place, Result } from './types'
 import { suggestedCategory } from './ui/utils/registration.utils'
 import { province } from './ui/utils/map.utils'
 
+const pageSize = 15
+// Kakao exposes at most 45 keyword results, even for a larger total_count.
+export const maxKeywordPage = Math.ceil(45 / pageSize)
+
 type Document = Record<string,string> & {
     x: string
     y: string
@@ -11,15 +15,16 @@ type Document = Record<string,string> & {
 }
 
 // Never put search responses in a process cache, logs, or the database.
-async function request(mode: 'keyword' | 'address', query: string, key: string) {
+async function request(mode: 'keyword' | 'address', query: string, key: string, page = 1) {
     const url = new URL('/v2/local/search/' + mode + '.json',
         process.env.KAKAO_LOCAL_API_BASE_URL || 'https://dapi.kakao.com')
     if (process.env.NODE_ENV === 'production' && url.origin !== 'https://dapi.kakao.com') {
         throw Error('Unexpected provider')
     }
     url.searchParams.set('query', query)
-    url.searchParams.set('size', '15')
+    url.searchParams.set('size', String(pageSize))
     if (mode === 'address') url.searchParams.set('analyze_type', 'exact')
+    else url.searchParams.set('page', String(page))
     const response = await fetch(url, {
         cache: 'no-store',
         redirect: 'error',
@@ -27,20 +32,22 @@ async function request(mode: 'keyword' | 'address', query: string, key: string) 
         headers: { Authorization: 'KakaoAK ' + key },
     })
     if (!response.ok) return { error: response.status === 429 ? 'rate_limit' : 'unavailable' }
-    const { documents } = await response.json()
+    const { documents, meta } = await response.json()
     if (!Array.isArray(documents)) throw Error('Invalid response')
-    return { documents: documents as Document[] }
+    const hasMore = mode === 'keyword' && meta?.is_end === false && page < maxKeywordPage &&
+        (meta.pageable_count == null || page * pageSize < meta.pageable_count)
+    return { documents: documents as Document[], hasMore }
 }
 
-export async function searchKakao(query: string): Promise<Result> {
+export async function searchKakao(query: string, page: number): Promise<Result> {
     const key = process.env.KAKAO_REST_API_KEY
     if (!key) return { ok:false, error:'unavailable' }
     try {
-        const result = await request('keyword', query, key)
+        const result = await request('keyword', query, key, page)
         if (!result.documents) return { ok:false, error:result.error }
         const hits = result.documents.map(doc => kakaoHit(doc, key, query))
             .filter((hit): hit is Hit => !!hit && /^\d+$/.test(hit.providerId))
-        return { ok:true, hits }
+        return result.hasMore ? { ok:true, hits, nextPage:page + 1 } : { ok:true, hits }
     } catch {
         return { ok:false, error:'unavailable' }
     }
@@ -91,23 +98,27 @@ export async function livePlaces(result: Result, known: Set<string>) {
         place.live = 'missing'
         if (place.providerId) place.address = '장소 정보 확인 불가'
     }
-    const pending = [...groups]
+    const pending = [...groups].map(([key, records]) => ({ key, records, page:1 }))
     let limited = false
     const deadline = Date.now() + 4500
     async function work() {
         while (!limited && Date.now() < deadline && pending.length) {
-            const [key, records] = pending.shift()!
+            const { key, records, page } = pending.shift()!
             const response = key.startsWith('k')
-                ? await searchKakao(key.slice(1))
+                ? await searchKakao(key.slice(1), page)
                 : await addressLocation(key.slice(1))
             if (!response.ok) {
                 if (response.error === 'rate_limit') limited = true
                 continue
             }
+            const unmatched: Place[] = []
             for (const place of records) {
                 const hit = response.hits?.find(item => item.providerId === place.providerId)
                 const data = hit ?? response.location
-                if (!data) continue
+                if (!data) {
+                    unmatched.push(place)
+                    continue
+                }
                 if (hit) {
                     if (place.autoCategory) place.category = suggestedCategory(hit) ?? 'pending'
                     place.name = hit.name
@@ -119,6 +130,10 @@ export async function livePlaces(result: Result, known: Set<string>) {
                     place.longitude = data.longitude
                     place.live = 'found'
                 }
+            }
+            // Let first pages and address lookups run before any follow-up requests.
+            if (response.nextPage && unmatched.length) {
+                pending.push({ key, records:unmatched, page:response.nextPage })
             }
         }
     }

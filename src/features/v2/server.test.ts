@@ -198,8 +198,55 @@ it('keeps keyword and address requests behind membership',async()=>{
     expect((await searchV2('두리')).error).toBe('unauthorized')
     call.mockResolvedValue({ok:true,status:'waiting'})
     expect((await searchV2('두리')).error).toBe('locked')
+    expect((await searchV2('두리', 2)).error).toBe('locked')
     expect((await locateV2({address:store.address_name})).error).toBe('locked')
     expect(fetcher).not.toHaveBeenCalled()
+})
+
+it('rejects invalid keyword pages before any lookup and checks later page membership', async () => {
+    const fetcher = provider()
+    for (const page of [0, -1, 1.5, 4, 45, NaN, Infinity, '2', null]) {
+        expect((await searchV2('두리', page as number)).error).toBe('invalid')
+    }
+    expect(session).not.toHaveBeenCalled()
+    session.mockReturnValueOnce(false)
+    expect((await searchV2('두리', 3)).error).toBe('unauthorized')
+    expect(fetcher).not.toHaveBeenCalled()
+})
+
+function keywordPage(documents: unknown[], isEnd = false, count = 45) {
+    return Response.json({ documents, meta: { is_end: isEnd, pageable_count: count, total_count: 500 } })
+}
+
+it('fetches one keyword page at a time, preserving matches and a signed selection on later pages', async () => {
+    const fetcher = provider()
+        .mockResolvedValueOnce(keywordPage([{ ...store, id:'bad' }]))
+        .mockResolvedValueOnce(keywordPage([store]))
+        .mockResolvedValueOnce(keywordPage([]))
+    const matches = [{ providerId:'17', kind:'visited' }]
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(active)
+        .mockResolvedValueOnce({ ok:true, matches }).mockResolvedValueOnce(active)
+    expect(await searchV2('두리')).toEqual({ ok:true, hits:[], nextPage:2 })
+    expect(fetcher).toHaveBeenCalledOnce()
+    const second = await searchV2(' 두리 ', 2)
+    expect(second).toMatchObject({ ok:true, hits:[{ providerId:'17' }], matches, nextPage:3 })
+    expect(isVerified({ ...second.hits?.[0], query:'두리' })).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('match', { providerIds:['17'] })
+    expect(await searchV2('두리', 3)).toEqual({ ok:true, hits:[] })
+    expect(fetcher.mock.calls.map(([url]) => Object.fromEntries(url.searchParams))).toEqual(
+        ['1','2','3'].map(page => ({ query:'두리', size:'15', page })))
+})
+
+it('stops on the last keyword page, on the pageable count or when rate limited', async () => {
+    const fetcher = provider()
+        .mockResolvedValueOnce(keywordPage([], true))
+        .mockResolvedValueOnce(keywordPage([], false, 30))
+        .mockResolvedValueOnce(new Response(null, {status:429}))
+    call.mockResolvedValue(active)
+    expect(await searchV2('두리', 2)).toEqual({ ok:true, hits:[] })
+    expect(await searchV2('두리', 2)).toEqual({ ok:true, hits:[] })
+    expect(await searchV2('두리', 2)).toEqual({ ok:false, error:'rate_limit' })
+    expect(fetcher).toHaveBeenCalledTimes(3)
 })
 
 it('binds the original query and sends only the user fields and ID to the database',async()=>{
@@ -226,6 +273,9 @@ it('checks the independently typed building again, storing neither coordinates n
     call.mockResolvedValue(active)
     const result = await locateV2({address})
     expect(result.location).toMatchObject({latitude:37,longitude:127,address})
+    expect(Object.fromEntries(fetcher.mock.calls[0][0].searchParams)).toEqual({
+        query:address, size:'15', analyze_type:'exact',
+    })
     const fields = {requestId:crypto.randomUUID(), name:'우리 장소', address, category:'cafe', kind:'candidate'}
     expect((await runV2('register',{...fields,resolved:true})).ok).toBe(true)
     expect(fetcher).toHaveBeenCalledTimes(2)
@@ -250,6 +300,66 @@ it('deduplicates only within a read, matches strictly by ID and keeps the origin
     call.mockResolvedValueOnce({ok:true,place:{...entry}})
     fetcher.mockResolvedValueOnce(new Response('',{status:429}))
     expect((await runV2('detail')).place).toMatchObject({live:'missing',name:'카카오맵 장소'})
+    expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('continues a shared live query only for missing IDs and keeps earlier matches', async () => {
+    const fetcher = provider()
+        .mockResolvedValueOnce(keywordPage([store]))
+        .mockResolvedValueOnce(keywordPage([
+            { ...store, place_name:'중복' },
+            { ...store, id:'21', place_name:'두리 분점', x:'128' },
+        ]))
+    const items = ['17','21'].map(providerId => ({ id:crypto.randomUUID(), providerId, liveQuery:'두리' }))
+    call.mockResolvedValueOnce({ ok:true, items })
+    const result = await runV2('list')
+    expect(result.items).toMatchObject([
+        { name:store.place_name, live:'found', longitude:127 },
+        { name:'두리 분점', live:'found', longitude:128 },
+    ])
+    expect(JSON.stringify(result)).not.toContain('liveQuery')
+    expect(fetcher.mock.calls.map(([url]) => url.searchParams.get('page'))).toEqual(['1','2'])
+})
+
+it('resolves a later-page registration on fresh detail reads and never uses an unrelated ID', async () => {
+    const fetcher = provider()
+        .mockResolvedValueOnce(keywordPage([store], true))
+        .mockResolvedValueOnce(keywordPage([{ ...store, id:'18' }]))
+        .mockResolvedValueOnce(keywordPage([{ ...store, id:'19' }]))
+        .mockResolvedValueOnce(keywordPage([store], true))
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({ ok:true }).mockResolvedValueOnce({ ok:true })
+    const hit = (await searchV2('두리', 3)).hits![0]
+    const fields = { requestId:crypto.randomUUID(), kind:'candidate', category:'cafe' }
+    expect((await runV2('register', { ...hit, ...fields, query:'두리' })).ok).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('register', {
+        ...fields, providerId:'17', userName:'카카오맵 장소', userAddress:'미상', liveQuery:'두리',
+    })
+    call.mockResolvedValueOnce({ ok:true, place:{ id:crypto.randomUUID(), providerId:'17', liveQuery:'두리' } })
+    expect((await runV2('detail')).place).toMatchObject({ live:'found', name:store.place_name, longitude:127 })
+    expect(fetcher.mock.calls.map(([url]) => url.searchParams.get('page'))).toEqual(['3','1','2','3'])
+})
+
+it('bounds a full list of unresolved live queries and prioritizes first pages', async () => {
+    const fetcher = provider().mockImplementation(async () => keywordPage([store]))
+    const items = Array.from({ length:20 }, (_, index) => ({
+        id:crypto.randomUUID(), providerId:'99', liveQuery:'두리 ' + index,
+    }))
+    call.mockResolvedValueOnce({ ok:true, items })
+    const result = await runV2('list')
+    expect(result.items?.every(place => place.live === 'missing')).toBe(true)
+    const pages = fetcher.mock.calls.map(([url]) => url.searchParams.get('page'))
+    expect(pages).toHaveLength(60)
+    expect(pages.slice(0, 20)).toEqual(Array(20).fill('1'))
+    expect(pages.filter(page => page === '3')).toHaveLength(20)
+})
+
+it('preserves resolved locations when a following page is rate limited', async () => {
+    const fetcher = provider()
+        .mockResolvedValueOnce(keywordPage([store]))
+        .mockResolvedValueOnce(new Response(null, { status:429 }))
+    const items = ['17','21'].map(providerId => ({ id:crypto.randomUUID(), providerId, liveQuery:'두리' }))
+    call.mockResolvedValueOnce({ ok:true, items })
+    expect((await runV2('list')).items).toMatchObject([{ live:'found' }, { live:'missing' }])
     expect(fetcher).toHaveBeenCalledTimes(2)
 })
 

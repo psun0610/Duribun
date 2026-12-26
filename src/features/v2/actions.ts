@@ -4,7 +4,7 @@ import { getServerUser } from '@/lib/supabase/server'
 import { getProfileInitialValues } from '@/features/profile/utils/profileMetadata.utils'
 import { failure, gateway, isId } from './gateway'
 import { isVerified } from './kakao'
-import { addressLocation, livePlaces, searchKakao } from './live'
+import { addressLocation, livePlaces, maxKeywordPage, searchKakao } from './live'
 import { savePart } from './photos'
 import { actions, petReactions, type Action, type Input, type Result } from './types'
 
@@ -134,16 +134,17 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
     }
 }
 
-export async function searchV2(query: string): Promise<Result> {
-    if (typeof query !== 'string' || !query.trim() || query.length > 80) return failure('invalid')
+export async function searchV2(query: string, page = 1): Promise<Result> {
+    if (typeof query !== 'string' || !query.trim() || query.length > 80 ||
+        !Number.isInteger(page) || page < 1 || page > maxKeywordPage) return failure('invalid')
     try {
         const db = await gateway()
         if (!db) return failure('unauthorized')
-        const result = await active(db) ?? await searchKakao(query.trim())
+        const result = await active(db) ?? await searchKakao(query.trim(), page)
         const hits = result.hits
         if (!hits?.length) return result
         const matches = await db.call('match', { providerIds: hits.map(hit => hit.providerId) })
-        return matches.ok ? { ...matches, hits } : matches
+        return matches.ok ? { ...matches, ...result } : matches
     } catch {
         return failure()
     }
