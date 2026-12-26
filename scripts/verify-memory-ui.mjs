@@ -332,7 +332,7 @@ try {
         await success.waitFor()
         assert.equal(await button('확인').count(),0)
     }
-    for (const [count,stage] of [[1,'첫발을 뗀 두리'],[3,'산책하는 두리'],[10,'탐험가 두리'],[20,'모험왕 두리']]) {
+    for (const [count,stage,xp] of [[1,'체리 핀을 받았어요',20],[3,'2단계로 자랐어요',60],[10,'3단계와 행운 클로버',180],[20,'4단계와 보석 티아라',360]]) {
         if (count===20) await page.emulateMedia({reducedMotion:'reduce'})
         await visitMilestone(count)
         if (count===1) await click('닫기')
@@ -356,18 +356,16 @@ try {
         await moment.waitFor()
         assert.equal(await dialog.count(),1)
         assert.equal(await moment.getByRole('button').count(),1)
-        await see('발자국 '+count+'개')
+        await moment.getByText(xp+' XP').waitFor()
         const animated=await moment.evaluate(el=>el.getAnimations({subtree:true}).length>0)
         assert.equal(animated,count!==20)
         await click('확인')
         await moment.waitFor({state:'hidden'})
     }
-    await visitMilestone(20)
-    await click('닫기')
-    await success.waitFor({state:'hidden'})
+    await open('xp360')
     await page.waitForTimeout(250)
     assert.equal(await dialog.count(),0)
-    console.log('PASS growth 1/3/10/20, close/review then Escape/backdrop/drag, reduced motion, no repeat')
+    console.log('PASS cherry and XP 60/180/360, close/review then Escape/backdrop/drag, reduced motion, no repeat')
     assert.deepEqual(errors,[])
 } finally {
     await browser.close()

@@ -1,5 +1,5 @@
 import type { Api } from '@/features/v2/ui/types/ui.types'
-import type { Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
+import type { Growth, Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
 import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
 
 const names = ['소담','연남 책방','노을 정원','동백 식당','산책로','고요 베이커리','온기','오후의 숲','작은 미술관']
@@ -56,6 +56,16 @@ export const fixtures = (screen:string,first=false):Api => {
     }
     const milestone = /^growth(1|3|10|20)$/.exec(screen)
     if (milestone) places = [...places.slice(0, Number(milestone[1])-1), sample(24,screen)]
+    const xpDemo = /^xp(\d+)?$/.exec(screen)
+    const base = milestone ? ({'1':0,'3':40,'10':160,'20':340} as Record<string,number>)[milestone[1]]
+        : xpDemo ? Number(xpDemo[1] || '362') : 0
+    if (xpDemo) pair = {ready:true,guide:'done',startedOn:null,revision:1,
+        pet:{name:'모찌',species:'cat',mine:true,accepted:true}}
+    let growth:Growth|undefined = milestone || xpDemo ? {
+        xp:base, revision:1, cherry:base>0, snack:!!xpDemo && base>0, item:'none', pose:'none',
+        weekly:{visits:1,registered:true,reviewed:false,snacked:false},
+        recent:[{kind:'visit',xp:20,week:'2026-12-21'},{kind:'register',xp:2,week:'2026-12-21'}]
+    } : undefined
     let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
     let displayName = '윤서'
     let listFailed = false
@@ -105,11 +115,19 @@ export const fixtures = (screen:string,first=false):Api => {
         run:async (action,input={}) => {
             if (action === 'state' && listFailed) listRecovered = true
             if (action === 'state') return {
-                ok:true,status,coupleId:'qa',name:coupleName,pair,
+                ok:true,status,coupleId:'qa',name:coupleName,pair,growth,
                 self:{id:'qa',email:'qa@example.test',displayName,avatarUrl:null},
                 partner:{displayName:'지우',avatarUrl:null},
                 now:new Date().toISOString(),requestedAt:new Date(start).toISOString(),
                 deleteAfter:new Date(start + 604800000).toISOString(),
+            }
+            if (growth && (action==='snack' || action==='equip')) {
+                if (input.revision!==growth.revision || input.coupleId!=='qa') return {ok:false,error:'conflict'}
+                if (action==='snack') {
+                    if (!growth.snack) return {ok:false,error:'conflict'}
+                    growth={...growth,snack:false,xp:growth.xp+2,revision:growth.revision+1,weekly:{...growth.weekly,snacked:true}}
+                } else growth={...growth,item:input.item as Growth['item'],pose:input.pose as Growth['pose'],revision:growth.revision+1}
+                return {ok:true}
             }
             if (pair && action === 'guide') {
                 pair = {...pair,guide:input.guide==='done' ? 'done' : 'skipped'}
@@ -197,6 +215,7 @@ export const fixtures = (screen:string,first=false):Api => {
                         item.fromCandidate=true
                         places=[item,...places.filter(p=>p!==item)]
                     }
+                    if (growth) growth={...growth,cherry:true,xp:growth.xp+20,revision:growth.revision+1}
                     item.kind='visited'
                     item.date=input.date as string|null
                 }
