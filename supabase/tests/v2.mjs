@@ -101,6 +101,12 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     assert.equal((await sql("select is_nullable from information_schema.columns where table_schema='public' and table_name='places' and column_name='category'")).is_nullable,'NO')
     assert.equal((await sql("select to_regprocedure('duribun.metric_category(jsonb)') f")).f,null)
   }
+  if(file.includes('journal_broadcast')) {
+    await db.exec('begin')
+    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec('rollback')
+    assert.equal((await sql("select to_regprocedure('duribun.broadcast_journal()') f")).f,null)
+  }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
 assert.equal((await sql("select count(*)::int n from couple_places where is_public")).n,0)
@@ -151,6 +157,85 @@ const input={userName:'test',userAddress:'서울 종로구',providerId:'42',cate
 await fails('register',{...input,userName:undefined,name:'search result'},'invalid')
 const pin={latitude:35.16,longitude:129.06}
 const direct={name:'기록',address:'부산',category:'restaurant',kind:'visited'}
+// Public.v2 and the RLS authorization probes run as authenticated, with
+// separate client identities. An unrelated permissive policy must not leak.
+const topic='journal:'+coupleId
+const watch=channel=>sql("select set_config('realtime.topic',$1,false)",[channel])
+const signals=async ()=>(await db.query(
+    'select event,payload,private from realtime.messages where topic=$1',[topic])).rows
+await watch(topic)
+assert.equal((await signals()).length,2) // create, join
+await as(C)
+assert.equal((await signals()).length,0)
+await watch('journal:'+second.coupleId)
+assert.equal((await signals()).length,0)
+await db.exec('reset role;set role anon')
+await watch(topic)
+assert.equal((await signals()).length,0)
+await as(B)
+await assert.rejects(sql("select realtime.send('{}','changed',$1,true)",[topic]),{code:'42501'})
+await assert.rejects(sql("insert into realtime.messages(topic,extension) values($1,'broadcast')",[topic]),{code:'42501'})
+await assert.rejects(sql("select duribun.broadcast_journal()"),{code:'42501'})
+assert.equal((await db.query('delete from realtime.messages where topic=$1',[topic])).rowCount,0)
+await as(A)
+await db.exec('begin')
+await db.exec('reset role')
+await sql("insert into realtime.messages(topic,extension) values($1,'presence')",[topic])
+await as(A)
+const expectSignals=async expected=>{
+    const actual=await signals()
+    for(const message of actual) {
+        assert.equal(message.event,'changed')
+        assert.equal(message.private,true)
+    }
+    const canonical=rows=>rows.map(row=>JSON.stringify([row.kind,row.id??null,Object.keys(row).sort()])).sort()
+    assert.deepEqual(canonical(actual.map(row=>row.payload)),canonical(expected))
+}
+const stateSignal={kind:'state'}
+const expected=[stateSignal,stateSignal]
+await expectSignals(expected)
+await ok('profile',{displayName:'fixture changed'})
+expected.push(stateSignal)
+const newPick={...direct,category:'cafe',kind:'candidate',requestId:uuid()}
+const picked=await ok('register',newPick)
+const target=picked.id
+await ok('register',newPick)
+expected.push({kind:'picks',id:target})
+await as(B)
+await ok('interest',{id:target,value:true})
+expected.push({kind:'picks',id:target})
+await expectSignals(expected)
+const open=()=>ok('detail',{id:target})
+await ok('visit',{id:target,version:(await open()).place.version})
+expected.push({kind:'places',id:target})
+await addPhoto(B,target)
+expected.push({kind:'places',id:target})
+const beforeReview=await open()
+const submit={id:target,version:beforeReview.place.version,tagIds:[beforeReview.tags[0].id],metrics:ratings(4)}
+await fails('review',{...submit,comment:''},'invalid')
+await expectSignals(expected)
+await ok('review',{...submit,comment:'private'})
+expected.push({kind:'reviews',id:target})
+await as(A)
+assert.equal((await open()).place.partnerReview,undefined)
+await expectSignals(expected)
+await ok('disconnect',{coupleId})
+expected.push(stateSignal)
+await as(B)
+await fails('detail',{id:target},'locked')
+await expectSignals(expected)
+await ok('restore',{coupleId})
+expected.push(stateSignal)
+await expectSignals(expected)
+await db.exec("set local test.realtime_down='on'")
+await ok('updatePlace',{id:target,version:(await open()).place.version,memo:'saved offline'})
+assert.equal((await open()).place.memo,'saved offline')
+await expectSignals(expected)
+await db.exec('rollback')
+await expectSignals([stateSignal,stateSignal])
+await watch('')
+assert.equal((await signals()).length,0)
+console.log('PASS private broadcast membership, read-only channel, payloads, replay, rollback and outage')
 // Temporary fixtures do not change the pagination and photo counts below.
 await db.exec('begin')
 const live={...input,providerId:'4001',userName:'카카오맵 장소',userAddress:'미상',liveQuery:'우리 검색어'}
