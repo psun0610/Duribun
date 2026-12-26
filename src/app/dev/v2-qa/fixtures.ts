@@ -39,6 +39,18 @@ const sample = (i:number, screen:string):Place => {
 
 export const fixtures = (screen:string):Api => {
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
+    // Exercise both sides of a provincial border in the local map QA route.
+    if (screen === 'map') {
+        places.slice(3,15).forEach((place,i) => {
+            const daegu=i<9
+            const region=daegu?'대구 중구':'경북 경산시'
+            Object.assign(place,{
+                region, address:region, name:(daegu?'동성로':'경산')+' 산책 '+(daegu?i+1:i-8),
+                longitude:(daegu?128.593:128.737)+(i%3)*.004,
+                latitude:daegu?35.865+Math.floor(i/3)*.004:35.826,
+            })
+        })
+    }
     const milestone = /^growth(1|3|10|20)$/.exec(screen)
     if (milestone) places = [...places.slice(0, Number(milestone[1])-1), sample(24,screen)]
     let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
@@ -115,7 +127,8 @@ export const fixtures = (screen:string):Api => {
                 return {ok:true,items:filtered.slice(offset,offset+20),total:filtered.length,
                     counts:{visited:places.filter(p=>p.kind==='visited').length,
                         candidate:places.filter(p=>p.kind==='candidate').length,legacy:0},
-                    hasMore:offset+20<filtered.length, regions:['서울 마포구','지역 미상']}
+                    hasMore:offset+20<filtered.length,
+                    regions:screen==='map'?['서울 마포구','대구 중구','경북 경산시','지역 미상']:['서울 마포구','지역 미상']}
             }
             if (action === 'register') {
                 const selected = 'providerId' in input
