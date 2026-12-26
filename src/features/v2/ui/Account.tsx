@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-    BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, LogOut, Shirt,
+    BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, Heart, LogOut, Shirt,
     MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
 } from 'lucide-react'
 
@@ -47,7 +47,11 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 {state.growth || pet?.accepted ? <Companion state={state}/> :
                     <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={96} height={96}/>}
             </button>
-            <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
+            <h1>
+                <span>{state.self?.displayName}</span>
+                <Heart size={18} role="img" aria-label="하트" fill="currentColor"/>
+                <span>{state.partner?.displayName}</span>
+            </h1>
         </header>
         <div className={account.group}>
             <button onClick={() => open('book')} disabled={!result?.ok}>

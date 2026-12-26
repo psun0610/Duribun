@@ -8,7 +8,16 @@
     text-align: center;
 
     > button { width: 96px; height: 96px; }
-    h1 { font-size: 1.25rem; }
+    h1 {
+        display: flex;
+        align-items: center;
+        gap: var(--button-icon-gap);
+        max-width: 100%;
+        min-width: 0;
+        font-size: 1.25rem;
+        span { min-width: 0; overflow-wrap: anywhere; }
+        svg { flex: none; color: var(--primary); }
+    }
 }
 
 .group {
