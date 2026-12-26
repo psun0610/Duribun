@@ -1,15 +1,20 @@
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser'
+import { journalCommit } from '../utils/journalCommit'
+import { deliveryKey, journalDelivery, type Change } from '../utils/journalDelivery'
 import { wardrobeDelivery } from '../utils/wardrobeDelivery'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Api, Session } from '../types/ui.types'
 import type { Action, Input, Result } from '../../types'
-import { sendChange, unavailable } from '../utils/journal.utils'
+import { sendChange } from '../utils/journal.utils'
 import { watchJournal, invalidate } from '../utils/watchJournal'
 import { readSnapshot } from '../utils/snapshot'
 import { keepNewerGrowth, readWardrobe, reconcileGrowth } from '../utils/wardrobeSync'
 
 export const useJournal = (api: Api) => {
+    const [commits]=useState(journalCommit)
+    const [applied,setApplied]=useState(0)
+    const deliveries=useRef<ReturnType<typeof journalDelivery>|undefined>(undefined)
     const [state, setState] = useState<Result>()
     const [revision, setRevision] = useState(0)
     const [updates, setUpdates] = useState({visited:0,candidate:0,all:0,details:new Map<string,number>()})
@@ -20,6 +25,7 @@ export const useJournal = (api: Api) => {
     const sequence = useRef(0)
     const uncertain = useRef(new Map<string, string>())
     const readState = useCallback(async (background:boolean, growthOnly=false) => {
+        const version=commits.version()
         const current = ++sequence.current
         const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
         if (!next || current !== sequence.current) return
@@ -38,15 +44,16 @@ export const useJournal = (api: Api) => {
             uncertain.current.clear()
             setRestored(false)
         }
+        if (next.ok) setApplied(version)
         setState(previous=>keepNewerGrowth(previous,next))
         if (growthOnly && next.status === 'active') return
         setRevision(value => value + 1)
-    }, [api])
+    }, [api,commits])
     const refresh = useCallback(() => readState(false), [readState])
     const delivery=useRef<ReturnType<typeof wardrobeDelivery>|undefined>(undefined)
     const coupleId = state?.coupleId
-    const userId = state?.self?.id
-    const subscribed=!!coupleId && !!userId && !!api.subscribe
+    useEffect(()=>{commits.rendered('state',applied)},[commits,applied])
+    const subscribed=!!coupleId && !!api.subscribe
     const resumeVisible=useCallback(()=>{ if (!document.hidden && !subscribed) void refresh() },[subscribed,refresh])
     useEffect(()=>{
         document.addEventListener('visibilitychange',resumeVisible)
@@ -71,7 +78,21 @@ export const useJournal = (api: Api) => {
         }
     }, [refresh,readState])
     useEffect(() => {
-        if (!coupleId || !userId || !api.subscribe) return
+        if (!coupleId || !api.subscribe) return
+        let flush: ReturnType<typeof setTimeout>|undefined
+        const queue: Change[]=[]
+        const shared=journalDelivery(coupleId,(event,done)=>{
+            commits.expect(event,done)
+            queue.push(event)
+            if (flush!==undefined) return
+            flush=setTimeout(()=>{
+                flush=undefined
+                const changes=queue.splice(0).filter(change=>change.kind!=='state')
+                if (changes.length) setUpdates(current=>invalidate(current,changes))
+                void readState(true,true)
+            },100)
+        })
+        deliveries.current=shared
         const channel=wardrobeDelivery({
             async send(kind,revision) {
                 await createBrowserSupabaseClient().rpc('wardrobe_signal',{
@@ -82,7 +103,7 @@ export const useJournal = (api: Api) => {
                 if (document.hidden) return
                 const next=await readWardrobe()
                 if (delivery.current!==channel || document.hidden || !next) return
-                if (next==='expired' || next.coupleId!==coupleId || next.userId!==userId) {
+                if (next==='expired' || next.coupleId!==coupleId) {
                     await readState(true)
                     return
                 }
@@ -94,13 +115,17 @@ export const useJournal = (api: Api) => {
             events => {
                 setUpdates(current => invalidate(current,events))
                 void readState(true,true)
-            },channel.signal)
+            },channel.signal,shared.signal)
         return ()=>{
             stop()
+            clearTimeout(flush)
+            shared.stop()
+            commits.clear()
+            deliveries.current=undefined
             channel.stop()
             delivery.current=undefined
         }
-    }, [api, coupleId, userId, readState])
+    }, [api, coupleId, commits, readState])
     useEffect(()=>{
         if (state?.status==='active' && state.growth) delivery.current?.rendered(state.growth.revision)
     },[state,api])
@@ -127,9 +152,13 @@ export const useJournal = (api: Api) => {
             const requestId = old ?? crypto.randomUUID()
             const pending=(action==='equip' || action==='snack') && typeof input.revision==='number'
                 ? {channel:delivery.current,revision:input.revision+1} : undefined
+            const shared=!pending && action!=='guide' ? deliveries.current : undefined
+            const keyForPeer=shared ? await deliveryKey(requestId).catch(()=>undefined) : undefined
+            if (keyForPeer) shared?.begin(keyForPeer)
             pending?.channel?.begin(pending.revision)
             const response = await sendChange(api, action, input, requestId, file, !!old)
             pending?.channel?.finish(pending.revision,response.ok)
+            if (keyForPeer) shared?.finish(keyForPeer,response.ok)
             if (response.error === 'unknown') uncertain.current.set(key, requestId)
             else uncertain.current.delete(key)
             if (response.ok || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
@@ -142,21 +171,27 @@ export const useJournal = (api: Api) => {
             setBusy(false)
         }
     }
-    return { state, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
+    return { state, commits, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {
-    const { api, revision, check } = session
+    const { api, revision, check, commits } = session
     const version = session.updates?.details.get(String(input.id)) ?? session.updates?.all
     const key = JSON.stringify(input)
-    const [data, setData] = useState<{ key:string; result:Result; revision:number }>()
+    const view='detail:'+String(input.id)
+    const [data, setData] = useState<{ key:string; result:Result; revision:number;epoch:number }>()
+    useEffect(()=>commits?.mount(view),[commits,view])
+    useEffect(()=>{
+        if (data?.key===key && (data.result.ok || data.result.error==='not_found')) commits?.rendered(view,data.epoch)
+    },[commits,view,data,key])
     useEffect(() => {
         let alive = true
-        api.run(action, JSON.parse(key)).catch(unavailable).then(result => {
-            if (alive) setData({key, result: check(result), revision})
+        const epoch=commits?.version()??0
+        readSnapshot(()=>api.run(action, JSON.parse(key)),()=>alive).then(result => {
+            if (alive && result) setData({key, result: check(result), revision,epoch})
         })
         return () => { alive = false }
-    }, [api, action, check, key, revision, version])
+    }, [api, action, check, key, revision, version,commits])
     return {
         result: data?.key === key ? data.result : undefined,
         pending: data?.key !== key || data?.revision !== revision,

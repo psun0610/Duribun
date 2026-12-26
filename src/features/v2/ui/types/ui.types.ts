@@ -19,6 +19,7 @@ export interface Entry {
     write?: boolean
 }
 export interface Session {
+    commits?: ReturnType<typeof import('../utils/journalCommit').journalCommit>
     api: Api
     state: Result
     busy: boolean
