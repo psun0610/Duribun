@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.duribun.preview",
+      "sha256_cert_fingerprints": [
+        "45:46:F3:64:01:B7:73:C7:34:EA:33:55:FC:B8:E0:DE:48:C3:2C:02:6D:F9:13:FA:B9:D6:BB:03:2F:16:4E:35"
+      ]
+    }
+  }
+]
