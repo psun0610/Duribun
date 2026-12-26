@@ -160,7 +160,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await fails('review',edit,'photo_required')
     await db.exec('reset role')
   }
-  if(file==='20270105000000_restaurant_mood.sql') {
+  if(file==='20270108000000_restaurant_mood.sql') {
     await verifyRestaurantMood(readFileSync(new URL(file,base),'utf8'),{db,sql,E,F,as,ok,fails})
   }
   if(file==='20270106000000_list_recorded_at.sql') {
