@@ -9,6 +9,7 @@ import { verifyRestaurantMood } from './restaurant-mood.mjs'
 import { verifyRecordedAt } from './recorded-at.mjs'
 import { verifyDelivery } from './wardrobe.mjs'
 import { verifyJournalDelivery } from './journalDelivery.mjs'
+import { verifyReviewComment } from './review-comment.mjs'
 
 const db = new PGlite({ extensions: { pgcrypto } })
 const sql = async (query, params = []) => (await db.query(query, params)).rows[0]
@@ -171,6 +172,9 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file==='20270107000000_journal_delivery.sql') {
     await verifyJournalDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok})
+  }
+  if(file==='20270109000000_review_comment.sql') {
+    await verifyReviewComment(readFileSync(new URL(file,base),'utf8'),{db,sql,E,F,as,ok,fails,ratings})
   }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
@@ -718,7 +722,7 @@ review.photoCategories={[first.id]:'place'}
 for(const changes of [
   {metrics:undefined},{metrics:[]},{metrics:ratings(4.25)},{metrics:ratings(0)},{metrics:ratings(5.5)},
   {metrics:ratings(4).fill({label:'분위기',score:4})},{metrics:mealRatings},
-  {tagIds:[]},{tagIds:[tag,tag]},{comment:' '},{comment:'가'.repeat(41)},{comment:'two\nlines'},
+  {tagIds:[]},{tagIds:[tag,tag]},{comment:' '},{comment:'가'.repeat(301)},{comment:'two\twords'},
   {photoCategories:{[uuid()]:'place'}},{photoCategories:{[first.id]:'public'}},
   {photoConsents:{[uuid()]:true}},{photoConsents:{[first.id]:'true'}},
   {photoConsents:null},{photoConsents:[]},{photoConsents:{[first.id]:null}},
