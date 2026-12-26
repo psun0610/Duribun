@@ -35,3 +35,14 @@ it('never reuses a response after locking, changing couples, or waiting beyond t
     await lookup.run('list')
     expect(request).toHaveBeenLastCalledWith('list',undefined,[])
 })
+
+it('does not replace a newly shared rubric with the earlier live suggestion',async()=>{
+    const request=vi.fn()
+    const lookup=sessionLookup(request)
+    request.mockResolvedValueOnce({ok:true,items:[{id:'id',live:'found',autoCategory:true,category:'cafe'}]})
+    await lookup.run('list')
+    request.mockResolvedValueOnce({ok:true,place:{id:'id',autoCategory:true,category:'pending'}})
+    expect((await lookup.run('detail')).place?.category).toBe('cafe')
+    request.mockResolvedValueOnce({ok:true,place:{id:'id',category:'activity'}})
+    expect((await lookup.run('detail')).place?.category).toBe('activity')
+})

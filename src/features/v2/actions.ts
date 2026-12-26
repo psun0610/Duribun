@@ -66,16 +66,18 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
         if (action === 'receipt') input = { requestId: input.requestId }
         if (action === 'register') {
             const { requestId, kind, category, memo, providerId, name, address, query } = input
+            const automatic = input.autoCategory === true
+            if ('autoCategory' in input && (!automatic || !providerId || 'category' in input)) return failure('invalid')
             if (input.pin != null || (memo !== undefined && typeof memo !== 'string') ||
                 (input.date != null && typeof input.date !== 'string') ||
                 (kind !== 'visited' && kind !== 'candidate') ||
-                (category !== 'cafe' && category !== 'restaurant' && category !== 'activity')) return failure('invalid')
-            const fields = { requestId, kind, category, memo, ...('date' in input ? { date: input.date } : {}) }
+                (!automatic && category !== 'cafe' && category !== 'restaurant' && category !== 'activity')) return failure('invalid')
+            const fields = { requestId, kind, ...(automatic ? {autoCategory:true} : {category}), memo, ...('date' in input ? { date: input.date } : {}) }
             if (providerId != null || 'token' in input) {
                 // The signature binds the typed query to the selected result, not the
                 // user's independent review rubric. No provider response goes to RPC.
                 if (typeof query !== 'string' || !query.trim() || query.length > 80 ||
-                    typeof providerId !== 'string' || !/^\d+$/.test(providerId) || !isVerified(input)) {
+                    typeof providerId !== 'string' || !/^\d+$/.test(providerId) || !isVerified(automatic ? {...input,category:null} : input)) {
                     return failure('invalid')
                 }
                 input = { ...fields, providerId, userName:'카카오맵 장소', userAddress:'미상', liveQuery:query }

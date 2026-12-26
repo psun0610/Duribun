@@ -9,7 +9,7 @@ export type Input = Record<string, unknown>
 export type Category = 'restaurant' | 'cafe' | 'activity'
 export type Kind = 'candidate' | 'visited' | 'legacy'
 export type Filter = 'all' | 'mine' | 'partner' | 'both' | 'unrated'
-export type Tag = { id: string; label: string }
+export type Tag = { id: string; label: string; category?: Category | null }
 export type Pin = { latitude: number; longitude: number }
 export type LocationMatch = Pin & {
     name?: string
@@ -36,7 +36,8 @@ export type Place = {
     live?: 'found' | 'missing'
     name: string
     address: string
-    category: Category
+    category: Category | 'pending'
+    autoCategory?: boolean
     region: string
     latitude?: number | null
     longitude?: number | null

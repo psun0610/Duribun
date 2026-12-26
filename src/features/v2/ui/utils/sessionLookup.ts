@@ -6,7 +6,7 @@ type Display = Pick<Place, 'live'|'name'|'address'|'region'|'latitude'|'longitud
 // This map belongs to a single visible Journal instance. No photo, review,
 // user query or credential is retained. Never reuse a response across couples.
 export function sessionLookup(request: (action:Action, input?:Input, known?:string[]) => Promise<Result>) {
-    const visible = new Map<string, { data: Display; until: number }>()
+    const visible = new Map<string, { data: Display; suggestion?: Place['category']; until: number }>()
     let scope: string | undefined
     let generation = 0
     function clear() {
@@ -30,12 +30,16 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         if (start !== generation || !result.ok) return result
         for (const place of result.items ?? (result.place ? [result.place] : [])) {
             const cached = known.get(place.id)
-            if (cached && !place.live) Object.assign(place, cached.data)
-            else if (place.live) {
+            if (cached && !place.live) {
+                Object.assign(place, cached.data)
+                // A newly published review overrides any live suggestion from the same session.
+                if (place.autoCategory && cached.suggestion) place.category = cached.suggestion
+            } else if (place.live) {
                 if (visible.size >= 500) visible.delete(visible.keys().next().value!)
                 const { live, name, address, region, latitude, longitude } = place
                 visible.set(place.id, {
                     data:{ live, name, address, region, latitude, longitude },
+                    suggestion:place.autoCategory ? place.category : undefined,
                     until:Date.now() + (live === 'found' ? 180000 : 15000),
                 })
             }

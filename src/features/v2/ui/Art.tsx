@@ -1,9 +1,13 @@
 import type { Category } from '../types'
 
-export const Art = ({category}: { category: Category }) => (
+export const Art = ({category}: { category: Category | 'pending' }) => (
     <svg viewBox="0 0 100 100" data-art={category} aria-hidden fill="none">
         <rect width="100" height="100" fill="var(--paper)"/>
-        {category === 'cafe' ? <>
+        {category === 'pending' ? <g fill="#245849">
+            <rect width="100" height="100" fill="#eaf4ee"/>
+            <path d="M50 80C44 72 27 56 27 40a23 23 0 0 1 46 0c0 16-17 32-23 40Z"/>
+            <circle cx="50" cy="40" r="9" fill="white"/>
+        </g> : category === 'cafe' ? <>
             <path fill="var(--light)" d="M0 0h56L0 90zm72 0h16L23 100H7z"/>
             <ellipse cx="51" cy="68" rx="31" ry="7" fill="white"/>
             <path d="M64 46q19-4 9 9-3 4-10 4" stroke="currentColor" strokeWidth="4"/>

@@ -1,5 +1,6 @@
 import { coordinates, kakaoHit } from './kakao'
 import type { Hit, Place, Result } from './types'
+import { suggestedCategory } from './ui/utils/registration.utils'
 import { province } from './ui/utils/map.utils'
 
 type Document = Record<string,string> & {
@@ -80,6 +81,7 @@ export async function livePlaces(result: Result, known: Set<string>) {
     const places = result.items ?? (result.place ? [result.place] : [])
     const groups = new Map<string,Place[]>()
     for (const place of places) {
+        if (place.autoCategory) place.category = 'pending'
         const query = place.liveQuery
         delete place.liveQuery
         if (!query || known.has(place.id)) continue
@@ -107,6 +109,7 @@ export async function livePlaces(result: Result, known: Set<string>) {
                 const data = hit ?? response.location
                 if (!data) continue
                 if (hit) {
+                    if (place.autoCategory) place.category = suggestedCategory(hit) ?? 'pending'
                     place.name = hit.name
                     place.address = hit.roadAddress || hit.address
                     place.region = province(place.address) || '미상'

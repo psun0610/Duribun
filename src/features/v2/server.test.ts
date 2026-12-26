@@ -204,3 +204,27 @@ it('retains failed cleanup work and acknowledges only a successful retry', async
     expect(rpc).toHaveBeenLastCalledWith('v2_cleanup', { p_removed: paths })
     log.mockRestore()
 })
+
+it('sends only a pending flag instead of the suggested rubric',async()=>{
+    provider()
+    call.mockResolvedValueOnce(active).mockResolvedValue({ok:true})
+    const hit = (await searchV2('두리')).hits![0]
+    const input = {requestId:crypto.randomUUID(),kind:'visited',query:'두리',autoCategory:true,
+        providerId:hit.providerId,name:hit.name,address:hit.address,roadAddress:hit.roadAddress,
+        categoryHint:hit.categoryHint,token:hit.token,providerUrl:hit.providerUrl}
+    expect((await runV2('register',input)).ok).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('register',{
+        requestId:input.requestId,kind:'visited',autoCategory:true,
+        providerId:'17', userName:'카카오맵 장소', userAddress:'미상', liveQuery:'두리',
+    })
+    expect((await runV2('register',{...input,category:'restaurant'})).error).toBe('invalid')
+    expect((await runV2('register',{...input,query:'다른 곳'})).error).toBe('invalid')
+    expect((await runV2('register',{...input,providerId:undefined})).error).toBe('invalid')
+})
+it('resolves only unconfirmed categories using a fresh match and no guess on a miss',async()=>{
+    provider()
+    const row={providerId:'17',liveQuery:'두리',category:null,autoCategory:true}
+    call.mockResolvedValueOnce({ok:true,items:[{...row,id:'one'},{...row,id:'two',providerId:'99'}]})
+    const result=await runV2('list')
+    expect(result.items?.map(p=>p.category)).toEqual(['restaurant','pending'])
+})

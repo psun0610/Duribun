@@ -1,9 +1,9 @@
 import type { Category, Filter } from '../../types'
 
-export const categories: Record<Category, string> = {
-    restaurant: '음식점', cafe: '카페', activity: '액티비티',
+export const categories: Record<Category | 'pending', string> = {
+    restaurant: '음식점', cafe: '카페', activity: '액티비티', pending: '미분류',
 }
-export const categoryKeys = Object.keys(categories) as Category[]
+export const categoryKeys: Category[] = ['restaurant','cafe','activity']
 export const interests: [Filter, string][] = [
     ['all', '전체'], ['both', '둘 다'], ['partner', '상대만'], ['mine', '나만'],
 ]
@@ -42,7 +42,7 @@ export const STAGES = [
     [10, '탐험가 두리'], [20, '모험왕 두리'],
 ] as const
 export const STAMPS = {
-    restaurant: ['맛집', 'full'], cafe: ['카페', 'letter'], activity: ['나들이', 'trip'],
+    pending: ['미분류', 'hello'], restaurant: ['맛집', 'full'], cafe: ['카페', 'letter'], activity: ['나들이', 'trip'],
 } as const
 export const scores = Array.from({length: 10}, (_, i) => (i + 1) / 2)
 // 시도 도장용 그림의 위치이며 장소 좌표로 사용하지 않는다.

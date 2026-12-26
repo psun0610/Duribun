@@ -89,6 +89,18 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     assert.equal((await sql("select to_regprocedure('duribun.change_place_core(text,jsonb,uuid,uuid)') f")).f,null)
     assert.equal((await sql("select count(*)::int n from information_schema.columns where table_schema='public' and table_name='couple_places' and column_name='live_query'")).n,0)
   }
+  if(file.includes('auto_category')) {
+    await db.exec('begin')
+    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    assert.equal((await sql('select count(*)::int n from couple_places where pending_category')).n,0)
+    await as(E)
+    const prior=(await ok('detail',{id:oldVisit})).place
+    assert.equal(prior.autoCategory,undefined)
+    assert.equal(prior.category,'cafe')
+    await db.exec('rollback')
+    assert.equal((await sql("select is_nullable from information_schema.columns where table_schema='public' and table_name='places' and column_name='category'")).is_nullable,'NO')
+    assert.equal((await sql("select to_regprocedure('duribun.metric_category(jsonb)') f")).f,null)
+  }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
 assert.equal((await sql("select count(*)::int n from couple_places where is_public")).n,0)
@@ -202,6 +214,135 @@ await db.exec('rollback')
 await assert.rejects(sql('select live_query from public.couple_places'))
 await assert.rejects(sql('select * from duribun.cards'))
 console.log('PASS live query rollback, private inputs, registration, duplicate, pin rejection, lifecycle and isolation')
+// All of these cases run on the in-memory database. Repeated writes from
+// the same version simulate the order imposed by public.v2's couple lock.
+await db.exec('reset role')
+await assert.rejects(sql("insert into places(provider,name) values('manual','missing category')"),{code:'23514'})
+await assert.rejects(sql("insert into places(provider,provider_place_id,name) values('kakao','8199','not an ID')"),{code:'23514'})
+await assert.rejects(sql("insert into places(provider,provider_place_id,name,place_url) values('kakao','8199','8199','url')"),{code:'23514'})
+await as(A)
+await assert.rejects(sql('select pending_category from public.couple_places'))
+await assert.rejects(sql("select duribun.metric_category('[]')"))
+await db.exec('begin')
+const defer={...live,category:undefined,providerId:'8101',autoCategory:true}
+for(const patch of [
+    {autoCategory:false},{autoCategory:'true'},{category:null},{category:'cafe'},
+    {providerId:undefined},{providerId:' 123'},{userAddress:'거리'},{userName:'상호'},
+    {liveQuery:undefined},{liveQuery:''},{pin},{kind:'other'},{memo:'x'.repeat(201)},
+    {kind:'visited',date:'2999-01-01'},{kind:'visited',date:'2024-02-30'},
+]) await fails('register',{...defer,...patch},'invalid')
+await fails('register',{...direct,liveQuery:direct.address,category:undefined,autoCategory:true},'invalid')
+await fails('register',{...direct,category:undefined},'invalid')
+const again={...defer,providerId:'8104'}
+const deletedPick=await ok('register',again)
+await ok('interest',{id:deletedPick.id,value:false,confirmed:true})
+const replacedPick=await ok('register',again)
+assert.notEqual(deletedPick.id,replacedPick.id)
+await fails('detail',{id:deletedPick.id},'not_found')
+assert.equal((await ok('detail',{id:replacedPick.id})).place.autoCategory,true)
+const pendingToken=uuid()
+const request={...defer,requestId:pendingToken,categoryHint:'외부 분류',providerUrl:'https://example.invalid'}
+const firstPick=await ok('register',request)
+assert.deepEqual(await ok('register',request),firstPick)
+assert.deepEqual((await ok('receipt',{requestId:pendingToken})).result,firstPick)
+const pendingId=firstPick.id
+const pendingDetails=async()=>ok('detail',{id:pendingId})
+const awaiting=async()=>{
+    const {place}=await pendingDetails()
+    assert.equal(place.autoCategory,true)
+    assert.equal(place.category,null)
+    assert.equal(place.myReview,undefined)
+    return place
+}
+assert.equal((await awaiting()).kind,'candidate')
+const autoItem=(await ok('list',{kind:'candidate'})).items.find(p=>p.id===pendingId)
+assert.equal(autoItem.autoCategory,true)
+assert.equal(autoItem.category,null)
+await db.exec('reset role')
+const shared=async()=>sql('select category,provider_category_name,place_url from places where provider_place_id=$1',[defer.providerId])
+assert.deepEqual(await shared(),{category:null,provider_category_name:null,place_url:null})
+assert.equal((await sql('select journal_category from couple_places where id=$1',[pendingId])).journal_category,null)
+await as(B)
+// A duplicate pick never relabels a pending place or overwrites its query.
+assert.equal((await ok('register',{...live,providerId:defer.providerId,liveQuery:'다른 검색어'})).id,pendingId)
+assert.equal((await awaiting()).liveQuery,defer.liveQuery)
+await ok('visit',{id:pendingId,version:(await awaiting()).version,date:null})
+assert.equal((await awaiting()).date,null)
+await fails('updatePlace',{id:pendingId,version:(await awaiting()).version,memo:'test',autoCategory:true},'invalid')
+await as(C)
+await fails('detail',{id:pendingId},'not_found')
+await fails('review',{id:pendingId,version:1,metrics:ratings(4)},'not_found')
+// Same ID, different couple, independent manual rubric on a NULL shared row.
+const manualPick=await ok('register',{...live,providerId:defer.providerId,category:'activity'})
+const chosen=async()=> (await ok('detail',{id:manualPick.id})).place
+assert.equal((await chosen()).category,'activity')
+assert.equal((await chosen()).autoCategory,undefined)
+assert.equal((await ok('register',defer)).id,manualPick.id)
+assert.equal((await chosen()).category,'activity')
+await as(A)
+const categoryTag=async cat=>(await pendingDetails()).tags.find(t=>t.category===cat&&t.label==='분위기').id
+const cafeTag=await categoryTag('cafe'),mealTag=await categoryTag('restaurant')
+assert.notEqual(cafeTag,mealTag)
+const mealRatings=ratings(4,['맛','청결도','가성비','만족도'])
+const post={id:pendingId,version:(await awaiting()).version,metrics:ratings(4),tagIds:[cafeTag],comment:'nice'}
+await fails('review',post,'photo_required')
+await awaiting()
+await addPhoto(A,pendingId)
+await as(B)
+await addPhoto(B,pendingId)
+await as(A)
+post.version=(await awaiting()).version
+for(const patch of [
+    {metrics:ratings(4.25)},{metrics:ratings(4,['맛','만족도','만족도','가성비'])},
+    {metrics:[]},{metrics:null},{metrics:ratings(3,['만족도'])},{tagIds:[mealTag]},
+    {comment:''},{photoCategories:{[uuid()]:'place'}},
+]){
+    await fails('review',{...post,...patch},'invalid')
+    assert.equal((await awaiting()).version,post.version)
+}
+await ok('review',{...post,metrics:[...post.metrics].reverse()})
+const fixedPlace=(await pendingDetails()).place
+assert.equal(fixedPlace.category,'cafe')
+assert.equal(fixedPlace.autoCategory,undefined)
+const committedCard=(await ok('list',{kind:'visited',category:'cafe'})).items.find(p=>p.id===pendingId)
+assert.equal(committedCard.category,'cafe')
+assert.equal(committedCard.autoCategory,undefined)
+assert.equal(fixedPlace.version,post.version+1)
+assert.deepEqual(fixedPlace.myReview.metrics,post.metrics)
+assert.equal((await pendingDetails()).tags.some(t=>t.id===mealTag),false)
+await as(B)
+assert.equal((await pendingDetails()).place.partnerReview,undefined)
+assert.equal((await pendingDetails()).place.category,'cafe')
+await fails('review',{...post,metrics:mealRatings,tagIds:[mealTag]},'conflict')
+await ok('review',{...post,comment:'also nice'})
+assert.equal((await pendingDetails()).place.partnerReview.comment,'nice')
+await as(C)
+assert.equal((await chosen()).category,'activity')
+await db.exec('reset role')
+assert.equal((await shared()).category,null)
+assert.equal((await sql('select journal_category from couple_places where id=$1',[pendingId])).journal_category,'cafe')
+await as(A)
+// Test both four-question rubrics, including a source another couple
+// previously registered with a different category.
+for(const [category,metrics] of [['restaurant',mealRatings],['activity',ratings(5,['재미','접근성','가성비','만족도'])]]){
+    const providerId=category==='restaurant'?'8102':'8103'
+    await as(C)
+    await ok('register',{...live,providerId})
+    await as(A)
+    const entry=await ok('register',{...defer,providerId,kind:'visited',date:null})
+    const view=async()=>ok('detail',{id:entry.id})
+    assert.equal((await view()).place.category,null)
+    assert.equal((await view()).place.date,null)
+    await addPhoto(A,entry.id)
+    const {place,tags}=await view()
+    await ok('review',{id:entry.id,version:place.version,comment:'rating',metrics,tagIds:[tags.find(t=>t.category===category).id]})
+    assert.equal((await view()).place.category,category)
+    await ok('deleteReview',{id:entry.id,version:(await view()).place.version})
+    assert.equal((await view()).place.category,category)
+}
+await db.exec('rollback')
+await as(A)
+console.log('PASS deferred rubric, isolation, tag validation, rollback and competing first reviews')
 await fails('register',{...direct,date:'2026-02-29'},'invalid')
 await fails('register',{...direct,date:'2999-01-01'},'invalid')
 await fails('register',{...direct,memo:'a'.repeat(201)},'invalid')
