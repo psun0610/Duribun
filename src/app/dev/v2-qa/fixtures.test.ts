@@ -26,4 +26,13 @@ describe('private mobile preview', () => {
         const complete = (await fixtures('compare').run('detail',{id:'0'})).place
         expect(complete?.photos?.some(photo=>!photo.mine)).toBe(true)
     })
+    it('keeps the growth activity list in sync with the preview',async()=>{
+        const fresh = await fixtures('xp0').run('state')
+        expect(fresh.growth).toMatchObject({weekly:{visits:0,registered:false},recent:[]})
+        const {run} = fixtures('xp160')
+        await run('snack',{coupleId:'qa',revision:1})
+        const after = await run('state')
+        expect(after.growth?.weekly.snacked).toBe(true)
+        expect(after.growth?.recent.map(entry=>entry.kind)).toEqual(['snack','visit','register'])
+    })
 })
