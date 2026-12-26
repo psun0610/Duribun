@@ -28,7 +28,11 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
         const {clientWidth:width,clientHeight:height}=instance.getContainer()
         if (!width || !height) return
         const country=countryVisible(instance.getZoom(),position.country)
-        const next=country?'':manual || (areas?areaAt(instance,areas,region):region)
+        // An interrupted flight can emit moveend with its original destination.
+        const destination=manual && regionCamera(manual,width,height)
+        const arrived=destination && Math.abs(instance.getZoom()-destination.zoom)<.01 &&
+            instance.project(destination.center).dist(instance.project(instance.getCenter()))<1
+        const next=country?'':arrived && manual?manual:(areas?areaAt(instance,areas,region):region)
         if (country!==position.country || next!==region) setPosition({country,region:next})
     })
     const deferred=useRef<string|undefined>(undefined)
