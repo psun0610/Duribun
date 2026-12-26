@@ -15,11 +15,13 @@ export const animals = {
 
 export const ornaments = {
     none: {label:'없음'},
-    sprout: {label:'새싹', anchor:'top'},
-    daisy: {label:'데이지', anchor:'pin'},
-    berry: {label:'딸기 핀', anchor:'pin'},
-    crown: {label:'왕관', anchor:'top'},
+    cherry: {label:'체리 핀', anchor:'pin'},
+    clover: {label:'행운 클로버', anchor:'top'},
+    sticker: {label:'별 스티커', anchor:'pin'},
+    tiara: {label:'보석 티아라', anchor:'top'},
 } as const
 
 export type Ornament = keyof typeof ornaments
-export const stages = [0,3,10,20] as const
+export type Pose = 'none' | 'wave' | 'special'
+export const stages = [0,60,180,360] as const
+export const stageFor = (xp:number) => stages.filter(minimum => xp >= minimum).length

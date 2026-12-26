@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { PetSpecies as Species } from '../../types'
-import { animals, ornaments, type Ornament } from './const/pet.const'
+import { animals, ornaments, stageFor, type Ornament, type Pose } from './const/pet.const'
 import styles from './PetArt.module.scss'
 
 export type { Species }
@@ -31,12 +31,12 @@ const eye = (x:number, y:number, stage:number) => (
     <g transform={`translate(${x} ${y})`} stroke="none">
         <g className={styles.eye}>
             <ellipse rx="5.3" ry="6.3" fill="#492820"/>
-            <circle cx="1" cy="-2" r={stage >= 3 ? 2.2 : 1.9} fill="white"/>
-            {stage >= 10 && <circle cx="-1.6" cy="2.7" r="1" fill="#fff0cf"/>}
+            <circle cx="1" cy="-2" r={stage >= 2 ? 2.35 : 1.9} fill="white"/>
+            {stage >= 3 && <circle cx="-1.6" cy="2.7" r="1" fill="#fff0cf"/>}
         </g>
     </g>
 )
-const smile = (x:number, y:number, stage:number) => stage >= 20 &&
+const smile = (x:number, y:number, stage:number) => stage >= 2 &&
     <path transform={`translate(${x} ${y})`} d="M-4 3Q0 1 4 3C4 12 -4 12 -4 3Z" fill="#ff9b92" strokeWidth="2.4"/>
 
 const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
@@ -148,28 +148,32 @@ const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
 }
 
 const items = {
-    berry: <>
-        <path d="M-10 5L-18 8Q-23 9 -22 5L-13 -3" fill="#ffce87"/>
-        <path d="M0 19C-8 19 -19 3 -15 -6C-12 -15 12 -15 15 -6C19 3 8 19 0 19Z" fill="#ff7778"/>
-        <path d="M-1 -11Q-2 -21 4 -19Q7 -18 4 -12Q12 -17 15 -10Q13 -6 6 -7Q3 2 -2 -6Q-12 -1 -14 -9Q-12 -14 -1 -11Z" fill="#a3cd87"/>
-        <path d="M-8 0v1M6 0v1M0 8v1" stroke="#fff3bd" strokeWidth="3.3"/>
+    cherry: <>
+        <path d="M-10 5Q-9-8 2-16Q11-9 10 2" fill="none" strokeWidth="3.6"/>
+        <path d="M1-15Q8-22 19-16Q12-6 1-15Z" fill="#99d579"/>
+        <circle cx="-9.5" cy="10" r="9.4" fill="#ff5165"/>
+        <circle cx="10" cy="6" r="9.7" fill="#ff7a7e"/>
+        <path d="M-14 8q0-2 3-3M6 4q0-2 3-3" fill="none" stroke="#ffe2d7" strokeWidth="2.8"/>
     </>,
-    daisy: <>
-        <path d="M-5-11C-5-22 7-22 6-11C15-18 22-7 13-2C24 3 17 14 9 10C11 21-2 23-3 12C-10 21-20 12-12 5C-23 5-22-9-11-6C-18-14-8-20-5-11Z" fill="#fffffa"/>
-        <circle r="7.4" fill="#ffca4f" strokeWidth="2.5"/>
-        <path d="M-3-2l2-1" stroke="#fff6b5" strokeWidth="2.5"/>
+    clover: <>
+        <path d="M0-12Q4-4-3 2" strokeWidth="4" fill="none"/>
+        <path d="M0-13C-10-10-20-19-12-22C-13-31 0-28 0-13Z" fill="#9ddd77"/>
+        <path d="M0-13C-1-26 11-32 12-23C22-20 12-10 0-13Z" fill="#74cf81"/>
+        <path d="M0-13C-12-17-22-8-13-4C-13 5 0 0 0-13Z" fill="#63c985"/>
+        <path d="M0-13C12-17 22-8 13-4C13 5 0 0 0-13Z" fill="#a6df77"/>
+        <circle cy="-13" r="3.3" fill="#fff499" strokeWidth="2"/>
     </>,
-    sprout: <>
-        <path d="M0 3Q2-5-2-12" strokeWidth="4.4" fill="none"/>
-        <path d="M0-9Q-15-5-20-18Q-21-21-16-21Q-3-22 0-9Z" fill="#bcdf74"/>
-        <path d="M0-9C1-20 11-26 21-24C22-13 13-5 0-9Z" fill="#84cd83"/>
-        <path d="M10-17l4-2M-10-16l-3-1" stroke="#ecffbb" strokeWidth="2.5"/>
+    tiara: <>
+        <path d="M-19 1L-22-12Q-16-10-13-6Q-16-17-7-17L0-23L7-17Q16-17 13-6Q16-10 22-12L19 1Q0-3-19 1Z" fill="#ffe196"/>
+        <path d="M0-5C-20-17-6-27 0-20C6-27 20-17 0-5Z" fill="#ff85b9" strokeWidth="2.7"/>
+        <path d="M-5-16l1-1" stroke="#fff1fc" strokeWidth="3"/>
+        <g fill="#fff6fe" strokeWidth="2.2"><circle cx="-20" cy="-12" r="3.4"/><circle cx="20" cy="-12" r="3.4"/><circle cy="-25" r="2.8"/></g>
+        <path d="M-17-3Q0-6 17-3" fill="none" stroke="#e79262" strokeWidth="2.2"/>
     </>,
-    crown: <>
-        <path d="M-16 2L-21-17L-9-11L0-23L9-11L21-17L16 2Q0-1-16 2Z" fill="#ffcf48"/>
-        <path d="M-14-3Q0-5 14-3" fill="none" stroke="#ed9d40" strokeWidth="3"/>
-        <g fill="#ffe78a" strokeWidth="2.6"><circle cx="-21" cy="-17" r="3"/><circle cy="-23" r="3"/><circle cx="21" cy="-17" r="3"/></g>
-        <path d="M0-14L4-9L0-5L-4-9Z" fill="#ff8078" strokeWidth="2.2"/>
+    sticker: <>
+        <path d="M0-18 6-7 19-4 10 5 11 18 0 12 -11 18 -10 5 -19-4 -6-7Z" fill="#ffcf56" stroke="#fff9e2" strokeWidth="6"/>
+        <path d="M0-18 6-7 19-4 10 5 11 18 0 12 -11 18 -10 5 -19-4 -6-7Z" fill="#ffcf56"/>
+        <path d="M-4 0v1M4 0v1" strokeWidth="3.6"/>
     </>,
 }
 
@@ -191,23 +195,35 @@ interface Props {
     species: Species
     count: number
     item?: Ornament
+    pose?: Pose
     motion?: boolean
     jump?: boolean
 }
 
-export const PetArt = ({species,count,item='none',motion=true,jump=false}: Props) => {
+export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=false}: Props) => {
     const [x,y] = animals[species].chest
-    const blush = count >= 20 ? '#ff948e' : count >= 10 ? '#ffa49a' : count >= 3 ? '#ffada1' : '#ffb3a7'
+    const stage = stageFor(count)
+    const size = [.76,.84,.92,1][stage-1] ?? .76
+    const blush = ['#ffb3a7','#ffada1','#ffa49a','#ff948e'][stage-1]
     return <svg {...shared} className={motion ? styles.art+' '+styles.live : styles.art}
-        viewBox="0 0 160 160" aria-hidden="true" focusable="false" strokeWidth="3.5">
+        data-stage={stage} data-pose={pose} viewBox="0 0 160 160" aria-hidden="true" focusable="false" strokeWidth="3.5">
         <g className={jump ? styles.jump : undefined}>
-            {faces[species](count,blush)}
-            {count >= 10 && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">
-                <path fill={count >= 20 ? '#ffce57' : '#ff93a9'} d="M0 -2Q-15 -15 -15 -6L-15 5Q-15 12 0 3Q15 12 15 5L15 -6Q15 -15 0 -2Z"/>
+            <g transform={`translate(80 145) scale(${size}) translate(-80 -145)`}>
+            <g className={styles.figure}>
+            {faces[species](stage,blush)}
+            {stage >= 3 && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">
+                <path fill={stage >= 4 ? '#ffce57' : '#ff93a9'} d="M0 -2Q-15 -15 -15 -6L-15 5Q-15 12 0 3Q15 12 15 5L15 -6Q15 -15 0 -2Z"/>
                 <path d="M-9 -1L-4 0M9 -1L4 0" strokeWidth="1.8"/>
-                {count >= 20 ? <path d="M0 6C-15 -2 -5 -10 0 -5C5 -10 15 -2 0 6Z" fill="#ff7490"/> : <circle r="4" fill="#ffdbb4"/>}
+                {stage >= 4 ? <path d="M0 6C-15 -2 -5 -10 0 -5C5 -10 15 -2 0 6Z" fill="#ff7490"/> : <circle r="4" fill="#ffdbb4"/>}
             </g>}
             {accessory(species,item)}
+            {pose==='wave' && <path d="M132 66l9-11m-3 17 13-3" fill="none" strokeWidth="4"/>}
+            {pose==='special' && <g fill="#ff819e" strokeWidth="3">
+                <path d="M138 54C112 39 131 28 138 39C149 27 162 41 138 54Z"/>
+                <path d="M17 51C-1 41 11 32 17 40C23 31 35 42 17 51Z"/>
+            </g>}
+            </g>
+            </g>
         </g>
     </svg>
 }

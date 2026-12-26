@@ -16,10 +16,15 @@ svg.art {
     transform-origin: center;
     animation: pet-blink 4.45s ease-in-out infinite;
   }
-  .live .wave {
+  .live[data-pose=wave] .wave {
     transform-box: fill-box;
     transform-origin: 20% 84%;
-    animation: pet-wave 5s ease-in-out infinite;
+    animation: pet-wave 3.3s ease-in-out infinite;
+  }
+  .live[data-pose=special] .figure {
+    transform-box: view-box;
+    transform-origin: 50% 90%;
+    animation: pet-dance 3.2s ease-in-out infinite;
   }
   .live .jump {
     transform-box: view-box;
@@ -40,6 +45,12 @@ svg.art {
   0%,10%,34%,100% { transform: rotate(0); }
   16%,28% { transform: rotate(20deg); }
   22% { transform: rotate(-5deg); }
+}
+@keyframes pet-dance {
+  0%, 32%, 100% { transform: none; }
+  8% { transform: rotate(-7deg) translateY(-4%); }
+  16% { transform: rotate(0deg) translateY(-1%); }
+  24% { transform: rotate(7deg) translateY(-4%); }
 }
 @keyframes pet-jump {
   0%,100% { transform: none; }

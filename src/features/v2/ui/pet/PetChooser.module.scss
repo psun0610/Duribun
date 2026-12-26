@@ -69,9 +69,9 @@
 }
 .secondary { width:100%; color:#596762; margin-top:4px; font-size:.9375rem; }
 .options {
-    display:flex; gap:5px;
+    display:flex; gap:5px; flex-wrap:wrap;
     button {
-        flex:1; min-width:0; display:grid; place-items:center; border-radius:13px; padding:12px 0;
+        flex:1 0 56px; min-width:0; display:grid; place-items:center; border-radius:13px; padding:12px 0; word-break:keep-all;
         background:#f5f6f6; font-weight:650; font-size:.875rem;
     }
     svg { width:38px; height:38px; }

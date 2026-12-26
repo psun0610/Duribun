@@ -22,7 +22,7 @@ export const PetPreview = ({mode,species,item,change,close}:Props) => {
         <div className={styles.options} role="group" aria-label={growth ? '성장 단계' : '소품'}>
             {growth ? stages.map((value,i) =>
                 <button type="button" key={value} aria-pressed={step===i} onClick={()=>setStep(i)}>
-                    {i ? (i+1)+'단계' : '처음'}
+                    {(i+1)+'단계'}
                 </button>
             ) : (Object.keys(ornaments) as Ornament[]).map(id =>
                 <button type="button" key={id} aria-pressed={item===id} onClick={()=>change(id)}>
@@ -30,7 +30,7 @@ export const PetPreview = ({mode,species,item,change,close}:Props) => {
                 </button>
             )}
         </div>
-        {!growth && <small>소품은 미리보기에서만 보여요.</small>}
+        {!growth && <small>받은 소품은 성장 여행에서 착용할 수 있어요.</small>}
         <button type="button" className={styles.primary} onClick={close}>확인</button>
     </Modal>
 }
