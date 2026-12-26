@@ -1,0 +1,9 @@
+@use '../../../styles/variables' as *;
+
+.category {
+    display: grid;
+    gap: $space-label;
+
+    > [role=group] { margin: 0; }
+    button { min-height: 44px; }
+}

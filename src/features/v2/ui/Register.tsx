@@ -10,6 +10,7 @@ import { VisitDate } from './VisitDate'
 import { LocationPreview } from './LocationPreview'
 import { hasPin } from './utils/map.utils'
 import { suggestedCategory } from './utils/registration.utils'
+import { Skeleton } from './Skeleton'
 import r from './Register.module.scss'
 import styles from './Journal.module.scss'
 
@@ -46,7 +47,8 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [point, setPoint] = useState<Pin>()
     const [locating, setLocating] = useState(false)
     const [lookupError, setLookupError] = useState<Result>()
-    const [category, setCategory] = useState<Category>()
+    const [manualCategory, setManualCategory] = useState<Category>()
+    const category = manualCategory ?? hint
     const [matches, setMatches] = useState<Match[]>()
     const [error, setError] = useState('')
     const sequence = useRef(0)
@@ -114,7 +116,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         setResponse(undefined)
         setName('')
         setAddress('')
-        setCategory(undefined)
+        setManualCategory(undefined)
     }
     const existing = (match: Match) => detail({id:match.id, visit:visiting && match.kind !== 'visited'})
     const submit = async () => {
@@ -128,10 +130,14 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
             if (result.matches?.length) return setMatches(result.matches)
         }
         const result = await save('register', {
-            ...(selection
-                ? {...selection.hit, query:selection.query}
-                : {name:name.trim(), address:address.trim(), resolved:true}),
-            category, kind:purpose, memo:memo.trim(),
+            ...(selection ? {
+                query:selection.query, token:selection.hit.token,
+                providerId:selection.hit.providerId, providerUrl:selection.hit.providerUrl,
+                name:selection.hit.name, address:selection.hit.address,
+                roadAddress:selection.hit.roadAddress, categoryHint:selection.hit.categoryHint,
+            } : {name:name.trim(), address:address.trim(), resolved:true}),
+            ...(manualCategory ? {category:manualCategory} : {autoCategory:true}),
+            kind:purpose, memo:memo.trim(),
             ...(visiting ? {date} : {}),
         })
         if (result.id && ['existing_candidate','visited'].includes(result.error ?? '')) {
@@ -156,7 +162,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
             <button disabled={!query.trim() || loading} aria-label="검색" className={styles.primary}><Search/></button>
         </form>
         {error && <p role="alert">{error}</p>}
-        {loading && <p role="status">장소를 찾고 있어요.</p>}
+        {loading && !response?.hits?.length && <Skeleton variant="results" label="장소를 찾고 있어요."/>}
         {response?.ok === false && <p role="alert">{message(response)}</p>}
         {response?.ok && !response.hits?.length && <p>검색 결과가 없어요.</p>}
         {response && !response.hits?.length && <button disabled={loading} onClick={()=>void search(query)}>다시 검색하기</button>}
@@ -182,7 +188,6 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 {hit ? <div className={r.picked}>
                     <div><h3>{hit.name}</h3>
                         <small>{displayAddress}</small>
-                        {hint && <small className={r.suggestion}>카카오맵 분류 {categories[hint]}</small>}
                     </div>
                     <button type="button" onClick={() => choose()}>다시 찾기</button>
                 </div> : <>
@@ -198,7 +203,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                         </button>}
                     </div>
                 </>}
-                {locating && <p role="status">위치를 확인하고 있어요.</p>}
+                {locating && !location && <Skeleton variant="location" label="위치를 확인하고 있어요."/>}
                 {lookupError && <p role="alert">{locationError(lookupError)}</p>}
                 {!hit && <span role="status" className={styles.sr}>
                     {location && displayAddress + ' 위치 확인 완료'}
@@ -209,7 +214,8 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                     <h3>후기 종류</h3>
                     <div className={styles.switches} role="group" aria-label="후기 종류">
                         {categoryKeys.map(c => <button key={c} type="button"
-                            aria-pressed={category === c} onClick={() => setCategory(c)}>{categories[c]}</button>)}
+                            aria-pressed={category === c}
+                            onClick={() => setManualCategory(c === hint ? undefined : c)}>{categories[c]}</button>)}
                     </div>
                 </div>
                 {visiting && <VisitDate value={date} change={setDate}/>}
@@ -221,7 +227,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 </article>}
                 {error && <p role="alert">{error}</p>}
                 <button className={styles.primary} disabled={locked || !validPlace || !category || !validDate}>
-                    {busy ? copy.busy : matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
+                    {locked ? <Skeleton variant="action" label={busy ? copy.busy : '비슷한 장소 확인 중'}/> : matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
                 </button>
                 {!selection && <button type="button" onClick={() => choose()}>검색으로 돌아가기</button>}
             </fieldset>

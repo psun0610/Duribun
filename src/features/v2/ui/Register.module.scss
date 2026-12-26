@@ -93,3 +93,9 @@
     .visitDate { gap:8px; }
     .visitDate input[type=date] { padding-inline:7px; }
 }
+
+.map .expand {
+    position:absolute;right:6px;top:6px;z-index:2;
+    padding:0;width:44px;min-height:44px;background:transparent;color:var(--pine);
+    svg {box-sizing:content-box;background:white;padding:8px;border-radius:11px;box-shadow:0 1px 4px #0002;}
+}

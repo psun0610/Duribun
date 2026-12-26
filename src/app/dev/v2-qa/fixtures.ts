@@ -45,6 +45,11 @@ export const fixtures = (screen:string):Api => {
     let displayName = '윤서'
     let listFailed = false
     let listRecovered = false
+    const selectedHit = (): Hit => lastSearch==='분류모름'
+        ? {...searchHit,category:null,categoryHint:'기타'}
+        : lastSearch==='카페' ? {...searchHit,category:'cafe',categoryHint:'카페'}
+        : lastSearch==='영화관' ? {...searchHit,category:'activity',categoryHint:'영화관'}
+        : searchHit
     let lastSearch = ''
     let checkedAddress = ''
     let lookupFailed = false
@@ -68,7 +73,7 @@ export const fixtures = (screen:string):Api => {
         },
         search: async query => {
             lastSearch = query.trim()
-            return {ok:true, hits:lastSearch === '없음' ? [] : [searchHit]}
+            return {ok:true, hits:lastSearch === '없음' ? [] : [selectedHit()]}
         },
         locate:async input => {
             if (Object.keys(input).length !== 1) return {ok:false,error:'invalid'}
@@ -114,13 +119,17 @@ export const fixtures = (screen:string):Api => {
             }
             if (action === 'register') {
                 const selected = 'providerId' in input
+                const hit = selectedHit()
+                const autoCategory = selected && input.autoCategory === true
+                const category = autoCategory ? hit.category : input.category
                 if ('pin' in input || 'userAddress' in input || 'userName' in input ||
-                    (input.category !== 'restaurant' && input.category !== 'activity' && input.category !== 'cafe')) {
+                    (autoCategory && 'category' in input) || (!selected && 'autoCategory' in input) ||
+                    (category !== 'restaurant' && category !== 'activity' && category !== 'cafe')) {
                     return {ok:false,error:'invalid'}
                 }
                 if (selected) {
                     if ('resolved' in input || !lastSearch || input.query !== lastSearch ||
-                        Object.entries(searchHit).some(([key,value])=>key !== 'category' && input[key] !== value)) {
+                        Object.entries(hit).some(([key,value])=>!['category','latitude','longitude'].includes(key) && input[key] !== value)) {
                         return {ok:false,error:'invalid'}
                     }
                 } else if (input.resolved !== true || !checkedAddress || input.address !== checkedAddress || !input.name ||
@@ -130,7 +139,8 @@ export const fixtures = (screen:string):Api => {
                 const id = crypto.randomUUID()
                 places.unshift({...sample(0,'detail'),id,
                     name:selected ? searchHit.name : String(input.name),address:selected ? searchHit.roadAddress : checkedAddress,
-                    category:input.category,
+                    category,autoCategory,providerId:selected?hit.providerId:undefined,live:'found',
+                    myReview:null,myRated:false,partnerRated:false,partnerReview:null,photos:[],thumbnail:null,average:null,
                     kind,date:kind==='visited'?input.date as string|null:null,partner:false,mine:true, memo:String(input.memo??''),
                     region:selected ? '대구 중구' : '부산 수영구',
                     latitude:point.latitude,longitude:point.longitude})
@@ -163,6 +173,11 @@ export const fixtures = (screen:string):Api => {
                     else places=places.filter(p=>p!==item)
                 }
                 if (action === 'review' || action === 'deleteReview') {
+                    if (action==='review' && item.autoCategory) {
+                        const metrics=input.metrics as Review['metrics']
+                        item.category=metrics.some(m=>m.label==='커피맛')?'cafe':metrics.some(m=>m.label==='맛')?'restaurant':'activity'
+                        item.autoCategory=false
+                    }
                     item.myRated=action==='review'
                     item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[],metrics:input.metrics as Review["metrics"]} : null
                     item.partnerReview=item.myRated && item.partnerRated ? review(5,'해 질 때 또 오자.') : null

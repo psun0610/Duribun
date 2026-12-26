@@ -1,10 +1,11 @@
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 
 import type { MapSurfaceProps } from './types/map.types'
+import { Skeleton } from './Skeleton'
 import s from './MapView.module.scss'
 
-export const MapCredits = ({live=false}:{live?:boolean}) => <aside className={s.credits} aria-label="지도 출처">
-    {live && <><a href="https://map.kakao.com" target="_blank" rel="noreferrer">위치 카카오맵</a>&ensp;</>}
+export const MapCredits = ({live=false,sourceUrl}:{live?:boolean;sourceUrl?:string|null}) => <aside className={s.credits} aria-label="지도 출처">
+    {(live || sourceUrl) && <><a href={sourceUrl || 'https://map.kakao.com'} target="_blank" rel="noreferrer">위치 카카오맵</a>&ensp;</>}
     <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>
     &ensp;
     <a href="https://openmaptiles.org" target="_blank" rel="noreferrer">© OpenMapTiles</a>
@@ -19,6 +20,7 @@ export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},ho
                 const {left,top}=event.currentTarget.getBoundingClientRect()
                 onTap({x:event.clientX-left,y:event.clientY-top})
             }:undefined}/>
+        {progress==='loading' && <Skeleton variant="map"/>}
         {!home && names.map(p=><span aria-hidden="true" key={p.text} className={s.street}
             style={{top:p.y,left:p.x}}>{p.text}</span>)}
         {children}
@@ -27,7 +29,6 @@ export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},ho
             <button type="button" aria-label="지도 축소" onClick={()=>zoom(-1)}><Minus size={17}/></button>
             <button type="button" aria-label="지도 위치 복귀" onClick={recenter}><LocateFixed size={18}/></button>
         </div>}
-        {progress==='loading' && <span className={s.loading} aria-label="지도 불러오는 중" role="progressbar"><i/></span>}
         <MapCredits live={pins.some(marker=>marker.places.some(place=>place.live==='found'))}/>
     </div>
 
