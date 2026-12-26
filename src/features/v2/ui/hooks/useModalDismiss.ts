@@ -15,11 +15,13 @@ export const useModalDismiss = (
 ) => {
     const ref = useRef<HTMLDialogElement>(null)
     const exit = useRef<Animation | null>(null)
+    const dismissed = useRef(false)
     const drag = useRef<{ id: number; y: number } | null>(null)
     const backdrop = useRef<{ x: number; y: number } | null>(null)
 
     const reset = (node: HTMLDialogElement) => {
         drag.current = backdrop.current = null
+        dismissed.current = false
         exit.current?.cancel()
         exit.current = null
         node.inert = false
@@ -35,8 +37,8 @@ export const useModalDismiss = (
         node.showModal()
         node.querySelector('h2')?.focus({ preventScroll: true })
         return () => {
-            reset(node)
             node.close()
+            reset(node)
             if (opener instanceof HTMLElement && opener.isConnected) {
                 opener.focus({ preventScroll: true })
             }
@@ -44,19 +46,30 @@ export const useModalDismiss = (
     }, [])
 
     useLayoutEffect(() => {
-        if (busy && ref.current) reset(ref.current)
-    }, [busy])
+        // Editing can return to the details view in the same dialog. Reveal it
+        // only after React has committed that replacement, never the old sheet.
+        const node = ref.current
+        if (!node) return
+        if (dismissed.current) {
+            reset(node)
+            node.querySelector('h2')?.focus({ preventScroll: true })
+        } else if (busy && (drag.current || exit.current)) reset(node)
+    })
 
     const dismiss = () => {
         const node = ref.current
-        if (!node?.open || busy || exit.current) return
+        if (!node?.open || busy || exit.current || dismissed.current) return
         if (canDismiss && !canDismiss()) {
             reset(node)
             return
         }
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !node.animate) {
-            reset(node)
+        drag.current = backdrop.current = null
+        const complete = () => {
+            dismissed.current = true
             close()
+        }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !node.animate) {
+            complete()
             return
         }
         // The native dialog keeps its backdrop and focus boundary until the exit ends.
@@ -65,15 +78,18 @@ export const useModalDismiss = (
             : 48
         node.dataset.closing = ''
         node.inert = true
+        const current = getComputedStyle(node)
         const animation = node.animate(
-            { transform: 'translateY(' + travel + 'px)', opacity: 0 },
-            { duration: 205, easing: 'cubic-bezier(.35,0,.65,1)' }
+            [
+                { transform: current.transform, opacity: current.opacity },
+                { transform: 'translateY(' + travel + 'px)', opacity: 0 },
+            ],
+            { duration: 205, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' }
         )
         exit.current = animation
         animation.onfinish = () => {
             if (animation !== exit.current) return
-            reset(node)
-            close()
+            complete()
         }
     }
 
