@@ -2,6 +2,7 @@ export const actions = [
     'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
     'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
     'deleteReview', 'deletePhoto', 'profile', 'updatePlace',
+    'pairSettings', 'guide', 'proposePet', 'acceptPet',
 ] as const
 
 export type Action = typeof actions[number]
@@ -78,7 +79,16 @@ export type Hit = {
     token: string
 }
 type Partner = { displayName: string; avatarUrl: string | null }
+export type PetSpecies = 'dog' | 'cat' | 'hamster' | 'bear' | 'mochi'
+export type PairState = {
+    ready: boolean
+    startedOn: string | null
+    guide: 'new' | 'done' | 'skipped'
+    revision: number
+    pet: { species: PetSpecies; name: string; mine: boolean; accepted: boolean } | null
+}
 export type Result = {
+    pair?: PairState
     ok: boolean
     error?: string
     status?: 'none' | 'waiting' | 'active' | 'locked' | 'deleting'
