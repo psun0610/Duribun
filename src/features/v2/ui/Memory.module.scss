@@ -33,7 +33,7 @@
 }
 .tags {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
 .tags.tags button {font-size:13px;padding:6px 1px;min-height:40px;border:1px solid #d9e4df;font-weight:600;}
-.tags.tags button[aria-pressed=true]{color:var(--choice-ink,#134637);background:var(--choice,#e1f1e9);}
+.tags.tags button[aria-pressed=true]{color:var(--choice-text,#134637);background:var(--choice,#e1f1e9);}
 .save {
     position:sticky;bottom:0;z-index:3;padding:8px 0 max(14px,env(safe-area-inset-bottom));background:white;border-top:1px solid #e1eae5;
     >button{width:100%;}
@@ -73,13 +73,13 @@
     @media(hover:hover) {
         >label:has(input:enabled):hover {
             .addPhoto {background:color-mix(in srgb,var(--primary-tint) 65%,white);}
-            .addBorder {stroke:var(--accent-ink);}
+            .addBorder {stroke:var(--choice-mark);}
             .addIcon {transform:translateY(-2px) rotate(-4deg);}
         }
     }
     >label:has(input:enabled):active {
         .addPhoto {background:var(--primary-tint);}
-        .addBorder {stroke:var(--accent-ink);}
+        .addBorder {stroke:var(--choice-mark);}
         .addIcon {transform:scale(.91);}
     }
     @media(prefers-reduced-motion:no-preference) {
@@ -132,7 +132,7 @@
 }
 .info,.reviews {display:flex;flex-direction:column;gap:10px;}
 .info {color:#212625;
-    .link,.muted {padding:4px 0;min-height:34px;border:none;color:var(--choice-ink);font-size:14px}
+    .link,.muted {padding:4px 0;min-height:34px;border:none;color:var(--choice-text);font-size:14px}
     .muted {color:#626c69;font-size:13px;min-height:36px}
     h2 {font-size:23px}
     p {white-space:pre-wrap;color:#273637;}
@@ -140,7 +140,7 @@
 .review {
     display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #e5ece7;
     >div {min-width:0;flex:1}
-    button {border:none;padding:0;color:var(--choice-ink);min-height:34px;font-size:13px;}
+    button {border:none;padding:0;color:var(--choice-text);min-height:34px;font-size:13px;}
     >button {overflow:hidden;flex:none;}
     img {object-fit:cover;border-radius:14px;}
     small {display:block}
@@ -167,7 +167,7 @@
     display:flex; align-items:center; gap:12px; min-height:44px; margin-block:-5px;
     color:#606865; font-size:.875rem;
     span {display:inline-flex; align-items:center; gap:5px;}
-    button {min-height:44px; margin-left:auto; padding:0 3px; background:transparent; color:var(--choice-ink);}
+    button {min-height:44px; margin-left:auto; padding:0 3px; background:transparent; color:var(--choice-text);}
 }
 .location {display:grid; gap:7px; min-width:0; line-height:1.45;}
 .danger {

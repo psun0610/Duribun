@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { BookOpen, CalendarHeart, PawPrint, Camera, ChevronRight, Coffee, Shirt, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
+import {
+    BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, LogOut, Shirt,
+    MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
+} from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
-import { copy } from './const/journal.const'
+import { categories, categoryKeys, copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
@@ -13,6 +16,7 @@ import { ThemeMenu, ThemePanel } from './ThemePanel'
 import { Skeleton } from './Skeleton'
 import loadingStyle from './Skeleton.module.scss'
 import styles from './Journal.module.scss'
+import account from './Account.module.scss'
 
 interface Props { wardrobe:()=>void; choose:()=>void; replay:()=>void; data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
 
@@ -36,63 +40,91 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
 
     const pet = state.pair?.pet
     const {places,result} = data
+    const seen = new Set(places.map(place => place.category))
     return <section className={styles.profile}>
-        <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} aria-label="두리의 수첩">
-            {state.growth || pet?.accepted ? <span className={styles.pet}><Companion state={state}/></span> :
-            <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>}
-        </button>
-        <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
-        <div className={styles.menus}>
+        <header className={account.heading}>
+            <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} aria-label="두리의 수첩">
+                {state.growth || pet?.accepted ? <Companion state={state}/> :
+                    <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={96} height={96}/>}
+            </button>
+            <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
+        </header>
+        <div className={account.group}>
             <button onClick={() => open('book')} disabled={!result?.ok}>
-                <span>
-                    <b>두리의 수첩</b>
-                    {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
-                    {result?.ok && <small>함께 모은 도장 {places.length}개</small>}
-                </span>
-                <i data-seen={places.some(p => p.category === 'restaurant')}><Utensils size={16}/></i>
-                <i data-seen={places.some(p => p.category === 'cafe')}><Coffee size={16}/></i>
-                <i data-seen={places.some(p => p.category === 'activity')}><Camera size={16}/></i>
-                <ChevronRight size={17}/>
+                <NotebookPen aria-hidden/><span>두리의 수첩</span>
+                {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
+                {result?.ok && <small>
+                    <span>도장 {places.length}개</span>
+                    <span className={account.stamps} aria-hidden>
+                        <Utensils data-seen={seen.has('restaurant')}/>
+                        <Coffee data-seen={seen.has('cafe')}/>
+                        <Camera data-seen={seen.has('activity')}/>
+                    </span>
+                    <span className={styles.sr}>{categoryKeys.filter(key => seen.has(key)).map(key => categories[key]).join(', ')}</span>
+                </small>}
+                <ChevronRight aria-hidden/>
             </button>
             <button onClick={wardrobe}>
-                <Shirt size={17}/><span>두리의 옷장{state.growth && <small>{pet?.accepted ? pet.name : '두리'}</small>}</span>
-                {state.growth && <span className={styles.miniGauge}><GrowthGauge xp={state.growth.xp}/></span>}
-                <ChevronRight size={17}/>
+                <Shirt aria-hidden/><span>두리의 옷장</span>
+                {state.growth && <small>
+                    <span>{pet?.accepted ? pet.name : '두리'}</span>
+                    <span className={account.gauge}><GrowthGauge xp={state.growth.xp}/></span>
+                </small>}
+                <ChevronRight aria-hidden/>
             </button>
-            <button onClick={() => open('settings')}>
-                <SlidersHorizontal size={17}/><span>홈 지도 설정</span><ChevronRight size={17}/>
-            </button>
-            {state.pair && <>
-                <button onClick={() => open('pair')}>
-                    <CalendarHeart size={17}/><span><b>커플 정보</b>
-                    <small>{[state.name,state.pair.startedOn?.replaceAll('-', '. ')].filter(Boolean).join(' / ') || '이름과 사귄 날짜'}</small>
-                    </span><ChevronRight size={17}/>
-                </button>
-                {!pet?.accepted && <button onClick={choose}>
-                    <PawPrint size={17}/><span>{pet ? (pet.mine ? '두리 제안 확인' : '받은 두리 제안') : '두리 고르기'}</span><ChevronRight size={17}/>
-                </button>}
-                <button onClick={replay}>
-                    <BookOpen size={17}/><span>시작 가이드 다시 보기</span><ChevronRight size={17}/>
-                </button>
-            </>}
-            <ThemeMenu open={()=>open('theme')}/>
-            <button onClick={() => open('legend')}>
-                <MailOpen size={17}/><span>도장 읽는 법</span><ChevronRight size={17}/>
-            </button>
+            {state.pair && !pet?.accepted && <button onClick={choose}>
+                <PawPrint aria-hidden/><span>{pet ? (pet.mine ? '두리 제안 확인' : '받은 두리 제안') : '두리 고르기'}</span>
+                <ChevronRight aria-hidden/>
+            </button>}
         </div>
-        <article className={styles.identity}>
-            {state.self?.avatarUrl ? <span className={loadingStyle.avatar}>
-                <SkeletonImage src={state.self.avatarUrl} width={72} height={72}
-                    className={styles.avatar} alt="" unoptimized/>
-            </span> : <UserRound size={42}/>}
-            <h2>{state.self?.displayName}</h2>
-            <button aria-label="내 프로필 수정" onClick={() => open('profile')}>수정</button>
-        </article>
-        <article className={styles.group}>
-            <h2>{state.name || '우리 커플'}</h2>
-            <p>{state.partner?.displayName}님과 연결돼 있어요.</p>
-            <button onClick={() => open('disconnect')}>{copy.disconnect}</button>
-            <button onClick={() => void api.logout()}>로그아웃</button>
+        <section className={account.group}>
+            <h2>앱 설정</h2>
+            <button onClick={() => open('settings')}>
+                <SlidersHorizontal aria-hidden/><span>홈 지도 설정</span><ChevronRight aria-hidden/>
+            </button>
+            <ThemeMenu open={()=>open('theme')}/>
+        </section>
+        <section className={account.group}>
+            <h2>도움말</h2>
+            <button onClick={() => open('legend')}>
+                <MailOpen aria-hidden/><span>도장 읽는 법</span><ChevronRight aria-hidden/>
+            </button>
+            {state.pair && <button onClick={replay}>
+                <BookOpen aria-hidden/><span>시작 가이드 다시 보기</span><ChevronRight aria-hidden/>
+            </button>}
+        </section>
+        <article className={account.group}>
+            <header>
+                <h2>계정</h2>
+                <p id="partner-connection">
+                    {!state.pair && <span>{state.name || '우리 커플'} </span>}
+                    <span>{state.partner?.displayName}님과 연결돼 있어요.</span>
+                </p>
+            </header>
+            <button aria-label="내 프로필 수정" aria-describedby="my-display-name" onClick={() => open('profile')}>
+                {state.self?.avatarUrl ? <span className={loadingStyle.avatar}>
+                    <SkeletonImage src={state.self.avatarUrl} width={24} height={24}
+                        className={styles.avatar} alt="" unoptimized/>
+                </span> : <UserRound aria-hidden/>}
+                <span>{copy.profile}</span><small id="my-display-name">{state.self?.displayName}</small>
+                <ChevronRight aria-hidden/>
+            </button>
+            {state.pair && <button onClick={() => open('pair')}>
+                <CalendarHeart aria-hidden/><span>커플 정보</span>
+                <small>
+                    {state.name && <span>{state.name}</span>}
+                    {state.pair.startedOn && <time dateTime={state.pair.startedOn}>{state.pair.startedOn.replaceAll('-', '. ')}</time>}
+                    {!state.name && !state.pair.startedOn && '이름과 사귄 날짜'}
+                </small>
+                <ChevronRight aria-hidden/>
+            </button>}
+            <button onClick={() => open('disconnect')} aria-describedby="partner-connection">
+                <Unlink aria-hidden/><span>{copy.disconnect}</span>
+                <ChevronRight aria-hidden/>
+            </button>
+            <button onClick={() => void api.logout()}>
+                <LogOut aria-hidden/><span>로그아웃</span>
+            </button>
         </article>
         {sheet === 'pair' && <PairForm session={session} editing onContinue={close}/>}
         {sheet === 'theme' && <ThemePanel close={close}/>}

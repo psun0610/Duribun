@@ -83,7 +83,7 @@
 .picked {
     display:flex; gap:12px; align-items:center; justify-content:space-between;
     padding-bottom:12px; border-bottom:1px solid var(--line,#e2e6e4);
-    button { flex:none; padding-inline:8px; color:var(--choice-ink); }
+    button { flex:none; padding-inline:8px; color:var(--choice-text); }
     h3 { margin-bottom:4px; }
 }
 .suggestion {

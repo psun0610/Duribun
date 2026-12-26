@@ -24,7 +24,7 @@
     }
     & img { width:100%; height:auto; object-fit:cover; }
     & div span { display:flex; align-items:center; gap:4px; font-size:.85rem; padding:4px; font-weight:700; }
-    & div svg { color:var(--choice-ink); }
+    & div svg { color:var(--choice-mark); }
     & .pet { bottom:9%; right:4%; }
 }
 .pet { position:absolute; width:30%; max-width:133px; pointer-events:none; }
@@ -36,7 +36,7 @@
     text-align:left;
     font-weight:600;
     line-height:1.5;
-    & svg { color:var(--choice-ink); padding:9px; box-sizing:border-box; border-radius:50%; background:var(--primary-tint); }
+    & svg { color:var(--choice-mark); padding:9px; box-sizing:border-box; border-radius:50%; background:var(--primary-tint); }
 }
 p.description { font-size:.93rem; }
 .map {

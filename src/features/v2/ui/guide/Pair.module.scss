@@ -17,7 +17,7 @@
         border-radius:50%;
         overflow:hidden;
         background:var(--primary-tint);
-        color:var(--choice-ink);
+        color:var(--choice-text);
         font-size:2rem;
         font-weight:800;
     }
@@ -49,12 +49,12 @@
     }
     & input::placeholder { color:#657169; }
     & svg:last-child { margin-left:auto; }
-    & strong { color:var(--choice-ink); }
+    & strong { color:var(--choice-text); }
     & footer { margin-top:clamp(4px,6svh,52px); display:grid; gap:8px; }
 }
 .picker {
     text-align:center;
-    & strong { display:inline-block; padding:8px 18px; border-radius:25px; color:var(--choice-ink); background:var(--primary-tint); font-size:1.25rem; }
+    & strong { display:inline-block; padding:8px 18px; border-radius:25px; color:var(--choice-text); background:var(--primary-tint); font-size:1.25rem; }
     & div { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; margin:24px 0 16px; }
     & select { appearance:auto; padding:6px; min-height:52px; min-width:0; text-align:center; font-size:1rem; color:inherit; border:0; background:#f2f5f3; border-radius:14px; }
     & p { margin:12px 0 20px; color:#535d57; }

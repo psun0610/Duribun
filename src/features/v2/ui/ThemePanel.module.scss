@@ -7,12 +7,13 @@
         display:flex; position:relative; align-items:center; gap:12px; padding:14px;
         border:1px solid var(--line-strong, #dedfe1); min-height:58px; border-radius:14px;
         font-size:1rem; cursor:pointer; background:white;
-        &[data-active=true] {background:var(--primary-tint);border-color:var(--accent-ink);}
+        &[data-active=true] {background:var(--primary-tint);border-color:var(--choice-mark);}
         &:focus-within {outline:3px solid var(--ring);outline-offset:2px;}
     }
     input {position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%);}
     .dot {width:28px; height:28px;}
-    .active {margin-left:auto; color:var(--accent-ink);}
+    .active {margin-left:auto; color:var(--choice-text);}
+    .active svg {color:var(--choice-mark);}
 }
 @media (forced-colors:active) {
     .options label[data-active=true] {outline:2px solid Highlight;}

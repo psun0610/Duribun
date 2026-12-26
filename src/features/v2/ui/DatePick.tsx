@@ -73,14 +73,14 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
     }
 
     return <section className={styles.panels}>
-        <div className={styles.side}>
+        <div className={`${styles.side} ${styles.picker}`}>
             <div className={styles.bar}>
                 <h1>데이트 픽</h1>
                 <button className={styles.dice} disabled={disabled || !result?.ok} onClick={choose}>
                     <Dices size={18}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '데이트 뽑기'}
                 </button>
             </div>
-            <div className={styles.switches}>
+            <div className={styles.pickTabs} role="group" aria-label="픽한 사람">
                 {interests.map(([value,label]) => <button key={value} aria-pressed={segment === value}
                     onClick={() => setSegment(value)}><span>{value === 'partner' ? labels.partner : label}</span></button>)}
             </div>
@@ -108,20 +108,18 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                         start.current = null
                     }}>
                     <div key={place.id} className={styles.cover}><PlacePhoto session={session} place={place} large/></div>
-                    <div>
-                        <span className={styles.badge}><Heart size={16}/>
+                    <div className={styles.pickInfo} aria-live="polite" aria-atomic="true">
+                        <span>
                             {place.mine ? place.partner ? '둘 다 픽한 곳' : '내가 픽한 곳' : partner + '가 픽한 곳'}
                         </span>
-                        <button aria-label="후보 자세히 보기" onClick={() => detail({id:place.id})}><Ellipsis size={20}/></button>
+                        <h2>{place.name}</h2>
+                        <p>{place.memo || [shortRegion(place),categories[place.category]].join('\u2002')}</p>
                     </div>
-                    <div>
-                        <div aria-live="polite">
-                            <h2>{place.name}</h2>
-                            <p>{place.memo || [shortRegion(place),categories[place.category]].join('\u2002')}</p>
-                        </div>
+                    <div className={styles.pickActions}>
+                        <button aria-label="후보 자세히 보기" onClick={() => detail({id:place.id})}><Ellipsis size={20}/></button>
                         <button aria-pressed={place.mine} className={styles.like}
                             aria-label={place.mine ? '내 픽 취소' : '나도 픽하기'} disabled={disabled}
-                            onClick={() => toggle(place)}><Heart size={27}/></button>
+                            onClick={() => toggle(place)}><Heart size={22}/></button>
                     </div>
                 </article>
                 <div className={styles.cycle}>

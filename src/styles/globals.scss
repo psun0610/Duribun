@@ -42,6 +42,10 @@ body {
 }
 
 body {
+    --choice-text: var(--choice-ink);
+    --choice-mark: var(--choice-ink);
+    --tab-icon: var(--tab-fg);
+    --growth-fill: color-mix(in srgb, var(--primary) 75%, var(--choice-ink));
     background: $color-background;
     color: var(--foreground);
     font-family: $font-body;
@@ -50,6 +54,15 @@ body {
     word-break: keep-all;
     overflow-wrap: anywhere;
     text-rendering: optimizeLegibility;
+}
+
+// The light pink accent is for marks. Keep labels readable on the tinted surface.
+html[data-theme='pink'] body {
+    --choice-text: var(--foreground);
+    --choice-mark: var(--primary);
+    --tab-fg: var(--foreground);
+    --tab-icon: var(--primary);
+    --growth-fill: var(--primary);
 }
 
 a {

@@ -1,0 +1,86 @@
+@use '../../../styles/variables' as *;
+
+.heading {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    text-align: center;
+
+    > button { width: 96px; height: 96px; }
+    h1 { font-size: 1.25rem; }
+}
+
+.group {
+    & + & {
+        margin-top: 8px;
+        padding-top: $space-group;
+        border-top: 1px solid $color-line;
+    }
+
+    > header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        p { text-align: right; }
+    }
+
+    h2, p {
+        margin: 0 4px 4px;
+        color: $color-muted;
+        font-size: .8125rem;
+        letter-spacing: inherit;
+    }
+    h2 { flex: none; font-weight: $weight-bold; }
+
+    > button {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) fit-content(48%) 16px;
+        gap: 10px;
+        width: 100%;
+        min-height: $height-field;
+        padding: 10px 4px;
+        text-align: left;
+        background: transparent;
+        border-radius: $radius-control;
+        font-size: .9375rem;
+        font-weight: $weight-bold;
+
+        > svg {
+            justify-self: center;
+            width: 20px;
+            height: 20px;
+            color: $color-muted;
+            stroke-width: 1.8;
+        }
+        > svg:last-child { grid-column: 4; width: 16px; }
+
+        > small, > strong {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 2px 8px;
+            min-width: 0;
+            color: $color-muted;
+            font-size: .875rem;
+            font-weight: $weight-medium;
+            text-align: right;
+            line-height: 1.4;
+        }
+        @media (hover: hover) {
+            &:enabled:hover { background: $color-muted-surface; }
+        }
+        &:enabled:active { background: $color-muted-surface; }
+    }
+}
+
+.stamps, .gauge { width: 64px; }
+
+.stamps {
+    display: flex;
+    justify-content: space-between;
+    svg { width: 16px; height: 16px; }
+    [data-seen='false'] { opacity: .3; }
+}
