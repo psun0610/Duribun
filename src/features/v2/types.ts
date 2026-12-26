@@ -19,7 +19,13 @@ export type LocationMatch = Pin & {
     source: 'address'
 }
 export type PhotoCategory = 'private' | 'place'
-export type Photo = { id: string; path: string; mine: boolean; category?: PhotoCategory }
+export type Photo = {
+    id: string
+    path: string
+    mine: boolean
+    category?: PhotoCategory
+    shareIncluded?: boolean
+}
 export type Review = {
     rating: number
     tagIds: string[]
@@ -110,6 +116,7 @@ export type Result = {
     place?: Place
     tags?: Tag[]
     id?: string
+    photoId?: string
     kind?: Kind
     matches?: Match[]
     hits?: Hit[]

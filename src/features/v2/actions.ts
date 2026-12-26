@@ -42,6 +42,14 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
             Array.isArray(input) || JSON.stringify(input).length > 16384) return failure('invalid')
         const read = ['state', 'list', 'detail', 'match'].includes(action)
         if (!read && !isId(input.requestId)) return failure('invalid')
+        if ('photoConsents' in input) {
+            const choices = input.photoConsents
+            if (action !== 'review' || !choices || typeof choices !== 'object' || Array.isArray(choices) ||
+                Object.keys(choices).length > 10 ||
+                Object.entries(choices).some(([id, value]) => !isId(id) || typeof value !== 'boolean')) {
+                return failure('invalid')
+            }
+        }
         const db = await gateway()
         if (!db) return failure('unauthorized')
         if (action === 'state') {
