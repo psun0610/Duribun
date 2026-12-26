@@ -82,9 +82,9 @@ export const fixtures = (screen:string,first=false):Api => {
             const item=places.find(p=>p.id===data.get('id'))
             if(!item)return {ok:false,error:'unavailable'}
             const path=crypto.randomUUID()
-            item.photos=[...item.photos??[],{id:path,path,mine:true}]
+            item.photos=[...item.photos??[],{id:path,path,mine:true,shareIncluded:false}]
             item.thumbnail=path
-            return {ok:true}
+            return {ok:true,photoId:path}
         },
         search: async query => {
             lastSearch = query.trim()
@@ -205,6 +205,9 @@ export const fixtures = (screen:string,first=false):Api => {
                     else places=places.filter(p=>p!==item)
                 }
                 if (action === 'review' || action === 'deleteReview') {
+                    const consents = input.photoConsents as Record<string,boolean> | undefined
+                    item.photos = item.photos?.map(photo => photo.mine
+                        ? {...photo,shareIncluded:action==='review' && consents?.[photo.id]===true} : photo)
                     if (action==='review' && item.autoCategory) {
                         const metrics=input.metrics as Review['metrics']
                         item.category=metrics.some(m=>m.label==='커피맛')?'cafe':metrics.some(m=>m.label==='맛')?'restaurant':'activity'
