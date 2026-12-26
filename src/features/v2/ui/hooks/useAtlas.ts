@@ -49,6 +49,8 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
         if (!map) return
         const moved=(event:{atlasRegion?:string;type:string})=>settle(map,event.atlasRegion)
         const click=(event:import('maplibre-gl').MapMouseEvent)=>{
+            const target=event.originalEvent.target
+            if (target instanceof Element && target.closest('button[data-lng]')) return
             if (!areas || map.getZoom()>=11.65) return
             // Hit-test the original rings, independent of tile simplification and layer order.
             const name=regionAt(areas,event.lngLat.toArray())

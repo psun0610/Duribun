@@ -24,4 +24,3 @@ export const PROVINCES: Record<string, string> = {
 export const NATIONAL_CENTER: Point = [127.62,36.06]
 export const MAP_BOUNDS: [Point, Point] = [[119,29],[137,42]]
 export const MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-export const GREETINGS = ['같이 걸을까?', '쓰담쓰담, 좋아!', '다음은 어디로 갈까?']

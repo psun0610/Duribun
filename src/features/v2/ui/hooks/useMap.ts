@@ -86,7 +86,7 @@ export const useMap = (scene:MapScene) => {
         lastLabels.current=labels
         const surface=container.current?.parentElement
         if (!surface) return
-        anchors.current=Array.from(surface.querySelectorAll<HTMLElement>(':scope > [data-lng][data-lat]'),
+        anchors.current=Array.from(surface.querySelectorAll<HTMLElement>('[data-lng][data-lat]'),
             element=>({element,point:[Number(element.dataset.lng),Number(element.dataset.lat)]}))
         if (active.current) positionAnchors(active.current,anchors.current)
     })
@@ -114,6 +114,8 @@ export const useMap = (scene:MapScene) => {
         let timeout: ReturnType<typeof setTimeout>
         let isFailed = false
         let lastGrouping = 0
+        let holdingMarker = false
+        const listeners = new AbortController()
         const fail = () => {
             if (!isClosed) {
                 isFailed = true
@@ -121,7 +123,7 @@ export const useMap = (scene:MapScene) => {
             }
         }
         const update = () => {
-            if (!map || isClosed || !element.clientWidth) return
+            if (!map || isClosed || !element.clientWidth || holdingMarker) return
             setViewport({width:element.clientWidth,height:element.clientHeight,
                 camera:{center:map.getCenter().toArray(),zoom:map.getZoom()}})
         }
@@ -152,6 +154,23 @@ export const useMap = (scene:MapScene) => {
                 })
                 if (!isHome) {
                     const instance=map
+                    if (isAtlas) {
+                        // Do not detach a finger's starting node when the zoom level changes.
+                        // Positions still follow the camera in the render handler below.
+                        const host=instance.getCanvasContainer()
+                        const track=(event:TouchEvent)=>{
+                            if (event.type!=='touchstart' && !holdingMarker) return
+                            const previous=holdingMarker
+                            holdingMarker=Array.from(event.touches).some(touch =>
+                                touch.target instanceof Element && host.contains(touch.target) &&
+                                !!touch.target.closest('button[data-lng]'))
+                            if (previous && !holdingMarker) update()
+                        }
+                        const options={capture:true,passive:true,signal:listeners.signal}
+                        host.addEventListener('touchstart',track,options)
+                        host.ownerDocument.addEventListener('touchend',track,options)
+                        host.ownerDocument.addEventListener('touchcancel',track,options)
+                    }
                     map.on('render',()=>positionAnchors(instance,anchors.current))
                     // Refresh visible groups periodically, never use these updates to animate.
                     map.on('move',()=>{
@@ -190,6 +209,7 @@ export const useMap = (scene:MapScene) => {
         })
         return () => {
             isClosed=true
+            listeners.abort()
             stopResize()
             clearTimeout(timeout)
             active.current=null
@@ -234,7 +254,7 @@ export const useMap = (scene:MapScene) => {
         return {text,point,...pixel}
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
-        container,viewport,pins,progress,
+        container,viewport,pins,progress,markerHost:instance?.getCanvasContainer(),
         ...atlas,
         afterFocus:(region:string)=>{pendingArea.current=region},
         names:names.filter((l,i)=>

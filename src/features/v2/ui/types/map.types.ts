@@ -34,6 +34,7 @@ export type MapSurfaceProps = {
     map: ReturnType<typeof useMap>
     home?: boolean
     preview?: { address: string; live: boolean; sourceUrl?: string | null }
+    placePins?: ReactNode
     children?: ReactNode
     onTap?: (p:Pixel) => void
 }

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 
 import type { MapSurfaceProps } from './types/map.types'
@@ -15,7 +16,7 @@ export const MapCredits = ({live=false,sourceUrl,boundaries}:{live?:boolean;sour
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
 </aside>
 
-export const MapSurface = ({map,home,preview,children,onTap,atlas}:MapSurfaceProps) => {
+export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:MapSurfaceProps) => {
     const {container,names,pins,zoom,recenter,progress} = map
     return <div className={s.surface} data-preview={preview?true:undefined}>
         <div ref={container} className={s.canvas} role={preview?'group':undefined}
@@ -25,7 +26,11 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas}:MapSurfacePro
                 onTap({x:event.clientX-left,y:event.clientY-top})
             }:undefined}/>
         {progress==='loading' && <Skeleton variant="map"/>}
-        {atlas && <VisitMarkers map={map} atlas={atlas}/>}
+        {/* MapLibre tracks only fingers whose start target is inside its canvas container. */}
+        {atlas && map.markerHost && createPortal(<>
+            <VisitMarkers map={map} atlas={atlas}/>
+            {placePins}
+        </>,map.markerHost)}
         {!home && !atlas && names.map(p=><span aria-hidden="true" key={p.text} className={s.street}
             data-lng={p.point[0]} data-lat={p.point[1]} style={{translate:p.x+'px '+p.y+'px'}}>{p.text}</span>)}
         {children}
