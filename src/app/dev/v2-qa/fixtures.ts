@@ -56,15 +56,16 @@ export const fixtures = (screen:string,first=false):Api => {
     }
     const milestone = /^growth(1|3|10|20)$/.exec(screen)
     if (milestone) places = [...places.slice(0, Number(milestone[1])-1), sample(24,screen)]
-    const xpDemo = /^xp(\d+)?$/.exec(screen)
+    const xpDemo = /^xp(\d+)?(?:-(dog|cat|bear|hamster|mochi))?$/.exec(screen)
     const base = milestone ? ({'1':0,'3':40,'10':160,'20':340} as Record<string,number>)[milestone[1]]
         : xpDemo ? Number(xpDemo[1] || '362') : 0
     if (xpDemo) pair = {ready:true,guide:'done',startedOn:null,revision:1,
-        pet:{name:'모찌',species:'cat',mine:true,accepted:true}}
+        pet:{name:'모찌',species:(xpDemo[2] || 'cat') as PetSpecies,mine:true,accepted:true}}
+    const sampleWeek = '2026-12-21'
     let growth:Growth|undefined = milestone || xpDemo ? {
         xp:base, revision:1, cherry:base>0, snack:!!xpDemo && base>0, item:'none', pose:'none',
-        weekly:{visits:1,registered:true,reviewed:false,snacked:false},
-        recent:[{kind:'visit',xp:20,week:'2026-12-21'},{kind:'register',xp:2,week:'2026-12-21'}]
+        weekly:{visits:base>0?1:0,registered:base>0,reviewed:false,snacked:false},
+        recent:base>0 ? [{kind:'visit',xp:20,week:sampleWeek},{kind:'register',xp:2,week:sampleWeek}] : []
     } : undefined
     let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
     let displayName = '윤서'
@@ -125,8 +126,11 @@ export const fixtures = (screen:string,first=false):Api => {
                 if (input.revision!==growth.revision || input.coupleId!=='qa') return {ok:false,error:'conflict'}
                 if (action==='snack') {
                     if (!growth.snack) return {ok:false,error:'conflict'}
-                    growth={...growth,snack:false,xp:growth.xp+2,revision:growth.revision+1,weekly:{...growth.weekly,snacked:true}}
-                } else growth={...growth,item:input.item as Growth['item'],pose:input.pose as Growth['pose'],revision:growth.revision+1}
+                    growth={...growth,snack:false,xp:growth.xp+2,revision:growth.revision+1,
+                        weekly:{...growth.weekly,snacked:true},
+                        recent:[{kind:'snack',xp:2,week:sampleWeek},...growth.recent].slice(0,8)}
+                } else growth={...growth,item:input.item as Growth['item'],pose:input.pose as Growth['pose'],
+                    reaction:(input.reaction as Growth['reaction']) ?? growth.reaction,revision:growth.revision+1}
                 return {ok:true}
             }
             if (pair && action === 'guide') {

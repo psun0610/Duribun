@@ -68,7 +68,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,walking,snackFrom,o
     const [chosen,setChosen]=useState<{latest:string;id:string}>()
     const hasWalk=walking && pins.length>0
     const gestureHelp=useId()
-    const {mascot,note,stop:walkStop,call}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk,!!snackFrom)
+    const {mascot,note,stop:walkStop,call,petting}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk,!!snackFrom,session.state.growth?.reaction)
     if (!latest) return <button type="button" className={s.empty} onClick={()=>onMap()}>
         <AtlasIcon size={19}/>전국 지도에서 발자국 보기
     </button>
@@ -105,7 +105,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,walking,snackFrom,o
                     <button type="button" ref={mascot} className={s.walker} data-eating={snackFrom?true:undefined} aria-disabled={!!snackFrom}
                         aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
-                        <Companion state={session.state} snackFrom={snackFrom} walker/>
+                        <Companion state={session.state} snackFrom={snackFrom} petting={petting} walker/>
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>

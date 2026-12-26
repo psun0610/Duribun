@@ -60,21 +60,15 @@ svg.art {
 }
 
 .pleased {display:none;}
-.art[data-eating],:global([data-reaction=pet]) .art {
+.art[data-eating] {
     .eye {display:none;}
     .pleased {display:block;}
 }
 @mixin reactions {
-    :global([data-reaction=pet]) .art.live {
-        transform-origin:50% 82%; transform:rotate(var(--tilt,0deg));
-        transition:transform .1s ease-out;
-    }
-    :global([data-reaction=pet]) .art.live .figure,
     :global([data-reaction=tap]) .art.live .figure,
     .art[data-eating] .figure {
         transform-box:view-box; transform-origin:50% 90%;
     }
-    :global([data-reaction=pet]) .art.live .figure {animation:nuzzle .76s ease-in-out infinite;}
     :global([data-reaction=tap]) .art.live .figure {animation:hello .55s ease-out;}
     .art[data-eating] .figure {animation:nibble 2.32s ease-in-out both;}
 }
@@ -82,10 +76,6 @@ svg.art {
     0%,100% {transform:none;}
     38% {transform:translateY(-10px) rotate(-5deg);}
     70% {transform:rotate(2deg);}
-}
-@keyframes nuzzle {
-    0%,100% {transform:translateY(2px) rotate(-4deg);}
-    50% {transform:translateY(-6px) rotate(5deg);}
 }
 @keyframes nibble {
     0%,100% {transform:none;}

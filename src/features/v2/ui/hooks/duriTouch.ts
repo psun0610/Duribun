@@ -5,7 +5,7 @@ const PET = ['기분 좋아!', '한 번 더!', '헤헤, 좋아!']
 
 export const bindDuriTouch = (
     button:HTMLButtonElement, note:HTMLSpanElement, map:HTMLElement,
-    pause:()=>void, resume:()=>void,
+    pause:()=>void, resume:()=>void, petting:(active:boolean)=>void, duration:number,
 ) => {
     const events=new AbortController()
     const options={signal:events.signal}
@@ -32,6 +32,7 @@ export const bindDuriTouch = (
         const id=pointer
         pointer=undefined
         if (id!==undefined && button.hasPointerCapture(id)) button.releasePointerCapture(id)
+        petting(false)
         delete button.dataset.greet
         delete button.dataset.reaction
         delete button.dataset.held
@@ -47,12 +48,16 @@ export const bindDuriTouch = (
         window.clearTimeout(hold)
         delete button.dataset.held
         button.style.removeProperty('--tilt')
-        release=window.setTimeout(finish,1600)
+        if (button.dataset.reaction==='tap') release=window.setTimeout(finish,1100)
     }
     const respond=(kind:'tap'|'pet',message?:string)=>{
         button.dataset.greet='true'
         speak(message ?? (kind==='tap' ? TAP[taps++ % TAP.length] : PET[pets++ % PET.length]))
         button.dataset.reaction=kind
+        if (kind==='pet') {
+            petting(true)
+            release=window.setTimeout(finish,duration)
+        }
     }
     const play=(kind:'tap'|'pet',message?:string)=>{
         if (button.dataset.eating || pointer!==undefined) return
@@ -62,7 +67,7 @@ export const bindDuriTouch = (
         settle()
     }
     button.addEventListener('pointerdown',event=>{
-        if (pointer!==undefined || !event.isPrimary || event.button!==0) return
+        if (button.dataset.eating || button.dataset.reaction==='pet' || pointer!==undefined || !event.isPrimary || event.button!==0) return
         reset()
         pause()
         pointer=event.pointerId
@@ -99,19 +104,19 @@ export const bindDuriTouch = (
     button.addEventListener('contextmenu',event=>event.preventDefault(),options)
     button.addEventListener('click',event=>{
         // Physical pointers already responded on release. Keyboard and AT generate detail 0.
-        if (event.detail===0) play('tap')
+        if (event.detail===0 && !button.dataset.reaction) play('pet')
     },options)
     button.addEventListener('keydown',event=>{
         if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return
         event.preventDefault()
-        if (!event.repeat) play('pet')
+        if (!event.repeat && !button.dataset.reaction) play('pet')
     },options)
     window.addEventListener('blur',()=>{
         if (pointer!==undefined) finish()
     },options)
     return {
         greet:(message:string)=>play('tap',message),
-        touching:()=>pointer!==undefined,
+        touching:()=>pointer!==undefined || button.dataset.reaction==='pet',
         reset,
         destroy:()=>{events.abort();reset()},
     }
