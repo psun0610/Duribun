@@ -1,0 +1,79 @@
+@use '../../../styles/variables' as *;
+
+.placeholder[data-skeleton] {
+    display:block;
+    width:100%;
+    min-width:0;
+    padding:0;
+    pointer-events:none;
+}
+.shapes,:where(.shapes) span { display:block; min-width:0; }
+.shapes :where(span) { box-sizing:border-box; }
+.shapes i,.image,.map,.action {
+    display:block;
+    border-radius:6px;
+    background:$color-selected;
+    pointer-events:none;
+}
+.shapes .lines {
+    display:grid;
+    gap:9px;
+    flex:1;
+    i { height:13px; width:55%; }
+    i+i { width:85%; height:11px; }
+}
+.shapes .row {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    padding:12px 0;
+    >i { width:70px; aspect-ratio:1; border-radius:$radius-control; }
+}
+.tile>i { aspect-ratio:1; margin-bottom:$space-label; border-radius:$radius-control; }
+.brand { width:88px; height:24px; }
+.pair { width:108px; height:18px; }
+.heading { width:132px; height:18px; margin:16px 0 20px; }
+.shapes .photo { height:clamp(94px,19dvh,170px); margin-top:$space-group; border-radius:$radius-control; }
+.shapes .button { height:48px; border-radius:$radius-control; margin-top:12px; }
+.shapes .card { aspect-ratio:1.13; border-radius:$radius-surface; margin-top:12px; }
+[data-skeleton=receipt] .row>i { width:46px; }
+[data-skeleton=results] .lines {
+    padding:18px 0;
+    border-bottom:1px solid $color-line;
+    &:nth-child(2) i:first-child { width:37%; }
+}
+.image,.map,.shapes .map {
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    border-radius:inherit;
+}
+.preview { position:relative; }
+.avatar { position:relative; display:flex; border-radius:50%; }
+.dark { --image-placeholder:#{$color-text}; }
+.image { background:var(--image-placeholder, #{$color-selected}); }
+.map,.shapes .map {
+    background:$color-mint;
+    &::before,&::after {
+        content:'';
+        position:absolute;
+        inset:-25%;
+        background:repeating-linear-gradient(0deg, transparent 0 48px, rgba($color-surface,.8) 48px 55px);
+        transform:rotate(-23deg);
+    }
+    &::after { transform:rotate(67deg); }
+}
+.placeholder[data-skeleton=action] {
+    width:min(100%,5rem);
+    color:inherit;
+}
+.action { height:12px; background:currentColor; opacity:.55; }
+
+@media(min-width:720px) {
+    .shapes .card { aspect-ratio:1/1.04; }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .shapes,.image,.map[data-skeleton=map] { animation:pulse 1.4s ease-in-out infinite alternate; }
+    .action { animation:pulse .8s ease-in-out infinite alternate; opacity:1; }
+}
+@keyframes pulse { to { opacity:.57; } }

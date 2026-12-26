@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import Image from 'next/image'
 import { Camera, X } from 'lucide-react'
 import { maxPhotoBytes, photoUrl, type Place } from '../types'
 import type { Session } from './types/ui.types'
 import { message } from './utils/journal.utils'
+import { SkeletonImage } from './SkeletonImage'
 import { Gallery } from './Gallery'
+import { Skeleton } from './Skeleton'
+import loadingStyle from './Skeleton.module.scss'
 import s from './Memory.module.scss'
 import type { PhotoCategory } from '../types'
 import styles from './Journal.module.scss'
@@ -56,7 +58,7 @@ export const Photos = ({session, place, categories, classify, uploading, setUplo
         <div className={s.between}>
             <h3>사진 <small>{photos.length} / 10장</small></h3>
             {photos.length < 10 && <label className={styles.upload}>
-                <Camera size={18}/>사진 추가
+                {uploading ? <Skeleton variant="action" label="사진 올리는 중"/> : <><Camera size={18}/>사진 추가</>}
                 <input type="file" multiple disabled={locked} accept="image/jpeg,image/png,image/webp" onChange={event=>{
                     const files = Array.from(event.target.files ?? [])
                     event.target.value = ''
@@ -68,8 +70,8 @@ export const Photos = ({session, place, categories, classify, uploading, setUplo
         </div>
         {!!photos.length && <div className={s.uploads}>
             {photos.map((item,index)=><div key={item.id}>
-                <button onClick={()=>setId(item.id)}>
-                    <Image src={imageUrl(item.path,true)} width={120} height={120} unoptimized alt={'내 사진 '+(index+1)}/>
+                <button className={loadingStyle.preview} onClick={()=>setId(item.id)}>
+                    <SkeletonImage src={imageUrl(item.path,true)} width={120} height={120} unoptimized alt={'내 사진 '+(index+1)}/>
                 </button>
                 <button aria-label={'내 사진 '+(index+1)+' 삭제'} disabled={locked} onClick={()=>remove(item)}><X size={16}/></button>
                 {classify && <select aria-label={'사진 '+(index+1)+' 분류'} value={categories?.[item.id]??item.category??'private'}

@@ -1,3 +1,4 @@
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useEffect, useRef, useState } from 'react'
 
 import { inviteValue } from '@/features/couple/connect'
@@ -58,7 +59,7 @@ export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFo
         </div>
         <div className={shared.footer}>
             <button className={shared.submit} disabled={busy || !ready}>
-                {busy ? COPY.pending : join ? COPY.enter : COPY.create}
+                {busy ? <Skeleton variant="action" label={COPY.pending}/> : join ? COPY.enter : COPY.create}
             </button>
         </div>
     </form>

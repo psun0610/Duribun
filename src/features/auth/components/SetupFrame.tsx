@@ -1,5 +1,6 @@
 'use client'
 
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { ChevronLeft, Compass } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 
@@ -11,7 +12,7 @@ import styles from './Setup.module.scss'
 const Exit = ({busy}: Pick<SetupFrameProps, 'busy'>) => {
     const {pending} = useFormStatus()
     return <button className={styles.secondary} disabled={busy || pending}>
-        {pending ? '로그아웃 중…' : '로그아웃'}
+        {pending ? <Skeleton variant="action" label="로그아웃 중"/> : '로그아웃'}
     </button>
 }
 

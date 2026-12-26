@@ -10,6 +10,7 @@ import { chooseDate, drawPool, picks, shortRegion } from './utils/places.utils'
 import { ListState } from './Collection'
 import { Modal } from './Modal'
 import { PlacePhoto } from './PlaceCard'
+import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
@@ -76,7 +77,7 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
             <div className={styles.bar}>
                 <h1>데이트 픽</h1>
                 <button className={styles.dice} disabled={disabled || !result?.ok} onClick={choose}>
-                    <Dices size={18}/>{drawing ? '뽑는 중…' : '데이트 뽑기'}
+                    <Dices size={18}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '데이트 뽑기'}
                 </button>
             </div>
             <div className={styles.switches}>
@@ -84,7 +85,8 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                     onClick={() => setSegment(value)}><span>{value === 'partner' ? labels.partner : label}</span></button>)}
             </div>
             <ListState session={session} data={data}/>
-            {!place && !pending && result?.ok && <section className={styles.empty}>
+            {pending && !result && <Skeleton variant="deck" label="데이트 픽 불러오는 중"/>}
+            {!place && result?.ok && <section className={styles.empty}>
                 <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
                 {places.length ? <>
                     <p>조건에 맞는 후보가 없어요.</p><button onClick={reset}>전체 후보 보기</button>
@@ -133,12 +135,13 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
         </div>
         <section className={styles.choices}>
             <div className={styles.bar}>
-                <h2>후보 <span aria-live="polite">{items.length}</span></h2>
+                <h2>후보 <span aria-live="polite">{result?.ok ? items.length : ''}</span></h2>
                 <div>
                     <button aria-pressed={!!region || !!category} onClick={() => setFilters(true)}><SlidersHorizontal size={16}/>필터</button>
                     <button aria-label="후보 추가" onClick={() => open('candidate')}><Plus size={20}/></button>
                 </div>
             </div>
+            {pending && !result && <Skeleton variant="list" label="후보 불러오는 중"/>}
             {items.map(p => <button key={p.id} className={styles.mini} aria-pressed={p.id === place?.id}
                 onClick={() => select(p.id)}>
                 <span className={styles.thumbnail}><PlacePhoto session={session} place={p}/></span>
@@ -179,7 +182,7 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                     {winner.memo && <p>{winner.memo}</p>}
                 </div>
                 <div className={styles.row}>
-                    {pool.length > 1 && <button disabled={disabled} onClick={choose}><Shuffle size={17}/>{drawing ? '뽑는 중…' : '다시 뽑기'}</button>}
+                    {pool.length > 1 && <button disabled={disabled} onClick={choose}><Shuffle size={17}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '다시 뽑기'}</button>}
                     <button className={styles.primary} disabled={disabled} onClick={() => {
                         reset(); select(winner.id); setDraw(undefined)
                     }}>이 장소 보기</button>

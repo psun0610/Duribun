@@ -4,6 +4,7 @@ import { LockKeyhole } from 'lucide-react'
 import type { Session } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { message, localTime } from './utils/journal.utils'
+import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 export const Access = ({session}: {session:Session}) => {
@@ -27,7 +28,7 @@ export const Access = ({session}: {session:Session}) => {
                 <p>{copy.expire}</p>
             </article>
             <p>{copy.restore}</p>
-            <button disabled={busy} className={styles.dark} onClick={restore}>연결 끊기 취소하기</button>
+            <button disabled={busy} className={styles.dark} onClick={restore}>{busy ? <Skeleton variant="action" label={copy.busy}/> : '연결 끊기 취소하기'}</button>
         </> : state.status === 'deleting' ? <>
             <h1>기록을 지우고 있어요</h1>
             <p>취소 기한이 지났어요. 파일까지 모두 정리되면 다시 연결할 수 있어요.</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { Heart } from 'lucide-react'
 
 import { SetupFrame } from '@/features/auth/components/SetupFrame'
@@ -28,7 +29,7 @@ export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: Couple
         {notice && <p className={styles.notice} role="status">{notice}</p>}
         {error && (!editing || uncertain) && <p className={styles.notice} role="alert">{error}</p>}
         {uncertain && <button disabled={busy} className={shared.secondary} onClick={refresh}>
-            {busy ? COPY.pending : COPY.retry}
+            {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.retry}
         </button>}
         {mode === 'select' && <ModeSelector navigate={navigate}/>}
         {editing && <JoinCoupleForm key={mode} join={mode === 'join'} busy={busy || uncertain}

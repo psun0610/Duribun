@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import Image from 'next/image'
 import { Camera, ChevronRight, Coffee, Footprints, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
+import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
+import { Skeleton } from './Skeleton'
+import loadingStyle from './Skeleton.module.scss'
 import styles from './Journal.module.scss'
 
 interface Props { data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
@@ -30,13 +32,17 @@ export const Account = ({data, session, sheet, open}: Props) => {
 
     const {places,result} = data
     return <section className={styles.profile}>
-        <button className={styles.pose} onClick={() => open('book')} aria-label="두리의 수첩">
-            <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>
+        <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} aria-label="두리의 수첩">
+            <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>
         </button>
         <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
         <div className={styles.menus}>
             <button onClick={() => open('book')} disabled={!result?.ok}>
-                <span><b>두리의 수첩</b>{result?.ok && <small>함께 모은 도장 {places.length}개</small>}</span>
+                <span>
+                    <b>두리의 수첩</b>
+                    {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
+                    {result?.ok && <small>함께 모은 도장 {places.length}개</small>}
+                </span>
                 <i data-seen={places.some(p => p.category === 'restaurant')}><Utensils size={16}/></i>
                 <i data-seen={places.some(p => p.category === 'cafe')}><Coffee size={16}/></i>
                 <i data-seen={places.some(p => p.category === 'activity')}><Camera size={16}/></i>
@@ -53,8 +59,10 @@ export const Account = ({data, session, sheet, open}: Props) => {
             </button>
         </div>
         <article className={styles.identity}>
-            {state.self?.avatarUrl ? <Image src={state.self.avatarUrl} width={72} height={72}
-                className={styles.avatar} alt="" unoptimized/> : <UserRound size={42}/>}
+            {state.self?.avatarUrl ? <span className={loadingStyle.avatar}>
+                <SkeletonImage src={state.self.avatarUrl} width={72} height={72}
+                    className={styles.avatar} alt="" unoptimized/>
+            </span> : <UserRound size={42}/>}
             <h2>{state.self?.displayName}</h2>
             <button aria-label="내 프로필 수정" onClick={() => open('profile')}>수정</button>
         </article>
@@ -77,7 +85,7 @@ export const Account = ({data, session, sheet, open}: Props) => {
                     {state.providerAvatar && <option value="provider">로그인한 계정 사진으로 바꾸기</option>}
                 </select></label>
                 {error && <p role="alert">{error}</p>}
-                <button className={styles.primary} disabled={busy}>저장하기</button>
+                <button className={styles.primary} disabled={busy}>{busy ? <Skeleton variant="action" label={copy.busy}/> : '저장하기'}</button>
             </form>
         </Modal>}
         {sheet === 'disconnect' && <Modal title={copy.disconnect} close={close} busy={busy}>
@@ -86,7 +94,7 @@ export const Account = ({data, session, sheet, open}: Props) => {
             <p>{copy.scope}</p>
             {error && <p role="alert">{error}</p>}
             <button className={styles.dark} onClick={close} disabled={busy}>연결 유지하기</button>
-            <button onClick={disconnect} disabled={busy}>{confirm ? '연결 끊기 신청하기' : '다음'}</button>
+            <button onClick={disconnect} disabled={busy}>{busy ? <Skeleton variant="action" label={copy.busy}/> : confirm ? '연결 끊기 신청하기' : '다음'}</button>
         </Modal>}
     </section>
 }

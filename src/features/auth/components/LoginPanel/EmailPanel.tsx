@@ -1,5 +1,6 @@
 'use client'
 
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
@@ -33,7 +34,7 @@ const EmailOutcome = ({ next, mode, result, deliveryLimited, restart }: EmailOut
                         {repeat.error && !pending && <p role="alert">{repeat.error}</p>}
                         <span role="status">{!pending && repeat.screen && copy.sentAgain}</span>
                         <button className={styles.retry} disabled={pending}>
-                            {pending ? copy.pending : copy.retry}
+                            {pending ? <Skeleton variant="action" label={copy.pending}/> : copy.retry}
                         </button>
                     </form>
                 )}
@@ -98,7 +99,7 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
             </div>
             <div className={styles.footer}>
                 <button type="submit" className={styles.submit} disabled={pending}>
-                    {pending ? <span role="status">{copy.pending}</span> : EMAIL_SUBMIT[mode]}
+                    {pending ? <Skeleton variant="action" label={copy.pending}/> : EMAIL_SUBMIT[mode]}
                 </button>
                 {mode === 'email' && (
                     <div className={styles.links}>

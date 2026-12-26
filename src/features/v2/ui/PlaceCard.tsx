@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Image from 'next/image'
 import { ChevronRight, Clock3, Heart, Mail } from 'lucide-react'
 
 import { photoUrl } from '../types'
@@ -7,6 +6,7 @@ import type { PlaceCardProps, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
 import { message, formatDay } from './utils/journal.utils'
 import { shortDate, shortRegion } from './utils/places.utils'
+import { SkeletonImage } from './SkeletonImage'
 import { Art } from './Art'
 import styles from './Journal.module.scss'
 
@@ -19,7 +19,7 @@ export const PlacePhoto = ({place:{thumbnail,category},session,large}:PlaceCardP
     const [broken,setBroken] = useState('')
     const size = large ? 640 : 220
     if (!thumbnail || broken === thumbnail) return <Art category={category}/>
-    return <Image src={(session.api.photo ?? photoUrl)(thumbnail,!large)} unoptimized width={size} height={size}
+    return <SkeletonImage src={(session.api.photo ?? photoUrl)(thumbnail,!large)} unoptimized width={size} height={size}
         alt="" draggable={false} onError={() => setBroken(thumbnail)}/>
 }
 

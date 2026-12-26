@@ -1,5 +1,6 @@
 'use client'
 
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 import Image from 'next/image'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { Camera, LockKeyhole, UserRound } from 'lucide-react'
@@ -92,7 +93,7 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                 <div className={shared.footer}>
                     {state.error === 'session' ? <a className={shared.submit} href="/profile/setup">{copy.retry}</a> :
                         <button className={shared.submit} disabled={pending || !length || tooLong || !email.trim()}>
-                            {pending ? copy.pending : copy.next}
+                            {pending ? <Skeleton variant="action" label={copy.pending}/> : copy.next}
                         </button>}
                 </div>
             </form>}

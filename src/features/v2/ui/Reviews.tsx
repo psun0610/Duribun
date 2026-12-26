@@ -1,9 +1,10 @@
 import { Clock3, Pencil, SlidersHorizontal, Star } from 'lucide-react'
-import Image from 'next/image'
 import { photoUrl, type Place, type Review, type Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { scoreRows } from './utils/ratings'
+import { SkeletonImage } from './SkeletonImage'
 import { Writer } from './Writer'
+import loadingStyle from './Skeleton.module.scss'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
 
@@ -35,7 +36,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite,view}:Props) 
                 <small>{selected.map(t=>'#'+t.label).join(' ')}{review.edited?'\u2002수정됨':''}</small>
                 {review.previousRating!=null&&<small>이전 총점 {review.previousRating.toFixed(1)}</small>}
             </div>
-            {index>=0&&<button onClick={()=>view(index)}><Image alt={name+'의 사진'} width={78} height={78}
+            {index>=0&&<button className={loadingStyle.preview} onClick={()=>view(index)}><SkeletonImage alt={name+'의 사진'} width={78} height={78}
                 src={(session.api.photo??photoUrl)(photos[index].path,true)} unoptimized/></button>}
         </article>
     }

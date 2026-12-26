@@ -21,6 +21,7 @@ import { MapView } from './MapView'
 import { Register } from './Register'
 import { Detail } from './Detail'
 import { GrowthMoment } from './GrowthMoment'
+import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 interface Props { api: Api; initialRoute?: Entry }
@@ -28,9 +29,9 @@ interface Props { api: Api; initialRoute?: Entry }
 export const Journal = ({api, initialRoute = {}}: Props) => {
     const journal = useJournal(api)
     const {state, refresh} = journal
+    if (!state) return <main><Skeleton variant="home"/></main>
     return <main className={styles.app}>
-        {!state ? <p role="status">{copy.loading}</p>
-            : !state.ok ? <section className={styles.empty}>
+        {!state.ok ? <section className={styles.empty}>
                 <p role="alert">{message(state)}</p>
                 <button onClick={refresh}>다시 불러오기</button>
             </section>
@@ -114,7 +115,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         <header className={styles.title}>
             <button className={styles.brand} onClick={() => show('home')}><Compass aria-hidden/>두리번</button>
             <div>
-                <button className={styles.pair} onClick={() => setSheet('book')} aria-label="두리의 수첩">
+                <button className={styles.pair} disabled={!visits.result?.ok} onClick={() => setSheet('book')} aria-label="두리의 수첩">
                     <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
                 </button>
                 {tab === 'home' ? <button aria-label="장소 검색" aria-expanded={search} onClick={() => {
@@ -134,7 +135,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {tab !== 'wish' && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
             <section className={styles.panels}>
-                <div className={styles.side}>{visits.result?.ok && <MapView {...map} home/>}</div>
+                <div className={styles.side}>
+                    {visits.pending && !visits.result && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
+                    {visits.result?.ok && <MapView {...map} home/>}
+                </div>
                 <Collection {...common} data={visits} search={search} closeSearch={() => setSearch(false)}
                     due={due} setDue={setDue}/>
             </section>
@@ -142,6 +146,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
             <DatePick {...common} data={candidates} visit={visit}/>
         </div>}
+        {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
             <MapView {...map} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
         </div>}

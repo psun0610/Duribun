@@ -1,3 +1,4 @@
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useRef, useState } from 'react'
 import { Copy } from 'lucide-react'
 
@@ -35,7 +36,7 @@ export const InviteCodePanel = ({state, busy, refresh, cancel}: InviteCodePanelP
         </div>
         <div className={shared.footer}>
             <button className={shared.submit} disabled={busy} onClick={refresh}>
-                {busy ? COPY.pending : COPY.refresh}
+                {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.refresh}
             </button>
             {state.canCancelInvite && <button className={shared.secondary} disabled={busy} onClick={cancel}>
                 {COPY.cancel}

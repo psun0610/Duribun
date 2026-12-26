@@ -7,10 +7,11 @@ import { categories, copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { usePlaces } from './hooks/usePlaces'
 import { PlaceCard, LegacyCard } from './PlaceCard'
+import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 export const ListState = ({session,data:{result,pending}}:Pick<CollectionProps,'session'|'data'>) => {
-    if (pending) return <p role="status" className={result ? styles.sr : ''}>{copy.loading}</p>
+    if (pending) return result ? <p role="status" className={styles.sr}>{copy.loading}</p> : null
     if (result && !result.ok) return <section className={styles.box}>
         <p role="alert">{message(result)}</p>
         <button onClick={session.refresh}>다시 불러오기</button>
@@ -22,6 +23,7 @@ export const Legacy = ({session,detail}:Pick<CollectionProps,'session'|'detail'>
     const data = usePlaces(session,'legacy')
     return <>
         <ListState session={session} data={data}/>
+        {data.pending && !data.result && <Skeleton variant="list"/>}
         {data.result?.ok && !data.places.length && <p>확인할 기록이 없어요</p>}
         {data.places.map(place => <LegacyCard key={place.id} session={session} place={place} detail={detail}/>)}
     </>
@@ -59,7 +61,7 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
             <h1>전체 발자국 <span aria-live="polite">{result?.ok ? filtered.length : ''}</span></h1>
             <div>
                 <button className={styles.due} aria-pressed={due} onClick={() => setDue(!due)}>
-                    <Mail size={16} aria-hidden/>내 차례 <b>{places.filter(p => !p.myRated).length}</b>
+                    <Mail size={16} aria-hidden/>내 차례 <b>{result?.ok ? places.filter(p => !p.myRated).length : ''}</b>
                 </button>
                 <button aria-label={list ? '사진 보기' : '목록 보기'} onClick={view}>
                     {list ? <LayoutGrid size={19}/> : <List size={19}/>}
@@ -74,8 +76,9 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
                 }}/>
             <button onClick={clear}>닫기</button>
         </div>}
+        {pending && !result && <Skeleton variant={list ? 'list' : 'album'}/>}
         {legacyCount > 0 && <button onClick={() => open('legacy')}>{copy.legacy}&ensp;{legacyCount}곳</button>}
-        {result?.ok && !pending && !filtered.length && <section className={styles.empty}>
+        {result?.ok && !filtered.length && <section className={styles.empty}>
             {due || term ? <>
                 <p>{term ? '일치하는 장소가 없어요.' : '내가 남길 별점은 모두 채웠어요.'}</p>
                 <button onClick={() => { setDue(false); clear() }}>전체 보기</button>
