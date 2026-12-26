@@ -12,7 +12,7 @@ try {
         const shot=async key=>{
             if(!capture || ![360,390,1440].includes(width)) return
             await page.locator('[data-skeleton=map]:visible').first().waitFor({state:'hidden',timeout:18000})
-            await page.screenshot({path:'../ux15-'+width+'-'+key+'.png'})
+            await page.screenshot({path:'../ux20-'+width+'-'+key+'.png'})
         }
         const root='http://127.0.0.1:'+(process.env.PORT||3236)+'/dev/v2-qa?screen='
         const button=name=>page.getByRole('button',{name,exact:true})
@@ -43,6 +43,7 @@ try {
         await page.waitForTimeout(120)
         await shot('duri')
         await page.mouse.up()
+        await page.waitForFunction(el=>!el.dataset.reaction,await duri.elementHandle())
         await duri.press('ArrowLeft')
         assert.equal(await duri.getAttribute('data-reaction'),'pet')
         await page.goto(root+'add')

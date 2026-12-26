@@ -154,10 +154,27 @@ export const useMap = (scene:MapScene) => {
                 })
                 if (!isHome) {
                     const instance=map
+                    // MapLibre also recognizes a quick pinch (<30px per finger) as a
+                    // two-finger tap. Reset just the tap recognizer once the span changes.
+                    const host=instance.getCanvasContainer()
+                    const options={capture:true,passive:true,signal:listeners.signal}
+                    let span:number|undefined
+                    const measure=(event:TouchEvent)=>{
+                        const [a,b]=Array.from(event.touches)
+                        if (!a || !b) return
+                        const distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+                        if (event.type==='touchstart') span=distance
+                        else if (span!==undefined && Math.abs(span-distance)>8 && instance.doubleClickZoom.isEnabled()) {
+                            span=undefined
+                            instance.doubleClickZoom.disable()
+                            instance.doubleClickZoom.enable()
+                        }
+                    }
+                    host.addEventListener('touchstart',measure,options)
+                    host.addEventListener('touchmove',measure,options)
                     if (isAtlas) {
                         // Do not detach a finger's starting node when the zoom level changes.
                         // Positions still follow the camera in the render handler below.
-                        const host=instance.getCanvasContainer()
                         const track=(event:TouchEvent)=>{
                             if (event.type!=='touchstart' && !holdingMarker) return
                             const previous=holdingMarker
@@ -166,7 +183,6 @@ export const useMap = (scene:MapScene) => {
                                 !!touch.target.closest('button[data-lng]'))
                             if (previous && !holdingMarker) update()
                         }
-                        const options={capture:true,passive:true,signal:listeners.signal}
                         host.addEventListener('touchstart',track,options)
                         host.ownerDocument.addEventListener('touchend',track,options)
                         host.ownerDocument.addEventListener('touchcancel',track,options)

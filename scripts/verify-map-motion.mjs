@@ -29,6 +29,36 @@ try {
             await page.getByRole('button',{name:'서울',exact:true}).click()
             await page.getByRole('button',{name:'서울 3곳 확대'}).waitFor()
         } else await page.locator('[data-atlas=region]').first().waitFor()
+        // Start gestures on an interactive marker rather than the bare canvas.
+        const marker=area==='전국'?page.locator('[data-atlas=region]').filter({hasText:'대전'}).first()
+            :page.getByRole('button',{name:'서울 3곳 확대'})
+        for(const input of ['wheel','pinch']){
+            await page.waitForFunction(m=>!m.isMoving(),map)
+            const before=await map.evaluate(m=>({center:m.getCenter().toArray(),zoom:m.getZoom()}))
+            const {x,y}=await marker.evaluate(el=>{
+                const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2
+                if(!el.contains(document.elementFromPoint(x,y))) throw Error('Marker is covered')
+                return {x,y}
+            })
+            if(input==='wheel'){
+                await page.mouse.move(x,y)
+                await page.mouse.wheel(0,-120)
+            }else{
+                for(let i=0;i<10;i++){
+                    await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',
+                        touchPoints:[{x:x-i*3,y,id:1},{x:x+60+i*3,y,id:2}]})
+                    await page.waitForTimeout(22)
+                }
+                await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+            }
+            await page.waitForTimeout(650)
+            await page.waitForFunction(([m,z])=>m.getZoom()>z+.05 && !m.isMoving(),[map,before.zoom],{timeout:7000})
+            assert.equal(await page.evaluate(()=>visualViewport.scale),1)
+            assert.equal(await page.getByRole('dialog').count(),0)
+            await map.evaluate((m,camera)=>m.jumpTo(camera),before)
+            await page.waitForTimeout(350)
+            console.log('PASS',area,input,'on marker')
+        }
         for (const gesture of ['pan','pinch']) {
             await page.waitForFunction(m=>m.loaded() && !m.isMoving(),map)
             await page.waitForTimeout(350)
