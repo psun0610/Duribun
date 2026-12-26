@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { Photo } from '../types'
+import { CoverAction } from './CoverAction'
+import type { Session } from './types/ui.types'
 import { Gallery } from './Gallery'
 import { SkeletonImage } from './SkeletonImage'
 import s from './Memory.module.scss'
@@ -8,10 +10,21 @@ import s from './Memory.module.scss'
 interface Props {
     photos:Photo[]
     name:string
+    placeId:string
+    version:number
+    thumbnail:string|null
+    session:Session
+    locked:boolean
     url:(path:string)=>string
 }
 
-export const PhotoCarousel = ({photos,name,url}:Props) => {
+export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail,session,locked}:Props) => {
+    // Match the list when opening. Keep the current slide in place during selection.
+    const [initial]=useState(()=>visible.find(photo=>photo.path===thumbnail)?.id ?? visible.at(-1)?.id)
+    const first=visible.find(photo=>photo.id===initial)
+    const photos=first ? [first,...visible.filter(photo=>photo!==first)] : visible
+    const action=(photo:Photo)=><CoverAction key={photo.id} photo={photo} placeId={placeId}
+        selected={photo.path===thumbnail} version={version} session={session} locked={locked}/>
     const track=useRef<HTMLSpanElement>(null)
     const [current,setCurrent]=useState(0)
     const [expanded,expand]=useState(false)
@@ -48,6 +61,7 @@ export const PhotoCarousel = ({photos,name,url}:Props) => {
                 </span>
             </button>
             {count>1&&<>
+                {action(photos[index])}
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
                 <button type="button" className={s.previous} aria-label="이전 장소 사진"
                     aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></button>
@@ -55,7 +69,7 @@ export const PhotoCarousel = ({photos,name,url}:Props) => {
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></button>
             </>}
         </div>
-        {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)}
+        {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)} coverAction={action}
             onChange={position=>select(position,true)}/>}
     </>
 }

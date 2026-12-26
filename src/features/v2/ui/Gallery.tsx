@@ -1,13 +1,14 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
 import type { Photo } from '../types'
 import loadingStyle from './Skeleton.module.scss'
 import s from './Memory.module.scss'
 
-export const Gallery = ({photos, initial, url, close, onChange}: {
+export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
     photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void;onChange?:(index:number)=>void
+    coverAction?:(photo:Photo)=>ReactNode
 }) => {
     const [position,setPosition] = useState(initial)
     const index = Math.min(position, photos.length-1)
@@ -44,6 +45,7 @@ export const Gallery = ({photos, initial, url, close, onChange}: {
             {photos.length>1 && <>
                 <button aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></button>
                 <button aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></button>
+                {coverAction?.(current)}
             </>}
         </div>
     </Modal>

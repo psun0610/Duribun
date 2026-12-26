@@ -21,7 +21,8 @@ const review = (rating:number, comment:string):Review => ({
 const visiblePlace = (place:Place):Place => {
     const shared = place.kind==='candidate' || (place.myRated && place.partnerRated)
     const photos = place.photos?.filter(photo=>photo.mine || shared) ?? []
-    return {...place,photos,thumbnail:photos.at(-1)?.path ?? null}
+    const cover=photos.find(photo=>photo.path===place.thumbnail) ?? photos.at(-1)
+    return {...place,photos,thumbnail:cover?.path ?? null}
 }
 const sample = (i:number, screen:string):Place => {
     const candidate = i >= 24
@@ -237,6 +238,12 @@ export const fixtures = (screen:string,first=false):Api => {
                     if ('date' in input) item.date=input.date as string|null
                     if ('pin' in input) Object.assign(item,input.pin??{latitude:null,longitude:null})
                     if ('memo' in input) item.memo=String(input.memo)
+                }
+                if (action==='setCover') {
+                    const cover=visiblePlace(item).photos?.find(photo=>photo.id===input.photoId)
+                    if (!cover) return {ok:false,error:'not_found'}
+                    if (input.version!==item.version) return {ok:false,error:'conflict'}
+                    item.thumbnail=cover.path
                 }
                 if (action==='deletePhoto') {
                     if (!item.photos?.some(photo=>photo.mine && photo.id===input.photoId)) return {ok:false,error:'not_found'}

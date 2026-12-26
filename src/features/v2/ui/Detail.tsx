@@ -124,7 +124,8 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     const reading=visited && (place.myRated || place.partnerRated)
     const layout=[photos.length?s.coverSheet:'',reading?s.reading:''].filter(Boolean).join(' ')
     return <Modal title={name} close={close} busy={busy||uploading} className={layout}>
-        {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}/>}
+        {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
+            placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
         <div className={s.info}>
             {!!photos.length&&<div className={s.between}><h2>{name}</h2>
                 {complete&&<strong><small>둘의 평균 </small><Heart size={18} fill="var(--primary)" stroke="none"/> {place.average?.toFixed(1)}</strong>}
