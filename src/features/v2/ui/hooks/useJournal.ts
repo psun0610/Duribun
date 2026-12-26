@@ -4,6 +4,7 @@ import type { Api, Session } from '../types/ui.types'
 import type { Action, Input, Result } from '../../types'
 import { sendChange, unavailable } from '../utils/journal.utils'
 import { watchJournal, invalidate } from '../utils/watchJournal'
+import { readSnapshot } from '../utils/snapshot'
 
 export const useJournal = (api: Api) => {
     const [state, setState] = useState<Result>()
@@ -17,8 +18,8 @@ export const useJournal = (api: Api) => {
     const uncertain = useRef(new Map<string, string>())
     const readState = useCallback(async (background:boolean, growthOnly=false) => {
         const current = ++sequence.current
-        const next = await api.run('state').catch(unavailable)
-        if (current !== sequence.current) return
+        const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
+        if (!next || current !== sequence.current) return
         if (background && next.error === 'unavailable') return
         if (next.error === 'unauthorized') {
             window.location.replace('/login?next=' + encodeURIComponent(location.pathname))
