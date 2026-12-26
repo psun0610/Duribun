@@ -53,6 +53,56 @@ it('catches up once on reconnection and never polls while connected or disconnec
     expect(refresh).toHaveBeenCalledTimes(4)
 })
 
+it('routes shared deliveries only to the delivery handler and ignores retired callbacks',async()=>{
+    vi.useFakeTimers()
+    vi.stubGlobal('document',Object.assign(new EventTarget(),{hidden:false}))
+    vi.stubGlobal('window',new EventTarget())
+    const refresh=vi.fn(async()=>{})
+    const change=vi.fn()
+    const signal=vi.fn()
+    const deliver=vi.fn()
+    const delivery='f'.repeat(64)
+    let send!:(event:JournalEvent)=>void
+    const stop=watchJournal((_,event)=>{send=event;return vi.fn()},'pair',refresh,change,signal,deliver)
+    send({kind:'state',delivery})
+    send({kind:'reviews',delivery,id:'a'})
+    send({kind:'picks',delivery,id:'b'})
+    send({kind:'places',delivery,id:'c'})
+    send({kind:'applied',delivery})
+    await vi.advanceTimersByTimeAsync(120000)
+    expect(deliver.mock.calls).toEqual([
+        ['state',delivery,undefined],['reviews',delivery,'a'],['picks',delivery,'b'],
+        ['places',delivery,'c'],['applied',delivery,undefined],
+    ])
+    expect(refresh).not.toHaveBeenCalled()
+    expect(change).not.toHaveBeenCalled()
+    expect(signal).not.toHaveBeenCalled()
+    stop()
+    send({kind:'state',delivery})
+    send({kind:'applied',delivery})
+    expect(deliver).toHaveBeenCalledTimes(5)
+})
+
+it('preserves the legacy invalidation path when no delivery handler is registered',async()=>{
+    vi.useFakeTimers()
+    vi.stubGlobal('document',Object.assign(new EventTarget(),{hidden:false}))
+    vi.stubGlobal('window',new EventTarget())
+    const refresh=vi.fn(async()=>{})
+    const change=vi.fn()
+    const signal=vi.fn()
+    const delivery='1'.repeat(64)
+    let send!:(event:JournalEvent)=>void
+    const stop=watchJournal((_,event)=>{send=event;return vi.fn()},'pair',refresh,change,signal)
+    send({kind:'state',delivery})
+    send({kind:'reviews',delivery,id:'a'})
+    send({kind:'applied',delivery})
+    await vi.advanceTimersByTimeAsync(150)
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(change).toHaveBeenCalledOnce()
+    expect(signal).not.toHaveBeenCalled()
+    stop()
+})
+
 it('routes revision hints and acknowledgements separately and isolates resumed sessions',async()=>{
     vi.useFakeTimers()
     const doc=Object.assign(new EventTarget(),{hidden:false})

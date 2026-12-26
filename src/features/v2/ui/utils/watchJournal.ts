@@ -1,5 +1,5 @@
 import type { Session } from '../types/ui.types'
-import type { JournalEvent, subscribeJournal } from './journalBroadcast'
+import type { ChangeKind, JournalEvent, subscribeJournal } from './journalBroadcast'
 
 type Updates = NonNullable<Session['updates']>
 
@@ -21,7 +21,8 @@ export function invalidate(current:Updates, events:JournalEvent[]):Updates {
 // Push contains no review data. Every read still goes through the authorized RPC.
 export function watchJournal(subscribe:typeof subscribeJournal, coupleId:string,
     refresh:()=>Promise<void>, update:(events:JournalEvent[])=>void,
-    signal?:(kind:'state'|'applied', revision:number)=>void) {
+    signal?:(kind:'state'|'applied', revision:number)=>void,
+    deliver?:(kind:ChangeKind|'applied', delivery:string, id?:string)=>void) {
     let stop: (()=>void) | undefined
     let flush:ReturnType<typeof setTimeout> | undefined
     let connected = false
@@ -42,8 +43,12 @@ export function watchJournal(subscribe:typeof subscribeJournal, coupleId:string,
         let awaitingResume=!!resume
         stop = subscribe(coupleId, event => {
             if (active !== generation) return
+            if (deliver && event.delivery!==undefined) {
+                deliver(event.kind,event.delivery,event.id)
+                return
+            }
             if (event.kind === 'applied') {
-                signal?.('applied',event.revision)
+                if (event.revision!==undefined) signal?.('applied',event.revision)
                 return
             }
             if (event.kind === 'state') {

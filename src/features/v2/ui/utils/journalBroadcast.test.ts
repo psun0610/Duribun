@@ -92,6 +92,32 @@ it('accepts positive integer revisions only and never trusts an ACK on the chang
     expect(event.mock.calls).toEqual([[{kind:'state',revision:3}],[{kind:'applied',revision:3}]])
 })
 
+it('forwards only validated delivery identifiers and separates change and ACK payloads',async()=>{
+    const {start,connections,event}=setup()
+    start()
+    await tick()
+    const [stream]=connections
+    const delivery='fa03'.repeat(16)
+    for (const value of [null,undefined,4,'',delivery.slice(1),delivery+'0',delivery.toUpperCase(),'z'.repeat(64)]) {
+        stream.message({payload:{kind:'state',delivery:value}})
+        stream.applied({delivery:value})
+    }
+    stream.message({payload:{kind:'state',revision:2,delivery}})
+    stream.applied({revision:2,delivery})
+    stream.message({payload:{kind:'reviews',delivery,id:'bad'}})
+    stream.message({payload:{kind:'applied',delivery}})
+    expect(event).not.toHaveBeenCalled()
+    stream.message({payload:{kind:'state',delivery,profile:'private'}})
+    for (const kind of ['places','picks','reviews']) {
+        stream.message({payload:{kind,delivery,id:id.toUpperCase(),comment:'private'}})
+    }
+    stream.applied({delivery,id,comment:'private'})
+    expect(event.mock.calls).toEqual([
+        [{kind:'state',delivery}],[{kind:'places',delivery,id}],
+        [{kind:'picks',delivery,id}],[{kind:'reviews',delivery,id}],[{kind:'applied',delivery}],
+    ])
+})
+
 it.each(['CHANNEL_ERROR','TIMED_OUT','CLOSED'])('reconnects after %s and ignores callbacks from retired channels',async reason=>{
     const {client, start, connections, event, status, unsubscribe} = setup()
     const stop = start()
