@@ -50,6 +50,33 @@ async function verify(width,blocked=false){
     const button=name=>page.getByRole('button',{name,exact:true})
     const sheet=page.getByRole('dialog',{name:'강조 색상'})
     const input=value=>sheet.locator('input[type=radio][value="'+value+'"]')
+    const neutralBaseline=new Map()
+    const neutral=async(name,locator)=>{
+        const colors=await locator.evaluateAll(nodes=>[...new Set(nodes.map(n=>getComputedStyle(n).color))].sort())
+        assert.ok(colors.length,name+' missing')
+        for(const color of colors){
+            const values=color.match(/\d+/g).slice(0,3).map(Number)
+            assert.ok(Math.max(...values)-Math.min(...values)<=20 && Math.max(...values)<180,name+' '+color)
+        }
+        if(!neutralBaseline.has(name)) neutralBaseline.set(name,colors)
+        assert.deepEqual(colors,neutralBaseline.get(name),name+' changed with theme')
+    }
+    const selected=async (theme,tab)=>{
+        if(theme!=='black') return
+        const control=button(tab)
+        const style=await control.evaluate(async node=>{
+            // Desktop tabs can still be transitioning when the map finishes first.
+            await new Promise(resolve=>requestAnimationFrame(resolve))
+            const transitions=node.getAnimations({subtree:true}).filter(a=>a instanceof CSSTransition)
+            await Promise.allSettled(transitions.map(a=>a.finished))
+            const css=getComputedStyle(node),svg=node.querySelector('svg')
+            return [css.backgroundColor,css.color,...svg?[getComputedStyle(svg).stroke,getComputedStyle(svg).fill]:[]]
+        })
+        const white=rgb('#ffffff')
+        const nav=tab==='지도'||tab==='마이'
+        // Navigation glyphs are white outlines. A solid fill hides the interior detail.
+        assert.deepEqual(style,[rgb('#25282c'),white,...nav?[white,'none']:[]],tab+' active style')
+    }
     const capture=async (theme,screen)=>{
         if(!mobile || blocked) return
         await page.evaluate(()=>document.fonts.ready)
@@ -76,6 +103,7 @@ async function verify(width,blocked=false){
             m.getFeatureState({source:'duribun-areas',id:'대구'}).selected,map)
         await canvas.scrollIntoViewIfNeeded()
         await capture(theme,'daegu')
+        await selected(theme,'대구')
         const colors=await map.evaluate(m=>['area-selected','area-detail','area-rim','area-inner-rule']
             .map(layer=>m.getPaintProperty(layer,'line-color')))
         assert.deepEqual(colors,[ink[theme],ink[theme],'#ffffff','#617f79'])
@@ -131,6 +159,9 @@ async function verify(width,blocked=false){
         await page.getByText('지우님과 연결돼 있어요.',{exact:true}).waitFor()
         await page.evaluate(()=>window.scrollTo(0,0))
         await capture(theme,'me')
+        await selected(theme,'마이')
+        await neutral('profile icon',page.locator('article').filter({has:button('내 프로필 수정')}).locator('svg'))
+        await neutral('profile edit',button('내 프로필 수정'))
         await button('테마').click()
         await sheet.waitFor()
         assert.ok(await radio.isChecked())
@@ -141,7 +172,13 @@ async function verify(width,blocked=false){
         await ready(theme)
         assert.deepEqual(await position(),baseline)
         await capture(theme,'map')
-        if (!blocked && mobile) await daegu(theme)
+        await selected(theme,'지도')
+        await selected(theme,'전국')
+        await neutral('region labels',page.locator('[data-atlas=region] span'))
+        await neutral('region counts',page.locator('button[aria-label$="곳 보기"] > span'))
+        await neutral('zoom in',button('지도 확대').locator('svg'))
+        await neutral('zoom out',button('지도 축소').locator('svg'))
+        if (!blocked) await daegu(theme)
     }
     await page.reload()
     await button('마이').waitFor()
