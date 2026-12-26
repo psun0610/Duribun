@@ -1,11 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Map as LibreMap } from 'maplibre-gl'
 
+import { useTheme } from '@/components/ThemeProvider'
 import { areaAt, regionAt, loadAreas, paintAreas, type Areas } from '../utils/areaLayers'
 import { countryVisible, expandGroup, regionCamera, reveal } from '../utils/atlasCamera'
 import type { Located } from '../types/map.types'
 
 export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
+    const {theme}=useTheme()
     const [areas,setAreas]=useState<Areas>()
     const [unavailable,setUnavailable]=useState(false)
     const [position,setPosition]=useState({country:true,region:''})
@@ -21,8 +23,8 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
         return ()=>{cancelled=true}
     },[enabled,attempt])
     useEffect(()=>{
-        if (map && areas && counts) paintAreas(map,areas,counts,region)
-    },[map,areas,counts,region])
+        if (map && areas && counts) paintAreas(map,areas,counts,region,theme)
+    },[map,areas,counts,region,theme])
 
     const settle=useEffectEvent((instance:LibreMap,manual?:string)=>{
         const {clientWidth:width,clientHeight:height}=instance.getContainer()

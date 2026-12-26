@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import type { Map as LibreMap } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
+import { THEMES } from '@/lib/themes'
 import { REGION_NAMES } from '../const/map.const'
 import type { Point } from '../types/map.types'
 import { areaAt, indexAreas, paintAreas, regionAt, regionBounds } from './areaLayers'
@@ -46,7 +47,7 @@ describe('시도 경계',()=>{
         expect(areaAt(camera(-51),data,next)).toBe('')
     })
 
-    it('방문 수와 선택 상태만 갱신하고 경계 소스는 한 번만 추가한다',()=>{
+    it('카메라와 선택 지역을 유지하고 테마 전환 시 경계 소스를 재사용한다',()=>{
         let sources=0
         const states=new Map<string,object>()
         const map={
@@ -54,11 +55,21 @@ describe('시도 경계',()=>{
             getFeatureState:({id}:{id:string})=>states.get(id)??{},
             setFeatureState:({id}:{id:string},value:object)=>states.set(id,value),
         } as unknown as LibreMap
-        paintAreas(map,areas,{인천:1,경북:3,서울:5,대구:8},'대구')
+        const counts={인천:1,경북:3,서울:5,대구:8}
+        paintAreas(map,areas,counts,'대구')
         expect(states.get('대구')).toEqual({shade:'#ff6b9d',selected:true,quiet:false,inner:false})
         expect(states.get('경북')).toEqual({shade:'#ffbdd1',selected:false,quiet:true,inner:false})
         expect(states.get('인천')).toMatchObject({shade:'#ffdee7'})
         expect(states.get('서울')).toMatchObject({shade:'#ff95b6'})
+        for (const theme of ['green','sky','black','pink'] as const) {
+            paintAreas(map,areas,counts,'대구',theme)
+            const {steps}=THEMES[theme]
+            expect(states.get('인천')).toMatchObject({shade:steps[0]})
+            expect(states.get('경북')).toMatchObject({shade:steps[1]})
+            expect(states.get('서울')).toMatchObject({shade:steps[2]})
+            expect(states.get('대구')).toEqual({shade:steps[3],selected:true,quiet:false,inner:false})
+            expect(states.get('전남')).toEqual({shade:'#fff0e6',selected:false,quiet:true,inner:false})
+        }
         for (const [province,city] of [['경북','대구'],['경기','서울'],['전남','광주']]) {
             paintAreas(map,areas,{},province)
             expect(states.get(city)).toMatchObject({inner:true,selected:false,quiet:true})

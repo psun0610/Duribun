@@ -1,5 +1,6 @@
 import type { Map as LibreMap } from 'maplibre-gl'
 
+import { THEMES, type Theme } from '@/lib/themes'
 import { REGION_NAMES } from '../const/map.const'
 import type { Point } from '../types/map.types'
 
@@ -10,9 +11,7 @@ type Bounds = [number,number,number,number]
 type Polygon = {rings:Point[][];box:Bounds}
 export type Areas = {geo:Collection; index: Map<string,Polygon[]>}
 
-export const AREA_STEPS = [
-    {min:1,color:'#ffdee7'}, {min:3,color:'#ffbdd1'}, {min:5,color:'#ff95b6'}, {min:8,color:'#ff6b9d'},
-] as const
+export const AREA_STEPS = [1,3,5,8] as const
 
 function envelope(points:Point[]):Bounds {
     const box:Bounds = [Infinity,Infinity,-Infinity,-Infinity]
@@ -139,13 +138,14 @@ function addLayers(map:LibreMap,areas:Areas) {
     }})
 }
 
-export function paintAreas(map:LibreMap,areas:Areas,counts:Record<string,number>,region:string):void {
+export function paintAreas(map:LibreMap,areas:Areas,counts:Record<string,number>,region:string,theme:Theme='pink'):void {
     if (!map.getSource(source)) addLayers(map,areas)
     const focused=areas.index.has(region)
+    const {steps}=THEMES[theme]
     for (const id of REGION_NAMES) {
         const selected=id===region, quiet=focused && !selected
         let shade='#fff0e6'
-        for (const {min,color} of AREA_STEPS) if (counts[id]>=min) shade=color
+        for (const [i,min] of AREA_STEPS.entries()) if (counts[id]>=min) shade=steps[i]
         const current=map.getFeatureState({source,id})
         const inner=enclosed[region]===id
         if (current.shade!==shade || current.selected!==selected || current.quiet!==quiet || current.inner!==inner) {
