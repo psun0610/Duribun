@@ -8,7 +8,7 @@ export type Located = Place & Pin
 export type Camera = { center: Point; zoom: number }
 export type Pixel = { x: number; y: number }
 export type Marker = Pixel & { places: Located[]; region?: string }
-export type Label = Pixel & { text: string }
+export type Label = Pixel & { text: string; point: Point }
 export type DuriProps = {
     count: number
     pose?: 'hello' | 'full' | 'letter' | 'trip' | 'coffee' | 'meal' | 'ticket'

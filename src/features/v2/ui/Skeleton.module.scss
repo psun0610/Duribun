@@ -29,6 +29,10 @@
     padding:12px 0;
     >i { width:70px; aspect-ratio:1; border-radius:$radius-control; }
 }
+.shapes .mapStop .row {
+    padding:10px 12px;
+    >i {width:42px; border-radius:50%;}
+}
 .tile>i { aspect-ratio:1; margin-bottom:$space-label; border-radius:$radius-control; }
 .brand { width:88px; height:24px; }
 .pair { width:108px; height:18px; }

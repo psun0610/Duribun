@@ -19,7 +19,7 @@ const Album = () => <span className={layout.album}>
 
 const MapPanel = () => <span className={maps.home}>
     <span className={maps.cover}><i className={s.map}/></span>
-    <Row/>
+    <span className={s.mapStop}><Row/></span>
 </span>
 
 const Shape = ({variant}:SkeletonProps) => {

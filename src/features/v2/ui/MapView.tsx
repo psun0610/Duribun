@@ -31,26 +31,27 @@ const Thumb = ({place,session}:PlaceCardProps) => {
         unoptimized onError={()=>setBroken(path)}/>
 }
 
-const PhotoPin = ({marker,session,current,select}: {
-    marker:Marker; session:MapViewProps['session']; current?:string; select:()=>void
+const PhotoPin = ({marker,session,current,select,atlas}: {
+    marker:Marker; session:MapViewProps['session']; current?:string; select:()=>void; atlas?:boolean
 }) => {
     const {places,region,x,y} = marker
     const first=places[0]
     const isGroup=places.length>1
     return <button type="button" className={s.pin} data-region={!!region}
-        data-selected={current===first.id} style={{left:x,top:y}} onClick={select}
+        data-selected={current===first.id} onClick={select}
+        data-lng={atlas?first.longitude:undefined} data-lat={atlas?first.latitude:undefined}
+        style={atlas?{translate:x+'px '+y+'px'}:{left:x,top:y}}
         aria-label={region || isGroup?(region || '모인 핀')+' '+places.length+'곳 보기':first.name+' 상세 보기'}>
         <Thumb session={session} place={first}/>
         {region?<span>{region} {places.length}</span>:isGroup && <b>{places.length}</b>}
     </button>
 }
 
-const Stop = ({session,place,onOpen,walking}:PlaceCardProps & Pick<MapViewProps,'onOpen'|'walking'>) =>
+const Stop = ({session,place,onOpen}:PlaceCardProps & Pick<MapViewProps,'onOpen'>) =>
     <button type="button" className={s.stop} onClick={()=>onOpen(place.id)}>
         <Thumb session={session} place={place}/>
         <span><strong>{place.name}</strong><small>
             {place.kind==='candidate'?'데이트 픽':formatDay(place.date).replace(/^\d{4}년 /,'')}
-            {walking?'\u2002추억 산책':''}
         </small></span>
         <ChevronRight size={15}/>
     </button>
@@ -59,14 +60,22 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
     const {latest,pins}=homeStops(places,dayInKorea())
     const region=latest?regionOf(latest):''
     const map=useMap({mode:'home',pins,region})
+    const [chosen,setChosen]=useState<{latest:string;id:string}>()
     const hasWalk=walking && pins.length>0
     const gestureHelp=useId()
     const {mascot,note,stop:walkStop,call}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk)
     if (!latest) return <button type="button" className={s.empty} onClick={()=>onMap()}>
         <AtlasIcon size={19}/>전국 지도에서 발자국 보기
     </button>
-    const current=hasWalk?pins.find(p=>p.id===walkStop) ?? latest:latest
-    const location=[region,district(latest)].filter(Boolean).join(' ') || '최근 방문'
+    const selected=hasWalk ? walkStop : chosen?.latest===latest.id ? chosen.id : latest.id
+    const current=pins.find(p=>p.id===selected) ?? latest
+    const location=[regionOf(current),district(current)].filter(Boolean).join(' ') || '최근 방문'
+    const openStop=(marker:Marker)=>{
+        const id=marker.places[0].id
+        if (hasWalk) call(marker,id)
+        setChosen({latest:latest.id,id})
+        onOpen(id)
+    }
     return <section className={s.home} aria-label="최근 방문">
         <div className={s.cover}>
             <MapSurface map={map} home onTap={hasWalk?call:undefined}>
@@ -86,7 +95,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                         </g>)}
                 </svg>}
                 {map.pins.map(marker=><PhotoPin key={marker.places[0].id} marker={marker} session={session}
-                    current={current.id} select={()=>onOpen(marker.places[0].id)}/>)}
+                    current={current.id} select={()=>openStop(marker)}/>)}
                 {hasWalk && map.pins.length>0 && <>
                     <button type="button" ref={mascot} className={s.walker}
                         aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
@@ -99,7 +108,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                     <span id={gestureHelp} hidden>누르면 인사하고, 문지르거나 좌우 방향키를 누르면 두리가 좋아해요.</span>
                     <span ref={note} role="status" aria-atomic="true" className={s.note}/>
                 </>}
-                {(!latest.live || pins.length>0) && <button type="button" className={s.region} onClick={()=>onMap(latest.id)}
+                {(!latest.live || pins.length>0) && <button type="button" className={s.region} onClick={()=>onMap(current.id)}
                     aria-label={location+' 지도 보기'}><MapPin size={16}/><span>{location}</span><ChevronRight size={14}/></button>}
                 <button type="button" className={s.nation} onClick={()=>onMap()}><AtlasIcon size={16}/>전국 지도</button>
                 {!pins.length && <button type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
@@ -107,12 +116,14 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                 </button>}
             </MapSurface>
         </div>
-        <MapFailure map={map}/>
         <div className={s.meta}>
-            <Stop place={current} session={session} onOpen={onOpen} walking={hasWalk}/>
-            <button type="button" className={s.growth} onClick={onGrowth}><Footprints size={17}/>성장 보기</button>
-            <button type="button" aria-label="홈 지도 설정" onClick={onSettings}><SlidersHorizontal size={19}/></button>
+            <Stop place={current} session={session} onOpen={onOpen}/>
+            <div className={s.mapActions}>
+                <button type="button" className={s.growth} onClick={onGrowth}><Footprints size={17}/>성장 보기</button>
+                <button type="button" aria-label="홈 지도 설정" onClick={onSettings}><SlidersHorizontal size={19}/></button>
+            </div>
         </div>
+        <MapFailure map={map}/>
     </section>
 }
 
@@ -181,13 +192,13 @@ const Atlas = (props:MapViewProps) => {
             <div className={s.frame}>
                 <MapSurface map={map}>
                     {map.pins.map(marker=><PhotoPin key={marker.places[0].id} marker={marker} session={session}
-                        current={focus?.id} select={()=>select(marker)}/>)}
+                        atlas current={focus?.id} select={()=>select(marker)}/>)}
                     <div className={s.tools}>
                         {target && <button type="button" aria-label="이전 지도" onClick={returnToMap}><ChevronLeft size={18}/></button>}
                         <button type="button" onClick={()=>setSheet('regions')}>{region || '전국'}<ChevronDown size={16}/></button>
                     </div>
                     <button type="button" aria-label="지도 안내" className={s.help} onClick={()=>setSheet('help')}><Info size={17}/></button>
-                    {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen} walking={false}/></div>:
+                    {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>:
                         <button type="button" className={s.mapGrow} onClick={onGrowth}><Footprints size={17}/>성장 보기</button>}
                 </MapSurface>
             </div>

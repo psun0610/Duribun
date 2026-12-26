@@ -26,7 +26,7 @@ $border: rgba(41,61,49,.11);
     a {min-height:0; padding:0; border:0; display:inline; background:none; color:inherit; font:inherit; white-space:nowrap;}
 }
 .street {
-    position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-size:.73rem; color:$quiet;
+    position:absolute; top:0; left:0; transform:translate(-50%,-50%); white-space:nowrap; font-size:.73rem; color:$quiet;
     text-shadow:0 0 2px #fff,1px 1px 2px #fff,-1px -1px 2px #fff,0 0 4px white; font-weight:700; pointer-events:none;
 }
 .surface button.pin {
@@ -42,6 +42,11 @@ $border: rgba(41,61,49,.11);
     b {right:-10px; top:-5px; border-radius:50%; min-width:24px; line-height:20px; border:2px solid white;}
     span {top:86%; left:50%; transform:translateX(-50%); border-radius:30px; padding:3px 9px; box-shadow:0 2px 5px #2047352a;}
     &:focus-visible {z-index:6;}
+}
+// Keep the geographic translation independent of the pin's anchor and selection scale.
+.surface button.pin[data-lng] {
+    top:0; left:0; transform:translate(-50%,-100%);
+    &[data-region=true] {transform:translate(-50%,-65%);}
 }
 .surface :is(.region,.nation,.help,.mapGrow,.missing,.tools button) {
     min-height:37px; font-size:.8125rem; font-weight:700; background:white; color:$ink; border-radius:30px;
@@ -62,8 +67,27 @@ $border: rgba(41,61,49,.11);
     button {padding:0; width:38px; min-height:38px; border:0; border-radius:50%; background:none; color:$pine;}
 }
 .focus {right:11px; background:white; border-radius:14px; padding:8px; box-shadow:0 2px 14px #172d331c;}
-.home {border-bottom:1px solid $border; margin-bottom:18px;}
-.home .meta {display:flex; align-items:center; gap:5px; padding:8px 0 10px;}
+.home {
+    margin-bottom:18px; border-radius:22px; overflow:hidden;
+    background:$color-mint;
+    .cover {border-radius:0;}
+    .meta {display:flex; align-items:center; gap:8px; padding:9px 6px 9px 12px;}
+    .failure {padding:0 12px 8px;}
+}
+.mapActions {
+    display:flex; align-items:center; flex:none; gap:2px;
+    &::before {content:''; width:1px; height:24px; background:$color-active-icon; margin-right:6px;}
+    button[aria-label] {width:40px; padding:0;}
+}
+.home .meta .stop {
+    gap:10px; color:$color-pine;
+    img,svg[data-art] {
+        width:40px; height:40px; flex:none; border-radius:50%;
+        outline:2px solid $color-pine; border:2px solid $color-surface;
+    }
+    strong {color:$color-pine;}
+    >svg:not([data-art]) {flex:none;}
+}
 .meta button,.focus button {
     font-size:.8125rem; color:$quiet; border:0; min-height:44px; padding:0 3px; font-weight:700; background:none;
 }
@@ -247,13 +271,14 @@ svg.duri {
 }
 @media(max-width:380px),(min-width:720px) and (max-width:870px) {
     .stop>svg:not([data-art]),.growth svg {display:none;}
+    .home .meta {gap:4px; padding-left:10px;}
+    .mapActions::before {margin-right:3px;}
     .surface :is(.region,.nation) {font-size:12px; padding:0 9px;}
 }
 @media(min-width:720px) {
     .atlas {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:24px; align-items:start;}
     .atlas>div:first-child {position:sticky; top:16px;}
     .frame {min-height:440px; max-height:78dvh;}
-    .home {border-bottom:none;}
 }
 @media(min-width:871px) {
     .cover {height:clamp(278px,26vw,334px);}

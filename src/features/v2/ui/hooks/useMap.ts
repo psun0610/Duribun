@@ -1,16 +1,30 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { Map as LibreMap } from 'maplibre-gl'
 
-import type { Camera, Label, MapScene } from '../types/map.types'
+import type { Camera, Label, MapScene, Point } from '../types/map.types'
 import { MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
 import { frame, markers, project } from '../utils/map.utils'
 import { drawPattern, mapStyle } from '../utils/mapStyle.utils'
 
+type Anchor = {element: HTMLElement; point: Point}
+
+// MapLibre emits render after drawing its canvas, before the browser paints that frame.
+// A second animation frame or a React state update here makes overlays lag behind touch.
+const positionAnchors = (map: LibreMap, anchors: Anchor[]) => {
+    for (const {element,point} of anchors) {
+        const {x,y}=map.project(point)
+        const next=x+'px '+y+'px'
+        if (element.style.translate!==next) element.style.translate=next
+    }
+}
+
 // Label the current viewport from the loaded vector tiles using the app font.
 // No glyph requests, private addresses or additional search API are involved.
-const roadLabels = (map:LibreMap, width:number, height:number): Label[] => {
+const roadLabels = (map:LibreMap, width:number, height:number, previous:Label[]): Label[] => {
     if (!map.isStyleLoaded() || map.getZoom()<9) return []
     const result: Label[] = []
+    // The same street may occur on several tile edges. Keep its visible anchor stable.
+    const retained = new Map(previous.map(label=>[label.text,label.point]))
     for (const layer of ['place','transportation_name','poi']) {
         if (layer==='poi' && map.getZoom()<15) continue
         for (const f of map.querySourceFeatures('land',{sourceLayer:layer})) {
@@ -20,10 +34,14 @@ const roadLabels = (map:LibreMap, width:number, height:number): Label[] => {
             const pt=geo.type==='Point'?geo.coordinates:geo.type==='LineString'?
                 geo.coordinates[Math.floor(geo.coordinates.length/2)]:null
             if (!pt) continue
-            const {x,y}=map.project([pt[0],pt[1]])
+            const saved=retained.get(text)
+            const before=saved && map.project(saved)
+            const point:Point=saved && before && before.x>=28 && before.x<=width-39 &&
+                before.y>=35 && before.y<=height-30 ? saved : [pt[0],pt[1]]
+            const {x,y}=map.project(point)
             if (x<28 || y<35 || x>width-39 || y>height-30) continue
             if (result.some(p=>p.text===text || Math.abs(x-p.x)<86 && Math.abs(y-p.y)<44)) continue
-            result.push({text,x,y})
+            result.push({text,x,y,point})
             if (result.length>=20) return result
         }
     }
@@ -40,6 +58,17 @@ export const useMap = (scene:MapScene) => {
     const [progress,setProgress] = useState<'loading'|'ready'|'failed'>('loading')
     const [attempt,setAttempt] = useState(0)
     const isHome = scene.mode==='home'
+    const anchors=useRef<Anchor[]>([])
+    const lastLabels=useRef<Label[]>([])
+    useLayoutEffect(()=>{
+        if (isHome) return
+        lastLabels.current=labels
+        const surface=container.current?.parentElement
+        if (!surface) return
+        anchors.current=Array.from(surface.querySelectorAll<HTMLElement>(':scope > [data-lng][data-lat]'),
+            element=>({element,point:[Number(element.dataset.lng),Number(element.dataset.lat)]}))
+        if (active.current) positionAnchors(active.current,anchors.current)
+    })
     const currentScene = useEffectEvent(() => scene)
     const scope = [scene.reset,scene.region,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
         ...scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
@@ -56,7 +85,7 @@ export const useMap = (scene:MapScene) => {
         let isStarted = false
         let timeout: ReturnType<typeof setTimeout>
         let isFailed = false
-        let raf = 0
+        let lastGrouping = 0
         const fail = () => {
             if (!isClosed) {
                 isFailed = true
@@ -92,17 +121,24 @@ export const useMap = (scene:MapScene) => {
                         if (ctx && !map?.hasImage(name)) map?.addImage(name,drawPattern(ctx,name),{pixelRatio:2})
                     }
                 })
-                map.on('movestart',()=>setLabels([]))
-                map.on('move',()=>{
-                    if (!raf) raf=requestAnimationFrame(()=>{raf=0;update()})
-                })
+                if (!isHome) {
+                    const instance=map
+                    map.on('render',()=>positionAnchors(instance,anchors.current))
+                    // Refresh visible groups periodically, never use these updates to animate.
+                    map.on('move',()=>{
+                        const now=performance.now()
+                        if (now-lastGrouping<140) return
+                        lastGrouping=now
+                        update()
+                    })
+                }
                 map.on('moveend',update)
                 map.on('idle',()=>{
                     if (isClosed || !map) return
                     clearTimeout(timeout)
                     if (!isFailed) setProgress('ready')
                     update()
-                    if (!isHome && element.clientWidth) setLabels(roadLabels(map,element.clientWidth,element.clientHeight))
+                    if (!isHome && element.clientWidth) setLabels(roadLabels(map,element.clientWidth,element.clientHeight,lastLabels.current))
                 })
                 map.on('error',fail)
                 map.on('webglcontextlost',fail)
@@ -126,7 +162,6 @@ export const useMap = (scene:MapScene) => {
         return () => {
             isClosed=true
             observer.disconnect()
-            cancelAnimationFrame(raf)
             clearTimeout(timeout)
             active.current=null
             map?.remove()
@@ -158,8 +193,8 @@ export const useMap = (scene:MapScene) => {
     const pins=viewport?markers(scene,viewport.camera,viewport.width,viewport.height):[]
     const names=viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
         const pixel=project(point,viewport.camera,viewport.width,viewport.height)
-        return {text,...pixel}
-    }) : labels
+        return {text,point,...pixel}
+    }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
         container,viewport,pins,progress,
         names:names.filter((l,i)=>!pins.some(p=>Math.abs(l.x-p.x)<54 && Math.abs(l.y-p.y+16)<39) &&

@@ -22,7 +22,7 @@ export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},ho
             }:undefined}/>
         {progress==='loading' && <Skeleton variant="map"/>}
         {!home && names.map(p=><span aria-hidden="true" key={p.text} className={s.street}
-            style={{top:p.y,left:p.x}}>{p.text}</span>)}
+            data-lng={p.point[0]} data-lat={p.point[1]} style={{translate:p.x+'px '+p.y+'px'}}>{p.text}</span>)}
         {children}
         {!home && <div className={s.zoom}>
             <button type="button" aria-label="지도 확대" onClick={()=>zoom(1)}><Plus size={17}/></button>

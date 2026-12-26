@@ -9,7 +9,7 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
     const [stop, setStop] = useState('')
     const note = useRef<HTMLSpanElement>(null)
     const mascot = useRef<HTMLButtonElement>(null)
-    const action = useRef<((at:Pixel)=>void) | null>(null)
+    const action = useRef<((at:Pixel,selected?:string)=>void) | null>(null)
     const currentPoints = useEffectEvent(()=>points)
     const layout = points.map(m=>[m.x,m.y,m.places[0].id].join(',')).join('/')
     useEffect(()=>{
@@ -79,10 +79,14 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
             } else schedule(2400)
         }
         const touch=bindDuriTouch(element,bubble,map,pause,resume)
-        action.current=at=>{
+        action.current=(at,selected)=>{
             if (touch.touching()) return
             const nearest=closest(targets,at)
-            if (index===nearest) touch.greet(GREETINGS[hello++ % GREETINGS.length])
+            if (selected) {
+                touch.reset()
+                setStop(selected)
+                go(nearest)
+            } else if (index===nearest) touch.greet(GREETINGS[hello++ % GREETINGS.length])
             else {
                 touch.reset()
                 go(nearest)
@@ -100,5 +104,5 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
             walk?.cancel()
         }
     },[enabled,layout,height])
-    return {mascot,note,stop,call:(at:Pixel)=>action.current?.(at)}
+    return {mascot,note,stop,call:(at:Pixel,selected?:string)=>action.current?.(at,selected)}
 }
