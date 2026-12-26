@@ -2,15 +2,28 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser'
 
-export type JournalEvent = { kind: 'state' | 'places' | 'reviews' | 'picks'; id?: string }
+export type JournalEvent =
+    | { kind: 'places' | 'reviews' | 'picks'; id?: string }
+    | { kind: 'state'; revision?: number; id?: string }
+    | { kind: 'applied'; revision: number; id?: never }
 
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+const readRevision = (payload:unknown) => {
+    if (!payload || typeof payload !== 'object' || !('revision' in payload)) return
+    const {revision}=payload
+    if (typeof revision==='number' && Number.isSafeInteger(revision) && revision>0) return revision
+}
 
 // Broadcasts only invalidate data. Never forward record contents from a message.
 const readEvent = (payload: unknown): JournalEvent | undefined => {
     if (!payload || typeof payload !== 'object' || !('kind' in payload)) return
     const {kind} = payload
     if (kind !== 'state' && kind !== 'places' && kind !== 'reviews' && kind !== 'picks') return
+    if ('revision' in payload) {
+        const revision=readRevision(payload)
+        if (kind==='state' && revision!==undefined) return {kind,revision}
+        return
+    }
     if (!('id' in payload) || payload.id == null) return {kind}
     if (typeof payload.id === 'string' && UUID.test(payload.id)) return {kind, id:payload.id.toLowerCase()}
 }
@@ -94,6 +107,10 @@ export function subscribeJournal(
                 if (channel !== next) return
                 const event = readEvent(payload)
                 if (event) onEvent(event)
+            }).on('broadcast', {event:'applied'}, ({payload}) => {
+                if (channel !== next) return
+                const revision=readRevision(payload)
+                if (revision!==undefined) onEvent({kind:'applied',revision})
             }).subscribe(status => {
                 if (channel !== next) return
                 if (status !== 'SUBSCRIBED') return retry()

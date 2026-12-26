@@ -16,6 +16,7 @@ const mockChannel = () => ({
     subscribe:vi.fn<(fn:(status:string)=>void)=>void>(),
     status(status:string) { this.subscribe.mock.calls[0][0](status) },
     message(input:{payload:unknown}) { this.on.mock.calls[0][2](input) },
+    applied(payload:unknown) { this.on.mock.calls[1][2]({payload}) },
     teardown:vi.fn(),
 })
 
@@ -74,6 +75,23 @@ it('authenticates before subscribing privately and delivers only validated chang
     expect(event.mock.calls).toEqual([[{kind:'state'}],[{kind:'reviews',id}],[{kind:'picks',id}],[{kind:'places',id}]])
 })
 
+it('accepts positive integer revisions only and never trusts an ACK on the changed event',async()=>{
+    const {start,connections,event}=setup()
+    start()
+    await tick()
+    const [stream]=connections
+    expect(stream.on).toHaveBeenCalledWith('broadcast',{event:'applied'},expect.any(Function))
+    for (const revision of [undefined,null,'1',0,-1,0.1,Infinity,NaN,Number.MAX_SAFE_INTEGER+1]) {
+        stream.message({payload:{kind:'state',revision}})
+        stream.applied({revision})
+    }
+    stream.message({payload:{kind:'applied',revision:1}})
+    stream.applied(null)
+    stream.message({payload:{kind:'state',revision:3,privateData:true}})
+    stream.applied({revision:3,privateData:true})
+    expect(event.mock.calls).toEqual([[{kind:'state',revision:3}],[{kind:'applied',revision:3}]])
+})
+
 it.each(['CHANNEL_ERROR','TIMED_OUT','CLOSED'])('reconnects after %s and ignores callbacks from retired channels',async reason=>{
     const {client, start, connections, event, status, unsubscribe} = setup()
     const stop = start()
@@ -81,6 +99,7 @@ it.each(['CHANNEL_ERROR','TIMED_OUT','CLOSED'])('reconnects after %s and ignores
     connections[0].status(reason)
     connections[0].status('CLOSED')
     connections[0].message({payload:{kind:'state'}})
+    connections[0].applied({revision:1})
     expect(event).not.toHaveBeenCalled()
     expect(status.mock.calls).toEqual([[false]])
     expect(client.removeChannel).toHaveBeenCalledWith(connections[0])

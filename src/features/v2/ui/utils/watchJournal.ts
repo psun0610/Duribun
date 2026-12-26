@@ -20,39 +20,35 @@ export function invalidate(current:Updates, events:JournalEvent[]):Updates {
 
 // Push contains no review data. Every read still goes through the authorized RPC.
 export function watchJournal(subscribe:typeof subscribeJournal, coupleId:string,
-    refresh:()=>Promise<void>, update:(events:JournalEvent[])=>void) {
+    refresh:()=>Promise<void>, update:(events:JournalEvent[])=>void,
+    signal?:(kind:'state'|'applied', revision:number)=>void) {
     let stop: (()=>void) | undefined
-    let fallback:ReturnType<typeof setTimeout> | undefined
     let flush:ReturnType<typeof setTimeout> | undefined
     let connected = false
     let generation = 0
     const changes:JournalEvent[] = []
     const close = () => {
         generation++
-        clearTimeout(fallback)
         clearTimeout(flush)
         changes.length = 0
         connected = false
         stop?.()
         stop = undefined
     }
-    const open = () => {
+    const open = (resume?:Event) => {
         close()
         if (document.hidden) return
         const active = generation
-        const retry = () => {
-            clearTimeout(fallback)
-            fallback = setTimeout(async () => {
-                if (active !== generation || connected || document.hidden) return
-                await refresh()
-                if (active === generation && !connected) retry()
-            }, 30000)
-        }
-        retry()
+        let awaitingResume=!!resume
         stop = subscribe(coupleId, event => {
             if (active !== generation) return
+            if (event.kind === 'applied') {
+                signal?.('applied',event.revision)
+                return
+            }
             if (event.kind === 'state') {
-                void refresh()
+                if (signal && event.revision!==undefined) signal('state',event.revision)
+                else void refresh()
                 return
             }
             changes.push(event)
@@ -60,10 +56,12 @@ export function watchJournal(subscribe:typeof subscribeJournal, coupleId:string,
             flush = setTimeout(() => update(changes.splice(0)), 120)
         }, ready => {
             if (active !== generation) return
-            if (!ready && connected) retry()
+            // A resumed tab can still use HTTP when its socket cannot subscribe.
+            if (!ready && awaitingResume) void refresh()
+            awaitingResume=false
+            if (ready===connected) return
             connected = ready
             if (!ready) return
-            clearTimeout(fallback)
             // Close the gap between the initial snapshot and subscribing, also after a reconnect.
             void refresh()
         })
