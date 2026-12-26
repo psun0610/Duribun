@@ -84,6 +84,21 @@ try {
         assert.ok(await button('다음').isEnabled())
         await open('/couple/qa?screen=onboarding')
         await inspect('connect','둘만의 지도를 만들어요')
+        await page.waitForLoadState('networkidle')
+        const actions = page.locator('main button').filter({hasText:/^(초대 코드 만들기|받은 코드 입력하기)$/})
+        const layout = await actions.evaluateAll(buttons=>buttons.map(button=>{
+            const icon = button.querySelector('svg')
+            const text = document.createRange()
+            text.selectNodeContents(button.lastChild)
+            return [button.offsetWidth,button.offsetHeight,getComputedStyle(button).borderRadius,
+                Math.round(text.getBoundingClientRect().left-icon.getBoundingClientRect().right)]
+        }))
+        assert.equal(layout.length,2)
+        assert.deepEqual(layout[0],layout[1])
+        assert.deepEqual(layout[0].slice(1),[52,'14px',8])
+        await click('받은 코드 입력하기')
+        await button('참여하기').waitFor()
+        await click('뒤로')
         await click('초대 코드 만들기')
         await inspect('pending','초대장을 보내세요')
         assert.equal(await page.getByLabel('커플 이름',{exact:true}).count(),0)

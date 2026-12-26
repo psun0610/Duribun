@@ -22,7 +22,7 @@
     font: inherit;
     font-size: 0.9rem;
     font-weight: $weight-bold;
-    gap: 0.4rem;
+    gap: var(--button-icon-gap);
     justify-content: center;
     min-height: 2rem;
     min-width: 2rem;

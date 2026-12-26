@@ -1,4 +1,5 @@
 @use '../../../../styles/variables' as *;
+@use '../../../../styles/buttons';
 
 .login {
     padding: max(6px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
@@ -15,7 +16,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: var(--button-icon-gap);
         min-height: 44px;
         padding: 0;
         background: transparent;
@@ -75,16 +76,13 @@
 }
 
 .providerButton {
-    position: relative;
-    width: 100%;
-    min-height: 52px;
-    padding: 6px 46px;
+    @include buttons.action;
+    padding-block: 6px;
     font-size: 1.025rem;
     font-weight: 660;
     letter-spacing: -.025em;
     flex-wrap: wrap;
 
-    img { position: absolute; left: 17px; }
     strong {
         border-radius: 8px;
         padding: 2px 6px;
@@ -101,13 +99,9 @@
 .naver:disabled { background: $color-muted-surface; color: $color-muted; }
 .google { background: white; border: 1px solid #d5dbd8; }
 
-.emailLink.emailLink {
-    width: 100%;
-    min-height: 48px;
-    color: $color-pine;
-    font-size: 1rem;
-    margin-top: 4px;
-    &:hover { background: $color-mint; }
+.emailLink {
+    @include buttons.action;
+    @include buttons.secondary;
 }
 @media (min-width: 880px) {
     .login { max-width: 1100px; padding: 18px 40px 40px; }
@@ -126,9 +120,8 @@
 
 @media (max-width: 879px) and (max-height: 715px) {
     .art { padding-top: 6px; }
-    .providerButton { min-height: 47px; }
+    .providerButton, .emailLink { min-height: 47px; padding-block: 6px; }
     .providerList { margin-top: 18px; }
-    .emailLink.emailLink { margin-top: 0; }
 }
 
 @keyframes rise {

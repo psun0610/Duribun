@@ -26,6 +26,7 @@
     --rose: #{$color-rose};
     --radius-control: #{$radius-control};
     --space-label: #{$space-label};
+    --button-icon-gap: #{$button-icon-gap};
     --space-group: #{$space-group};
     --ease-journal: #{$ease-journal};
     --radius: #{$radius-surface};
@@ -76,4 +77,5 @@ input {
 
 button {
     border: 0;
+    gap: var(--button-icon-gap);
 }

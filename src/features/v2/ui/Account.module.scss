@@ -36,8 +36,8 @@
 
     > button {
         display: grid;
-        grid-template-columns: 24px minmax(0, 1fr) fit-content(48%) 16px;
-        gap: 10px;
+        grid-template-columns: 20px minmax(0, 1fr) fit-content(48%) 16px;
+        gap: var(--button-icon-gap);
         width: 100%;
         min-height: $height-field;
         padding: 10px 4px;

@@ -1,3 +1,5 @@
+@use '../../../../styles/buttons';
+
 .page {
     box-sizing:border-box;
     margin:auto;
@@ -24,26 +26,18 @@
     display:grid;
     grid-template-columns:1fr auto 1fr;
     align-items:center;
-    & strong, & button { display:flex; gap:4px; align-items:center; justify-self:start; color:#22473c; font-weight:800; }
+    & strong, & button { display:flex; gap:var(--button-icon-gap); align-items:center; justify-self:start; color:#22473c; font-weight:800; }
     & button { padding:0; background:transparent; border:none; min-height:44px; font-size:.935rem; color:#535d57; }
     & button:last-child { justify-self:end; }
     & span { display:flex; gap:6px; }
     & i { width:7px; height:7px; border-radius:8px; background:#e0e4e2; }
     & i[data-current=true] { width:22px; background:var(--primary); }
 }
-button.primary, button.text {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border:0;
-    border-radius:14px;
-    width:100%;
-    font-size:1.0625rem;
-    font-weight:750;
-    min-height:54px;
-    background:var(--primary);
-    color:white;
+button.primary, button.secondary {
+    @include buttons.action;
 }
+button.primary { background:var(--primary); color:white; }
+button.secondary { @include buttons.secondary; }
 button.primary:disabled { background:#ecefee; color:#737e77; }
-button.text { min-height:44px; color:#606963; text-decoration:underline; background:none; font-size:.95rem; }
+button.text { width:100%; min-height:44px; color:#606963; text-decoration:underline; background:none; font-size:.95rem; }
 .page button:focus-visible, .page input:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }

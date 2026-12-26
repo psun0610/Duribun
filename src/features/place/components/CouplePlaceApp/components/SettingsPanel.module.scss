@@ -78,7 +78,7 @@
     cursor: pointer;
     display: grid;
     font: inherit;
-    gap: 0.65rem;
+    gap: var(--button-icon-gap);
     grid-template-columns: auto 1fr auto auto;
     min-height: 3rem;
     padding: 0.55rem 0.15rem;

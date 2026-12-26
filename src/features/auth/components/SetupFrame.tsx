@@ -11,7 +11,7 @@ import styles from './Setup.module.scss'
 
 const Exit = ({busy}: Pick<SetupFrameProps, 'busy'>) => {
     const {pending} = useFormStatus()
-    return <button className={styles.secondary} disabled={busy || pending}>
+    return <button className={styles.textButton} disabled={busy || pending}>
         {pending ? <Skeleton variant="action" label="로그아웃 중"/> : '로그아웃'}
     </button>
 }

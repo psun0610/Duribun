@@ -1,0 +1,31 @@
+@use 'variables' as *;
+
+@mixin action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--button-icon-gap);
+    width: 100%;
+    min-height: $height-field;
+    border-radius: $radius-control;
+    padding: 12px;
+    font-size: 1.04rem;
+    font-weight: $weight-bold;
+    line-height: 1.35;
+    text-align: center;
+    > svg, > img { flex: none; }
+}
+
+@mixin secondary {
+    background: var(--muted);
+    border: 1px solid $color-line-strong;
+    color: var(--foreground);
+    @media (hover: hover) {
+        &:hover:not(:disabled) { background: color-mix(in srgb, var(--muted) 96%, var(--foreground)); }
+    }
+    &:active:not(:disabled) { background: color-mix(in srgb, var(--muted) 92%, var(--foreground)); }
+    &:disabled { color: var(--muted-foreground); border-color: var(--border); }
+    @media (prefers-contrast: more) {
+        & { border-color: currentColor; }
+    }
+}

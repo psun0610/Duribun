@@ -191,7 +191,7 @@
         display: inline-flex;
         font-size: 0.96875rem;
         font-weight: $weight-bold;
-        gap: 0.5rem;
+        gap: var(--button-icon-gap);
         height: $height-button;
         justify-content: center;
         margin-top: 1.75rem;
@@ -489,7 +489,7 @@
         font: inherit;
         font-size: 0.625rem;
         font-weight: $weight-medium;
-        gap: 0.3125rem;
+        gap: var(--button-icon-gap);
         justify-items: center;
         min-width: 3rem;
         text-decoration: none;

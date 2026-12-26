@@ -90,7 +90,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
             </> : <>
                 {error && <span role="alert">{error}</span>}
                 <button type="submit" className={s.primary} disabled={disabled}>{editing ? '저장하기' : '다음'}</button>
-                {!editing && <button type="button" className={s.text} disabled={busy}
+                {!editing && <button type="button" className={s.secondary} disabled={busy}
                     onClick={() => save(true)}>나중에 정하기</button>}
             </>}
         </footer>

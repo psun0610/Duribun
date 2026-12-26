@@ -1,14 +1,15 @@
 @use '../../../styles/variables' as *;
+@use '../../../styles/buttons';
 
 .button {
     align-items: center;
     border: 0;
-    border-radius: $radius-pill;
+    border-radius: $radius-control;
     cursor: pointer;
     display: inline-flex;
     font: inherit;
     font-weight: $weight-bold;
-    gap: 0.5rem;
+    gap: var(--button-icon-gap);
     justify-content: center;
     letter-spacing: 0;
     min-width: 0;
@@ -56,14 +57,7 @@
 }
 
 .secondary {
-    background: $color-surface;
-    border: 1px solid $color-line;
-    color: $color-text;
-
-    &:hover:not(:disabled) {
-        border-color: rgba($color-primary, 0.3);
-        box-shadow: $shadow-soft;
-    }
+    @include buttons.secondary;
 }
 
 .soft {

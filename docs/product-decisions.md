@@ -52,9 +52,19 @@ Explore eligibility additionally requires:
 - Kakao-matched place, or
 - Manually created place approved for explore.
 
+## Home map
+
+- Start at the latest dated visit. If it has no location or all visits are undated, use the newest located record by place registration or visible review creation time. A date pick may provide a fallback location without adding a visit. Use the nationwide view when no record has a usable location. Keep undated visits in the same collection.
+
+## Restaurant ratings
+
+- Use taste, atmosphere, value and satisfaction for new and edited restaurant reviews. Keep the original cleanliness label and score on existing reviews until re-evaluation. Never prefill the atmosphere rating with a cleanliness score.
+
 ## Photos
 
-- A review requires at least one photo.
+- Reviews can be saved or edited with no photos. Removing the last photo keeps the review.
+- The place gallery groups photos from both partners. Their review text stays separate. Only the uploader can remove a photo or change its sharing preference. The other partner's photos remain hidden until both reviews are complete.
+- For an undated visit, suggest the earliest valid original capture date from the successfully added photos. Only update the visit after confirmation. File modification time is never a visit date.
 - Every photo must be classified as either `place_food` or `couple_private`.
 - Only `place_food` photos can appear outside the couple space.
 

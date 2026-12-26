@@ -38,7 +38,7 @@
         min-height:54px;
         display:flex;
         align-items:center;
-        gap:8px;
+        gap:var(--button-icon-gap);
         font-weight:500;
         border-radius:14px;
         padding:12px 14px;

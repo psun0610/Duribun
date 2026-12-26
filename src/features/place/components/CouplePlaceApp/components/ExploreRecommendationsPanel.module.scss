@@ -85,7 +85,7 @@
     font: inherit;
     font-size: 0.71875rem;
     font-weight: $weight-bold;
-    gap: 0.22rem;
+    gap: var(--button-icon-gap);
     justify-content: center;
     white-space: nowrap;
 }
@@ -102,7 +102,7 @@
     border: 0;
     color: $color-muted;
     display: grid;
-    gap: 0.24rem;
+    gap: var(--button-icon-gap);
     justify-items: center;
     min-width: 2.75rem;
     padding: 0;

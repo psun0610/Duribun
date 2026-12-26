@@ -16,14 +16,13 @@ const examples = [
 
 function Examples({names, large = false}: {names: string[]; large?: boolean}) {
     return <section className={g.examples} aria-label="둘 다 후기를 남긴 예시">
-        {large && <div className={g.gallery}>
+        <div className={g.gallery} data-size={large?'large':'small'}>
             {examples.map(({src,alt}) => <Image key={src} src={src} alt={alt} unoptimized width={210} height={210}/>)}
-        </div>}
+        </div>
         <div className={g.caption}>
             {!large && <strong>소담 케이크</strong>}<span>둘 다 후기를 남긴 예시</span>
         </div>
-        {examples.map(({src,alt,text}, i) => <div className={g.row} key={src}>
-            {!large && <Image src={src} alt={alt} unoptimized width={50} height={50}/>}
+        {examples.map(({src,text}, i) => <div className={g.row} key={src}>
             <div><b>{names[i]}</b><p>{text}</p></div>
         </div>)}
     </section>
@@ -78,7 +77,7 @@ export function FirstGuide({session, onFinish, onBack}: GuideProps) {
                 {pet}
             </div>
             <div className={g.lock}><LockKeyhole size={38}/>
-                <span>둘 다 후기를 남기면<br/>서로의 사진과 글이 보여요.</span>
+                <span>둘 다 후기를 남기면<br/>장소 사진과 후기를 함께 봐요.</span>
             </div>
         </>}
         <button className={s.primary} type="button" disabled={session.busy}

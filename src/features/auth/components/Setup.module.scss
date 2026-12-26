@@ -1,4 +1,5 @@
 @use '../../../styles/variables' as *;
+@use '../../../styles/buttons';
 
 .setup {
     background: $color-background;
@@ -63,7 +64,7 @@
         align-items: center;
         justify-content: center;
         background: transparent;
-        gap: .5rem;
+        gap: var(--button-icon-gap);
         color: inherit;
         min-height: 2.75rem;
         font-size: .9375rem;
@@ -89,7 +90,7 @@
     padding: max(6px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
 }
 
-.header, .logo, .back, .secondary, .submit {
+.header, .logo, .back, .textButton {
     display: flex;
     align-items: center;
 }
@@ -112,7 +113,7 @@
     }
 }
 
-.back, .secondary {
+.back, .textButton {
     background: transparent;
     min-height: 44px;
     justify-content: center;
@@ -200,17 +201,17 @@
     gap: $space-label;
 }
 
+.submit, .secondary {
+    @include buttons.action;
+}
+
+.secondary {
+    @include buttons.secondary;
+}
+
 .submit {
-    min-height: 52px;
-    padding: 12px;
-    gap: $space-label;
-    justify-content: center;
-    width: 100%;
     background: var(--primary);
     color: $color-primary-foreground;
-    border-radius: $radius-control;
-    font-weight: $weight-bold;
-    font-size: 1.04rem;
     &:disabled { background: $color-selected; color: $color-muted; }
 }
 
@@ -244,7 +245,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .body h1 { animation: rise .24s $ease-journal both; }
-    .submit { transition: background .18s, color .18s; }
+    .submit, .secondary { transition: background .18s, color .18s; }
     @keyframes rise { from { opacity: 0; transform: translateY(5px); } }
 }
 

@@ -5,7 +5,7 @@
     button {
         display: flex;
         align-items: center;
-        gap: 15px;
+        gap: var(--button-icon-gap);
         min-height: 72px;
         padding: 4px 2px;
         width: 100%;
@@ -59,7 +59,7 @@ p.notice { margin-top: $space-group; }
         display: flex;
         align-items: center;
         flex: none;
-        gap: 6px;
+        gap: var(--button-icon-gap);
         min-height: 44px;
         font-weight: $weight-bold;
         font-size: .94rem;

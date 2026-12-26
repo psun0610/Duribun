@@ -103,7 +103,7 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
             <div className={styles.naming}>
                 {editing ? <label htmlFor="petName">두리 이름</label> :
                     <strong>{pet?.name} <small>{animals[species].label}</small></strong>}
-                <button type="button" onClick={()=>setPreview('dress')}>꾸며보기</button>
+                {!guide && <button type="button" onClick={()=>setPreview('dress')}>꾸며보기</button>}
             </div>
             {editing && <input id="petName" autoComplete="off" value={name} disabled={busy} maxLength={20}
                 placeholder="이름을 지어 주세요" aria-describedby="petWarning" aria-invalid={!!error && invalid}
