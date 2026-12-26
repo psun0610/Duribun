@@ -1,6 +1,7 @@
 'use client'
 
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { watchWardrobe } from './utils/wardrobeSync'
 import { Check, ChevronLeft, Coffee, Hand, Heart, LockKeyhole, Map, MapPin, Play, Sprout, Trees } from 'lucide-react'
 import { petReactions } from '../types'
 import { GrowthActivity } from './GrowthActivity'
@@ -16,6 +17,8 @@ import { useWardrobeTouch } from './hooks/useWardrobeTouch'
 import s from './WardrobePage.module.scss'
 
 const Wardrobe = ({session,growth}:WardrobeProps) => {
+    const {checkWardrobe}=session
+    useEffect(()=>checkWardrobe && watchWardrobe(checkWardrobe),[checkWardrobe,growth.revision])
     const {section,setSection,viewing,setPreview,expanded,toggleStages,map,setMap,error,saved,stage,
         item,pose,reaction,current,changed,conflict,cost,locked,goal,choose,reset,save,items} = useWardrobe({session,growth})
     const {events,play,playing,stop}=useWardrobeTouch(reaction)

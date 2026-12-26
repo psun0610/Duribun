@@ -5,6 +5,7 @@ import type { Action, Input, Result } from '../../types'
 import { sendChange, unavailable } from '../utils/journal.utils'
 import { watchJournal, invalidate } from '../utils/watchJournal'
 import { readSnapshot } from '../utils/snapshot'
+import { reconcileGrowth } from '../utils/wardrobeSync'
 
 export const useJournal = (api: Api) => {
     const [state, setState] = useState<Result>()
@@ -14,12 +15,15 @@ export const useJournal = (api: Api) => {
     const [restored, setRestored] = useState(false)
     const lockedCouple = useRef<string | undefined>(undefined)
     const saving = useRef(false)
+    const reading = useRef(false)
     const sequence = useRef(0)
     const uncertain = useRef(new Map<string, string>())
     const readState = useCallback(async (background:boolean, growthOnly=false) => {
+        reading.current=true
         const current = ++sequence.current
         const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
         if (!next || current !== sequence.current) return
+        reading.current=false
         if (background && next.error === 'unavailable') return
         if (next.error === 'unauthorized') {
             window.location.replace('/login?next=' + encodeURIComponent(location.pathname))
@@ -40,6 +44,17 @@ export const useJournal = (api: Api) => {
         setRevision(value => value + 1)
     }, [api])
     const refresh = useCallback(() => readState(false), [readState])
+    const checkWardrobe = useCallback(async()=>{
+        if (saving.current || reading.current || document.hidden) return
+        const current=sequence.current
+        const next=await api.run('state').catch(unavailable)
+        if (current!==sequence.current || saving.current || document.hidden || next.error==='unavailable') return
+        if (next.status!=='active' || next.coupleId!==state?.coupleId || next.self?.id!==state?.self?.id) {
+            await refresh()
+            return
+        }
+        setState(previous=>reconcileGrowth(previous,next))
+    },[api,refresh,state?.coupleId,state?.self?.id])
     useEffect(() => {
         const counter = sequence
         const resume = () => { if (!document.hidden) void refresh() }
@@ -104,7 +119,8 @@ export const useJournal = (api: Api) => {
             setBusy(false)
         }
     }
-    return { state, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
+    return { state, refresh, checkWardrobe:api.subscribe ? checkWardrobe : undefined,
+        busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {

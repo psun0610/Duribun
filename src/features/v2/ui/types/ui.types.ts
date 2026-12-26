@@ -25,6 +25,7 @@ export interface Session {
     revision: number
     updates?: { visited:number; candidate:number; all:number; details:Map<string,number> }
     refresh: () => void
+    checkWardrobe?: () => Promise<void>
     save: (action: Action | 'upload', input: Input, file?: File) => Promise<Result>
     check: (result: Result) => Result
 }
