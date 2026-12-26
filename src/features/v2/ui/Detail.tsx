@@ -98,7 +98,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             {place.myReview && <button disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</button>}
         </div>}
         {confirm&&<Modal title="내 후기를 지울까요?" close={()=>setConfirm(false)} busy={waiting}>
-            <p>서로의 사진과 후기, 평균이 다시 가려져요. 방문과 사진은 삭제되지 않아요.</p>
+            <p>둘의 후기와 평균이 다시 가려져요. 방문 기록과 장소 사진은 남지만 서로 올린 사진은 볼 수 없어요.</p>
             {error&&<p role="alert">{error}</p>}
             <button disabled={waiting} onClick={()=>setConfirm(false)}>그대로 두기</button>
             <button disabled={waiting} onClick={async()=>{
@@ -126,7 +126,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     return <Modal title={name} close={close} busy={busy||uploading} className={photos.length?s.coverSheet:undefined}>
         {!!photos.length&&<div className={s.hero}>
             <button className={s.cover} onClick={()=>view(0)} aria-label={'사진 크게 보기 '+photos.length+'장'}>
-                <SkeletonImage src={imageUrl(photos[0].path)} fill unoptimized alt={name}/>
+                <SkeletonImage src={imageUrl(photos[0].path)} fill unoptimized alt={name+' 장소 사진'}/>
                 <span><Images size={18}/> {photos.length}</span>
             </button>
         </div>}
@@ -153,7 +153,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             </div>}
             {place.memo&&<p>{place.memo}</p>}
             {error&&<p role="alert">{error}</p>}
-            {visited?<Reviews session={session} place={place} tags={tags} waiting={waiting} write={write} setWrite={setWrite} view={view}/>
+            {visited?<Reviews session={session} place={place} tags={tags} waiting={waiting} write={write} setWrite={setWrite}/>
                 :<>
                     {kind==='legacy'?<p>{copy.legacy}</p>:<>
                         {!place.mine&&<button disabled={waiting} onClick={()=>process('interest')}>나도 픽하기</button>}

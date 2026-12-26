@@ -63,7 +63,7 @@
     button {min-height:38px;font-size:14px;color:#ededef;text-decoration:underline;text-underline-offset:3px;}
 }
 .options {display:grid;grid-template-columns:1fr 1fr;gap:9px;
-    button {display:flex;align-items:center;gap:8px;justify-content:center;min-height:48px;border:1.5px solid transparent;
+    button {display:flex;align-items:center;gap:var(--button-icon-gap);justify-content:center;min-height:48px;border:1.5px solid transparent;
         background:#242426;color:#ededf2;font-size:15px;font-weight:650;border-radius:$radius-control;white-space:nowrap;}
     button[aria-pressed=true] {background:white;color:#161619;font-weight:750;}
 }
@@ -75,7 +75,7 @@
 }
 @media(max-width:366px) {
     .tools {padding-inline:14px;}
-    .options button {font-size:14px;gap:5px;}
+    .options button {font-size:14px;}
 }
 @media(max-height:610px) {
     .top {padding-bottom:0;}
@@ -87,7 +87,7 @@
     .layout {grid-template-columns:minmax(0,1fr) 308px;grid-template-rows:auto minmax(0,1fr);}
     .top {grid-column:1/-1;}
     .tools {align-self:center;padding-inline:12px max(12px,env(safe-area-inset-right));}
-    .options button {font-size:14px;gap:4px;}
+    .options button {font-size:14px;}
 }
 @media(prefers-reduced-motion:no-preference) {
     .dialog[open] {animation:appear .22s ease-out;}

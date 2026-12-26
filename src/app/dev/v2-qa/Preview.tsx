@@ -7,6 +7,7 @@ import { fixtures } from './fixtures'
 export const Preview = ({screen,first,wardrobe}:{screen:string;first:boolean;wardrobe:boolean}) => {
     const [api] = useState(() => fixtures(screen,first))
     const tab = screen === 'map' ? 'map' : screen === 'me' ? 'me' : screen === 'wish' ? 'wish' : 'home'
-    const id = ['detail','write','compare','waiting','photo'].includes(screen) ? '0' : undefined
-    return <Journal api={api} initialRoute={{wardrobe,tab,id,write:screen === 'write',add:screen === 'add'}}/>
+    const write = ['write','undated','restaurant'].includes(screen)
+    const id = screen==='restaurant' ? '3' : write || ['detail','compare','waiting','photo'].includes(screen) ? '0' : undefined
+    return <Journal api={api} initialRoute={{wardrobe,tab,id,write,add:screen === 'add'}}/>
 }

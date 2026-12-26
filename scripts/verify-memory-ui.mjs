@@ -23,6 +23,8 @@ try {
         await button('수정').waitFor()
     }
     await open('compare')
+    await button('사진 크게 보기 2장').waitFor()
+    assert.equal(await page.locator('dialog article img').count(),0)
     await click('사진 크게 보기 2장')
     await see('1 / 2')
     await page.keyboard.press('ArrowRight')
@@ -57,7 +59,7 @@ try {
     assert.equal(await sliders.first().getAttribute('aria-valuenow'),'4.5')
     await click('조용해요')
     await page.locator('#line').fill('다시 만나고 싶은 곳')
-    assert.ok(await button('저장하고 함께 보기').isDisabled())
+    assert.ok(await button('저장하고 함께 보기').isEnabled())
     const buffer=await sharp({create:{width:40,height:20,channels:3,background:'#bf967a'}}).png().toBuffer()
     const file={name:'test.png',mimeType:'image/png',buffer}
     const input=page.getByLabel('사진 추가',{exact:true})
@@ -92,7 +94,7 @@ try {
     await preview.waitFor({state:'hidden'})
     await see('0 / 10장')
     assert.equal(await page.locator('#line').inputValue(),'다시 만나고 싶은 곳')
-    assert.ok(await button('저장하고 함께 보기').isDisabled())
+    assert.ok(await button('저장하고 함께 보기').isEnabled())
     await page.setViewportSize({width:360,height:740})
     await verifyTile()
     // Optional synthetic JPEG proofs cover >10 MiB, >64 MP and an unchanged 4032px original.

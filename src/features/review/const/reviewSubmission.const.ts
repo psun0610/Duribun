@@ -42,7 +42,7 @@ export const REVIEW_RATING_OPTIONS: Record<
     ],
     restaurant: [
         { key: 'taste', label: '맛' },
-        { key: 'cleanliness', label: '청결도' },
+        { key: 'mood', label: '분위기' },
         { key: 'value', label: '가성비' },
         { key: 'satisfaction', label: '만족도' },
     ],

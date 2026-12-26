@@ -1,6 +1,7 @@
+import { Check } from 'lucide-react'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useState } from 'react'
-import { initialRubrics, updateRubric, writerCategory, writerRubric } from './utils/writer.utils'
+import { initialRubrics, updateRubric, writerCategory, writerRequirements, writerRubric } from './utils/writer.utils'
 import type { Place, Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { copy, categories, categoryKeys } from './const/journal.const'
@@ -31,23 +32,18 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     const [consents,setConsents] = useState<Record<string,boolean>>({})
     const [error,setError] = useState<{category:Place['category'];text:string}>()
     const [uploading,setUploading] = useState(false)
+    const [selectionError,setSelectionError] = useState('')
     const [dirty,setDirty] = useState(false)
     const sharingChanged = consentChanged(original.photos,place.photos)
     const conflict = sharingChanged || JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
     const canDismiss = () => !dirty || window.confirm(copy.discard)
-    const missing = metrics.filter(m=>!m.score)
+    const {missing,count,todo} = writerRequirements(metrics,selected,comment)
     const rating = meanScore(metrics.map(m=>m.score))
     const photos = (place.photos??[]).filter(p=>p.mine)
-    const count = Array.from(comment).length
-    const todo = [
-        missing.length && ['별점 '+missing.length+'개','metrics'],
-        !selected.length && ['좋았던 점','tags'],
-        (!comment.trim() || count>40) && ['한 줄 후기','line'],
-        !photos.length && ['사진','files'],
-    ].filter((pair):pair is string[]=>Array.isArray(pair))
     const locked = session.busy || pending || uploading
+    const canSave = !todo.length && !locked && !conflict && !selectionError
     const submit = async () => {
-        if(!rubric || todo.length || conflict || locked) return
+        if(!rubric || !canSave) return
         const photoCategories = Object.fromEntries(photos.map(p=>[p.id,p.category??'private']))
         const response = await session.save('review', {id:place.id, version:place.version, rating,
             metrics, tagIds:selected, comment:comment.trim(),photoCategories,photoConsents:photoConsents(photos,consents)})
@@ -71,7 +67,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
         {rubric && <>
             <section id="metrics" tabIndex={-1}>
                 <div className={s.between}><h3>항목별 별점</h3>
-                    {!missing.length && <strong>평균 {rating.toFixed(1)}</strong>}</div>
+                    {!missing && <strong>평균 {rating.toFixed(1)}</strong>}</div>
                 {my && !my.metrics.length && <small>기존 총점은 {my.rating.toFixed(1)}점이에요. 항목별로 새로 평가해 주세요.</small>}
                 {metrics.map(({label,score})=><ReviewStars key={category+label} label={label} score={score}
                     change={v=>{
@@ -91,7 +87,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
                                 const next=checked?selected.filter(v=>v!==id):[...selected,id]
                                 setDrafts(prev=>updateRubric(prev,rubric.category,{selected:next}))
                             }}>
-                            {checked?'✓ ':''}{label}
+                            {checked && <Check size={14} aria-hidden/>}{label}
                         </button>
                     })}
                 </div>
@@ -99,13 +95,11 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
             <label><span className={s.between}>한 줄 후기 <small>{count} / 40</small></span>
                 <input id="line" value={comment} onChange={e=>{setDirty(true);setComment(Array.from(e.target.value).slice(0,40).join(''))}}/>
             </label>
-            <div id="files" tabIndex={-1}>
-                <Photos place={place} session={session} uploading={uploading || pending} setUploading={setUploading}
-                    review={{draft:consents, apply:changes=>{
-                        setDirty(true)
-                        setConsents(previous=>({...previous,...changes}))
-                    }}}/>
-            </div>
+            <Photos place={place} session={session} uploading={uploading || pending} setUploading={setUploading}
+                review={{draft:consents, selectionError, setSelectionError, apply:changes=>{
+                    setDirty(true)
+                    setConsents(previous=>({...previous,...changes}))
+                }}}/>
             {conflict && <section className={styles.box}>
                 <b>{sharingChanged ? '다른 화면에서 사진 공유 설정이 바뀌었어요.' : '다른 화면에서 내 후기가 바뀌었어요.'}</b>
                 <p>{place.myReview ? place.myReview.rating + '점\u2002' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
@@ -125,7 +119,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
                     el?.focus()
                     el?.scrollIntoView({block:'center'})
                 }}>{label}</button>)}</div>}
-                <button disabled={!!todo.length || locked || conflict} className={styles.primary} onClick={submit}>
+                <button disabled={!canSave} className={styles.primary} onClick={submit}>
                     {session.busy ? <Skeleton variant="action" label={copy.busy}/> : place.myRated ? '변경 저장하기' : '저장하고 함께 보기'}
                 </button>
             </footer>

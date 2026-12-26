@@ -2,8 +2,11 @@ import { useState, useRef, useEffect, type ChangeEvent } from 'react'
 import { LockKeyhole, UsersRound, X } from 'lucide-react'
 import { photoUrl, type Place } from '../types'
 import type { Session } from './types/ui.types'
+import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { preparePhoto } from './utils/photo.utils'
+import { readCaptureDate } from './utils/photoDate.utils'
+import { PhotoDatePrompt } from './PhotoDatePrompt'
 import { SkeletonImage } from './SkeletonImage'
 import { PhotoPreview } from './PhotoPreview'
 import { type PhotoDraft, visibilityLabel, photoConsents } from './utils/photoVisibility.utils'
@@ -16,7 +19,12 @@ import styles from './Journal.module.scss'
 interface Props {
     session:Session
     place:Place
-    review?:{draft:Record<string,boolean>; apply:(changes:Record<string,boolean>)=>void}
+    review?:{
+        draft:Record<string,boolean>
+        apply:(changes:Record<string,boolean>)=>void
+        selectionError:string
+        setSelectionError:(error:string)=>void
+    }
     uploading:boolean
     setUploading:(value:boolean)=>void
 }
@@ -24,6 +32,8 @@ interface Props {
 export const Photos = ({session, place, review, uploading, setUploading}: Props) => {
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
+    const [suggestion,setSuggestion] = useState<string>()
+    const undated = place.kind==='visited' && place.date===null
     const photos = place.photos?.filter(photo => photo.mine) ?? []
     const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
@@ -79,6 +89,8 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                 const response=await session.save('upload',{id:place.id},item.file)
                 if(!response.ok) return {saved,error:message(response)}
                 saved++
+                const day = item.capturedOn
+                if (day) setSuggestion(previous=>!previous || day<previous ? day : previous)
                 focusOnReturn.current=true
                 if (response.photoId) review.apply({[response.photoId]:item.included})
                 else if(item.included) setError('추가된 사진의 공유 범위를 다시 확인해 주세요.')
@@ -96,6 +108,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         if (!review && files.length>remaining) return setError('사진을 '+remaining+'장까지 골라 주세요.')
         working.current=true
         setError('')
+        review?.setSelectionError('')
         setUploading(true)
         const failures = new Set<string>()
         const items:PhotoDraft[]=[]
@@ -116,7 +129,8 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                 if(review){
                     const src=URL.createObjectURL(result.file)
                     urls.current.add(src)
-                    items.push({id:src,src,file:result.file,included:false})
+                    const capturedOn = undated ? await readCaptureDate(source) : undefined
+                    items.push({id:src,src,file:result.file,capturedOn,included:false})
                 } else {
                     const response=await session.save('upload',{id:place.id},result.file)
                     if(!response.ok) {
@@ -131,23 +145,24 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
             const notice=[...failures].join(' ')
             working.current=false
             if(items.length) setPreview({items,initial:0,editing:false,notice})
+            else if (review) review.setSelectionError(notice)
             else setError(notice)
             setUploading(false)
         }
     }
 
     const remove = async (current: typeof photos[number]) => {
-        if (locked || !current?.mine || !window.confirm('내 사진을 지울까요? 삭제하면 복구할 수 없어요.')) return
+        if (locked || !current?.mine || !window.confirm(copy.removePhoto)) return
         setError('')
         const response = await session.save('deletePhoto', { id:place.id, photoId:current.id })
         if (response.ok) {
             setId(undefined)
         }
-        else setError(response.error==='photo_required'?'후기에는 사진이 한 장 이상 필요해요. 새 사진을 먼저 추가해 주세요.':message(response))
+        else setError(message(response))
     }
 
     return <section ref={field} className={s.photoField}>
-        <h3 aria-live="polite">사진 <small>{photos.length} / 10장</small></h3>
+        <h3 aria-live="polite">{review ? copy.placePhoto : '사진'} <small>{photos.length} / 10장</small></h3>
         <div className={s.uploads} aria-busy={uploading}>
             {photos.map((item,index)=><div key={item.id}>
                 <button type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>handlePreview(index)}>
@@ -180,9 +195,17 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                     onChange={handleSelection}/>
             </label>}
         </div>
+        {review?.selectionError && <>
+            <p role="alert">{review.selectionError}</p>
+            <button type="button" disabled={locked} onClick={()=>review.setSelectionError('')}>
+                {photos.length ? copy.cancelPhoto : copy.skipPhoto}
+            </button>
+        </>}
         {error && <p role="alert">{error}</p>}
         {preview && <PhotoPreview photos={preview.items} initial={preview.initial} editing={preview.editing} notice={preview.notice}
             close={handleClose} confirm={handleConfirm}/>}
+        {undated && suggestion && !preview && <PhotoDatePrompt session={session} date={suggestion}
+            place={place} pending={uploading} close={()=>setSuggestion(undefined)}/>}
         {current && <Gallery photos={photos} initial={photos.indexOf(current)} url={imageUrl} close={()=>setId(undefined)}/>}
     </section>
 }

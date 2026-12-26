@@ -5,6 +5,7 @@ export interface PhotoDraft {
     src:string
     thumb?:string
     file?:File
+    capturedOn?:string
     included:boolean
 }
 
