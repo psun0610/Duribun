@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 
 import { AppShell } from '@/components/AppShell'
+import { ThemeProvider } from '@/components/ThemeProvider'
+import { initializeTheme, themeStyles } from '@/lib/themes'
 
 import '@/styles/globals.scss'
 
@@ -22,9 +24,13 @@ type RootLayoutProps = Readonly<{
 
 const RootLayout = ({ children }: RootLayoutProps) => {
     return (
-        <html className={pretendard.variable} lang="ko">
+        <html className={pretendard.variable} lang="ko" suppressHydrationWarning>
+            <head>
+                <style>{themeStyles}</style>
+                <script dangerouslySetInnerHTML={{__html:initializeTheme}}/>
+            </head>
             <body>
-                <AppShell>{children}</AppShell>
+                <ThemeProvider><AppShell>{children}</AppShell></ThemeProvider>
             </body>
         </html>
     )
