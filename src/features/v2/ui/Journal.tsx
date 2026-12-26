@@ -7,7 +7,7 @@ import type { Place } from '../types'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
-import { claimGrowth, type GrowthStage } from './utils/growth.utils'
+import { growthMoment, type Progress } from './utils/growth.utils'
 import { useJournal } from './hooks/useJournal'
 import { useNavigation } from './hooks/useNavigation'
 import { usePlaces } from './hooks/usePlaces'
@@ -57,8 +57,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const {tab,mounted,showTab} = useNavigation(route.tab ?? 'home')
     const [sheet,setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
     const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write} : undefined)
-    const [completedVisit,setCompletedVisit] = useState<string>()
-    const [growth,setGrowth] = useState<GrowthStage>()
+    const [seen,setSeen] = useState<Progress | undefined>(session.state.growth)
     const [resetIndex,setResetIndex] = useState(0)
     const [focusId,setFocusId] = useState<string>()
     const [notice,setNotice] = useState('')
@@ -71,16 +70,15 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const visits = usePlaces(session,'visited')
     const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId)
     const {busy,state} = session
+    const progress = state.growth
+    const celebration = seen && progress ? growthMoment(seen,progress) : ''
+    // Seed from the authorized snapshot. Keep the old baseline until every sheet
+    // above the journal closes, including the optional review after a visit.
     useEffect(() => {
-        if (!completedVisit || visits.pending || target || sheet) return
-        // The completion dialog and any review have left the top layer. Wait for
-        // the updated, unfiltered visit list, even if the user closed immediately.
-        const frame = requestAnimationFrame(() => {
-            setCompletedVisit(undefined)
-            setGrowth(claimGrowth(state,completedVisit,visits.result))
-        })
+        if (!progress || celebration || (seen && seen.xp >= progress.xp)) return
+        const frame = requestAnimationFrame(() => setSeen(progress))
         return () => cancelAnimationFrame(frame)
-    }, [completedVisit,state,visits.pending,visits.result,target,sheet])
+    },[progress,seen,celebration])
     const close = () => setSheet(undefined)
     const show = (next:Tab,text = '') => {
         setTarget(undefined)
@@ -173,7 +171,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <Plus size={21} aria-hidden/>추가
             </button>
         </nav>
-        <Notebook sheet={sheet} open={setSheet} places={visits.places} walking={walking}
+        <Notebook session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
@@ -193,9 +191,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </Modal>}
         {target && <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
             close={() => {
-                if (target.done) setCompletedVisit(target.id)
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/>}
-        {growth && <GrowthMoment stage={growth} close={() => setGrowth(undefined)}/>}
+        {celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
+            title={celebration} close={() => setSeen(progress)}/>}
     </main>
 }
