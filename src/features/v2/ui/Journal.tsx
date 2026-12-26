@@ -159,8 +159,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                     if (search) return
                     requestAnimationFrame(() => {
                         const input = document.getElementById('visit-search')
-                        input?.focus()
-                        input?.scrollIntoView({block:'center'})
+                        input?.focus({preventScroll:true})
+                        input?.scrollIntoView({block:matchMedia('(max-width:719.98px)').matches ? 'start' : 'center'})
                     })
                 }}><Search size={21}/></button> : <button aria-label="도장 읽는 법"
                     onClick={() => setSheet('legend')}><Info size={20}/></button>}

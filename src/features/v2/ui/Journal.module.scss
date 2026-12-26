@@ -177,6 +177,20 @@ $width: 520px;
     :global(html[data-theme=pink]) & .due[aria-pressed=true] b { color:inherit; }
 }
 .records { min-width:0; }
+@media(max-width:719.98px) {
+    .records:has(> .row input[type=search]) {
+        min-height:calc(100svh - 64px);
+        > .row {
+            position:sticky;
+            z-index:2;
+            top:calc(61px + env(safe-area-inset-top));
+            background:white;
+            padding-block:6px;
+            flex-wrap:nowrap;
+            input { scroll-margin-top:calc(67px + env(safe-area-inset-top)); }
+        }
+    }
+}
 .records>.bar { margin:13px 0 8px; }
 .picker>.bar { margin:0; }
 .records>.row,.records>button { margin-bottom:16px; }
