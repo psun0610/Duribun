@@ -116,6 +116,10 @@ try {
     const equip = {coupleId,revision:shared.revision,item:'cherry',pose:'none'}
     await race(a,b,['equip',equip],['equip',{...equip,item:'none'}],'conflict')
     assert.equal((await growth(b)).item,'cherry')
+    const duplicate=await ok(b,'register',{name:'ab',address:'서울',category:'cafe',kind:'visited',date:visit.date})
+    const repeated={id:duplicate.id,version:(await ok(b,'detail',{id:duplicate.id})).place.version}
+    await race(a,b,['visit',{...repeated,date:'2024-01-08'}],['visit',{...repeated,date:'2024-01-09'}],'conflict')
+    assert.equal((await growth(a)).xp,22,'repeated journal date edit')
     const edit={id,version:(await info(a)).version,date:null}
     await race(a,b,['updatePlace',edit],['updatePlace',{...edit,date:'2024-01-03'}],'conflict')
     assert.equal((await info(b)).date,null)
