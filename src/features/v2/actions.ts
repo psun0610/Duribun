@@ -64,6 +64,12 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
                 return failure('invalid')
             }
         }
+        if (action === 'setCover') {
+            const { requestId, id, photoId, version } = input
+            if (!isId(id) || !isId(photoId) || typeof version !== 'number' ||
+                !Number.isInteger(version) || version < 1 || version > 2147483647) return failure('invalid')
+            input = { requestId, id, photoId, version }
+        }
         const db = await gateway()
         if (!db) return failure('unauthorized')
         if (action === 'state') {

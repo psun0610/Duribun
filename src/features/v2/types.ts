@@ -1,7 +1,7 @@
 export const actions = [
     'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
     'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
-    'deleteReview', 'deletePhoto', 'profile', 'updatePlace',
+    'deleteReview', 'deletePhoto', 'setCover', 'profile', 'updatePlace',
     'pairSettings', 'guide', 'proposePet', 'acceptPet', 'equip', 'snack',
 ] as const
 

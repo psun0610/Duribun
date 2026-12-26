@@ -165,7 +165,9 @@ export const useJournal = (api: Api) => {
             if (keyForPeer) shared?.finish(keyForPeer,response.ok)
             if (response.error === 'unknown') uncertain.current.set(key, requestId)
             else uncertain.current.delete(key)
-            if (response.ok || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
+            // A photo can disappear while the picker is open on the other device.
+            const missingCover = action === 'setCover' && response.error === 'not_found'
+            if (response.ok || missingCover || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
                 if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'equip', 'snack', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await refresh()
                 else setRevision(count => count + 1)
             }

@@ -58,6 +58,31 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
     }
 })
 
+it('requires a versioned place and photo for a cover and ignores client-supplied visibility', async () => {
+    const input = { requestId: crypto.randomUUID(), id: crypto.randomUUID(), photoId: crypto.randomUUID(), version: 3 }
+    for (const invalid of [
+        { requestId: undefined }, { id: 'missing' }, { photoId: null }, { photoId: 'v2/other/file.webp' },
+        { photoConsents: {} }, ...[0, -1, 1.5, '1', undefined, 2147483648].map(version => ({ version })),
+    ]) {
+        expect((await runV2('setCover', { ...input, ...invalid })).error).toBe('invalid')
+    }
+    session.mockReturnValueOnce(false)
+    expect((await runV2('setCover', input)).error).toBe('unauthorized')
+    expect(call).not.toHaveBeenCalled()
+
+    call.mockResolvedValueOnce({ ok: false, error: 'conflict' })
+    expect((await runV2('setCover', { ...input, thumbnail: 'forged', mine: true, shareIncluded: true })).error).toBe('conflict')
+    expect(call.mock.calls).toEqual([['setCover', input]])
+})
+
+it('recovers a saved cover from its receipt without issuing a second write', async () => {
+    const input = { requestId: crypto.randomUUID(), id: crypto.randomUUID(), photoId: crypto.randomUUID(), version: 1 }
+    const saved = { ok: true, id: input.id }
+    call.mockResolvedValueOnce({ ok: false, error: 'unavailable' }).mockResolvedValueOnce({ ok: true, result: saved })
+    expect(await runV2('setCover', input)).toEqual(saved)
+    expect(call.mock.calls).toEqual([['setCover', input], ['receipt', { requestId: input.requestId }]])
+})
+
 it('rejects invalid reactions before sending the equip action', async () => {
     const input = { requestId: crypto.randomUUID(), coupleId: crypto.randomUUID(), revision: 1, item: 'none', pose: 'none' }
     for (const reaction of [null, 'unknown', ' spin', ['heart'], 0, false]) {
