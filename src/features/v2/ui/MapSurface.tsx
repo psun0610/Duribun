@@ -13,9 +13,10 @@ export const MapCredits = ({live=false,sourceUrl}:{live?:boolean;sourceUrl?:stri
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
 </aside>
 
-export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},home,children,onTap}:MapSurfaceProps) =>
-    <div className={s.surface}>
-        <div ref={container} className={s.canvas} aria-label={home?'최근 방문 지도':'확대할 수 있는 전국 지도'}
+export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},home,preview,children,onTap}:MapSurfaceProps) =>
+    <div className={s.surface} data-preview={preview?true:undefined}>
+        <div ref={container} className={s.canvas} role={preview?'group':undefined}
+            aria-label={preview?preview.address+' 위치 지도':home?'최근 방문 지도':'확대할 수 있는 전국 지도'}
             onClick={onTap?event=>{
                 const {left,top}=event.currentTarget.getBoundingClientRect()
                 onTap({x:event.clientX-left,y:event.clientY-top})
@@ -27,9 +28,9 @@ export const MapSurface = ({map:{container,names,pins,zoom,recenter,progress},ho
         {!home && <div className={s.zoom}>
             <button type="button" aria-label="지도 확대" onClick={()=>zoom(1)}><Plus size={17}/></button>
             <button type="button" aria-label="지도 축소" onClick={()=>zoom(-1)}><Minus size={17}/></button>
-            <button type="button" aria-label="지도 위치 복귀" onClick={recenter}><LocateFixed size={18}/></button>
+            <button type="button" aria-label={preview?'장소로 돌아가기':'지도 위치 복귀'} onClick={recenter}><LocateFixed size={18}/></button>
         </div>}
-        <MapCredits live={pins.some(marker=>marker.places.some(place=>place.live==='found'))}/>
+        <MapCredits sourceUrl={preview?.sourceUrl} live={preview?.live ?? pins.some(marker=>marker.places.some(place=>place.live==='found'))}/>
     </div>
 
 export const MapFailure = ({map}:Pick<MapSurfaceProps,'map'>) => map.progress==='failed' ?

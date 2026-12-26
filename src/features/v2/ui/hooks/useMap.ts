@@ -48,6 +48,21 @@ const roadLabels = (map:LibreMap, width:number, height:number, previous:Label[])
     return result
 }
 
+// ResizeObserver callbacks run during layout. Apply camera and canvas changes in the
+// next paint cycle, especially when an iOS sheet changes height around the map.
+const afterResize = (element:HTMLElement, layout:()=>void) => {
+    let frameId=0
+    const observer=new ResizeObserver(()=>{
+        cancelAnimationFrame(frameId)
+        frameId=requestAnimationFrame(layout)
+    })
+    observer.observe(element)
+    return ()=>{
+        cancelAnimationFrame(frameId)
+        observer.disconnect()
+    }
+}
+
 export const useMap = (scene:MapScene) => {
     const container = useRef<HTMLDivElement>(null)
     const active = useRef<LibreMap | null>(null)
@@ -69,8 +84,14 @@ export const useMap = (scene:MapScene) => {
             element=>({element,point:[Number(element.dataset.lng),Number(element.dataset.lat)]}))
         if (active.current) positionAnchors(active.current,anchors.current)
     })
+    // WebKit can composite a partially drawn canvas when the loading cover is removed.
+    // Redraw once after the cover leaves, without moving the camera or refetching tiles.
+    useEffect(()=>{
+        if (progress==='ready') active.current?.triggerRepaint()
+    },[progress])
     const currentScene = useEffectEvent(() => scene)
     const scope = [scene.reset,scene.region,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
+        scene.mode==='preview'?scene.start?.longitude:null,scene.mode==='preview'?scene.start?.latitude:null,
         ...scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
     const recenter = () => {
         const element = container.current
@@ -145,7 +166,7 @@ export const useMap = (scene:MapScene) => {
                 update()
             } catch { fail() }
         }
-        const observer = new ResizeObserver(() => {
+        const stopResize = afterResize(element,() => {
             const width = element.clientWidth, height = element.clientHeight
             if (!width || !height || isClosed) return
             const camera=frame(currentScene(),width,height)
@@ -158,10 +179,9 @@ export const useMap = (scene:MapScene) => {
                 update()
             }
         })
-        observer.observe(element)
         return () => {
             isClosed=true
-            observer.disconnect()
+            stopResize()
             clearTimeout(timeout)
             active.current=null
             map?.remove()
@@ -171,7 +191,7 @@ export const useMap = (scene:MapScene) => {
         // Hidden tabs have no layout box. Reframe on first reveal without resetting ordinary tab changes.
         const element=container.current
         if (!element) return
-        const observer = new ResizeObserver(() => {
+        const stopResize = afterResize(element,() => {
             const width = element.clientWidth, height = element.clientHeight
             if (!width || !height) return
             const scene=currentScene()
@@ -184,20 +204,26 @@ export const useMap = (scene:MapScene) => {
             if (!scene.focus) beforeFocus.current=null
             map?.jumpTo(camera)
             setViewport({camera,width,height})
-            observer.disconnect()
+            stopResize()
         })
-        observer.observe(element)
-        return () => observer.disconnect()
+        return stopResize
     },[scope])
 
     const pins=viewport?markers(scene,viewport.camera,viewport.width,viewport.height):[]
+    const target=scene.mode==='preview' && scene.start && viewport
+        ? project([scene.start.longitude,scene.start.latitude],viewport.camera,viewport.width,viewport.height) : null
     const names=viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
         const pixel=project(point,viewport.camera,viewport.width,viewport.height)
         return {text,point,...pixel}
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
         container,viewport,pins,progress,
-        names:names.filter((l,i)=>!pins.some(p=>Math.abs(l.x-p.x)<54 && Math.abs(l.y-p.y+16)<39) &&
+        names:names.filter((l,i)=>
+            !(target && viewport && (
+                (Math.abs(l.x-target.x)<48 && Math.abs(l.y-target.y+17)<30) ||
+                (l.x<78 && l.y<60) || l.x>viewport.width-74
+            )) &&
+            !pins.some(p=>Math.abs(l.x-p.x)<54 && Math.abs(l.y-p.y+16)<39) &&
             !names.slice(0,i).some(p=>Math.abs(l.x-p.x)<46 && Math.abs(l.y-p.y)<24)),
         zoom:(value:number)=>active.current?.zoomTo((active.current?.getZoom() ?? 0)+value,
             {duration:matchMedia(MOTION_QUERY).matches?0:220}),

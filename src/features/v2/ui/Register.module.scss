@@ -65,17 +65,18 @@
 .map {
     position:relative;
     overflow:hidden;
-    height:clamp(130px,20dvh,180px);
+    height:clamp(184px,24dvh,222px);
     border-radius:$radius-control;
     isolation:isolate;
 }
 .marker {
     position:absolute;
-    left:50%;
-    top:50%;
-    translate:-50% -100%;
+    left:0;
+    top:0;
+    display:flex;
+    transform:translate(-50%,-100%);
     color:$color-pine;
-    stroke:white;
+    svg {stroke:$color-surface;}
     filter:drop-shadow(0 2px 2px rgba($color-pine,.24));
     pointer-events:none;
 }
@@ -95,7 +96,7 @@
 }
 
 .map .expand {
-    position:absolute;right:6px;top:6px;z-index:2;
-    padding:0;width:44px;min-height:44px;background:transparent;color:var(--pine);
+    position:absolute;left:6px;top:6px;z-index:2;
+    padding:0;width:44px;min-height:44px;background:transparent;color:$color-pine;
     svg {box-sizing:content-box;background:white;padding:8px;border-radius:11px;box-shadow:0 1px 4px #0002;}
 }

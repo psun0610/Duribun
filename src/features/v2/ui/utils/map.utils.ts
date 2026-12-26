@@ -53,8 +53,9 @@ const inverse = ([x,y]: Point): Point =>
 
 export const frame = ({mode, region, pins, focus, start}: MapScene, w: number, h: number): Camera => {
     const isHome = mode === 'home'
-    if (focus) return {center:lngLat(focus), zoom:16.4}
-    if (start && hasPin(start)) return {center:lngLat(start), zoom:16}
+    // Show the neighbourhood when viewing a place. Keep precision for manual positioning.
+    if (focus) return {center:lngLat(focus), zoom:14.5}
+    if (start && hasPin(start)) return {center:lngLat(start), zoom:mode==='preview'?14:16}
     if (!region && !isHome || !pins.length) {
         if (REGIONS[region]) return {center: REGIONS[region], zoom: 11}
         return {center:NATIONAL_CENTER, zoom:Math.min(6.35,Math.log2(Math.max(130,h-73)/9.9))}

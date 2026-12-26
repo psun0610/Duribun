@@ -15,6 +15,16 @@ const oldest=pin('a','2026-11-01',126.98,37.58)
 const busan=pin('b',today)
 const unknown=pin('unknown',null)
 
+describe('location preview',()=>{
+    it('frames the neighbourhood without changing the manual picker or coordinates',()=>{
+        const scene={region:'',pins:[],start:busan}
+        const camera=frame({...scene,mode:'preview'},346,200)
+        expect(camera).toEqual({center:[129.11,35.15],zoom:14})
+        expect(frame({...scene,mode:'pick'},346,200).zoom).toBe(16)
+        expect(frame({...scene,focus:busan,mode:'map'},346,390)).toEqual({...camera,zoom:14.5})
+    })
+})
+
 describe('home walk',()=>{
     it('chooses dated visits first, even when another record was created later',()=>{
         const records:Place[]=[unknown,oldest,busan,pin('future','2027-01-01'),pin('invalid','2026-11-31'),

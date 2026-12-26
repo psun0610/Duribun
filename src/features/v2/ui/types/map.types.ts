@@ -20,7 +20,7 @@ export type PinPickerProps = {
     expanded?: boolean
 }
 export type MapScene = {
-    mode: 'home' | 'map' | 'pick'
+    mode: 'home' | 'map' | 'pick' | 'preview'
     pins: Located[]
     region: string
     focus?: Located
@@ -31,6 +31,7 @@ export type MapScene = {
 export type MapSurfaceProps = {
     map: ReturnType<typeof useMap>
     home?: boolean
+    preview?: { address: string; live: boolean; sourceUrl?: string | null }
     children?: ReactNode
     onTap?: (p:Pixel) => void
 }

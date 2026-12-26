@@ -83,7 +83,7 @@ try {
     const name=page.getByLabel('장소 이름',{exact:true})
     const address=page.getByLabel('도로명 또는 지번 주소')
     const saveVisit=button('방문 저장하기')
-    const mapAt=where=>page.locator('dialog[open]').getByRole('img',{name:where+' 위치 지도',includeHidden:true})
+    const mapAt=where=>page.locator('dialog[open]').getByRole('group',{name:where+' 위치 지도',includeHidden:true})
     const manualControls=page.locator('dialog[open] select').or(page.getByRole('button',{name:/지도에 핀 추가|지정한 위치 변경/}))
     assert.equal(await manualControls.count(),0)
     await name.fill('방문 검증')
