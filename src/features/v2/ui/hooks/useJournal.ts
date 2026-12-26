@@ -1,3 +1,5 @@
+import { createBrowserSupabaseClient } from '@/lib/supabase/browser'
+import { wardrobeDelivery } from '../utils/wardrobeDelivery'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Api, Session } from '../types/ui.types'
@@ -41,17 +43,15 @@ export const useJournal = (api: Api) => {
         setRevision(value => value + 1)
     }, [api])
     const refresh = useCallback(() => readState(false), [readState])
-    const checkWardrobe = useCallback(async()=>{
-        if (saving.current || document.hidden) return
-        const current=sequence.current
-        const next=await readWardrobe()
-        if (current!==sequence.current || saving.current || document.hidden || !next) return
-        if (next==='expired' || next.coupleId!==state?.coupleId || next.userId!==state?.self?.id) {
-            await refresh()
-            return
-        }
-        setState(previous=>reconcileGrowth(previous,next))
-    },[refresh,state?.coupleId,state?.self?.id])
+    const delivery=useRef<ReturnType<typeof wardrobeDelivery>|undefined>(undefined)
+    const coupleId = state?.coupleId
+    const userId = state?.self?.id
+    const subscribed=!!coupleId && !!userId && !!api.subscribe
+    const resumeVisible=useCallback(()=>{ if (!document.hidden && !subscribed) void refresh() },[subscribed,refresh])
+    useEffect(()=>{
+        document.addEventListener('visibilitychange',resumeVisible)
+        return ()=>document.removeEventListener('visibilitychange',resumeVisible)
+    },[resumeVisible])
     useEffect(() => {
         const counter = sequence
         const resume = () => { if (!document.hidden) void refresh() }
@@ -63,25 +63,47 @@ export const useJournal = (api: Api) => {
         const initial = window.setTimeout(refresh, 0)
         window.addEventListener('pagehide', hide)
         window.addEventListener('pageshow', restore)
-        document.addEventListener('visibilitychange', resume)
         return () => {
             window.clearTimeout(initial)
             counter.current++
             window.removeEventListener('pagehide', hide)
             window.removeEventListener('pageshow', restore)
-            document.removeEventListener('visibilitychange', resume)
         }
     }, [refresh,readState])
-    const coupleId = state?.coupleId
-    const userId = state?.self?.id
     useEffect(() => {
-        if (!coupleId || !api.subscribe) return
-        return watchJournal(api.subscribe, coupleId, () => readState(true),
+        if (!coupleId || !userId || !api.subscribe) return
+        const channel=wardrobeDelivery({
+            async send(kind,revision) {
+                await createBrowserSupabaseClient().rpc('wardrobe_signal',{
+                    p_couple:coupleId,p_revision:revision,p_signal:kind,
+                })
+            },
+            async load() {
+                if (document.hidden) return
+                const next=await readWardrobe()
+                if (delivery.current!==channel || document.hidden || !next) return
+                if (next==='expired' || next.coupleId!==coupleId || next.userId!==userId) {
+                    await readState(true)
+                    return
+                }
+                setState(previous=>reconcileGrowth(previous,next))
+            },
+        })
+        delivery.current=channel
+        const stop=watchJournal(api.subscribe, coupleId, () => readState(true),
             events => {
                 setUpdates(current => invalidate(current,events))
                 void readState(true,true)
-            })
+            },channel.signal)
+        return ()=>{
+            stop()
+            channel.stop()
+            delivery.current=undefined
+        }
     }, [api, coupleId, userId, readState])
+    useEffect(()=>{
+        if (state?.status==='active' && state.growth) delivery.current?.rendered(state.growth.revision)
+    },[state,api])
     useEffect(() => {
         if (state?.status !== 'locked' || !state.now || !state.deleteAfter) return
         const remaining = Date.parse(state.deleteAfter) - Date.parse(state.now)
@@ -103,7 +125,11 @@ export const useJournal = (api: Api) => {
             const key = JSON.stringify([action, input, file?.name, file?.size, file?.lastModified])
             const old = uncertain.current.get(key)
             const requestId = old ?? crypto.randomUUID()
+            const pending=(action==='equip' || action==='snack') && typeof input.revision==='number'
+                ? {channel:delivery.current,revision:input.revision+1} : undefined
+            pending?.channel?.begin(pending.revision)
             const response = await sendChange(api, action, input, requestId, file, !!old)
+            pending?.channel?.finish(pending.revision,response.ok)
             if (response.error === 'unknown') uncertain.current.set(key, requestId)
             else uncertain.current.delete(key)
             if (response.ok || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
@@ -116,8 +142,7 @@ export const useJournal = (api: Api) => {
             setBusy(false)
         }
     }
-    return { state, refresh, checkWardrobe:api.subscribe ? checkWardrobe : undefined,
-        busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
+    return { state, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {

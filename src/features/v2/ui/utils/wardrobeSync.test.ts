@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Result } from '../../types'
-import { keepNewerGrowth, readWardrobe, reconcileGrowth, watchWardrobe } from './wardrobeSync'
+import { keepNewerGrowth, readWardrobe, reconcileGrowth } from './wardrobeSync'
 
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals()})
 
@@ -27,25 +27,4 @@ it('aborts a stalled read and distinguishes loss of access from a network error'
     await vi.advanceTimersByTimeAsync(8000)
     expect(await pending).toBeUndefined()
     expect(await readWardrobe()).toBe('expired')
-})
-
-it('recovers a silent gap without overlapping checks or running in the background',async()=>{
-    vi.useFakeTimers()
-    const doc=Object.assign(new EventTarget(),{hidden:false})
-    vi.stubGlobal('document',doc)
-    const check=vi.fn(()=>new Promise<void>(resolve=>setTimeout(resolve,5000)))
-    const close=watchWardrobe(check)
-    await vi.advanceTimersByTimeAsync(20000)
-    expect(check).toHaveBeenCalledOnce()
-    doc.hidden=true
-    doc.dispatchEvent(new Event('visibilitychange'))
-    await vi.advanceTimersByTimeAsync(90000)
-    expect(check).toHaveBeenCalledOnce()
-    doc.hidden=false
-    doc.dispatchEvent(new Event('visibilitychange'))
-    await vi.advanceTimersByTimeAsync(44000)
-    expect(check).toHaveBeenCalledTimes(2)
-    close()
-    await vi.advanceTimersByTimeAsync(60000)
-    expect(check).toHaveBeenCalledTimes(2)
 })
