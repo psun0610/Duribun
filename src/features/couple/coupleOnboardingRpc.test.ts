@@ -32,4 +32,19 @@ it.each(['full','locked','self_code','already_member','not_found'])('retains %s 
     const response = await resolveMembership(run,'join',{code:'ABC123'})
     expect(response.change?.error).toBe(error)
     expect(response.latest).toEqual(latest)
+    expect(response.joined).toBeUndefined()
+})
+
+it('uses the original join request for delivery only once active membership is confirmed', async () => {
+    const run = vi.fn().mockResolvedValueOnce({ok:true})
+        .mockResolvedValueOnce({ok:true,status:'active',coupleId:'pair'})
+    const result = await resolveMembership(run,'join',{code:'ABC123'})
+    expect(result.joined).toEqual(expect.any(String))
+    expect(result.joined).toBe(run.mock.calls[0][1].requestId)
+    expect(run.mock.calls.map(([action])=>action)).toEqual(['join','state'])
+})
+
+it.each(['waiting','locked','none'])('does not retry a join notification after a transition to %s',async status=>{
+    const run = vi.fn().mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:true,status})
+    expect((await resolveMembership(run,'join',{code:'ABC123'})).joined).toBeUndefined()
 })

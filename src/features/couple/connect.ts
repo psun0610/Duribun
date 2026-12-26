@@ -16,9 +16,13 @@ export const resolveMembership = async (
     // Cancellation and a partner joining can cross. The latest membership wins,
     // even if the mutation response was lost after the database committed.
     let change: Result | undefined
+    let joined: string | undefined
     if (action) {
-        change = await run(action, { ...payload, requestId: crypto.randomUUID() })
+        const requestId = crypto.randomUUID()
+        change = await run(action, { ...payload, requestId })
             .catch(() => ({ ok: false, error: 'unavailable' }))
+        if (action === 'join' && change.ok) joined = requestId
     }
-    return { change, latest: await run('state') }
+    const latest = await run('state')
+    return { change, latest, joined: latest.ok && latest.status === 'active' ? joined : undefined }
 }
