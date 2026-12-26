@@ -9,7 +9,7 @@ import { meanScore } from './utils/ratings'
 import { Modal } from './Modal'
 import { Art } from './Art'
 import { Photos } from './Photos'
-import { photoConsents } from './utils/photoVisibility.utils'
+import { consentChanged, photoConsents } from './utils/photoVisibility.utils'
 import { ReviewStars } from './ReviewStars'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
@@ -32,7 +32,8 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     const [error,setError] = useState<{category:Place['category'];text:string}>()
     const [uploading,setUploading] = useState(false)
     const [dirty,setDirty] = useState(false)
-    const conflict = JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
+    const sharingChanged = consentChanged(original.photos,place.photos)
+    const conflict = sharingChanged || JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
     const canDismiss = () => !dirty || window.confirm(copy.discard)
     const missing = metrics.filter(m=>!m.score)
     const rating = meanScore(metrics.map(m=>m.score))
@@ -106,9 +107,13 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
                     }}}/>
             </div>
             {conflict && <section className={styles.box}>
-                <b>다른 화면에서 내 후기가 바뀌었어요.</b>
+                <b>{sharingChanged ? '다른 화면에서 사진 공유 설정이 바뀌었어요.' : '다른 화면에서 내 후기가 바뀌었어요.'}</b>
                 <p>{place.myReview ? place.myReview.rating + '점\u2002' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
-                <button onClick={()=>{setOriginal(place);setError(undefined)}}>확인하고 작성 이어가기</button>
+                <button onClick={()=>{
+                    if (sharingChanged) setConsents({})
+                    setOriginal(place)
+                    setError(undefined)
+                }}>{sharingChanged ? '최신 공유 설정으로 이어가기' : '확인하고 작성 이어가기'}</button>
             </section>}
             <footer className={s.save}>
                 {changed && !drafts[rubric.category] && <p role="status">

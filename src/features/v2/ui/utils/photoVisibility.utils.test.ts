@@ -1,5 +1,12 @@
 import { expect,it } from 'vitest'
-import { photoConsents, setVisibility, visibilityLabel } from './photoVisibility.utils'
+import { consentChanged, photoConsents, setVisibility, visibilityLabel } from './photoVisibility.utils'
+
+it('blocks a stale draft after another device revoked consent without changing the review',()=>{
+    const photo = {id:'p',mine:true,path:'test',shareIncluded:true,category:'private' as const}
+    expect(consentChanged([photo],[{...photo,shareIncluded:false}])).toBe(true)
+    expect(consentChanged([photo],[{...photo,id:'new'},photo])).toBe(false)
+    expect(consentChanged([photo],[])).toBe(false)
+})
 
 it('never infers sharing from a category, deleted id or partner photo',()=>{
     const legacy = {id:'legacy',path:'photo',mine:true,category:'place' as const}
