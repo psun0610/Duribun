@@ -94,6 +94,26 @@ export const fixtures = (screen:string,first=false):Api => {
         : lastSearch==='카페' ? {...searchHit,category:'cafe',categoryHint:'카페'}
         : lastSearch==='영화관' ? {...searchHit,category:'activity',categoryHint:'영화관'}
         : searchHit
+    // Local-only search scenarios for pagination, overlaps and failed requests.
+    let pageFailed = false
+    const pageHit = (id: number): Hit => ({
+        ...searchHit, providerId:String(1000 + id), name:'산책길 카페 ' + id, category:'cafe', categoryHint:'음식점 > 카페',
+    })
+    const medical = {...searchHit, providerId:'999', name:'산책길 의원', category:null, categoryHint:'의료,건강 > 병원'}
+    const searchPages = async (text:string, page:number):Promise<Result> => {
+        if (text==='병원') return {ok:true,hits:[medical]}
+        if (text==='앞장없음' && page===1) return {ok:true,hits:[medical],nextPage:2}
+        if (text==='재시도목록' && page===2 && !pageFailed) {
+            pageFailed=true
+            return {ok:false,error:'unavailable'}
+        }
+        if (text==='느린목록' && page===2) await new Promise(resolve=>setTimeout(resolve,900))
+        const hits = Array.from({length:12},(_,i)=>pageHit((page-1)*12+i+1))
+        if (page>1) hits.unshift(pageHit((page-1)*12))
+        if (page===1) hits.unshift(medical)
+        return {ok:true,hits,nextPage:page<3?page+1:undefined,
+            matches:page===2?[{id:'0',kind:'visited',name:'소담',providerId:'1014',address:searchHit.address}]:[]}
+    }
     let lastSearch = ''
     let checkedAddress = ''
     let lookupFailed = false
@@ -121,8 +141,9 @@ export const fixtures = (screen:string,first=false):Api => {
             item.version++
             return {ok:true,photoId:path}
         },
-        search: async query => {
+        search: async (query,page=1) => {
             lastSearch = query.trim()
+            if (['페이지목록','앞장없음','재시도목록','느린목록','병원'].includes(lastSearch)) return searchPages(lastSearch,page)
             return {ok:true, hits:lastSearch === '없음' ? [] : [selectedHit()]}
         },
         locate:async input => {
@@ -197,7 +218,7 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             if (action === 'register') {
                 const selected = 'providerId' in input
-                const hit = selectedHit()
+                const hit = lastSearch==='페이지목록' && selected ? pageHit(Number(input.providerId)-1000) : selectedHit()
                 const autoCategory = selected && input.autoCategory === true
                 const category = autoCategory ? hit.category : input.category
                 if ('pin' in input || 'userAddress' in input || 'userName' in input ||
@@ -216,7 +237,7 @@ export const fixtures = (screen:string,first=false):Api => {
                 const kind = input.kind==='visited' ? 'visited' : 'candidate'
                 const id = crypto.randomUUID()
                 places.unshift({...sample(0,'detail'),id,recordedAt:new Date().toISOString(),
-                    name:selected ? searchHit.name : String(input.name),address:selected ? searchHit.roadAddress : checkedAddress,
+                    name:selected ? hit.name : String(input.name),address:selected ? searchHit.roadAddress : checkedAddress,
                     category,autoCategory,providerId:selected?hit.providerId:undefined,live:'found',
                     myReview:null,myRated:false,partnerRated:false,partnerReview:null,photos:[],thumbnail:null,average:null,
                     kind,date:kind==='visited'?input.date as string|null:null,partner:false,mine:true, memo:String(input.memo??''),

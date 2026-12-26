@@ -86,9 +86,10 @@
     button { flex:none; padding-inline:8px; color:var(--choice-text); }
     h3 { margin-bottom:4px; }
 }
-.suggestion {
-    display:flex; align-items:center; gap:6px;
-    color:var(--pine); font-size:.82rem;
+.results .resultTitle {
+    display:flex; align-items:baseline; gap:7px;
+    b { min-width:0; }
+    small { flex:none; font-size:.78rem; }
 }
 @media(max-width:360px) {
     .visitDate { gap:8px; }
@@ -99,4 +100,81 @@
     position:absolute;left:6px;top:6px;z-index:2;
     padding:0;width:44px;min-height:44px;background:transparent;color:$color-pine;
     svg {box-sizing:content-box;background:white;padding:8px;border-radius:11px;box-shadow:0 1px 4px #0002;}
+}
+
+.searchSheet.searchSheet[open] {
+    container-type:size;
+    --top-gap: max(12px, env(safe-area-inset-top));
+    --available: var(--visible-height, 100dvh);
+    inset:calc(var(--visible-top, 0px) + var(--top-gap)) 0 auto;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    height:calc(var(--available) - var(--top-gap));
+    max-height:none;
+    padding-bottom:max(8px, env(safe-area-inset-bottom));
+    overflow:clip;
+    @media(min-width:720px) {
+        --top-gap:max(12px, min(5svh, 36px));
+        height:min(680px, var(--available) - var(--top-gap) * 2);
+    }
+    >header { flex:none; }
+    >div {
+        flex:1;
+        min-height:0;
+        gap:12px;
+        >div:first-child { flex:none; margin:0; flex-wrap:nowrap; }
+        >form {
+            flex:none; flex-wrap:nowrap;
+            button { width:54px; }
+            button[aria-busy=true] { opacity:1; }
+        }
+        input { min-width:0; scroll-margin:0; }
+    }
+}
+.pageLoader {
+    position:sticky;
+    bottom:0;
+    display:grid;
+    place-items:center;
+    min-height:42px;
+    background:white;
+    >span { border-color:var(--primary-tint); border-top-color:var(--primary); }
+}
+.pageLoader >span, .searchSheet form button[aria-busy=true] >span {
+    width:21px; height:21px;
+    @media(prefers-reduced-motion:reduce) { animation:none; }
+}
+.results {
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    overflow-anchor:none;
+    margin-inline:-6px;
+    padding:2px 6px 12px;
+    >* { flex:none; }
+    >button {
+        scroll-margin:6px;
+        &:has(.resultTitle) { padding-block:11px; }
+    }
+    >button:last-child { margin-top:12px; }
+    >p { padding-block:10px; }
+}
+
+// A very short landscape keyboard can leave less room than the controls alone.
+@container (max-height: 280px) {
+    .searchSheet.searchSheet[open] {
+        >header { padding:12px 0 5px; }
+        >div { gap:6px; }
+    }
+}
+@container (max-height: 220px) {
+    .searchSheet.searchSheet[open] >div {
+        overflow-y:auto;
+        >form { position:sticky; top:0; z-index:1; background:white; }
+        .results { min-height:125px; }
+    }
 }

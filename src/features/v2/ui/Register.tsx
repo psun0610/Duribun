@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Search } from 'lucide-react'
+import { PlaceSearch } from './PlaceSearch'
 
 import type { Category, Hit, Match, Pin, Result } from '../types'
 import type { Purpose, Saved, Session, Target } from './types/ui.types'
@@ -34,8 +34,6 @@ const locationError = (result: Result) => {
 
 export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [purpose, setPurpose] = useState(initial)
-    const [query, setQuery] = useState('')
-    const [response, setResponse] = useState<Result>()
     const [loading, setLoading] = useState(false)
     const [selection, setSelection] = useState<{hit: Hit; query: string} | null>()
     const hit = selection?.hit
@@ -59,35 +57,9 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const location = hit && hasPin(hit) ? hit : point
     const validPlace = selection ? Boolean(selection.query) : Boolean(name.trim() && address.trim() && point)
     const validDate = !visiting || date === null || Boolean(date && date <= dayInKorea())
-    const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-    const cancelLookup = () => {
-        clearTimeout(pending.current)
-        sequence.current++
-    }
-    useEffect(() => () => {
-        clearTimeout(pending.current)
-        sequence.current++
-    },[])
-    const search = async (text: string) => {
-        cancelLookup()
-        if (!text.trim()) return
-        const current = sequence.current
-        setLoading(true)
-        const result = await api.search(text.trim()).catch(unavailable)
-        if (current !== sequence.current) return
-        setLoading(false)
-        setResponse(check(result))
-    }
-    const preview = (text: string) => {
-        cancelLookup()
-        setQuery(text)
-        setResponse(undefined)
-        setLoading(false)
-        setError('')
-        if (text.trim().length >= 2) pending.current = setTimeout(() => void search(text),350)
-    }
+    useEffect(() => () => { sequence.current++ }, [])
     const invalidate = () => {
-        cancelLookup()
+        sequence.current++
         setPoint(undefined)
         setLocating(false)
         setLookupError(undefined)
@@ -108,12 +80,10 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         }
         setPoint({latitude:found.latitude, longitude:found.longitude})
     }
-    const choose = (item?: Hit | null) => {
+    const choose = (item?: Hit | null, query = '') => {
         invalidate()
         setLoading(false)
         setSelection(item ? {hit:item, query:query.trim()} : item)
-        setQuery('')
-        setResponse(undefined)
         setName('')
         setAddress('')
         setManualCategory(undefined)
@@ -151,37 +121,8 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
         } else setError(message(result))
     }
 
-    if (selection === undefined) return <Modal key="search" title="장소 찾기" close={close}>
-        <div className={styles.switches}>
-            {(['visited','candidate'] as const).map(kind =>
-                <button key={kind} onClick={() => setPurpose(kind)} aria-pressed={kind === purpose}>{copy[kind]}</button>)}
-        </div>
-        <form className={styles.row} onSubmit={event => { event.preventDefault(); void search(query) }}>
-            <input type="search" aria-label="장소 이름" value={query} maxLength={80} placeholder="장소 이름이나 지역"
-                onChange={event => preview(event.target.value)}/>
-            <button disabled={!query.trim() || loading} aria-label="검색" className={styles.primary}><Search/></button>
-        </form>
-        {error && <p role="alert">{error}</p>}
-        {loading && !response?.hits?.length && <Skeleton variant="results" label="장소를 찾고 있어요."/>}
-        {response?.ok === false && <p role="alert">{message(response)}</p>}
-        {response?.ok && !response.hits?.length && <p>검색 결과가 없어요.</p>}
-        {response && !response.hits?.length && <button disabled={loading} onClick={()=>void search(query)}>다시 검색하기</button>}
-        {!!response?.hits?.length && <small className={r.source}>카카오맵 검색 결과</small>}
-        {response?.hits?.map(item => {
-            const hint = suggestedCategory(item)
-            const match = response.matches?.find(row => row.providerId === item.providerId)
-            return <button className={styles.result} key={item.providerId}
-                onClick={() => match ? existing(match) : choose(item)}>
-                <span><b>{item.name}</b><small>{item.roadAddress || item.address}</small>
-                    {hint && <span className={r.suggestion}>{categories[hint]}</span>}
-                    {match && <strong>{match.kind === 'visited' ? '방문 기록 보기'
-                        : match.kind === 'legacy' ? copy.legacy
-                        : '이미 데이트 픽에 있어요'}</strong>}
-                </span><ChevronRight/>
-            </button>
-        })}
-        <button onClick={() => choose(null)}>장소 직접 등록하기</button>
-    </Modal>
+    if (selection === undefined) return <PlaceSearch session={session} purpose={purpose} setPurpose={setPurpose}
+        choose={choose} existing={existing} close={close}/>
     return <Modal key={hit ? 'selected' : 'direct'} title={copy[purpose]} close={close} busy={locked}>
         <form onSubmit={event => { event.preventDefault(); void submit() }}>
             <fieldset className={`${styles.stack} ${r.fields}`} disabled={locked}>

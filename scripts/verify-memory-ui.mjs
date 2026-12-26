@@ -258,11 +258,16 @@ try {
     assert.ok(await saveVisit.isEnabled())
     await click('카페')
     await click('다시 찾기')
-    for (const [query,kind] of [['카페','카페'],['영화관','액티비티'],['분류모름',null]]) {
+    for (const [query,kind] of [['카페','카페'],['영화관','액티비티']]) {
         await selectStore(query)
         if (kind) assert.equal(await button(kind).getAttribute('aria-pressed'),'true')
         assert.equal(await saveVisit.isDisabled(),!kind)
         await click('다시 찾기')
+    }
+    for (const term of ['분류모름','병원']) {
+        await search.fill(term)
+        await see('검색 결과가 없어요.')
+        assert.equal(await page.getByText('골목 식당',{exact:true}).count(),0)
     }
     await selectStore('  대구 중구  ')
     await mapAt(daegu).waitFor({state:'attached'})
