@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Ban, Check, Hand, Heart, LockKeyhole } from 'lucide-react'
 import type { Session } from './types/ui.types'
 import { Modal } from './Modal'
+import { GrowthGauge } from './GrowthGauge'
 import { OrnamentIcon, PetArt } from './pet/PetArt'
 import { animals, ornaments, stageFor, stages, type Ornament, type Pose } from './pet/const/pet.const'
 import { activities, costs, nextReward, poses, required, type Growth } from './pet/const/rewards.const'
@@ -27,18 +28,18 @@ function Activity({growth}: {growth:Growth}) {
         <summary>경험치 모으기</summary>
         <div className={s.rows}>
             <b>이번 주</b><small>월요일 시작</small>
-            <span>방문 XP {weekly.visits}/3</span><span>+20, +2, +2 XP</span>
-            <span>새 장소 등록 {Number(weekly.registered)}/1</span><span>+2 XP</span>
-            <span>둘이 쓴 후기 {Number(weekly.reviewed)}/1</span><span>+4 XP</span>
-            <span>지도 간식 {Number(weekly.snacked)}/1</span><span>+2 XP</span>
+            <span>방문 보상</span><span>{weekly.visits} / 3회</span>
+            <span>새 장소 등록</span><span>{weekly.registered ? '완료' : '아직'}</span>
+            <span>둘이 쓴 후기</span><span>{weekly.reviewed ? '완료' : '아직'}</span>
+            <span>지도 간식</span><span>{weekly.snacked ? '완료' : '아직'}</span>
         </div>
-        <p>방문은 계속 기록할 수 있어요. 같은 날 같은 장소는 한 번만 세요. 2주 연속 방문하면 1 XP, 3주째부터는 매주 2 XP가 더 쌓여요.</p>
-        <p>첫 방문 뒤 한 주 이상 쉬면 다음 방문 때 쉰 주마다 12 XP씩 최대 36 XP를 받아요.</p>
+        <p>보상을 다 받아도 방문은 계속 기록할 수 있어요. 같은 날 같은 장소는 한 번만 세요.</p>
+        <p>매주 만나면 연속 방문 보너스를 받아요. 한 주 이상 쉬면 다음 방문 때 복귀 보너스를 받아요.</p>
         {!!recent.length && <>
-            <h3>최근 받은 경험치</h3>
-            <ul>{recent.map(({kind,xp,week},i)=>
+            <h3>최근 성장 기록</h3>
+            <ul>{recent.map(({kind,week},i)=>
                 <li key={week+kind+i}><span>{activities[kind] ?? '경험치'}</span>
-                    <small>{week.replaceAll('-','. ')} 주간</small><b>+{xp} XP</b>
+                    <small>{week.replaceAll('-','. ')} 주간</small>
                 </li>)}</ul>
         </>}
     </details>
@@ -60,9 +61,8 @@ function Wardrobe({session,growth,visits}:Pick<Props,'session'|'visits'> & {grow
     const changed = item!==growth.item || pose!==growth.pose
     const conflict = !!draft && draft.revision!==revision && changed
     const cost = Math.max(costs[item],costs[pose])
-    const locked = cost > xp ? cost+' XP' : required(item,growth)
-    const goal = cost > xp ? '선택한 조합까지 '+(cost-xp)+' XP'
-        : locked ? '첫 방문에 체리 핀을 받아요' : nextReward(growth)
+    const locked = required(item,growth) || required(pose,growth)
+    const goal = cost > xp ? '선택한 조합까지' : nextReward(growth)
     const choose = (next:Partial<Draft>) => {
         setDraft({item,pose,revision:draft?.revision ?? revision,...next})
         setError('')
@@ -98,7 +98,6 @@ function Wardrobe({session,growth,visits}:Pick<Props,'session'|'visits'> & {grow
     return <div className={s.wardrobe}>
         <div className={s.heading}>
             <b>{name}</b><span>{stage}단계</span>
-            <strong>{xp.toLocaleString('ko-KR')} XP</strong>
         </div>
         <div className={s.meadow}>
             <div key={viewing+item+pose} className={s.figure} role="img"
@@ -110,11 +109,11 @@ function Wardrobe({session,growth,visits}:Pick<Props,'session'|'visits'> & {grow
         <div className={s.progress}>
             <span>{goal}</span><small>방문 {visits}곳</small>
         </div>
-        <progress aria-label="두리의 성장" max={360} value={Math.min(xp,360)}/>
+        {cost > xp ? <GrowthGauge xp={xp} max={cost} label={goal}/> : <GrowthGauge xp={xp}/>}
         <div role="group" className={s.stages} aria-label="성장 미리보기">
             {stages.map((value,i)=><button type="button" key={value} aria-pressed={viewing===i+1}
                 aria-current={stage===i+1?'step':undefined} onClick={()=>setPreview(i+1)}>
-                {i+1}단계<small>{value} XP</small>
+                {i+1}단계
             </button>)}
         </div>
         <h3>소품</h3>
@@ -136,7 +135,8 @@ function Wardrobe({session,growth,visits}:Pick<Props,'session'|'visits'> & {grow
                 {conflict ? '최신 모습 보기' : '원래대로'}
             </button>}
             {!conflict && <button type="button" className={styles.primary} disabled={!changed || !!locked || busy} onClick={save}>
-                {busy ? '저장 중…' : locked ? locked+'에 열려요' : changed ? '우리 두리에 적용' :
+                {busy ? '저장 중…' : locked === '첫 방문' ? '첫 방문 후 열려요' :
+                    locked ? '더 자라면 열려요' : changed ? '우리 두리에 적용' :
                     growth.item==='none' && growth.pose==='none' ? '기본 모습' : '착용 중'}
             </button>}
         </div>

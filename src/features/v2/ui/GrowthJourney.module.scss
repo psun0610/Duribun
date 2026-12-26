@@ -1,11 +1,6 @@
 .wardrobe {
     display:grid; gap:8px;
     h3 { margin:8px 0 0; font-size:1rem; }
-    progress { height:6px; border-radius:8px; overflow:hidden; appearance:none;
-        &::-webkit-progress-bar { background:#edf0ef; }
-        &::-webkit-progress-value { background:var(--choice-ink); }
-        &::-moz-progress-bar { background:var(--choice-ink); }
-    }
 }
 .heading, .progress, .footer {
     display:flex; align-items:center; gap:8px;
@@ -13,7 +8,6 @@
 .heading {
     b { font-size:1.06rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     span { padding:3px 9px; border-radius:16px; background:var(--choice); color:var(--choice-ink); font-weight:750; font-size:.84rem; flex:none; }
-    strong { margin-left:auto; font-size:1.125rem; flex:none; }
 }
 .meadow {
     display:flex; justify-content:center; align-items:center; position:relative; isolation:isolate;
@@ -37,7 +31,6 @@
 }
 .stages button[aria-pressed=true] {
     background:var(--tab-bg); color:var(--tab-fg); border-color:transparent;
-    small { color:inherit; }
 }
 .choices {
     grid-template-columns:repeat(auto-fit,minmax(min(100%,3.5rem),1fr));
@@ -61,7 +54,7 @@
     h3 { margin-top:16px; font-size:.94rem; }
     ul { list-style:none; display:grid; gap:8px; padding:0; margin:8px 0 16px; }
     li { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.83rem; }
-    li b { margin-left:auto; }
+    li small { margin-left:auto; }
 }
 .rows {
     display:grid; grid-template-columns:1fr auto; gap:8px;
