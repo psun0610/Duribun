@@ -36,8 +36,9 @@ try {
             assert.equal(await group.locator(n===1?'[aria-label="이전 장소 사진"]':'[aria-label="다음 장소 사진"]').getAttribute('aria-disabled'),'true')
         }
         await selected(1)
-        for (const width of mobile?[390,719,360]:[720,768,1024,1440,1920]) {
-            await page.setViewportSize({width,height:mobile?844:950})
+        const viewports=mobile?[[390,844],[719,844],[360,640],[360,844]]:[720,768,1024,1440,1920].map(width=>[width,950])
+        for (const [width,height] of viewports) {
+            await page.setViewportSize({width,height})
             await selected(1)
             const state=await frame()
             assert.equal(state.full,width<720)
@@ -45,10 +46,14 @@ try {
             const geometry=await group.evaluate(el=>{
                 const info=el.nextElementSibling, dialog=el.closest('dialog')
                 const style=getComputedStyle(info)
-                return {gap:info.getBoundingClientRect().top-el.getBoundingClientRect().bottom,
+                const photo=el.getBoundingClientRect()
+                return {width:photo.width,height:photo.height,gap:info.getBoundingClientRect().top-photo.bottom,
                     square:parseFloat(style.borderTopLeftRadius)===0 && parseFloat(style.borderTopRightRadius)===0,
                     overflow:dialog.scrollWidth-dialog.clientWidth}
             })
+            const limit=Math.max(180,height*(width<720?0.5:0.45))
+            const expected=Math.min(geometry.width*0.9,limit)
+            assert.ok(Math.abs(geometry.height-expected)<1,`${width}×${height}: expected ${expected}, got ${geometry.height}`)
             assert.ok(geometry.gap>=-1 && geometry.square && geometry.overflow<=1,width+' '+JSON.stringify(geometry))
             console.log('PASS photo and flat unoverlapped details',width)
         }

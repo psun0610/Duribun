@@ -183,6 +183,11 @@
     .previous { left:3px; }
     .next { right:3px; }
 }
+.reading .hero {
+    width:100%; height:auto; aspect-ratio:10 / 9;
+    max-height:max(180px, 50svh);
+    @media (min-width:720px) { max-height:max(180px, 45svh); }
+}
 .hero .coverAction,.gallery.gallery .viewer .coverAction {
     position:absolute; left:10px; bottom:4px; max-width:calc(100% - 82px);
     button {
