@@ -21,7 +21,8 @@ export const PetChooser = (props: Props) => {
     const {coupleId,pair} = props.session.state
     if (!coupleId || !pair) return null
     // 새 제안이 도착하면 이전 제안을 수락하거나 덮어쓰지 않도록 화면도 함께 바꾼다.
-    return <Chooser key={coupleId+':'+pair.revision} {...props} coupleId={coupleId} pair={pair}/>
+    const proposal = pair.pet ? pair.revision : 'draft'
+    return <Chooser key={coupleId+':'+proposal} {...props} coupleId={coupleId} pair={pair}/>
 }
 
 const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coupleId:string;pair:PairState}) => {

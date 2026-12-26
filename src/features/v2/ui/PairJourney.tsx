@@ -32,7 +32,9 @@ export function PairJourney({session,step,change,finish}:Props) {
     if (step === 'choose') return <PetChooser session={session} onContinue={finish} onBack={finish}/>
     return <>
         {error && <p className={styles.notice} role="alert">{error}</p>}
-        {step === 'welcome' && !state.pair?.ready ?
+        {/* Broadcast can supersede the post-save read. Wait for the committed
+            revision before exposing a proposal form, even after save resolves. */}
+        {(step === 'welcome' || step === 'pet') && !state.pair?.ready ?
             <PairForm session={session} editing={false} onContinue={() => change('pet')} onSkip={skip}/> :
             (step === 'pet' || step === 'welcome') ?
                 <PetChooser session={session} onContinue={() => change('guide')} onSkip={skip}/> :
