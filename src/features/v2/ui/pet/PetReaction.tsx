@@ -1,11 +1,11 @@
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react'
 import type { PetReaction as Reaction, PetSpecies } from '../../types'
 import { accessory, PetArt, stageRibbon } from './PetArt'
 import { Back, Near, Side } from './TurnArt'
 import { ornaments, stageFor } from './const/pet.const'
 import s from './PetReaction.module.scss'
 
-export const reactionDuration = {heart:1130, wiggle:1560, spin:1250} as const
+const reactionDuration = {heart:1130, wiggle:1560, spin:1250} as const
 const views = ['near','right','back','left','away','front'] as const
 type View = typeof views[number]
 const turns = {
@@ -60,20 +60,51 @@ function Turning({species,count,item='none',view}:Omit<Props,'reaction'> & {view
     </g>
 }
 
-// One mount plays once. The caller restores the saved pose at reactionDuration.
-export function PetReaction({reaction,...pet}:Props) {
+// Only the middle of the gesture repeats. Release finishes the current beat.
+export function PetReaction({reaction,held,onDone,...pet}:Props & {held?:boolean; onDone:()=>void}) {
     const [view,setView]=useState<View>('front')
+    const [loop,setLoop]=useState(false)
+    const touching=useEffectEvent(()=>held)
+    const done=useEffectEvent(()=>onDone())
     useEffect(()=>{
         const media=window.matchMedia('(prefers-reduced-motion: reduce)')
-        const timers=media.matches ? [] : turns[reaction].map((ms,index)=>
-            window.setTimeout(()=>setView(views[index]),ms))
-        const stop=()=>timers.forEach(id=>window.clearTimeout(id))
-        const reduce=()=>{stop();setView('front')}
+        const timers=new Set<number>()
+        const after=(ms:number,step:()=>void)=>{
+            const id=window.setTimeout(()=>{timers.delete(id);step()},ms)
+            timers.add(id)
+        }
+        const turn=(index:number)=>{if (!media.matches) setView(views[index])}
+        const beat=()=>{
+            if (!touching()) {
+                if (reaction==='wiggle') {
+                    turn(3)
+                    after(91,()=>turn(4))
+                    after(210,()=>turn(5))
+                }
+                after(reaction==='wiggle'?400:160,done)
+                return
+            }
+            setLoop(true)
+            if (reaction==='spin') views.forEach((_,index)=>after(84*(index+1),()=>turn(index)))
+            after(reaction==='spin'?510:reaction==='wiggle'?425:360,beat)
+        }
+        const split={wiggle:735,spin:670,heart:800}[reaction]
+        turns[reaction].forEach((ms,index)=>{
+            if (ms<split) after(ms,()=>turn(index))
+        })
+        after(split,()=>{
+            if (touching()) return beat()
+            turns[reaction].forEach((ms,index)=>{
+                if (ms>=split) after(ms-split,()=>turn(index))
+            })
+            after(reactionDuration[reaction]-split,done)
+        })
+        const reduce=()=>setView('front')
         media.addEventListener('change',reduce)
-        return ()=>{stop();media.removeEventListener('change',reduce)}
+        return ()=>{timers.forEach(id=>window.clearTimeout(id));media.removeEventListener('change',reduce)}
     },[reaction])
     return <svg {...outline} strokeWidth="3.5" viewBox="0 0 160 160" aria-hidden="true" focusable="false"
-        className={s.art} data-rx={reaction}>
+        className={s.art} data-rx={reaction} data-loop={loop || undefined}>
         <g className={s.turn} data-view={view}>
             {view==='front' ? <PetArt {...pet} motion={false}/> : <Turning {...pet} view={view}/>}
             {reaction==='spin' && <g className={s.streaks} fill="none" stroke="#fff9d9" strokeWidth="3.4">

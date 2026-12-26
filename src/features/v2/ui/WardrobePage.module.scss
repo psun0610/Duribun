@@ -7,7 +7,7 @@
     h2 { font-size:.96rem; margin:12px 0 6px; }
     button {
         appearance:none; min-height:44px; padding:0; border-radius:var(--radius-control);
-        display:inline-flex; align-items:center; justify-content:center; gap:5px;
+        display:inline-flex; align-items:center; justify-content:center; gap:var(--button-icon-gap);
         min-width:0; color:inherit; font:inherit; font-weight:700; letter-spacing:inherit;
         cursor:pointer; background:transparent;
     }
@@ -18,7 +18,7 @@
 .header {
     display:flex; align-items:center; justify-content:space-between; gap:18px;
     max-width:520px; min-height:58px; margin:auto;
-    button { margin-left:-7px; gap:0; flex:none; font-weight:820; font-size:1.34rem; letter-spacing:-.05em; }
+    button { margin-left:-7px; flex:none; font-weight:820; font-size:1.34rem; letter-spacing:-.05em; }
     button svg { color:var(--pine); }
     div { display:flex; align-items:center; min-width:0; gap:5px; font-size:.85rem; font-weight:680; }
     div svg { stroke:var(--primary); fill:var(--primary); }
@@ -43,7 +43,11 @@
     position:absolute; height:64%; aspect-ratio:1; bottom:23%; max-width:84%;
     &[role=img]:before { content:''; position:absolute; inset:86% 18% 6%; border-radius:50%; background:#3b573229; z-index:-1; }
 }
-.stage button.figure { touch-action:pan-y; user-select:none; -webkit-touch-callout:none; }
+.stage button.figure {
+    touch-action:pan-y; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+    &:focus:not(:focus-visible) { outline:none; }
+}
 .stage[data-map=true] .figure { height:65px; bottom:calc(50% - 30px); }
 .pins {
     position:absolute; inset:0;
@@ -86,8 +90,8 @@
 }
 .rack {
     display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr));
-    >button { flex-direction:column; gap:3px; font-size:.81rem; line-height:1.25; justify-content:flex-start; }
-    small { display:flex; align-items:center; gap:2px; color:#52605b; font-size:.76rem; font-weight:520; }
+    >button { flex-direction:column; font-size:.81rem; line-height:1.25; justify-content:flex-start; }
+    small { display:flex; align-items:center; gap:var(--button-icon-gap); color:#52605b; font-size:.76rem; font-weight:520; }
     button[aria-pressed=true] .icon { background:var(--choice); border-color:var(--choice-ink); }
     >p { grid-column:1/-1; text-align:center; color:#52605b; padding:28px 0; font-size:.87rem; }
 }
@@ -131,7 +135,7 @@
     .page { padding-inline:14px; }
     .rack { gap:6px; }
     .rack >button { font-size:.77rem; }
-    .poses button { gap:3px; font-size:.775rem; }
+    .poses button { font-size:.775rem; }
     .scale button { padding:0 10px; }
 }
 @media(min-width:900px) {

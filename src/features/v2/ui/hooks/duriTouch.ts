@@ -3,9 +3,11 @@ import { speechPosition } from '../utils/duri.utils'
 const TAP = ['안녕!', '같이 걷자!', '반가워!']
 const PET = ['기분 좋아!', '한 번 더!', '헤헤, 좋아!']
 
+export type PetPlayback = {held:boolean; onDone:()=>void}
+
 export const bindDuriTouch = (
     button:HTMLButtonElement, note:HTMLSpanElement, map:HTMLElement,
-    pause:()=>void, resume:()=>void, petting:(active:boolean)=>void, duration:number,
+    pause:()=>void, resume:()=>void, petting:(playback?:PetPlayback)=>void,
 ) => {
     const events=new AbortController()
     const options={signal:events.signal}
@@ -15,8 +17,8 @@ export const bindDuriTouch = (
 
     const speak=(text:string)=>{
         note.textContent=text
-        const obstacles=Array.from(map.children)
-            .filter(node=>node!==button && node.matches('button, aside'))
+        const obstacles=Array.from((map.parentElement?.parentElement ?? map).querySelectorAll('button, aside'))
+            .filter(node=>node!==button)
             .map(node=>node.getBoundingClientRect())
         const at=speechPosition(map.getBoundingClientRect(),button.getBoundingClientRect(),
             note.getBoundingClientRect(),obstacles)
@@ -32,7 +34,7 @@ export const bindDuriTouch = (
         const id=pointer
         pointer=undefined
         if (id!==undefined && button.hasPointerCapture(id)) button.releasePointerCapture(id)
-        petting(false)
+        petting()
         delete button.dataset.greet
         delete button.dataset.reaction
         delete button.dataset.held
@@ -55,8 +57,7 @@ export const bindDuriTouch = (
         speak(message ?? (kind==='tap' ? TAP[taps++ % TAP.length] : PET[pets++ % PET.length]))
         button.dataset.reaction=kind
         if (kind==='pet') {
-            petting(true)
-            release=window.setTimeout(finish,duration)
+            petting({held:pointer!==undefined,onDone:finish})
         }
     }
     const play=(kind:'tap'|'pet',message?:string)=>{
@@ -66,6 +67,14 @@ export const bindDuriTouch = (
         respond(kind,message)
         settle()
     }
+    // A single finger pets the walker. A second finger hands both touches to MapLibre.
+    button.addEventListener('mousedown',event=>event.stopPropagation(),options)
+    button.addEventListener('touchstart',event=>{
+        if (event.touches.length===1) event.stopPropagation()
+    },options)
+    map.addEventListener('touchstart',event=>{
+        if (event.touches.length>1 && pointer!==undefined) finish()
+    },{...options,capture:true})
     button.addEventListener('pointerdown',event=>{
         if (button.dataset.eating || button.dataset.reaction==='pet' || pointer!==undefined || !event.isPrimary || event.button!==0) return
         reset()
@@ -94,6 +103,7 @@ export const bindDuriTouch = (
         if (event.pointerId!==pointer) return
         pointer=undefined
         if (!button.dataset.reaction) respond('tap')
+        else if (button.dataset.reaction==='pet') petting({held:false,onDone:finish})
         settle()
     },options)
     const cancel=(event:PointerEvent)=>{
@@ -109,6 +119,7 @@ export const bindDuriTouch = (
     button.addEventListener('keydown',event=>{
         if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return
         event.preventDefault()
+        event.stopPropagation()
         if (!event.repeat && !button.dataset.reaction) play('pet')
     },options)
     window.addEventListener('blur',()=>{

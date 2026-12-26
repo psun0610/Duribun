@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { PetReaction } from '../../types'
-import { reactionDuration } from '../pet/PetReaction'
 
-type Gesture = {id:number; x:number; y:number; held:number}
-type Playback = {kind:PetReaction|'tap'; key:number}
+type Gesture = {id:number; x:number; y:number; held:number; active?:boolean}
+type Playback = {kind:PetReaction|'tap'; key:number; held?:boolean}
 
 export function useWardrobeTouch(reaction:PetReaction) {
     const [playing,setPlaying]=useState<Playback>()
@@ -14,37 +13,52 @@ export function useWardrobeTouch(reaction:PetReaction) {
         gesture.current=null
     }
     useEffect(()=>{
-        window.addEventListener('blur',clear)
-        return ()=>{window.removeEventListener('blur',clear);clear()}
+        const cancel=()=>{
+            if (gesture.current?.active) setPlaying(undefined)
+            clear()
+        }
+        window.addEventListener('blur',cancel)
+        return ()=>{window.removeEventListener('blur',cancel);clear()}
     },[])
     useEffect(()=>{
-        if (!playing) return
-        const ms=playing.kind==='tap' ? 550 : reactionDuration[playing.kind]
-        const end=window.setTimeout(()=>setPlaying(undefined),ms)
+        if (playing?.kind!=='tap') return
+        const end=window.setTimeout(()=>setPlaying(undefined),550)
         return ()=>window.clearTimeout(end)
     },[playing])
     const play=(kind:Playback['kind']=reaction)=>{
         clear()
         setPlaying({kind,key:++key.current})
     }
+    const start=()=>{
+        const touch=gesture.current
+        if (!touch || touch.active) return
+        window.clearTimeout(touch.held)
+        touch.active=true
+        setPlaying({kind:reaction,key:++key.current,held:true})
+    }
     const cancel=(e:PointerEvent<HTMLButtonElement>)=>{
-        if (gesture.current?.id===e.pointerId) clear()
+        if (gesture.current?.id!==e.pointerId) return
+        clear()
+        setPlaying(undefined)
     }
     const events={
         onPointerDown(e:PointerEvent<HTMLButtonElement>) {
             if (!e.isPrimary || e.button!==0 || gesture.current || playing) return
             e.currentTarget.setPointerCapture(e.pointerId)
-            gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,held:window.setTimeout(()=>play(),280)}
+            gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,held:window.setTimeout(start,280)}
         },
         onPointerMove(e:PointerEvent<HTMLButtonElement>) {
             const touch=gesture.current
-            if (touch?.id!==e.pointerId) return
+            if (touch?.id!==e.pointerId || touch.active) return
             const dx=Math.abs(touch.x-e.clientX), dy=Math.abs(touch.y-e.clientY)
             if (dy>8 && dy>dx) clear()
-            else if (dx>=6) play()
+            else if (dx>=6) start()
         },
         onPointerUp(e:PointerEvent<HTMLButtonElement>) {
-            if (gesture.current?.id===e.pointerId) play('tap')
+            if (gesture.current?.id!==e.pointerId) return
+            if (!gesture.current.active) return play('tap')
+            clear()
+            setPlaying(current=>current && {...current,held:false})
         },
         onPointerCancel:cancel,
         onLostPointerCapture:cancel,

@@ -12,13 +12,13 @@
         .turn { animation:rx-turn 1560ms ease-in-out both; }
         // Rear view keeps the feet planted. Head and tail move independently.
         .back:not([data-species=mochi]) > g:nth-child(3),.back[data-species=mochi] > g:last-child > g {
-            transform-origin:80px 98px;animation:rx-nod 425ms ease-in-out 2;
+            transform-origin:80px 98px;animation:rx-nod 425ms ease-in-out infinite;
         }
-        .back > g:last-child { animation:rx-sway 425ms ease-in-out 2; }
+        .back > g:last-child { animation:rx-sway 425ms ease-in-out infinite; }
         .back:not([data-species=mochi]) > g:last-child > g {
-            transform-origin:80px 106px;animation:rx-wag 425ms ease-in-out 2;
+            transform-origin:80px 106px;animation:rx-wag 425ms ease-in-out infinite;
         }
-        .lines { transform-origin:80px 106px;animation:rx-pulse 212ms ease-in-out 4 both; }
+        .lines { transform-origin:80px 106px;animation:rx-pulse 212ms ease-in-out infinite both; }
     }
     .art[data-rx=spin] {
         --start:296ms;
@@ -29,12 +29,33 @@
         --start:146ms;
         .turn { animation:rx-hop 1130ms ease-in-out both; }
     }
+    .art[data-loop] {
+        &[data-rx=wiggle] .turn { animation:none; }
+        &[data-rx=spin] .turn { animation:rx-float 510ms ease-in-out infinite; }
+        &[data-rx=spin] .streaks { animation:rx-whoosh 510ms ease-out infinite; }
+        &[data-rx=heart] .turn { animation:rx-nuzzle 720ms ease-in-out infinite; }
+        .spark { animation:rx-glow 810ms ease-out var(--delay) infinite both; }
+    }
     .art .spark { transform-origin:0 0;animation:rx-spark 648ms ease-out calc(var(--start) + var(--delay)) both; }
     @each $i, $delay in (1:110ms,2:0ms,3:280ms,4:245ms,5:199ms) {
         .art g:nth-child(#{$i}) > .spark { --delay:#{$delay}; }
     }
 }
 
+@keyframes rx-float{
+ 0%,100%{transform:translateY(-7px)}
+ 50%{transform:translateY(-13px) rotate(4deg)}
+}
+@keyframes rx-nuzzle{
+ 0%,50%,100%{transform:none}
+ 25%{transform:translateY(-4px) rotate(5deg) scale(1.02,.98)}
+ 75%{transform:translateY(-4px) rotate(-5deg) scale(1.02,.98)}
+}
+@keyframes rx-glow{
+ 0%,100%{opacity:0;transform:translateY(4px) scale(.45)}
+ 40%{opacity:1;transform:translateY(-5px) scale(1.1)}
+ 85%{opacity:0;transform:translateY(-18px) scale(.85)}
+}
 @keyframes rx-turn{
  0%,22%,70%,100%{transform:none}
  7%,80%{transform:scale(1.06,.93)}

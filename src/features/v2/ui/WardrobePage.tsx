@@ -37,7 +37,7 @@ const Wardrobe = ({session,growth}:WardrobeProps) => {
             <div className={s.figure} role="img" data-reaction={playing?.kind==='tap'?'tap':undefined}
                 aria-label={[animals[species].label,viewing+'단계',ornaments[item].label,poses[pose]].join(', ')}>
                 {playing && playing.kind!=='tap' ?
-                    <PetReaction key={playing.key} {...art} reaction={playing.kind}/> :
+                    <PetReaction key={playing.key} {...art} reaction={playing.kind} held={playing.held} onDone={stop}/> :
                     <PetArt key={viewing+item+pose} {...art}/>}
             </div>
             <button type="button" className={s.figure} {...events}
