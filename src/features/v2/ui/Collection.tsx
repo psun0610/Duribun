@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Info, LayoutGrid, List, Mail } from 'lucide-react'
 
-import type { Place } from '../types'
 import type { CollectionProps } from './types/ui.types'
 import { categories, copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
@@ -52,10 +51,6 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
         try { localStorage.setItem(key,list ? 'photo' : 'list') } catch { /* session only */ }
     }
     const clear = () => { setQuery(''); closeSearch() }
-    const group = (rows:Place[]) => !!rows.length && <div className={list ? styles.list : styles.album}>
-        {rows.map(place => <PlaceCard key={place.id} place={place} session={session} list={list} detail={detail}/>)}
-    </div>
-    const unknown = filtered.filter(p => !p.date)
     return <section className={styles.records} aria-busy={pending}>
         <div className={styles.bar}>
             <h1>전체 발자국 <span aria-live="polite">{result?.ok ? filtered.length : ''}</span></h1>
@@ -87,7 +82,8 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
                 <button onClick={() => open('add')}>{copy.add}</button>
             </>}
         </section>}
-        {group(filtered.filter(p => p.date))}
-        {!!unknown.length && <><h2>날짜 모름</h2>{group(unknown)}</>}
+        {!!filtered.length && <div className={list ? styles.list : styles.album}>
+            {filtered.map(place => <PlaceCard key={place.id} place={place} session={session} list={list} detail={detail}/>)}
+        </div>}
     </section>
 }

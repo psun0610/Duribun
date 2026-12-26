@@ -32,7 +32,7 @@ export type MapScene = {
 export type MapSurfaceProps = {
     atlas?: {wide:boolean; counts:Record<string,number>; onRegion:(region:string)=>void; onGroup:(marker:Marker)=>void}
     map: ReturnType<typeof useMap>
-    home?: boolean
+    home?: string
     preview?: { address: string; live: boolean; sourceUrl?: string | null }
     placePins?: ReactNode
     children?: ReactNode

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Place } from '../../types'
 import type { Api } from '../types/ui.types'
-import { chooseDate, drawPool, loadPlaces } from './places.utils'
+import { chooseDate, drawPool, latestRecord, loadPlaces } from './places.utils'
 
 const candidate = (id:number, bits:number):Place => ({
     id:String(id), name:'장소', mine:!!(bits & 1), partner:!!(bits & 2), kind:'candidate', version:1,
@@ -11,6 +11,23 @@ const candidate = (id:number, bits:number):Place => ({
 
 const stub = (run:Api['run']):Api => ({
     run, upload: vi.fn(), search: vi.fn(), locate: vi.fn(), logout: vi.fn(),
+})
+
+describe('recent record on the home map',()=>{
+    const point={...candidate(1,1),latitude:35.15,longitude:129.1,recordedAt:'2026-04-02T13:00:00+09:00'}
+    const visited:Place={...point,id:'visit',kind:'visited',recordedAt:'2026-04-02T05:00:00Z'}
+    it('compares actual registration and review instants across lists, ignoring list order',()=>{
+        expect(latestRecord([visited],[point])).toBe(visited)
+        const recent={...point,recordedAt:'2026-04-03T03:00:00Z'}
+        expect(latestRecord([visited],[point,recent])).toBe(recent)
+        expect(latestRecord([],[recent])).toBe(recent)
+    })
+    it('skips missing pins, legacy entries and unrelated dates',()=>{
+        expect(latestRecord([{...visited,live:'missing'}],[{...point,latitude:null}])).toBeUndefined()
+        expect(latestRecord([{...visited,kind:'legacy'}],[point])).toBe(point)
+        expect(latestRecord([{...visited,recordedAt:undefined}],[point])).toBe(point)
+        expect(latestRecord([],[])).toBeUndefined()
+    })
 })
 
 describe('데이트 뽑기', () => {

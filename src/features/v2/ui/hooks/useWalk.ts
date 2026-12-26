@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import type { PetReaction } from '../../types'
-import { reactionDuration } from '../pet/PetReaction'
+import type { PetPlayback } from './duriTouch'
 import type { Marker, Pixel } from '../types/map.types'
 import { MOTION_QUERY } from '../const/map.const'
 import { closest, walkingStops } from '../utils/map.utils'
@@ -10,7 +10,7 @@ import { stroll } from './stroll'
 import { bindDuriTouch } from './duriTouch'
 
 export const useWalk = (points:Marker[], height:number, enabled:boolean, eating:boolean,reaction:PetReaction='heart') => {
-    const [petting,setPetting]=useState(false)
+    const [petting,setPetting]=useState<PetPlayback>()
     const [stop, setStop] = useState('')
     const note = useRef<HTMLSpanElement>(null)
     const mascot = useRef<HTMLButtonElement>(null)
@@ -27,7 +27,8 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean, eating:
         const bubble=note.current
         if (!element || !map || !bubble || !enabled || !layout) return
         const targets=currentPoints()
-        const positions=walkingStops(targets,height)
+        const positions=walkingStops(targets,height).map(p=>
+            walkPoint(p.x,p.y+34,map.clientWidth,height,targets))
         const motion=matchMedia(MOTION_QUERY)
         const still=()=>motion.matches
         let step=1, index=0, side=1
@@ -96,7 +97,7 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean, eating:
                 walk.play()
             } else schedule(2400)
         }
-        const touch=bindDuriTouch(element,bubble,map,pause,resume,setPetting,reactionDuration[reaction])
+        const touch=bindDuriTouch(element,bubble,map,pause,resume,setPetting)
         meal.current=active=>{
             if (active) {
                 touch.reset()

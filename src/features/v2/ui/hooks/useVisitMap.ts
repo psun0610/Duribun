@@ -1,0 +1,30 @@
+import { useMemo, useState } from 'react'
+
+import type { MapViewProps } from '../types/ui.types'
+import type { Marker } from '../types/map.types'
+import { REGION_NAMES } from '../const/map.const'
+import { dayInKorea } from '../utils/journal.utils'
+import { isLocated, latestVisit, regionOf, visitsByDate } from '../utils/map.utils'
+import { useMap } from './useMap'
+
+export const useVisitMap = ({places,home,focusId,resetIndex,recentRecord}:MapViewProps) => {
+    const visits=useMemo(()=>visitsByDate(places),[places])
+    const counts=useMemo(()=>{
+        const totals=Object.fromEntries(REGION_NAMES.map(name=>[name,0]))
+        for (const visit of visits) {
+            const name=regionOf(visit)
+            if (name) totals[name]++
+        }
+        return totals
+    },[visits])
+    const target=home ? recentRecord ?? latestVisit(visits,dayInKorea()) : places.find(p=>p.id===focusId)
+    const focus=target && isLocated(target)?target:undefined
+    const pins=visits.filter(isLocated).filter(p=>p.id!==focus?.id)
+    if (focus) pins.unshift(focus)
+    const map=useMap({mode:home?'home':'map',region:'',pins,focus,counts,reset:resetIndex})
+    const [group,setGroup]=useState<string[]>()
+    const selectGroup=(marker:Marker)=>{
+        if (!map.expand(marker.places)) setGroup(marker.places.map(p=>p.id))
+    }
+    return {visits,counts,target,focus,pins,map,group,selectGroup,closeGroup:()=>setGroup(undefined)}
+}

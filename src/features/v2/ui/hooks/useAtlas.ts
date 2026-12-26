@@ -3,7 +3,7 @@ import type { Map as LibreMap } from 'maplibre-gl'
 
 import { useTheme } from '@/components/ThemeProvider'
 import { areaAt, regionAt, loadAreas, paintAreas, type Areas } from '../utils/areaLayers'
-import { countryVisible, expandGroup, regionCamera, reveal } from '../utils/atlasCamera'
+import { atCamera, countryVisible, expandGroup, regionCamera, reveal } from '../utils/atlasCamera'
 import type { Located } from '../types/map.types'
 
 export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
@@ -32,8 +32,7 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
         const country=countryVisible(instance.getZoom(),position.country)
         // An interrupted flight can emit moveend with its original destination.
         const destination=manual && regionCamera(manual,width,height)
-        const arrived=destination && Math.abs(instance.getZoom()-destination.zoom)<.01 &&
-            instance.project(destination.center).dist(instance.project(instance.getCenter()))<1
+        const arrived=destination && atCamera(instance,destination)
         const next=country?'':arrived && manual?manual:(areas?areaAt(instance,areas,region):region)
         if (country!==position.country || next!==region) setPosition({country,region:next})
     })
@@ -50,7 +49,7 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
         const moved=(event:{atlasRegion?:string;type:string})=>settle(map,event.atlasRegion)
         const click=(event:import('maplibre-gl').MapMouseEvent)=>{
             const target=event.originalEvent.target
-            if (target instanceof Element && target.closest('button[data-lng]')) return
+            if (target instanceof Element && target.closest('button')) return
             if (!areas || map.getZoom()>=11.65) return
             // Hit-test the original rings, independent of tile simplification and layer order.
             const name=regionAt(areas,event.lngLat.toArray())

@@ -2,8 +2,9 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import type { Map as LibreMap } from 'maplibre-gl'
 
 import type { Camera, Label, MapScene, Point } from '../types/map.types'
-import { MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
+import { ATLAS_MIN_ZOOM, HOME_MIN_ZOOM, MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
 import { frame, markers, project } from '../utils/map.utils'
+import { atCamera } from '../utils/atlasCamera'
 import { drawPattern, mapStyle } from '../utils/mapStyle.utils'
 import { visitMarkers } from '../utils/visitMarkers'
 import { useAtlas } from './useAtlas'
@@ -69,20 +70,20 @@ export const useMap = (scene:MapScene) => {
     const container = useRef<HTMLDivElement>(null)
     const active = useRef<LibreMap | null>(null)
     const beforeFocus = useRef<Camera | null>(null)
+    const homeAnchor = useRef<Camera | null>(null)
     const restorePending = useRef(false)
     const [viewport,setViewport] = useState<{camera:Camera; width:number; height:number}>()
     const [labels,setLabels] = useState<Label[]>([])
     const [progress,setProgress] = useState<'loading'|'ready'|'failed'>('loading')
     const [attempt,setAttempt] = useState(0)
     const isHome = scene.mode==='home'
-    const isAtlas = scene.mode==='map'
+    const isAtlas = isHome || scene.mode==='map'
     const [instance,setInstance]=useState<LibreMap|null>(null)
     const atlas=useAtlas(instance,scene.counts)
     const pendingArea=useRef<string|undefined>(undefined)
     const anchors=useRef<Anchor[]>([])
     const lastLabels=useRef<Label[]>([])
     useLayoutEffect(()=>{
-        if (isHome) return
         lastLabels.current=labels
         const surface=container.current?.parentElement
         if (!surface) return
@@ -102,8 +103,10 @@ export const useMap = (scene:MapScene) => {
         ...isAtlas?[]:scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
     const recenter = () => {
         const element = container.current
-        if (element?.clientWidth) active.current?.easeTo({...frame(scene,element.clientWidth,element.clientHeight),
-            duration:matchMedia(MOTION_QUERY).matches?0:250})
+        if (!element?.clientWidth) return
+        const camera=frame(scene,element.clientWidth,element.clientHeight)
+        if (isHome) homeAnchor.current=camera
+        active.current?.easeTo({...camera,duration:matchMedia(MOTION_QUERY).matches?0:250})
     }
     useEffect(() => {
         const element = container.current
@@ -136,9 +139,9 @@ export const useMap = (scene:MapScene) => {
                 const initial=frame(currentScene(),element.clientWidth,element.clientHeight)
                 map = new MapLibre({
                     container:element,style:mapStyle(window.location.origin),...initial,
-                    dragRotate:false,touchPitch:false,pitchWithRotate:false,interactive:!isHome,
+                    dragRotate:false,touchPitch:false,pitchWithRotate:false,
                     attributionControl:false,renderWorldCopies:false,fadeDuration:0,maxTileCacheSize:36,
-                    minZoom:4.7,maxZoom:18,maxBounds:isHome?undefined:MAP_BOUNDS,
+                    minZoom:isHome?HOME_MIN_ZOOM:ATLAS_MIN_ZOOM,maxZoom:18,maxBounds:MAP_BOUNDS,
                     locale:{'Map.Title':'두리번 지도'},
                 })
                 active.current = map
@@ -152,7 +155,7 @@ export const useMap = (scene:MapScene) => {
                         if (ctx && !map?.hasImage(name)) map?.addImage(name,drawPattern(ctx,name),{pixelRatio:2})
                     }
                 })
-                if (!isHome) {
+                {
                     const instance=map
                     // MapLibre also recognizes a quick pinch (<30px per finger) as a
                     // two-finger tap. Reset just the tap recognizer once the span changes.
@@ -180,7 +183,7 @@ export const useMap = (scene:MapScene) => {
                             const previous=holdingMarker
                             holdingMarker=Array.from(event.touches).some(touch =>
                                 touch.target instanceof Element && host.contains(touch.target) &&
-                                !!touch.target.closest('button[data-lng]'))
+                                !!touch.target.closest('button[data-lng],button[data-walker]'))
                             if (previous && !holdingMarker) update()
                         }
                         host.addEventListener('touchstart',track,options)
@@ -202,7 +205,7 @@ export const useMap = (scene:MapScene) => {
                     clearTimeout(timeout)
                     if (!isFailed) setProgress('ready')
                     update()
-                    if (!isHome && element.clientWidth) setLabels(isAtlas && map.getZoom()<11.65?[]:
+                    if (element.clientWidth) setLabels(isAtlas && map.getZoom()<11.65?[]:
                         roadLabels(map,element.clientWidth,element.clientHeight,lastLabels.current))
                 })
                 map.on('error',fail)
@@ -219,7 +222,6 @@ export const useMap = (scene:MapScene) => {
                 void start()
             } else if (map) {
                 map.resize()
-                if (isHome) map.jumpTo(camera)
                 update()
             }
         })
@@ -231,7 +233,7 @@ export const useMap = (scene:MapScene) => {
             active.current=null
             map?.remove()
         }
-    },[attempt,isHome,isAtlas])
+    },[attempt,isAtlas,isHome])
     const chooseArea=useEffectEvent((region:string)=>atlas.choose(region))
     useEffect(() => {
         // Hidden tabs have no layout box. Reframe on first reveal without resetting ordinary tab changes.
@@ -243,7 +245,14 @@ export const useMap = (scene:MapScene) => {
             const scene=currentScene()
             const map=active.current
             const camera=(restorePending.current && beforeFocus.current) || frame(scene,width,height)
-            if (scene.focus && map && !beforeFocus.current) {
+            if (scene.mode==='home') {
+                // A late record may replace the initial national view, never a user's own camera.
+                if (map && homeAnchor.current && (map.isMoving() || !atCamera(map,homeAnchor.current))) {
+                    stopResize()
+                    return
+                }
+                homeAnchor.current=camera
+            } else if (scene.focus && map && !beforeFocus.current) {
                 beforeFocus.current={center:map.getCenter().toArray(),zoom:map.getZoom()}
             }
             restorePending.current=false

@@ -1,5 +1,6 @@
 import type { Api } from '@/features/v2/ui/types/ui.types'
 import type { Growth, Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
+import { REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
 import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
 
 const names = ['소담','연남 책방','노을 정원','동백 식당','산책로','고요 베이커리','온기','오후의 숲','작은 미술관']
@@ -17,20 +18,28 @@ const tags = ['조용해요','커피 맛집','뷰 좋아요','대화하기 좋�
 const review = (rating:number, comment:string):Review => ({
     rating, comment, tagIds:['0'], edited:false,legacy:false,incomplete:false,metrics:['커피맛','디저트','분위기','좌석편의','만족도'].map(label=>({label,score:rating})),
 })
+const visiblePlace = (place:Place):Place => {
+    const shared = place.kind==='candidate' || (place.myRated && place.partnerRated)
+    const photos = place.photos?.filter(photo=>photo.mine || shared) ?? []
+    return {...place,photos,thumbnail:photos.at(-1)?.path ?? null}
+}
 const sample = (i:number, screen:string):Place => {
     const candidate = i >= 24
     const myRated = !candidate && (i ? i % 2 === 0 : ['compare','waiting','home'].includes(screen))
     const partnerRated = !candidate && (i ? i % 4 < 2 : ['compare','write','home','photo'].includes(screen))
     const shared = i === 0 && myRated && partnerRated
+    const photos = []
+    if (shared) photos.push({id:'coast',path:'coast',mine:true})
+    if (shared || (i===0 && screen==='photo')) photos.push({id:'peer',path:'peer',mine:false})
     const coordinates = [{latitude:37.5516,longitude:126.914},{latitude:37.5492,longitude:126.9105},{latitude:37.5478,longitude:126.9164}]
     return {
         ...coordinates[i],id:String(i),category:['cafe','activity','activity','restaurant','activity','cafe',
             'restaurant','cafe','activity'][i % names.length] as Place['category'],
         name:names[i % names.length],address:'서울 마포구 합정동 '+(i+24),region:'서울 마포구',
         mine:i !== 25,partner:i !== 26, kind:candidate ? 'candidate':'visited',
-        date:candidate ? null : dayInKorea(Date.now()-86400000*i),
-        version:1,thumbnail:shared ? 'coast' : null,myRated,partnerRated,
-        photos:shared ? [{id:'coast',path:'coast',mine:true},{id:'peer',path:'peer',mine:false}] : [],canUndo:!myRated && !partnerRated && !shared,
+        date:candidate || (i===0 && screen==='undated') ? null : dayInKorea(Date.now()-86400000*i),
+        recordedAt:new Date(Date.now()-86400000*(i+1)).toISOString(),
+        version:1,thumbnail:null,myRated,partnerRated,photos,canUndo:!myRated && !partnerRated && !photos.length,
         myReview:myRated ? review(4.5,'창가에 오래 앉아 있고 싶었어.') : null,
         partnerReview:myRated && partnerRated ? review(5,'해 질 때 또 오자.') : null,
         average:myRated && partnerRated ? 4.8:null,commonTags:myRated && partnerRated ? ['조용해요'] : [],
@@ -42,6 +51,14 @@ export const fixtures = (screen:string,first=false):Api => {
     let pair:PairState | undefined = first
         ? {ready:false,startedOn:null,guide:'new',revision:0,pet:null} : undefined
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
+    if (screen==='mixed-dates') places[1].date=null
+    if (screen==='recent-review' || screen==='recent-pick') {
+        places=screen==='recent-pick' ? [] : places.slice(0,3).map(place=>({...place,date:null}))
+        const recent={...sample(screen==='recent-pick'?24:4,screen),date:null,
+            recordedAt:new Date().toISOString(),name:'광안리 산책',region:'부산 수영구',
+            address:'부산 수영구 광안해변로',latitude:35.1533,longitude:129.1186}
+        places.push(recent)
+    }
     // Exercise both sides of a provincial border in the local map QA route.
     if (screen === 'map') {
         places.slice(3,15).forEach((place,i) => {
@@ -92,9 +109,11 @@ export const fixtures = (screen:string,first=false):Api => {
         upload: async data => {
             const item=places.find(p=>p.id===data.get('id'))
             if(!item)return {ok:false,error:'unavailable'}
+            if ((item.photos??[]).filter(photo=>photo.mine).length>=10) return {ok:false,error:'photo_limit'}
             const path=crypto.randomUUID()
             item.photos=[...item.photos??[],{id:path,path,mine:true,shareIncluded:false}]
-            item.thumbnail=path
+            if (item.kind==='visited') item.canUndo=false
+            item.version++
             return {ok:true,photoId:path}
         },
         search: async query => {
@@ -165,7 +184,7 @@ export const fixtures = (screen:string,first=false):Api => {
                     input.filter === 'mine' && p.mine && !p.partner ||
                     input.filter === 'partner' && !p.mine && p.partner))
                 const offset = Number(input.offset)
-                return {ok:true,items:filtered.slice(offset,offset+20),total:filtered.length,
+                return {ok:true,items:filtered.slice(offset,offset+20).map(visiblePlace),total:filtered.length,
                     counts:{visited:places.filter(p=>p.kind==='visited').length,
                         candidate:places.filter(p=>p.kind==='candidate').length,legacy:0},
                     hasMore:offset+20<filtered.length,
@@ -191,7 +210,7 @@ export const fixtures = (screen:string,first=false):Api => {
                 const point = selected ? searchHit : building
                 const kind = input.kind==='visited' ? 'visited' : 'candidate'
                 const id = crypto.randomUUID()
-                places.unshift({...sample(0,'detail'),id,
+                places.unshift({...sample(0,'detail'),id,recordedAt:new Date().toISOString(),
                     name:selected ? searchHit.name : String(input.name),address:selected ? searchHit.roadAddress : checkedAddress,
                     category,autoCategory,providerId:selected?hit.providerId:undefined,live:'found',
                     myReview:null,myRated:false,partnerRated:false,partnerReview:null,photos:[],thumbnail:null,average:null,
@@ -202,7 +221,9 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             const item = places.find(p=>p.id===input.id)
             if (item) {
-                if (action === 'detail') return {ok:true,place:{...item},tags}
+                if (action === 'detail') return {ok:true,place:visiblePlace(item),tags:screen==='restaurant'
+                    ? REVIEW_TAG_OPTIONS.restaurant.map(({label},id)=>({label,id:String(id)}))
+                    : tags}
                 if (action === 'interest') {
                     if (!input.value && !item.partner && !input.confirmed) return {ok:false,error:'confirm_removal'}
                     item.mine=!!input.value
@@ -213,7 +234,11 @@ export const fixtures = (screen:string,first=false):Api => {
                     if ('pin' in input) Object.assign(item,input.pin??{latitude:null,longitude:null})
                     if ('memo' in input) item.memo=String(input.memo)
                 }
-                if(action==='deletePhoto')item.photos=item.photos?.filter(p=>p.id!==input.photoId)
+                if (action==='deletePhoto') {
+                    if (!item.photos?.some(photo=>photo.mine && photo.id===input.photoId)) return {ok:false,error:'not_found'}
+                    item.photos=item.photos.filter(photo=>photo.id!==input.photoId)
+                    item.canUndo=!item.myRated && !item.partnerRated && !item.photos.length
+                }
                 if (action === 'visit') {
                     if (item.kind==='candidate') {
                         item.fromCandidate=true
@@ -236,12 +261,13 @@ export const fixtures = (screen:string,first=false):Api => {
                         item.category=metrics.some(m=>m.label==='커피맛')?'cafe':metrics.some(m=>m.label==='맛')?'restaurant':'activity'
                         item.autoCategory=false
                     }
+                    if (action==='review' && !item.myRated) item.recordedAt=new Date().toISOString()
                     item.myRated=action==='review'
                     item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[],metrics:input.metrics as Review["metrics"]} : null
                     item.partnerReview=item.myRated && item.partnerRated ? review(5,'해 질 때 또 오자.') : null
                     item.average=item.partnerReview ? Math.round((Number(input.rating)+5)*5)/10 : null
                     item.canUndo=!item.myRated && !item.partnerRated && !item.photos?.length
-                    item.commonTags=item.myReview?.tagIds.includes('0')?['조용해요']:[]
+                    item.commonTags=item.partnerReview && item.myReview?.tagIds.includes('0')?['조용해요']:[]
                 }
                 item.version++
             }

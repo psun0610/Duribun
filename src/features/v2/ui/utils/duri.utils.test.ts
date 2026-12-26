@@ -5,7 +5,8 @@ describe('두리 산책 목적지',()=>{
     it('한 핀 주변의 두 탭을 각각 다른 지점으로 처리한다',()=>{
         const pins=[{x:165,y:128}]
         expect(walkPoint(86,168,330,264,pins)).toEqual({x:86,y:134})
-        expect(walkPoint(255,165,330,264,pins)).toEqual({x:255,y:131})
+        expect(walkPoint(230,165,330,264,pins)).toEqual({x:230,y:131})
+        expect(walkPoint(255,165,330,264,pins).x).toBeLessThanOrEqual(240)
     })
     it('핀과 지도 버튼, 하단 출처와 도장을 가리지 않는다',()=>{
         const pins=[{x:155,y:135}]

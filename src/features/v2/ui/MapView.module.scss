@@ -19,8 +19,7 @@ $border: rgba(41,61,49,.11);
     :global(.maplibregl-canvas-container) {width:100%; height:100%;}
     canvas:focus-visible { outline-offset:-4px; }
 }
-.home .canvas {cursor:crosshair;}
-.frame .canvas {
+.home .canvas,.frame .canvas {
     touch-action:none; font:inherit;
     button[data-lng] {
         touch-action:none; user-select:none; -webkit-touch-callout:none;
@@ -57,7 +56,7 @@ $border: rgba(41,61,49,.11);
 }
 .surface :is(.region,.nation,.help,.missing,.tools button) {
     min-height:37px; font-size:.8125rem; font-weight:700; background:white; color:$ink; border-radius:30px;
-    box-shadow:0 2px 10px #26322118; gap:4px; padding:0 11px; border:0;
+    box-shadow:0 2px 10px #26322118; padding:0 11px; border:0;
     svg {color:$pine;}
 }
 .tools,.region,.help,.nation,.missing,.zoom,.focus {position:absolute; top:11px; left:11px; z-index:3;}
@@ -86,7 +85,10 @@ $border: rgba(41,61,49,.11);
     margin-bottom:18px; border-radius:22px; overflow:hidden;
     background:$shade;
     .cover {border-radius:0;}
+    .surface :is(.region,.nation) {gap:var(--button-icon-gap); min-height:44px;}
+    .zoom button {width:44px; min-height:44px;}
     .meta {position:relative; display:flex; align-items:center; gap:8px; padding:9px 10px 9px 12px;}
+    .mapActions:only-child {margin-left:auto; &::before {display:none;}}
     .failure {padding:0 12px 8px;}
 }
 .mapActions {
@@ -94,7 +96,7 @@ $border: rgba(41,61,49,.11);
     &::before {content:''; width:1px; height:26px; background:$border;}
 }
 .home .meta .stop {
-    gap:9px; color:$quiet; min-height:44px; border:0; background:none;
+    color:$quiet; min-height:44px; border:0; background:none;
     img,svg[data-art] {width:40px; height:40px; flex:none; border-radius:12px;}
     >svg:not([data-art]) {flex:none; color:#81858b;}
 }
@@ -103,7 +105,7 @@ $border: rgba(41,61,49,.11);
 }
 .meta .growth {color:$ink; flex:none; white-space:nowrap; flex-direction:column; gap:5px; min-width:54px; padding:0 3px; line-height:1.25;}
 button.stop {
-    flex:1; min-width:0; justify-content:flex-start; text-align:left; border-radius:12px; padding:0; gap:7px;
+    flex:1; min-width:0; justify-content:flex-start; text-align:left; border-radius:12px; padding:0;
     img,svg[data-art] {width:41px; height:41px; border-radius:11px; object-fit:cover;}
     >span {min-width:0; display:grid; gap:2px;}
     strong,small {white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -111,7 +113,6 @@ button.stop {
     small {font-size:12.5px; font-weight:500; color:$quiet;}
 }
 .focus .stop {width:100%; >span {flex:1;}}
-button.empty {width:100%; background:$shade; color:$pine; border:0; margin-bottom:16px; border-radius:14px;}
 .failure {
     display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:.8125rem; color:$ink;
     button {border:0; background:none; text-decoration:underline; padding:0; color:$pine;}
@@ -155,7 +156,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     button:focus-visible {outline-offset:-3px;}
 }
 .places button.areaRow {
-    width:100%; min-height:54px; justify-content:flex-start; gap:8px; padding:12px 2px;
+    width:100%; min-height:54px; justify-content:flex-start; padding:12px 2px;
     border:0; border-radius:0; background:transparent; border-bottom:1px solid $border; color:$ink;
     strong {font-size:.96rem;}
     span {margin-left:auto; font-size:.9rem; color:$pine;}
@@ -173,7 +174,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     border-bottom:1px solid $border;
     >button {border:none; border-radius:0; background:transparent;}
     >button:first-child {
-        width:100%; justify-content:start; padding:13px 0; gap:10px; font-size:.79rem; text-align:left; font-weight:500; color:$ink;
+        width:100%; justify-content:start; padding:13px 0; font-size:.79rem; text-align:left; font-weight:500; color:$ink;
         img,svg[data-art] {width:68px; height:68px; object-fit:cover; border-radius:14px;}
         >span {flex:1; display:grid; min-width:0; gap:4px;}
         span span b {color:$pine;}
@@ -206,7 +207,7 @@ button.empty {width:100%; background:$shade; color:$pine; border:0; margin-botto
     position:absolute; width:65px; min-width:0; padding:0; border:0; background:none; translate:-50% 0;
     z-index:1; filter:drop-shadow(0 2px 1px #72473527); transition:none;
     touch-action:none; user-select:none; -webkit-touch-callout:none; cursor:grab;
-    >svg {pointer-events:none;}
+    >* {pointer-events:none;}
     &:active:not(:disabled) {transform:none; cursor:grabbing;}
 }
 .surface .note {
@@ -308,7 +309,6 @@ svg.duri {
 @container home-map (max-width:330px) {
     .home .meta {gap:4px; padding-left:10px;}
     .mapActions {gap:4px;}
-    .home .meta .stop {gap:5px;}
 }
 @media(max-width:380px),(min-width:720px) and (max-width:870px) {
     .focus .stop>svg:not([data-art]) {display:none;}

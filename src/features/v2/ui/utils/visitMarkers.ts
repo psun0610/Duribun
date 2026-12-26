@@ -1,5 +1,6 @@
 import type { Camera, Label, Located, Marker, Point } from '../types/map.types'
 import { AREA_LABELS, LABEL_OFFSETS } from '../const/visitMarkers.const'
+import { ATLAS_MIN_ZOOM, NATIONAL_CENTER } from '../const/map.const'
 import { inverse, lngLat, mercator, project, regionOf } from './map.utils'
 
 export function visitMarkers(pins:Located[], camera:Camera, width:number, height:number, wide:boolean):Marker[] {
@@ -49,11 +50,19 @@ export function arrangeMarkers(markers:Marker[],compact:boolean,width:number,hei
 // Keep all 17 city targets distinct on short phone screens. Offsets only affect
 // the label, never the underlying region or its click destination.
 export function regionLabels(camera:Camera,width:number,height:number) {
-    const ratio=Math.max(0,(6-camera.zoom)/(6-4.7))
+    const ratio=Math.min(1,Math.max(0,(6-camera.zoom)/(6-ATLAS_MIN_ZOOM)))
+    const compact=camera.zoom<ATLAS_MIN_ZOOM
     return Object.entries(AREA_LABELS).flatMap(([text,point])=>{
         const {x,y} = project(point,camera,width,height)
         if (x<0 || x>width || y<0 || y>height) return []
         const [dx,dy]=LABEL_OFFSETS[text] ?? [0,0]
+        // Taper the mainland labels only down to the smallest non-overlapping layout.
+        // Jeju keeps its own geographic position below the mainland on short maps.
+        if (compact && text!=='제주') {
+            const base=project(point,{center:NATIONAL_CENTER,zoom:ATLAS_MIN_ZOOM},width,height)
+            const actual=project(point,{center:NATIONAL_CENTER,zoom:camera.zoom},width,height)
+            return [{text,point,x,y,dx:dx+base.x-actual.x,dy:dy+base.y-actual.y}]
+        }
         return [{text,point,x,y,dx:dx*ratio,dy:dy*ratio}]
     })
 }

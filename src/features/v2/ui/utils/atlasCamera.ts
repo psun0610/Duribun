@@ -13,6 +13,10 @@ export const nationwide = (width:number,height:number) =>
 // Use different thresholds so a small pinch reversal keeps the current view.
 export const countryVisible = (zoom:number,wasCountry:boolean) => zoom < (wasCountry?6.98:6.5)
 
+export const atCamera = (map:LibreMap,camera:Camera) =>
+    Math.abs(map.getZoom()-camera.zoom)<.01 &&
+    map.project(camera.center).dist(map.project(map.getCenter()))<1
+
 export const inView = (place:Located,{camera,width,height}:Viewport) => {
     const {x,y}=project(lngLat(place),camera,width,height)
     return x>=0 && x<=width && y>=0 && y<=height

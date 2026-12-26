@@ -55,6 +55,7 @@ export type Place = {
     partnerRating?: number | null
     kind: Kind
     date: string | null
+    recordedAt?: string
     mine: boolean
     partner: boolean
     version: number

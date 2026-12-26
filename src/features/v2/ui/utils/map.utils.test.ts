@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { Place } from '../../types'
 import type { Located, MapScene } from '../types/map.types'
 import { REGION_NAMES } from '../const/map.const'
-import { closest, district, frame, hasPin, homeStops, markers, province, regionOf, visitsByDate, walkingStops } from './map.utils'
+import { closest, district, frame, hasPin, isLocated, latestVisit, markers, province, regionOf, visitsByDate, walkingStops } from './map.utils'
+import { visitMarkers } from './visitMarkers'
 import { mapStyle } from './mapStyle.utils'
 
 const pin = (id:string, date:string|null, longitude=129.11, latitude=35.15):Located => ({
@@ -31,25 +32,30 @@ describe('home walk',()=>{
             {...busan,id:'candidate',kind:'candidate'}]
         const sorted=visitsByDate(records)
         expect(sorted.at(-1)).toEqual(unknown)
-        expect(homeStops(sorted,today)).toEqual({latest:busan,pins:[busan]})
-        expect(homeStops([unknown],today).pins).toEqual([])
+        expect(latestVisit(sorted,today)).toEqual(busan)
+        expect(latestVisit([unknown],today)).toBeUndefined()
     })
     it('does not invent, reuse or borrow a missing location',()=>{
         const latest={...busan,longitude:null}
-        expect(homeStops([latest,oldest],today)).toEqual({latest,pins:[]})
+        expect(latestVisit([latest,oldest],today)).toEqual(latest)
+        expect(isLocated(latest)).toBe(false)
         expect([{}, {latitude:0,longitude:0}, {latitude:38,longitude:133}].some(hasPin)).toBe(false)
         expect(hasPin({latitude:37.24,longitude:131.86})).toBe(true)
     })
     it('ignores stale coordinates if live lookup failed',()=>{
         const stale:Place={...busan,live:'missing'}
-        expect(homeStops([stale,oldest],today).pins).toEqual([])
-        expect(homeStops([busan,{...stale,id:'hidden'}],today).pins).toEqual([busan])
-        expect(homeStops([{...busan,live:'found'}],today).pins).toHaveLength(1)
+        expect(latestVisit([stale,oldest],today)).toEqual(stale)
+        expect([busan,{...stale,id:'hidden'}].filter(isLocated)).toEqual([busan])
+        expect(isLocated({...busan,live:'found'})).toBe(true)
     })
-    it('uses the two closest dated neighbors in addition to the anchor',()=>{
-        const result=homeStops([busan,pin('far',today,129.122),pin('near',today,129.111),
-            pin('next',today,129.115),oldest],today)
-        expect(result.pins.map(p=>p.id)).toEqual(['b','near','next'])
+    it('starts at the latest position and shows visits beyond the old nearby limit when exploring',()=>{
+        const pins=[busan,pin('far',today,129.142),pin('near',today,129.111),pin('next',today,129.115),oldest]
+        const home=frame({mode:'home',pins,region:'',focus:busan},328,264)
+        expect(home).toEqual({center:[129.11,35.15],zoom:14.5})
+        const local=visitMarkers(pins,{...home,zoom:11.5},328,264,false)
+        expect(local.flatMap(m=>m.places)).toHaveLength(4)
+        const seoul=visitMarkers(pins,{...home,center:[126.98,37.58]},328,264,false)
+        expect(seoul[0].places).toEqual([oldest])
         expect(closest([{x:80,y:115},{x:80,y:170}],{x:79,y:172})).toBe(1)
     })
     it('positions the mascot below neighboring pins on narrow screens',()=>{
@@ -58,10 +64,11 @@ describe('home walk',()=>{
         expect(stops[0].y).toBeGreaterThan(points[2].y)
         expect(stops[0].y+72).toBeLessThan(248)
     })
-    it('keeps three collocated photo targets distinct on small screens',()=>{
-        const scene:MapScene={mode:'home',region:'부산',pins:[busan,pin('d',today),pin('e',today)]}
-        const stops=markers(scene,frame(scene,328,264),328,264)
-        expect(new Set(stops.map(p=>p.x)).size).toBe(3)
+    it('keeps all collocated visits available as one atlas group',()=>{
+        const scene:MapScene={mode:'home',region:'',focus:busan,pins:[busan,pin('d',today),pin('e',today)]}
+        const stops=visitMarkers(scene.pins,frame(scene,328,264),328,264,false)
+        expect(stops).toHaveLength(1)
+        expect(stops[0].places).toEqual(scene.pins)
     })
 })
 

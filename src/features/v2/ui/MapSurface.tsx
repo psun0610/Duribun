@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { useEffect, useEffectEvent } from 'react'
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 
 import type { MapSurfaceProps } from './types/map.types'
@@ -18,13 +19,44 @@ export const MapCredits = ({live=false,sourceUrl,boundaries}:{live?:boolean;sour
 
 export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:MapSurfaceProps) => {
     const {container,names,pins,zoom,recenter,progress} = map
+    const tap=useEffectEvent((x:number,y:number)=>onTap?.({x,y}))
+    const interactive=!!onTap
+    useEffect(()=>{
+        const host=map.markerHost
+        if (!host || !interactive) return
+        let pending:number
+        let start:PointerEvent|undefined
+        const cancel=()=>{window.clearTimeout(pending);start=undefined}
+        const down=(event:PointerEvent)=>{
+            cancel()
+            if (event.isPrimary && event.button===0 && event.target instanceof HTMLCanvasElement) start=event
+        }
+        const move=(event:PointerEvent)=>{
+            if (start && Math.hypot(event.clientX-start.clientX,event.clientY-start.clientY)>4) cancel()
+        }
+        const click=(event:MouseEvent)=>{
+            if (!start || event.detail!==1 || !(event.target instanceof HTMLCanvasElement)) return
+            const {left,top}=host.getBoundingClientRect()
+            cancel()
+            pending=window.setTimeout(()=>tap(event.clientX-left,event.clientY-top),310)
+        }
+        host.addEventListener('pointerdown',down)
+        host.addEventListener('pointermove',move)
+        host.addEventListener('pointercancel',cancel)
+        host.addEventListener('wheel',cancel)
+        host.addEventListener('click',click)
+        return ()=>{
+            cancel()
+            host.removeEventListener('pointerdown',down)
+            host.removeEventListener('pointermove',move)
+            host.removeEventListener('pointercancel',cancel)
+            host.removeEventListener('wheel',cancel)
+            host.removeEventListener('click',click)
+        }
+    },[map.markerHost,interactive])
     return <div className={s.surface} data-preview={preview?true:undefined}>
         <div ref={container} className={s.canvas} role={preview?'group':undefined}
-            aria-label={preview?preview.address+' 위치 지도':home?'최근 방문 지도':'확대할 수 있는 전국 지도'}
-            onClick={onTap?event=>{
-                const {left,top}=event.currentTarget.getBoundingClientRect()
-                onTap({x:event.clientX-left,y:event.clientY-top})
-            }:undefined}/>
+            aria-label={preview?preview.address+' 위치 지도':home?home+' 지도':'확대할 수 있는 전국 지도'}/>
         {progress==='loading' && <Skeleton variant="map"/>}
         {/* MapLibre tracks only fingers whose start target is inside its canvas container. */}
         {atlas && map.markerHost && createPortal(<>
@@ -34,11 +66,11 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
         {!home && !atlas && names.map(p=><span aria-hidden="true" key={p.text} className={s.street}
             data-lng={p.point[0]} data-lat={p.point[1]} style={{translate:p.x+'px '+p.y+'px'}}>{p.text}</span>)}
         {children}
-        {!home && <div className={s.zoom}>
+        <div className={s.zoom}>
             <button type="button" aria-label="지도 확대" onClick={()=>zoom(1)}><Plus size={17}/></button>
             <button type="button" aria-label="지도 축소" onClick={()=>zoom(-1)}><Minus size={17}/></button>
             {!atlas && <button type="button" aria-label={preview?'장소로 돌아가기':'지도 위치 복귀'} onClick={recenter}><LocateFixed size={18}/></button>}
-        </div>}
+        </div>
         <MapCredits boundaries={!!atlas} sourceUrl={preview?.sourceUrl} live={preview?.live ?? pins.some(marker=>marker.places.some(place=>place.live==='found'))}/>
     </div>
 }
@@ -46,4 +78,6 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
 export const MapFailure = ({map}:Pick<MapSurfaceProps,'map'>) => map.progress==='failed' ?
     <div role="alert" className={s.failure}>배경 지도를 불러오지 못했어요.
         <button type="button" onClick={map.retry}>다시 시도</button>
+    </div> : map.unavailable ? <div role="status" className={s.failure}>지역 경계를 불러오지 못했어요.
+        <button type="button" onClick={map.retryAreas}>다시 시도</button>
     </div> : null

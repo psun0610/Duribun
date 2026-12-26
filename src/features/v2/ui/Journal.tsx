@@ -7,6 +7,8 @@ import type { Place } from '../types'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
+import { isLocated, latestVisit, visitsByDate } from './utils/map.utils'
+import { latestRecord } from './utils/places.utils'
 import { growthMoment, type Progress } from './utils/growth.utils'
 import { useJournal } from './hooks/useJournal'
 import { useNavigation } from './hooks/useNavigation'
@@ -84,7 +86,12 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [search,setSearch] = useState(false)
     const [due,setDue] = useState(false)
     const visits = usePlaces(session,'visited')
-    const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId)
+    const latest = latestVisit(visitsByDate(visits.places),dayInKorea())
+    const needsRecord = mounted.includes('home') && !!visits.result?.ok && (!latest || !isLocated(latest))
+    const loadPicks = needsRecord && visits.result?.counts?.candidate!==0
+    const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId || loadPicks)
+    const recentRecord = needsRecord ? latestRecord(visits.places,loadPicks ? candidates.places : []) : undefined
+    const waitingForMap = !visits.result || (loadPicks && !candidates.result)
     const {busy,state} = session
     const progress = state.growth
     const celebration = seen && progress ? growthMoment(seen,progress) : ''
@@ -166,8 +173,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <PairStatus session={session} choose={() => setJourney('choose')}/>
             <section className={styles.panels}>
                 <div className={styles.side}>
-                    {visits.pending && !visits.result && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
-                    {visits.result?.ok && <MapView {...map} home/>}
+                    {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
+                    {visits.result?.ok && !waitingForMap && <MapView {...map} home recentRecord={recentRecord}/>}
                 </div>
                 <Collection {...common} data={visits} search={search} closeSearch={() => setSearch(false)}
                     due={due} setDue={setDue}/>

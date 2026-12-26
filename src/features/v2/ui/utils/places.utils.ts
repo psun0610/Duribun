@@ -1,6 +1,22 @@
 import type { Kind, Place, Result } from '../../types'
 import type { Api } from '../types/ui.types'
-import { unavailable } from './journal.utils'
+import { formatDay, unavailable } from './journal.utils'
+import { isLocated } from './map.utils'
+
+// Compare registration and visible review times, never the order of hearts or edits.
+export const latestRecord = (visits:Place[], picks:Place[]) => {
+    let found:Place|undefined
+    let newest = -Infinity
+    for (const place of [...visits,...picks]) {
+        if (!isLocated(place) || place.kind==='legacy') continue
+        const time = Date.parse(place.recordedAt ?? '')
+        if (!found || (Number.isFinite(time) && time>newest)) {
+            found = place
+            newest = Number.isFinite(time) ? time : -Infinity
+        }
+    }
+    return found
+}
 
 // Do not draw or aggregate a partial list. A concurrent deletion or insertion
 // between offset pages must not bias the result or duplicate a place.
@@ -42,6 +58,6 @@ export const chooseDate = (pool:Place[], previous?:string, random = Math.random)
 
 export const shortDate = (day:string | null) => day
     ? Number(day.slice(5,7)) + '월 ' + Number(day.slice(8,10)) + '일'
-    : '날짜 모름'
+    : formatDay(null)
 
 export const shortRegion = (place:Place) => place.region?.replace(/^서울(?:특별시)? (.+)구$/, '$1') || '지역 미상'

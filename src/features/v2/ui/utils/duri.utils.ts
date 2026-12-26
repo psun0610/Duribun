@@ -27,6 +27,7 @@ export const walkPoint=(x:number,y:number,width:number,height:number,pins:{x:num
     const left=clamp(x,38,width-38)
     const top=clamp(y-34,46,height-90)
     const clear=(px:number,py:number)=>!(px<82 && py>height-137)
+        && !(px>width-90 && py<height/2+48 && py+60>height/2-48)
         && !pins.some(p=>Math.abs(p.x-px)<53 && py<p.y+2 && py+60>p.y-51)
     const options=[{x:left,y:top}]
     for(const distance of [24,48,72,96,124,154]){
