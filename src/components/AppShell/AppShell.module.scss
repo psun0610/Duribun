@@ -4,3 +4,15 @@
     background: $color-background;
     min-height: 100vh;
 }
+
+@media (pointer: coarse) {
+    .shell {
+        // Keep native scrolling on both axes. Older WebKit understands
+        // manipulation for double taps but not the individual pan keywords.
+        touch-action: manipulation;
+        touch-action: pan-x pan-y;
+
+        // Small photo classification controls can trigger iOS focus zoom.
+        dialog select { font-size: max(1rem, 16px); }
+    }
+}
