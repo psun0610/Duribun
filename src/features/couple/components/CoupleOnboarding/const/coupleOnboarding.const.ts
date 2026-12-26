@@ -1,8 +1,8 @@
 export const TITLE = {
-    select: '커플 연결',
+    select: '둘만의 지도를 만들어요',
     create: '둘을 뭐라고 부를까요?',
     join: '받은 코드 입력',
-    waiting: '연결을 기다리고 있어요',
+    waiting: '초대장을 보내세요',
     cancel: '내 초대를 취소할까요?',
     active: '둘이 연결됐어요',
 }

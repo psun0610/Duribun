@@ -30,7 +30,7 @@ export const useCoupleOnboarding = (initial: Result, run = runV2) => {
         setError('')
         setNotice('')
         try {
-            const payload = action === 'join' ? { code: value } : action === 'create' ? { name: value } : { coupleId: state.coupleId }
+            const payload = action === 'join' ? { code: value } : action === 'create' ? {} : { coupleId: state.coupleId }
             const { change, latest } = await resolveMembership(run, action, payload)
             if (latest.error === 'unauthorized') return window.location.replace('/login')
             if (latest.error === 'forbidden') return window.location.replace('/profile/setup')
@@ -82,6 +82,7 @@ export const useCoupleOnboarding = (initial: Result, run = runV2) => {
 
     return {
         mode, state, busy, title, error, notice, uncertain, navigate, handleSave,
+        create: () => void sync('create'),
         clearError: () => setError(''),
         refresh: () => void sync(),
         cancel: (after: Mode) => void sync('cancelInvite', '', after),

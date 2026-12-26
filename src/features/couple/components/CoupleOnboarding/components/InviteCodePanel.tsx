@@ -23,7 +23,7 @@ export const InviteCodePanel = ({state, busy, refresh, cancel}: InviteCodePanelP
     }
 
     return <>
-        <strong className={styles.team}>커플 이름&ensp;{state.name}</strong>
+        <strong className={styles.team}>{state.self?.displayName}님의 초대장</strong>
         <div className={shared.inputs}>
             <div className={styles.invite}>
                 <input ref={field} readOnly aria-label={COPY.code} value={state.code || ''}

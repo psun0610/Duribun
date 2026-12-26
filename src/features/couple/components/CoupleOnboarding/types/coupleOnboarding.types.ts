@@ -7,7 +7,7 @@ export interface CoupleOnboardingProps {
     logout?: () => Promise<void>
     home?: string
 }
-export interface ModeSelectorProps { navigate: (mode: Mode) => void }
+export interface ModeSelectorProps { busy:boolean; create:()=>void; navigate: (mode: Mode) => void }
 export interface ParticipantProps { person: Result['partner'] }
 export interface InviteCodePanelProps {
     state: Result

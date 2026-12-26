@@ -21,7 +21,7 @@ const fixture = (screen: string): CoupleOnboardingProps => {
     return {
         initial: current,
         run: async (action, input) => {
-            if (action === 'create') current = {...waiting, name:String(input?.name)}
+            if (action === 'create') current = {...waiting, name:''}
             if (action === 'join') {
                 if (input?.code !== waiting.code) return {ok:false,error:'not_found'}
                 current = pair

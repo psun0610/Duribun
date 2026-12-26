@@ -18,7 +18,7 @@ import styles from './CoupleOnboarding.module.scss'
 
 export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: CoupleOnboardingProps) => {
     usePrivateScreen()
-    const {mode, state, error, title, busy, notice, uncertain, navigate, refresh, handleSave, cancel, clearError} =
+    const {mode, state, error, title, busy, notice, uncertain, create, navigate, refresh, handleSave, cancel, clearError} =
         useCoupleOnboarding(initial, run)
     const editing = mode === 'create' || mode === 'join'
     const canGoBack = (editing || mode === 'cancel') && !uncertain
@@ -31,7 +31,7 @@ export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: Couple
         {uncertain && <button disabled={busy} className={shared.secondary} onClick={refresh}>
             {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.retry}
         </button>}
-        {mode === 'select' && <ModeSelector navigate={navigate}/>}
+        {mode === 'select' && !uncertain && <ModeSelector busy={busy} create={create} navigate={navigate}/>}
         {editing && <JoinCoupleForm key={mode} join={mode === 'join'} busy={busy || uncertain}
             error={uncertain ? '' : error} onEdit={clearError} onSave={handleSave}/>}
         {mode === 'waiting' && !uncertain && <InviteCodePanel key={state.coupleId} state={state}
@@ -45,13 +45,13 @@ export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: Couple
             </div>
         </>}
         {mode === 'active' && <>
-            <strong className={styles.team}>{state.name}</strong>
+            {state.name && <strong className={styles.team}>{state.name}</strong>}
             <div className={styles.pair}>
                 <Participant person={state.self}/>
                 <Heart size={24} aria-hidden/>
                 <Participant person={state.partner}/>
             </div>
-            <div className={shared.footer}><a className={shared.submit} href={home}>{COPY.home}</a></div>
+            <div className={shared.footer}><a className={shared.submit} href={home}>{state.pair?.guide==='new'?'다음':COPY.home}</a></div>
         </>}
     </SetupFrame>
 }

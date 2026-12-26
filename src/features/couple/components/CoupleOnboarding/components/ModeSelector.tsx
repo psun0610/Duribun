@@ -1,24 +1,18 @@
-import { ChevronRight, MailOpen, Send } from 'lucide-react'
+import { MailOpen, Send } from 'lucide-react'
 
 import type { ModeSelectorProps } from '../types/coupleOnboarding.types'
 import { COPY } from '../const/coupleOnboarding.const'
 import shared from '@/features/auth/components/Setup.module.scss'
-import styles from '../CoupleOnboarding.module.scss'
+import { Skeleton } from '@/features/v2/ui/Skeleton'
 
-export const ModeSelector = ({ navigate }: ModeSelectorProps) => <>
-    <div className={shared.inputs}>
-        <div className={styles.options}>
-            <button onClick={() => navigate('create')}>
-                <Send aria-hidden/>
-                <span>{COPY.create}</span>
-                <ChevronRight aria-hidden size={19}/>
-            </button>
-            <button onClick={() => navigate('join')}>
-                <MailOpen aria-hidden/>
-                <span>{COPY.join}</span>
-                <ChevronRight aria-hidden size={19}/>
-            </button>
-        </div>
+export const ModeSelector = ({ navigate, create, busy }: ModeSelectorProps) => <>
+    <p>초대 코드로 두 사람을 연결해요.</p>
+    <div className={shared.footer}>
+        <button className={shared.submit} disabled={busy} onClick={create}>
+            {busy ? <Skeleton variant="action" label={COPY.pending}/> : <><Send size={18} aria-hidden/>{COPY.create}</>}
+        </button>
+        <button className={shared.secondary} disabled={busy} onClick={() => navigate('join')}>
+            <MailOpen size={18} aria-hidden/>{COPY.join}
+        </button>
     </div>
-    <div className={shared.footer}/>
 </>
