@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, ChevronRight, Search } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 
 import type { Category, Hit, Match, Pin, Result } from '../types'
 import type { Purpose, Saved, Session, Target } from './types/ui.types'
@@ -200,20 +200,13 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 </>}
                 {locating && <p role="status">위치를 확인하고 있어요.</p>}
                 {lookupError && <p role="alert">{locationError(lookupError)}</p>}
-                {location && <div className={r.group}>
-                    <div role="status" className={r.confirmed}>
-                        <CheckCircle2 size={17} aria-hidden="true"/>위치 확인 완료
-                        <span className={styles.sr}>{hit?.name ?? name.trim()} {displayAddress}</span>
-                    </div>
-                    <LocationPreview location={location} address={displayAddress}/>
-                </div>}
+                {!hit && <span role="status" className={styles.sr}>
+                    {location && displayAddress + ' 위치 확인 완료'}
+                </span>}
+                {location && <LocationPreview location={location} address={displayAddress}/>}
                 {hit && !location && <p role="status">지금은 이 장소의 위치를 표시할 수 없어요.</p>}
-                {(hit || location) && <small className={r.notice}>
-                    {hit ? '검색어를 저장해 카카오맵에서 다시 찾아요. 검색 결과가 바뀌면 장소 정보가 보이지 않을 수 있어요.'
-                        : '입력한 주소로 카카오맵에서 위치를 확인해요.'}
-                </small>}
                 <div className={r.group}>
-                    <h3>후기 종류를 선택해 주세요</h3>
+                    <h3>후기 종류</h3>
                     <div className={styles.switches} role="group" aria-label="후기 종류">
                         {categoryKeys.map(c => <button key={c} type="button"
                             aria-pressed={category === c} onClick={() => setCategory(c)}>{categories[c]}</button>)}

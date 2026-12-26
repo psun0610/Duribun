@@ -58,18 +58,9 @@
     grid-template-columns:minmax(0,1fr);
     gap:$space-label;
 }
-.group .confirmed {
-    display:flex; align-items:center; gap:6px;
-    font-weight:700; font-size:.875rem;
-    color:$color-pine; padding:0;
-}
 .source {
     font-size:.75rem;
     text-align:right;
-}
-.notice {
-    line-height:1.5;
-    text-wrap:pretty;
 }
 .map {
     position:relative;

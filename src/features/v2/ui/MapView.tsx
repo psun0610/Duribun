@@ -213,7 +213,6 @@ const Atlas = (props:MapViewProps) => {
         </Modal>}
         {sheet==='help' && <Modal title="둘의 지도" close={close}>
             <p>두리는 최근 방문지 주변을 걸어요. 실제 이동 경로는 수집하지 않아요.</p>
-            <p>직접 지정한 핀과 카카오맵에서 확인한 위치를 표시해요. 검색 결과가 바뀌어도 방문 기록은 남아요.</p>
             <p>MapLibre&ensp;OpenFreeMap&ensp;© OpenMapTiles&ensp;© OpenStreetMap 기여자&ensp;ODbL</p>
         </Modal>}
         {Array.isArray(sheet) && <Modal title="같은 위치의 장소" close={close}>

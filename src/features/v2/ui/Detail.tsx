@@ -129,10 +129,8 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                     ? <button className={s.link} onClick={()=>onMap(id)}><MapPin size={16}/>지도 보기</button>
                     : manual && <button className={s.link} onClick={()=>begin(true)}><MapPin size={16}/>위치 지정</button>}
             </div>
-            {(live || kakaoUrl) && <div className={s.between}>
-                {live && <small>{location ? '카카오맵에서 확인한 위치예요.'
-                    : providerId ? '지금은 카카오맵에서 장소 정보와 위치를 확인할 수 없어요.'
-                    : '지금은 카카오맵에서 위치를 확인할 수 없어요.'}</small>}
+            {(kakaoUrl || (live && !location)) && <div className={s.between}>
+                {live && !location && <small>위치를 확인할 수 없어요.</small>}
                 {kakaoUrl && <a className={s.link} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
                     카카오맵에서 보기 <ExternalLink size={14} aria-hidden/><span className={styles.sr}>새 창</span>
                 </a>}
