@@ -78,7 +78,6 @@ export const useMap = (scene:MapScene) => {
     const isAtlas = scene.mode==='map'
     const [instance,setInstance]=useState<LibreMap|null>(null)
     const atlas=useAtlas(instance,scene.counts)
-    const [wide,setWide]=useState(true)
     const pendingArea=useRef<string|undefined>(undefined)
     const anchors=useRef<Anchor[]>([])
     const lastLabels=useRef<Label[]>([])
@@ -123,8 +122,6 @@ export const useMap = (scene:MapScene) => {
         }
         const update = () => {
             if (!map || isClosed || !element.clientWidth) return
-            const z=map.getZoom()
-            if (isAtlas) setWide(previous=>z<(previous?6.98:6.5))
             setViewport({width:element.clientWidth,height:element.clientHeight,
                 camera:{center:map.getCenter().toArray(),zoom:map.getZoom()}})
         }
@@ -228,7 +225,7 @@ export const useMap = (scene:MapScene) => {
     },[scope])
 
     const pins=!viewport?[]:isAtlas?
-        visitMarkers(scene.pins,viewport.camera,viewport.width,viewport.height,wide):
+        visitMarkers(scene.pins,viewport.camera,viewport.width,viewport.height,atlas.position.country):
         markers(scene,viewport.camera,viewport.width,viewport.height)
     const target=scene.mode==='preview' && scene.start && viewport
         ? project([scene.start.longitude,scene.start.latitude],viewport.camera,viewport.width,viewport.height) : null
@@ -238,7 +235,7 @@ export const useMap = (scene:MapScene) => {
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
         container,viewport,pins,progress,
-        ...atlas,wide,
+        ...atlas,
         afterFocus:(region:string)=>{pendingArea.current=region},
         names:names.filter((l,i)=>
             !(target && viewport && (

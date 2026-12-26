@@ -9,14 +9,9 @@ export type Viewport = { camera: Camera; width:number; height:number }
 export const nationwide = (width:number,height:number) =>
     frame({mode:'map',region:'',pins:[]},width,height)
 
-export const countryVisible = ({camera,width,height}:Viewport,previous:boolean) => {
-    const tolerance=previous?30:5
-    const landmarks:Point[]=[[126.5,33.4],[126.57,37.55],[128.3,38.35],[129.22,35.08]]
-    return camera.zoom<6.98 && landmarks.every(point=>{
-        const {x,y}=project(point,camera,width,height)
-        return x>=-tolerance && x<=width+tolerance && y>=-tolerance && y<=height+tolerance
-    })
-}
+// Panning can move an island offscreen without changing the intended scale.
+// Use different thresholds so a small pinch reversal keeps the current view.
+export const countryVisible = (zoom:number,wasCountry:boolean) => zoom < (wasCountry?6.98:6.5)
 
 export const inView = (place:Located,{camera,width,height}:Viewport) => {
     const {x,y}=project(lngLat(place),camera,width,height)

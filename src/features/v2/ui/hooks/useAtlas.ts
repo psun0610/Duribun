@@ -27,9 +27,8 @@ export const useAtlas = (map:LibreMap|null,counts?:Record<string,number>) => {
     const settle=useEffectEvent((instance:LibreMap,manual?:string)=>{
         const {clientWidth:width,clientHeight:height}=instance.getContainer()
         if (!width || !height) return
-        const camera={zoom:instance.getZoom(),center:instance.getCenter().toArray()}
-        const country=manual!==undefined?manual==='':countryVisible({width,height,camera},position.country)
-        const next=country?'':manual ?? (areas?areaAt(instance,areas,region):region)
+        const country=countryVisible(instance.getZoom(),position.country)
+        const next=country?'':manual || (areas?areaAt(instance,areas,region):region)
         if (country!==position.country || next!==region) setPosition({country,region:next})
     })
     const deferred=useRef<string|undefined>(undefined)

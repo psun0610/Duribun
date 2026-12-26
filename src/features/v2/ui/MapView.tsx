@@ -212,14 +212,14 @@ const Atlas = (props:MapViewProps) => {
     return <section className={s.atlas}>
         <div>
             <div className={s.frame}>
-                <MapSurface map={map} atlas={{wide:map.wide,counts,onRegion:choose,onGroup:select}}>
+                <MapSurface map={map} atlas={{wide:country,counts,onRegion:choose,onGroup:select}}>
                     {map.pins.filter(marker=>marker.places.length===1).map(marker=>
                         <PhotoPin key={marker.places[0].id} marker={marker} session={session}
                             atlas current={focus?.id} select={()=>onOpen(marker.places[0].id)}/>)}
                     <div className={s.tools}>
                         {target && <button type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></button>}
                         <button type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
-                            <AtlasIcon size={16}/>{country?'전국':region?region+' 중심':'현재 지도'}
+                            <AtlasIcon size={16}/>{country?'전국':region || '현재 지도'}
                         </button>
                     </div>
                     {!target && !map.unavailable && (map.viewport?.camera.zoom ?? 0)<11.65 &&
