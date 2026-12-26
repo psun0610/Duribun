@@ -7,7 +7,7 @@ import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
 import { PairForm } from './guide/PairForm'
-import { PetArt } from './pet/PetArt'
+import { Companion } from './Companion'
 import { ThemeMenu, ThemePanel } from './ThemePanel'
 import { Skeleton } from './Skeleton'
 import loadingStyle from './Skeleton.module.scss'
@@ -37,7 +37,7 @@ export const Account = ({data, session, sheet, open, choose, replay}: Props) => 
     const {places,result} = data
     return <section className={styles.profile}>
         <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} aria-label="두리의 수첩">
-            {pet?.accepted ? <span className={styles.pet}><PetArt species={pet.species} count={places.length}/></span> :
+            {state.growth || pet?.accepted ? <span className={styles.pet}><Companion state={state}/></span> :
             <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>}
         </button>
         <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
@@ -54,7 +54,7 @@ export const Account = ({data, session, sheet, open, choose, replay}: Props) => 
                 <ChevronRight size={17}/>
             </button>
             <button onClick={() => open('growth')} disabled={!result?.ok}>
-                <Footprints size={17}/><span>두리의 성장 여행</span><ChevronRight size={17}/>
+                <Footprints size={17}/><span>두리의 성장 여행{state.growth && <small>{pet?.accepted ? pet.name : '두리'} {state.growth.xp} XP</small>}</span><ChevronRight size={17}/>
             </button>
             <button onClick={() => open('settings')}>
                 <SlidersHorizontal size={17}/><span>홈 지도 설정</span><ChevronRight size={17}/>

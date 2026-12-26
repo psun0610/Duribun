@@ -38,8 +38,7 @@ export const copy = {
     restore: '취소하면 데이트 픽, 방문, 사진, 후기가 돌아와요.',
 }
 export const STAGES = [
-    [0, '아기 두리'], [1, '첫발을 뗀 두리'], [3, '산책하는 두리'],
-    [10, '탐험가 두리'], [20, '모험왕 두리'],
+    [0, '1단계'], [60, '2단계'], [180, '3단계'], [360, '4단계'],
 ] as const
 export const STAMPS = {
     pending: ['미분류', 'hello'], restaurant: ['맛집', 'full'], cafe: ['카페', 'letter'], activity: ['나들이', 'trip'],

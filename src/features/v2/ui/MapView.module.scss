@@ -84,7 +84,7 @@ $border: rgba(41,61,49,.11);
 .mapActions {
     display:flex; align-items:center; flex:none; gap:2px;
     &::before {content:''; width:1px; height:24px; background:$border; margin-right:6px;}
-    button[aria-label] {width:40px; padding:0;}
+    button[aria-label]:not(.growth) {width:44px; padding:0;}
 }
 .home .meta .stop {
     gap:10px; color:$pine;
@@ -98,7 +98,7 @@ $border: rgba(41,61,49,.11);
 .meta button,.focus button {
     font-size:.8125rem; color:$quiet; border:0; min-height:44px; padding:0 3px; font-weight:700; background:none;
 }
-.meta .growth {color:$ink; gap:4px; flex:none; svg {color:$quiet;}}
+.meta .growth {color:$ink; gap:4px; flex:none; white-space:nowrap; svg {color:$quiet;}}
 button.stop {
     flex:1; min-width:0; justify-content:flex-start; text-align:left; border-radius:12px; padding:0; gap:7px;
     img,svg[data-art] {width:41px; height:41px; border-radius:11px; object-fit:cover;}

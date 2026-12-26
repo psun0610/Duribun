@@ -78,6 +78,7 @@ export interface PickProps extends CollectionProps {
 }
 
 export interface NotebookProps {
+    session:Session
     places: Place[]
     sheet?: Sheet
     open: (sheet?:Sheet) => void

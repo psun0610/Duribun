@@ -6,14 +6,12 @@ import type { Category } from '../types'
 import type { NotebookProps } from './types/ui.types'
 import { STAGES, STAMPS, categoryKeys, COUNTRY, SLOTS } from './const/journal.const'
 import { regionOf } from './utils/map.utils'
-import { Duri } from './MapView'
+import { Companion } from './Companion'
+import { GrowthJourney } from './GrowthJourney'
 import { Modal } from './Modal'
 import styles from './Journal.module.scss'
 
-const Growth = ({places}:Pick<NotebookProps,'places'>) => {
-    const count = places.length
-    const stage = STAGES.filter(([n]) => n <= count).at(-1)
-    const next = STAGES.find(([n]) => n > places.length)
+const RegionSummary = ({places,session}:Pick<NotebookProps,'places'|'session'>) => {
     const regions = [...new Set(places.map(regionOf).filter(Boolean))]
     return <>
         <div className={styles.journey}>
@@ -28,22 +26,22 @@ const Growth = ({places}:Pick<NotebookProps,'places'>) => {
                 </g>)}
             </svg>
             <span>우리 기록&ensp;{places.length}곳</span>
-            <div style={{width:count >= 10 ? '29%' : count >= 3 ? '26%' : count ? '23%' : '19%'}}>
-                <Duri count={count}/>
+            <div style={{width:'27%'}}>
+                <Companion state={session.state}/>
             </div>
         </div>
         <div className={styles.row} aria-live="polite">
-            <h3>{stage?.[1]}</h3><small>{regions.length}개 지역&ensp;{places.length}곳</small>
+            <h3>다녀온 지역</h3><small>{regions.length}개 지역&ensp;{places.length}곳</small>
         </div>
-        {next && <small>{next[0]-places.length}곳 더 가면 {next[1]}가 돼요.</small>}
     </>
 }
 
-export const Notebook = ({sheet,open,places,walking,setWalking,onMap,onDue}:NotebookProps) => {
+export const Notebook = ({session,sheet,open,places,walking,setWalking,onMap,onDue}:NotebookProps) => {
     const [stamp,setStamp] = useState<Category>()
     const close = () => open()
-    const current = STAGES.filter(([n]) => n <= places.length).at(-1)
-    const next = STAGES.find(([n]) => n > places.length)
+    const xp = session.state.growth?.xp ?? 0
+    const current = STAGES.filter(([n]) => n <= xp).at(-1)
+    const next = STAGES.find(([n]) => n > xp)
     if (sheet === 'settings') return <Modal title="홈 지도 설정" close={close}>
         <small>이 기기에만 적용돼요.</small>
         <div className={styles.menus}>
@@ -63,13 +61,15 @@ export const Notebook = ({sheet,open,places,walking,setWalking,onMap,onDue}:Note
         </div>
         <button className={styles.primary} onClick={onDue}>내 차례 보기</button>
     </Modal>
-    if (sheet === 'growth') return <Modal title="두리의 성장 여행" close={close}><Growth places={places}/></Modal>
+    if (sheet === 'growth') return <GrowthJourney session={session} visits={places.length} close={close}>
+        <RegionSummary session={session} places={places}/>
+    </GrowthJourney>
     if (sheet !== 'book') return null
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'
     return <Modal title="두리의 수첩" close={close}>
-        <div className={styles.pose}><Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt="두리" width={138} height={145}/></div>
-        <div className={styles.row}><h3>{current?.[1]}</h3><small>도장 {places.length}개</small></div>
-        {next && <progress aria-label="다음 성장까지 모은 발자국" value={places.length} max={next[0]}/>}
+        <div className={styles.pose}>{!stamp ? <span className={styles.pet}><Companion state={session.state}/></span> : <Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt="두리" width={138} height={145}/>}</div>
+        <div className={styles.row}><h3>{current?.[1]} {xp} XP</h3><small>도장 {places.length}개</small></div>
+        {next && <progress aria-label="다음 성장까지 모은 XP" value={xp} max={next[0]}/>}
         <div className={styles.stamps}>
             {categoryKeys.map(c => {
                 const amount = places.filter(p => p.category === c).length

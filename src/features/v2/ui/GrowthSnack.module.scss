@@ -1,0 +1,13 @@
+.snack {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:8px 0;
+    button {
+        display:flex; align-items:center; justify-content:center;
+        gap:8px; min-height:44px; width:100%; padding:8px;
+        border-radius:14px; font-weight:700; font-size:.875rem;
+        color:var(--choice-ink); background:var(--choice);
+    }
+    svg { color:#935313; fill:#ffdda1; }
+}

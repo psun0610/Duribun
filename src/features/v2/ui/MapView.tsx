@@ -7,14 +7,13 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { photoUrl, type Place } from '../types'
 import { Art } from './Art'
-import { PetArt } from './pet/PetArt'
-import { Duri } from './Duri'
+import { Companion } from './Companion'
+import { GrowthSnack } from './GrowthSnack'
 import { MapFailure, MapSurface } from './MapSurface'
 import { Modal } from './Modal'
 import type { MapViewProps, PlaceCardProps } from './types/ui.types'
 import type { Marker } from './types/map.types'
 import { REGION_NAMES } from './const/map.const'
-import { STAMPS } from './const/journal.const'
 import { dayInKorea, formatDay, reviewStatus } from './utils/journal.utils'
 import { district, homeStops, isLocated, regionOf, visitsByDate } from './utils/map.utils'
 import { useMap } from './hooks/useMap'
@@ -105,9 +104,7 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                     <button type="button" ref={mascot} className={s.walker}
                         aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
-                        {session.state.pair?.pet?.accepted
-                            ? <PetArt species={session.state.pair.pet.species} count={places.length}/>
-                            : <Duri count={places.length} pose={STAMPS[current.category][1]}/>}
+                        <Companion state={session.state}/>
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>
@@ -126,10 +123,11 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
         <div className={s.meta}>
             <Stop place={current} session={session} onOpen={onOpen}/>
             <div className={s.mapActions}>
-                <button type="button" className={s.growth} onClick={onGrowth}><Footprints size={17}/>성장 보기</button>
+                <button type="button" className={s.growth} onClick={onGrowth} aria-label="성장 보기"><Footprints size={17}/>{session.state.growth ? session.state.growth.xp+' XP' : '성장 보기'}</button>
                 <button type="button" aria-label="홈 지도 설정" onClick={onSettings}><SlidersHorizontal size={19}/></button>
             </div>
         </div>
+        <GrowthSnack session={session}/>
         <MapFailure map={map}/>
     </section>
 }
@@ -234,9 +232,10 @@ const Atlas = (props:MapViewProps) => {
                             <span>많음</span>
                         </div>}
                     {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>:
-                        <button type="button" className={s.mapGrow} onClick={onGrowth}><Footprints size={17}/>성장 보기</button>}
+                        <button type="button" className={s.mapGrow} onClick={onGrowth} aria-label="성장 보기"><Footprints size={17}/>{session.state.growth ? session.state.growth.xp+' XP' : '성장 보기'}</button>}
                 </MapSurface>
             </div>
+            <GrowthSnack session={session}/>
             <MapFailure map={map}/>
             {map.unavailable && <div role="status" className={s.filters}>지역 경계를 불러오지 못했어요.
                 <button type="button" onClick={map.retryAreas}>다시 시도</button></div>}

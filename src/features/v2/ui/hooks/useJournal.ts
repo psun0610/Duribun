@@ -15,7 +15,7 @@ export const useJournal = (api: Api) => {
     const saving = useRef(false)
     const sequence = useRef(0)
     const uncertain = useRef(new Map<string, string>())
-    const readState = useCallback(async (background:boolean) => {
+    const readState = useCallback(async (background:boolean, growthOnly=false) => {
         const current = ++sequence.current
         const next = await api.run('state').catch(unavailable)
         if (current !== sequence.current) return
@@ -35,6 +35,7 @@ export const useJournal = (api: Api) => {
             setRestored(false)
         }
         setState(next)
+        if (growthOnly && next.status === 'active') return
         setRevision(value => value + 1)
     }, [api])
     const refresh = useCallback(() => readState(false), [readState])
@@ -63,7 +64,10 @@ export const useJournal = (api: Api) => {
     useEffect(() => {
         if (!coupleId || !api.subscribe) return
         return watchJournal(api.subscribe, coupleId, () => readState(true),
-            events => setUpdates(current => invalidate(current,events)))
+            events => {
+                setUpdates(current => invalidate(current,events))
+                void readState(true,true)
+            })
     }, [api, coupleId, userId, readState])
     useEffect(() => {
         if (state?.status !== 'locked' || !state.now || !state.deleteAfter) return
@@ -90,7 +94,7 @@ export const useJournal = (api: Api) => {
             if (response.error === 'unknown') uncertain.current.set(key, requestId)
             else uncertain.current.delete(key)
             if (response.ok || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
-                if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide'].includes(action)) await refresh()
+                if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'equip', 'snack', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await refresh()
                 else setRevision(count => count + 1)
             }
             return check(response)
