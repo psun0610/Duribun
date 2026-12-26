@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, CalendarHeart, PawPrint, Camera, ChevronRight, Coffee, Footprints, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
+import { BookOpen, CalendarHeart, PawPrint, Camera, ChevronRight, Coffee, Shirt, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
 import { copy } from './const/journal.const'
@@ -14,9 +14,9 @@ import { Skeleton } from './Skeleton'
 import loadingStyle from './Skeleton.module.scss'
 import styles from './Journal.module.scss'
 
-interface Props { choose:()=>void; replay:()=>void; data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
+interface Props { wardrobe:()=>void; choose:()=>void; replay:()=>void; data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
 
-export const Account = ({data, session, sheet, open, choose, replay}: Props) => {
+export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: Props) => {
     const {state, api, busy, save} = session
     const [error, setError] = useState('')
     const [confirm, setConfirm] = useState(false)
@@ -54,8 +54,8 @@ export const Account = ({data, session, sheet, open, choose, replay}: Props) => 
                 <i data-seen={places.some(p => p.category === 'activity')}><Camera size={16}/></i>
                 <ChevronRight size={17}/>
             </button>
-            <button onClick={() => open('growth')} disabled={!result?.ok}>
-                <Footprints size={17}/><span>두리의 성장 여행{state.growth && <small>{pet?.accepted ? pet.name : '두리'}</small>}</span>
+            <button onClick={wardrobe}>
+                <Shirt size={17}/><span>두리의 옷장{state.growth && <small>{pet?.accepted ? pet.name : '두리'}</small>}</span>
                 {state.growth && <span className={styles.miniGauge}><GrowthGauge xp={state.growth.xp}/></span>}
                 <ChevronRight size={17}/>
             </button>

@@ -4,40 +4,13 @@ import { Check, Clock3, Heart, Mail, Map, PawPrint } from 'lucide-react'
 
 import type { Category } from '../types'
 import type { NotebookProps } from './types/ui.types'
-import { STAGES, STAMPS, categoryKeys, COUNTRY, SLOTS } from './const/journal.const'
-import { regionOf } from './utils/map.utils'
+import { STAGES, STAMPS, categoryKeys } from './const/journal.const'
 import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
-import { GrowthJourney } from './GrowthJourney'
 import { Modal } from './Modal'
 import styles from './Journal.module.scss'
 
-const RegionSummary = ({places,session}:Pick<NotebookProps,'places'|'session'>) => {
-    const regions = [...new Set(places.map(regionOf).filter(Boolean))]
-    return <>
-        <div className={styles.journey}>
-            <svg viewBox="0 0 360 372" aria-hidden>
-                <path d={COUNTRY} fill="#e7edc9" stroke="white" strokeWidth="6"/>
-                <path d="M100 83Q153 87 160 163T123 306M153 90Q228 64 254 83M168 171Q258 146 237 191T264 261M223 30Q183 93 210 129T165 210L191 271" stroke="#fffadd" strokeWidth="4" fill="none"/>
-                <path d="M94 92Q160 78 175 89T220 75M215 149Q190 176 211 202T257 269M190 130Q158 176 112 184" stroke="#79c1c2" fill="none"/>
-                {regions.map(r => SLOTS[r] && <g key={r} transform={'translate('+SLOTS[r].join(' ')+')'}>
-                    <circle r="28" fill="#61af7f" opacity=".45"/>
-                    <rect x="-21" y="-13" width="42" height="26" rx="13" fill="var(--pine)"/>
-                    <text textAnchor="middle" y="5" fill="white" fontSize="14" fontWeight="700">{r}</text>
-                </g>)}
-            </svg>
-            <span>우리 기록&ensp;{places.length}곳</span>
-            <div style={{width:'27%'}}>
-                <Companion state={session.state}/>
-            </div>
-        </div>
-        <div className={styles.row} aria-live="polite">
-            <h3>다녀온 지역</h3><small>{regions.length}개 지역&ensp;{places.length}곳</small>
-        </div>
-    </>
-}
-
-export const Notebook = ({session,sheet,open,places,walking,setWalking,onMap,onDue}:NotebookProps) => {
+export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,onMap,onDue}:NotebookProps) => {
     const [stamp,setStamp] = useState<Category>()
     const close = () => open()
     const xp = session.state.growth?.xp ?? 0
@@ -61,9 +34,6 @@ export const Notebook = ({session,sheet,open,places,walking,setWalking,onMap,onD
         </div>
         <button className={styles.primary} onClick={onDue}>내 차례 보기</button>
     </Modal>
-    if (sheet === 'growth') return <GrowthJourney session={session} visits={places.length} close={close}>
-        <RegionSummary session={session} places={places}/>
-    </GrowthJourney>
     if (sheet !== 'book') return null
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'
     return <Modal title="두리의 수첩" close={close}>
@@ -80,7 +50,7 @@ export const Notebook = ({session,sheet,open,places,walking,setWalking,onMap,onD
                 </button>
             })}
         </div>
-        <button className={styles.dark} onClick={() => open('growth')}>성장 보기</button>
+        <button className={styles.dark} onClick={wardrobe}>성장 보기</button>
         <button onClick={() => onMap()}>전국 지도 보기</button>
     </Modal>
 }

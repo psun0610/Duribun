@@ -14,6 +14,7 @@ import { usePlaces } from './hooks/usePlaces'
 import { Modal } from './Modal'
 import { Access } from './Access'
 import { PairJourney, PairStatus, type Journey } from './PairJourney'
+import { WardrobePage } from './WardrobePage'
 import { Account } from './Account'
 import { Notebook } from './Notebook'
 import { Collection, Legacy, ListState } from './Collection'
@@ -32,6 +33,15 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
     const {state, refresh} = journal
     if (!state) return <main><Skeleton variant="home"/></main>
     if (state.ok && state.status === 'active' && !journal.restored) {
+        if (initialRoute.wardrobe) return <WardrobePage session={{...journal,state}} back={() => {
+            if (history.state?.journalWardrobe) return history.back()
+            if (process.env.NODE_ENV === 'development' && location.pathname === '/dev/v2-qa') {
+                const url = new URL(location.href)
+                url.searchParams.delete('wardrobe')
+                return location.replace(url)
+            }
+            location.replace('/app/places')
+        }}/>
         return <Workspace key={state.coupleId + ':' + state.self?.id}
             session={{...journal, state}} route={initialRoute}/>
     }
@@ -54,7 +64,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         const pair = session.state.pair
         if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
-    const {tab,mounted,showTab} = useNavigation(route.tab ?? 'home')
+    const {tab,mounted,showTab,wardrobe,openWardrobe} = useNavigation(route.tab ?? 'home')
     const [sheet,setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
     const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write} : undefined)
     const [seen,setSeen] = useState<Progress | undefined>(session.state.growth)
@@ -109,7 +119,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const map: MapViewProps = {
         session,places:visits.places,walking,onMap,
         onOpen:id => setTarget({id}),onVisit:id => setTarget({id,visit:true}),
-        onPin:id => setTarget({id,pin:true}),onGrowth:() => setSheet('growth'),
+        onPin:id => setTarget({id,pin:true}),onGrowth:openWardrobe,
         onSettings:() => setSheet('settings'),onAdd:() => setSheet('visited'),
     }
     const addChoices = ['visited','candidate'] as const
@@ -122,7 +132,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             setJourney(undefined)
         }}/>
     </main>
-    return <main className={styles.app}>
+    return <>
+    {wardrobe && <WardrobePage session={session} back={() => history.back()}/>}
+    <main className={styles.app} hidden={wardrobe}>
         <header className={styles.title}>
             <button className={styles.brand} onClick={() => show('home')}><Compass aria-hidden/>두리번</button>
             <div>
@@ -162,7 +174,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
             <MapView {...map} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
         </div>}
-        {tab === 'me' && <Account choose={() => setJourney('choose')} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
+        {tab === 'me' && <Account wardrobe={openWardrobe} choose={() => setJourney('choose')} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
             <div>
                 {nav('home',Home)}{nav('wish',Heart)}{nav('map',Map)}{nav('me',UserRound)}
@@ -171,7 +183,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <Plus size={21} aria-hidden/>추가
             </button>
         </nav>
-        <Notebook session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
+        <Notebook wardrobe={() => { close(); openWardrobe() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
@@ -193,7 +205,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             close={() => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/>}
-        {celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
+        {!wardrobe && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
+    </>
 }

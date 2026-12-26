@@ -12,6 +12,7 @@ export interface Api {
 export type Tab = 'home' | 'wish' | 'map' | 'me'
 export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
+    wardrobe?: boolean
     tab?: Tab
     add?: boolean
     id?: string
@@ -34,7 +35,7 @@ export interface Picked {
     hit?: Hit
 }
 export type Sheet = 'pair' | 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
-    | 'growth' | 'settings' | 'book' | 'legend' | 'theme'
+    | 'settings' | 'book' | 'legend' | 'theme'
 export type Target = { id: string; write?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
 
@@ -78,6 +79,7 @@ export interface PickProps extends CollectionProps {
 }
 
 export interface NotebookProps {
+    wardrobe: () => void
     session:Session
     places: Place[]
     sheet?: Sheet
