@@ -2,7 +2,7 @@ export const actions = [
     'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
     'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
     'deleteReview', 'deletePhoto', 'profile', 'updatePlace',
-    'pairSettings', 'guide', 'proposePet', 'acceptPet',
+    'pairSettings', 'guide', 'proposePet', 'acceptPet', 'equip', 'snack',
 ] as const
 
 export type Action = typeof actions[number]
@@ -93,7 +93,18 @@ export type PairState = {
     revision: number
     pet: { species: PetSpecies; name: string; mine: boolean; accepted: boolean } | null
 }
+export type Growth = {
+    xp: number
+    cherry: boolean
+    item: 'none' | 'cherry' | 'clover' | 'sticker' | 'tiara'
+    pose: 'none' | 'wave' | 'special'
+    revision: number
+    snack: boolean
+    weekly: { visits: number; registered: boolean; reviewed: boolean; snacked: boolean }
+    recent: { kind: string; xp: number; week: string }[]
+}
 export type Result = {
+    growth?: Growth
     pair?: PairState
     ok: boolean
     error?: string

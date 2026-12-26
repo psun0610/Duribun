@@ -42,6 +42,16 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
             Array.isArray(input) || JSON.stringify(input).length > 16384) return failure('invalid')
         const read = ['state', 'list', 'detail', 'match'].includes(action)
         if (!read && !isId(input.requestId)) return failure('invalid')
+        if (action === 'equip' || action === 'snack') {
+            const { requestId, coupleId, revision, item, pose } = input
+            if (!isId(coupleId) || typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
+                return failure('invalid')
+            }
+            if (action === 'equip' && (typeof item !== 'string' || typeof pose !== 'string' ||
+                !['none', 'cherry', 'clover', 'sticker', 'tiara'].includes(item) ||
+                !['none', 'wave', 'special'].includes(pose))) return failure('invalid')
+            input = action === 'equip' ? { requestId, coupleId, revision, item, pose } : { requestId, coupleId, revision }
+        }
         if ('photoConsents' in input) {
             const choices = input.photoConsents
             if (action !== 'review' || !choices || typeof choices !== 'object' || Array.isArray(choices) ||
