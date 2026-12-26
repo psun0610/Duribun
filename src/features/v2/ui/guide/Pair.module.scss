@@ -29,7 +29,7 @@
     gap:16px;
     text-align:left;
     & label { display:flex; font-size:.95rem; font-weight:700; margin-bottom:8px; justify-content:space-between; }
-    & label span { color:#667169; font-size:.875rem; font-weight:500; }
+    & label small { color:#667169; font-size:.875rem; font-weight:500; }
     & [role=alert] { display:block; color:#ac2343; padding-block:6px; }
     & div button, & input {
         font-size:1rem;

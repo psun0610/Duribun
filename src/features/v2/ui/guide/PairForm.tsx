@@ -64,9 +64,9 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
     }
     const fields = <form className={p.form} onSubmit={e => {e.preventDefault(); void save()}}>
         <div>
-            <label htmlFor={id}>우리 커플 이름 <span aria-hidden>{count} / 20</span></label>
+            <label htmlFor={id}><span id={id+'-label'}>우리 커플 이름</span><small id={id+'-count'}>{count} / 20</small></label>
             <input id={id} value={name} placeholder="커플 이름 입력" autoComplete="off" disabled={busy}
-                aria-description="최대 20자"
+                aria-labelledby={id+'-label'} aria-describedby={id+'-count'}
                 aria-invalid={count > 20} onChange={e => setName(e.target.value)}/>
             {count > 20 && <span role="alert">20자 이내로 입력해 주세요.</span>}
         </div>
