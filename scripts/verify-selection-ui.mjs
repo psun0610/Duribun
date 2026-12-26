@@ -20,11 +20,17 @@ try {
             await selected.first().waitFor()
             assert.equal(await selected.count(),1)
             assert.equal(await selected.locator('b').textContent(),await page.locator('article[tabindex]').getAttribute('aria-label'))
-            assert.ok(await selected.evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(234, 244, 238)'))
+            assert.ok(await selected.evaluate(el=>getComputedStyle(el).backgroundColor==='rgb(255, 238, 244)'))
             assert.ok(await selected.locator('svg.lucide-check').isVisible())
             await fits()
         }
         await check()
+        if (width<600) {
+            const card=await page.locator('article[tabindex]').boundingBox()
+            assert.ok(card.height>=100 && card.height<=140, 'mobile card height '+card.height)
+            assert.ok(await page.getByRole('group',{name:'픽한 사람'}).locator('button').evaluateAll(
+                list=>list.length>0 && list.every(node=>node.offsetHeight>=44)))
+        }
         await button('다음 후보').click()
         await check()
         await rows.nth(1).evaluate(el=>el.scrollIntoView({block:'center'}))
@@ -63,9 +69,12 @@ try {
         await dialog.getByRole('heading',{name,exact:true}).waitFor()
         await page.keyboard.press('Escape')
         await dialog.waitFor({state:'hidden'})
+        assert.equal(await button('홈 지도 설정').count(),0)
+        await button('마이').click()
         await button('홈 지도 설정').click()
         await button('지도만 보기').click()
         await dialog.waitFor({state:'hidden'})
+        await button('홈').click()
         await home.locator('button[data-selected=false]').first().click()
         await dialog.waitFor()
         await page.keyboard.press('Escape')

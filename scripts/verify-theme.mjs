@@ -62,7 +62,8 @@ async function verify(width,blocked=false){
         assert.deepEqual(colors,neutralBaseline.get(name),name+' changed with theme')
     }
     const selected=async (theme,tab)=>{
-        if(theme!=='black') return
+        const nav=tab==='지도'||tab==='마이'
+        if(theme!=='black' && !(theme==='pink' && nav)) return
         const control=button(tab)
         const style=await control.evaluate(async node=>{
             // Desktop tabs can still be transitioning when the map finishes first.
@@ -73,7 +74,11 @@ async function verify(width,blocked=false){
             return [css.backgroundColor,css.color,...svg?[getComputedStyle(svg).stroke,getComputedStyle(svg).fill]:[]]
         })
         const white=rgb('#ffffff')
-        const nav=tab==='지도'||tab==='마이'
+        if (theme==='pink') {
+            assert.equal(style[2],rgb(THEMES.pink.accent))
+            assert.notEqual(style[1],style[2])
+            return
+        }
         // Navigation glyphs are white outlines. A solid fill hides the interior detail.
         assert.deepEqual(style,[rgb('#25282c'),white,...nav?[white,'none']:[]],tab+' active style')
     }
@@ -140,6 +145,9 @@ async function verify(width,blocked=false){
         console.log('Checking',width,theme,blocked?'storage blocked':'')
         await button('마이').click()
         await button('테마').waitFor()
+        for (const item of ['홈 지도 설정','테마','내 프로필 수정','로그아웃']) {
+            assert.ok(await button(item).evaluate(node=>node.offsetHeight>=52),item)
+        }
         original??=await identity()
         await button('테마').click()
         await sheet.waitFor()
