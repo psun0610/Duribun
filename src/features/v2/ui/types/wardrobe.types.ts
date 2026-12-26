@@ -1,4 +1,5 @@
 import type { Session } from './ui.types'
+import type { PetReaction } from '../../types'
 import type { Growth } from '../pet/const/rewards.const'
 import type { Ornament, Pose } from '../pet/const/pet.const'
 import type { SECTIONS } from '../const/wardrobe.const'
@@ -16,6 +17,7 @@ export interface WardrobeProps extends GrowthActivityProps {
 export interface Draft {
     item: Ornament
     pose: Pose
+    reaction: PetReaction
     revision: number
 }
 export type Section = typeof SECTIONS[number]

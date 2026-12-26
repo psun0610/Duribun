@@ -1,36 +1,54 @@
 'use client'
 
 import { useLayoutEffect, useRef } from 'react'
-import { Check, ChevronLeft, Coffee, Hand, Heart, LockKeyhole, Map, MapPin, Sprout, Trees } from 'lucide-react'
+import { Check, ChevronLeft, Coffee, Hand, Heart, LockKeyhole, Map, MapPin, Play, Sprout, Trees } from 'lucide-react'
+import { petReactions } from '../types'
 import { GrowthActivity } from './GrowthActivity'
 import { GrowthGauge } from './GrowthGauge'
 import { OrnamentIcon, PetArt } from './pet/PetArt'
+import { PetReaction, ReactionIcon } from './pet/PetReaction'
 import type { WardrobePageProps, WardrobeProps } from './types/wardrobe.types'
-import { SECTIONS } from './const/wardrobe.const'
+import { SECTIONS, reactionNames } from './const/wardrobe.const'
 import { animals, ornaments, stages, type Pose } from './pet/const/pet.const'
 import { poses, required } from './pet/const/rewards.const'
 import { useWardrobe } from './hooks/useWardrobe'
+import { useWardrobeTouch } from './hooks/useWardrobeTouch'
 import s from './WardrobePage.module.scss'
 
 const Wardrobe = ({session,growth}:WardrobeProps) => {
     const {section,setSection,viewing,setPreview,expanded,toggleStages,map,setMap,error,saved,stage,
-        item,pose,changed,conflict,cost,locked,goal,choose,reset,save,items} = useWardrobe({session,growth})
+        item,pose,reaction,current,changed,conflict,cost,locked,goal,choose,reset,save,items} = useWardrobe({session,growth})
+    const {events,play,playing,stop}=useWardrobeTouch(reaction)
+    const petting=section==='쓰다듬기'
     const pet = session.state.pair?.pet
     const species = pet?.accepted ? pet.species : 'hamster'
     const busy = session.busy
     const isPreview = changed || viewing!==stage
+    const art={species,count:stages[viewing-1],item,pose}
     return <>
-        <section className={s.stage} aria-label="두리 모습" data-map={map}>
+        <section className={s.stage} aria-label="두리 모습" data-map={map} data-playing={!!playing}>
             <span className={s.badge} aria-live="polite">
                 {!pet?.accepted && '예시 두리 '}
-                {isPreview ? '미리 착용' : item==='none' && pose==='none' ? '기본 모습' : '착용 중'}
+                {petting ? (current.reaction===reaction?'':'미리보기 ')+reactionNames[reaction] :
+                    isPreview ? '미리 착용' : item==='none' && pose==='none' ? '기본 모습' : '착용 중'}
                 {item!=='none' && ' '+ornaments[item].label}
             </span>
             {map && <div className={s.pins} aria-hidden><Coffee/><MapPin/></div>}
-            <div key={viewing+item+pose} className={s.figure} role="img"
+            <div className={s.figure} role="img" data-reaction={playing?.kind==='tap'?'tap':undefined}
                 aria-label={[animals[species].label,viewing+'단계',ornaments[item].label,poses[pose]].join(', ')}>
-                <PetArt species={species} count={stages[viewing-1]} item={item} pose={pose} jump/>
+                {playing && playing.kind!=='tap' ?
+                    <PetReaction key={playing.key} {...art} reaction={playing.kind}/> :
+                    <PetArt key={viewing+item+pose} {...art}/>}
             </div>
+            <button type="button" className={s.figure} {...events}
+                aria-label={'두리 쓰다듬기, '+reactionNames[reaction]} aria-keyshortcuts="ArrowLeft ArrowRight"
+                onContextMenu={event=>event.preventDefault()}
+                onClick={event=>{if (!event.detail && !playing) play()}}
+                onKeyDown={event=>{
+                    if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return
+                    event.preventDefault()
+                    if (!event.repeat && !playing) play()
+                }}/>
             <div role="group" aria-label="배경" className={s.scale}>
                 <button type="button" aria-pressed={!map} onClick={()=>setMap(false)}><Trees size={17}/>크게 보기</button>
                 <button type="button" aria-pressed={map} onClick={()=>setMap(true)}><Map size={17}/>지도에서 보기</button>
@@ -54,8 +72,24 @@ const Wardrobe = ({session,growth}:WardrobeProps) => {
             </section>
             <div className={s.tabs} role="group" aria-label="소품 분류">
                 {SECTIONS.map(label=><button key={label} type="button" aria-pressed={section===label}
-                    onClick={()=>setSection(label)}>{label}</button>)}
+                    onClick={()=>{stop();setSection(label)}}>{label}</button>)}
             </div>
+            {petting ? <>
+                <div className={s.rack+' '+s.reactions} role="group" aria-label="쓰다듬기 반응">
+                    {petReactions.map(id=>
+                        <button key={id} type="button" disabled={busy} aria-pressed={reaction===id}
+                            onClick={()=>{choose({reaction:id});play(id)}}>
+                            <span className={s.icon}><ReactionIcon species={species} reaction={id}/>
+                                {reaction===id && <Check size={18} className={s.check} aria-hidden/>}
+                            </span>
+                            {reactionNames[id]}
+                            <small>{current.reaction===id ? '적용 중' : reaction===id ? '미리보기' : ''}</small>
+                        </button>)}
+                </div>
+                <div className={s.replay}>
+                    <button type="button" onClick={()=>play()}><Play size={15}/>다시 보기</button>
+                </div>
+            </> : <>
             <div className={s.rack} role="group" aria-label="소품">
                 {items.map(id=>{
                     const condition = required(id,growth)
@@ -80,16 +114,17 @@ const Wardrobe = ({session,growth}:WardrobeProps) => {
                         {required(id,growth) && <LockKeyhole size={13} aria-label="잠김"/>}
                     </button>)}
             </div>
+            </>}
             <div className={s.footer}>
                 {conflict && !busy ? <p role="alert">두리가 달라졌어요. 최신 모습으로 다시 골라 주세요.</p> :
                     error ? <p role="alert">{error}</p> : saved && <p role="status">둘의 두리에 저장했어요.</p>}
-                <button type="button" disabled={busy || !isPreview} onClick={reset}>
+                <button type="button" disabled={busy || !isPreview} onClick={()=>{stop();reset()}}>
                     {conflict ? '최신 모습 보기' : '원래대로'}
                 </button>
                 {!conflict && <button type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
                     {busy ? '저장 중…' : locked === '첫 방문' ? '첫 방문 후 열려요' :
                         locked ? '더 자라면 열려요' : changed ? '우리 두리에 적용' :
-                        growth.item==='none' && growth.pose==='none' ? '기본 모습' : '착용 중'}
+                        petting ? '적용 중' : growth.item==='none' && growth.pose==='none' ? '기본 모습' : '착용 중'}
                 </button>}
             </div>
         </div>
