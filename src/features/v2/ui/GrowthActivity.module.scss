@@ -1,0 +1,14 @@
+.history {
+    border-block:1px solid #edf0ef;
+    summary { line-height:48px; cursor:pointer; font-weight:700; }
+    p { font-size:.9rem; margin:8px 0; }
+    h3 { margin-top:16px; font-size:.94rem; }
+    ul { list-style:none; display:grid; gap:8px; padding:0; margin:8px 0 16px; }
+    li { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.83rem; }
+    li small { margin-left:auto; }
+}
+.rows {
+    display:grid; grid-template-columns:1fr auto; gap:8px;
+    font-size:.875rem;
+    >:nth-child(even) { text-align:right; }
+}
