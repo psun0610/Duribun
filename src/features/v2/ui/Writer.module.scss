@@ -1,5 +1,16 @@
 @use '../../../styles/variables' as *;
 
+.comment {
+    box-sizing:border-box;
+    line-height:1.5;
+    background:#f5f7f6;
+    min-height:calc(3em + 26px);
+    resize:none;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+    scroll-margin:84px 0 132px;
+}
+
 .category {
     display: grid;
     gap: $space-label;

@@ -11,6 +11,7 @@ import { Modal } from './Modal'
 import { Art } from './Art'
 import { Photos } from './Photos'
 import { consentChanged, photoConsents } from './utils/photoVisibility.utils'
+import { ReviewComment } from './ReviewComment'
 import { ReviewStars } from './ReviewStars'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
@@ -92,9 +93,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
                     })}
                 </div>
             </section>
-            <label><span className={s.between}>한 줄 후기 <small>{count} / 40</small></span>
-                <input id="line" value={comment} onChange={e=>{setDirty(true);setComment(Array.from(e.target.value).slice(0,40).join(''))}}/>
-            </label>
+            <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>
             <Photos place={place} session={session} uploading={uploading || pending} setUploading={setUploading}
                 review={{draft:consents, selectionError, setSelectionError, apply:changes=>{
                     setDirty(true)

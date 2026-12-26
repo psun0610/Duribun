@@ -1,0 +1,46 @@
+import { useLayoutEffect, useRef } from 'react'
+import { COMMENT_LIMIT } from './utils/writer.utils'
+import s from './Memory.module.scss'
+import w from './Writer.module.scss'
+
+function fit(field:HTMLTextAreaElement) {
+    field.style.height='auto'
+    field.style.height=field.scrollHeight+(field.offsetHeight-field.clientHeight)+'px'
+}
+
+export function ReviewComment({value,count,change}:{
+    value:string; count:number; change:(text:string)=>void
+}) {
+    const field=useRef<HTMLTextAreaElement>(null)
+    const composing=useRef(false)
+    useLayoutEffect(()=>{
+        if (field.current) fit(field.current)
+    },[value])
+    useLayoutEffect(()=>{
+        const el=field.current
+        if (!el) return
+        let width=el.clientWidth
+        const observer=new ResizeObserver(()=>{
+            if (width===el.clientWidth) return
+            width=el.clientWidth
+            fit(el)
+        })
+        observer.observe(el)
+        return ()=>observer.disconnect()
+    },[])
+    const update=(next:string)=>{
+        // Do not interrupt a Korean syllable while it is being composed.
+        change(composing.current ? next : Array.from(next).slice(0,COMMENT_LIMIT).join(''))
+    }
+    return <label>
+        <span className={s.between}><span id="line-label">후기</span>
+            <small id="line-count">{count} / {COMMENT_LIMIT}</small>
+        </span>
+        <textarea ref={field} className={w.comment} id="line" rows={2} value={value}
+            aria-labelledby="line-label" aria-describedby="line-count"
+            autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+            onCompositionStart={()=>{composing.current=true}}
+            onCompositionEnd={event=>{composing.current=false;update(event.currentTarget.value)}}
+            onChange={event=>update(event.currentTarget.value)}/>
+    </label>
+}

@@ -24,13 +24,15 @@ export const writerCategory = (place: Pick<Place,'category'|'autoCategory'|'myRa
     return {canChoose,category:canChoose ? choice : place.category}
 }
 
+export const COMMENT_LIMIT = 300
+
 export const writerRequirements = (metrics:{score:number}[], selected:string[], comment:string) => {
     const missing = metrics.filter(metric=>!metric.score).length
     const count = Array.from(comment).length
     const todo = [
         missing && ['별점 '+missing+'개','metrics'],
         !selected.length && ['좋았던 점','tags'],
-        (!comment.trim() || count>40) && ['한 줄 후기','line'],
+        (!comment.trim() || count>COMMENT_LIMIT) && ['후기','line'],
     ].filter((pair):pair is string[]=>Array.isArray(pair))
     return {missing,count,todo}
 }

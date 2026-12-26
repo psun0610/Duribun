@@ -17,14 +17,16 @@ describe('review form',()=>{
             {label:'맛',score:4},{label:'분위기',score:0},{label:'가성비',score:3},{label:'만족도',score:4},
         ])
     })
-    it('requires all scores, a tag and a short comment, with no photo requirement',()=>{
+    it('requires all scores, a tag and a comment of up to 300 characters, with no photo requirement',()=>{
         const metrics=[{score:4},{score:0},{score:0}]
         expect(writerRequirements(metrics,[],'  ').todo).toEqual([
-            ['별점 2개','metrics'],['좋았던 점','tags'],['한 줄 후기','line'],
+            ['별점 2개','metrics'],['좋았던 점','tags'],['후기','line'],
         ])
         const complete=metrics.map(()=>({score:4.5}))
         expect(writerRequirements(complete,['cup'],'좋아요').todo).toEqual([])
-        expect(writerRequirements(complete,['cup'],'가'.repeat(41)).todo).toEqual([['한 줄 후기','line']])
+        const comment='가'.repeat(298)+'\n🍓'
+        expect(writerRequirements(complete,['cup'],comment)).toMatchObject({count:300,todo:[]})
+        expect(writerRequirements(complete,['cup'],comment+'나').todo).toEqual([['후기','line']])
     })
     it('allows correction of a suggested type and defers an unclassified review',()=>{
         expect(writerCategory(automatic,'cafe')).toEqual({canChoose:true,category:'cafe'})
