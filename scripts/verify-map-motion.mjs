@@ -25,7 +25,10 @@ try {
     })
     const results = []
     for (const area of ['전국','서울']) {
-        if (area==='서울') await page.getByRole('button',{name:'서울',exact:true}).click()
+        if (area==='서울') {
+            await page.getByRole('button',{name:'서울',exact:true}).click()
+            await page.getByRole('button',{name:'서울 3곳 확대'}).waitFor()
+        } else await page.locator('[data-atlas=region]').first().waitFor()
         for (const gesture of ['pan','pinch']) {
             await page.waitForFunction(m=>m.loaded() && !m.isMoving(),map)
             await page.waitForTimeout(350)
@@ -33,31 +36,25 @@ try {
             const probe = await map.evaluateHandle(m=>{
                 const surface=m.getContainer().parentElement
                 const center=m.getCenter(), zoom=m.getZoom()
-                const nodes=Array.from(surface.querySelectorAll(':scope > button[data-region], :scope > span[aria-hidden=true]'))
-                const pos=node=>{
-                    const r=node.getBoundingClientRect(), b=surface.getBoundingClientRect()
-                    const origin=node.dataset.region==='true' ? .65 : node.matches('button') ? 1 : .5
-                    return [r.left+r.width/2-b.left,r.top+r.height*origin-b.top]
-                }
-                const items=nodes.map(node=>({node,kind:node.matches('button')?'pin':'label',
-                    geo:node.hasAttribute('data-lng')?[+node.dataset.lng,+node.dataset.lat]:m.unproject(pos(node))}))
+                // A zoom may replace area labels with groups, then groups with individual pins.
+                // Compare each rendered overlay against its own current geographic anchor.
+                const previous=new WeakMap()
                 const frames=[]
                 let released=false
                 const sample=()=>{
-                    const frame={released,pin:[],label:[],missing:[],jump:0}
-                    for(const item of items) {
-                        const {node,kind,geo}=item
-                        const p=m.project(geo)
+                    const frame={released,pin:[],label:[],jump:0}
+                    const b=surface.getBoundingClientRect()
+                    for(const node of surface.querySelectorAll('[data-lng][data-lat]')) {
+                        const p=m.project([Number(node.dataset.lng),Number(node.dataset.lat)])
                         if(p.x<28||p.x>surface.clientWidth-39||p.y<52||p.y>surface.clientHeight-45) continue
-                        if(!node.isConnected||!node.getClientRects().length) {
-                            frame.missing.push(kind==='pin'?'pin':node.textContent)
-                            continue
-                        }
-                        const [x,y]=pos(node)
-                        const dx=x-p.x,dy=y-p.y
-                        if(released && item.last) frame.jump=Math.max(frame.jump,Math.hypot(dx-item.last.dx,dy-item.last.dy))
-                        item.last={dx,dy}
-                        frame[kind].push(Math.hypot(dx,dy))
+                        const pin=node.matches('button[data-region], [data-atlas=group]')
+                        const r=node.getBoundingClientRect()
+                        const dx=r.left+r.width/2-b.left-p.x-Number(node.dataset.dx||0)
+                        const dy=r.top+r.height*(node.matches('button[data-region]')?1:.5)-b.top-p.y-Number(node.dataset.dy||0)
+                        const last=previous.get(node)
+                        if(released && last) frame.jump=Math.max(frame.jump,Math.hypot(dx-last.dx,dy-last.dy))
+                        previous.set(node,{dx,dy})
+                        frame[pin?'pin':'label'].push(Math.hypot(dx,dy))
                     }
                     frames.push(frame)
                 }
@@ -75,7 +72,8 @@ try {
                             pan:Math.round(m.project(center).dist(m.project(m.getCenter()))),zoom:+(m.getZoom()-zoom).toFixed(2),
                             pinError:peak(moving.flatMap(f=>f.pin)),labelError:peak(moving.flatMap(f=>f.label)),
                             releaseError:peak(frames.filter(f=>f.released).flatMap(f=>[...f.pin,...f.label])),
-                            releaseJump:peak(frames.map(f=>f.jump)),missing:[...new Set(moving.flatMap(f=>f.missing))]}
+                            releaseJump:peak(frames.map(f=>f.jump)),
+                            blank:moving.filter(f=>!f.pin.length&&!f.label.length).length}
                     },
                 }
             })
@@ -100,9 +98,9 @@ try {
     assert.ok(tiles>0,'No real tiles')
     assert.deepEqual(errors,[])
     for(const r of results) {
-        assert.ok(r.frames>=3 && r.pins && r.labels,JSON.stringify(r))
+        assert.ok(r.frames>=3 && !r.blank && (r.area==='전국'?r.labels:r.pins),JSON.stringify(r))
         assert.ok(r.gesture==='pan'?r.pan>10:r.zoom>.1,JSON.stringify(r))
-        assert.ok(Math.max(r.pinError,r.labelError,r.releaseError,r.releaseJump)<2 && !r.missing.length,JSON.stringify(r))
+        assert.ok(Math.max(r.pinError,r.labelError,r.releaseError,r.releaseJump)<2,JSON.stringify(r))
     }
 } finally {
     await browser.close()
