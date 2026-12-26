@@ -1,16 +1,22 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import type { Marker, Pixel } from '../types/map.types'
-import { GREETINGS, MOTION_QUERY } from '../const/map.const'
+import { MOTION_QUERY } from '../const/map.const'
 import { closest, walkingStops } from '../utils/map.utils'
+import { walkPoint } from '../utils/duri.utils'
+import { stroll } from './stroll'
 import { bindDuriTouch } from './duriTouch'
 
-export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
+export const useWalk = (points:Marker[], height:number, enabled:boolean, eating:boolean) => {
     const [stop, setStop] = useState('')
     const note = useRef<HTMLSpanElement>(null)
     const mascot = useRef<HTMLButtonElement>(null)
     const action = useRef<((at:Pixel,selected?:string)=>void) | null>(null)
+    const meal=useRef<((active:boolean)=>void)|null>(null)
+    useEffect(()=>{meal.current?.(eating)},[eating])
     const currentPoints = useEffectEvent(()=>points)
+    // Opening a sheet can resize the map when the scrollbar disappears.
+    const currentIndex = useEffectEvent(()=>points.findIndex(marker=>marker.places[0].id===stop))
     const layout = points.map(m=>[m.x,m.y,m.places[0].id].join(',')).join('/')
     useEffect(()=>{
         const element=mascot.current
@@ -20,16 +26,25 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
         const targets=currentPoints()
         const positions=walkingStops(targets,height)
         const motion=matchMedia(MOTION_QUERY)
-        let step=1, index=0, hello=0
+        const still=()=>motion.matches
+        let step=1, index=0, side=1
+        const aim=(x:number,y:number)=>walkPoint(x,y,map.clientWidth,height,targets)
         let timer:number
         let walk:Animation | undefined
         const schedule = (ms:number) => {
             window.clearTimeout(timer)
-            if (positions.length<2 || motion.matches) return
+            if (still()) return
             timer=window.setTimeout(()=>{
-                if (document.hidden || !map.offsetWidth || document.querySelector('dialog[open]') ||
+                if (element.dataset.eating || document.hidden || !map.offsetWidth || document.querySelector('dialog[open]') ||
                     element.matches(':focus-visible')) {
                     schedule(1500)
+                    return
+                }
+                if (positions.length===1) {
+                    const gap=Math.min(95,map.clientWidth*.25)
+                    const next=aim(positions[0].x+gap*side,height-65)
+                    side*=-1
+                    go(0,false,next)
                     return
                 }
                 if (index===0) step=1
@@ -37,10 +52,9 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
                 go(index+step)
             },ms)
         }
-        const go = (destination:number, initial=false) => {
+        const go = (destination:number, initial=false, to=positions[destination]) => {
             window.clearTimeout(timer)
             const from={x:element.offsetLeft,y:element.offsetTop}
-            const to=positions[destination]
             const distance=Math.hypot(from.x-to.x,from.y-to.y)
             if (walk) {
                 walk.onfinish=null
@@ -48,28 +62,29 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
                 walk=undefined
             }
             index=destination
+            delete element.dataset.arrived
             const land=()=>{
+                if (!initial && !still()) element.dataset.arrived='true'
                 element.dataset.walk='false'
                 setStop(targets[index].places[0].id)
-                schedule(3000)
+                schedule(initial?1200:2350)
             }
             element.style.left=to.x+'px'
             element.style.top=to.y+'px'
             element.style.setProperty('--dir',to.x>=from.x?'1':'-1')
-            if (initial || distance<1 || motion.matches || !element.animate) {
+            if (initial || distance<1 || still() || !element.animate) {
                 land()
                 return
             }
-            const lane=Math.max(...positions.map(p=>p.y))
-            const at=(p:Pixel)=>({left:p.x+'px',top:p.y+'px'})
             element.dataset.walk='true'
-            walk=element.animate([at(from),at({x:from.x,y:lane}),at({x:(from.x+to.x)/2,y:lane}),at({x:to.x,y:lane}),at(to)],
-                {duration:Math.min(3000,Math.max(900,distance*14)),easing:'ease-in-out'})
+            walk=stroll(element,from,to)
             walk.onfinish=land
         }
         const pause=()=>{
             window.clearTimeout(timer)
-            if (walk?.playState==='running') walk.pause()
+            if (walk?.playState==='running') {
+                walk.pause()
+            }
             element.dataset.walk='false'
         }
         const resume=()=>{
@@ -79,23 +94,29 @@ export const useWalk = (points:Marker[], height:number, enabled:boolean) => {
             } else schedule(2400)
         }
         const touch=bindDuriTouch(element,bubble,map,pause,resume)
+        meal.current=active=>{
+            if (active) {
+                touch.reset()
+                pause()
+            } else resume()
+        }
         action.current=(at,selected)=>{
-            if (touch.touching()) return
+            if (element.dataset.eating || touch.touching()) return
             const nearest=closest(targets,at)
             if (selected) {
                 touch.reset()
                 setStop(selected)
                 go(nearest)
-            } else if (index===nearest) touch.greet(GREETINGS[hello++ % GREETINGS.length])
-            else {
+            } else {
                 touch.reset()
-                go(nearest)
+                go(nearest,false,aim(at.x,at.y))
             }
         }
         const reset = ()=>{touch.reset();go(index,true)}
         motion.addEventListener('change',reset)
-        go(0,true)
+        go(Math.max(0,currentIndex()),true)
         return ()=>{
+            meal.current=null
             action.current=null
             motion.removeEventListener('change',reset)
             touch.destroy()

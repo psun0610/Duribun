@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, Map as AtlasIcon, MapPin, Plus, SlidersHorizontal, Sparkle } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, Map as AtlasIcon, MapPin, Plus, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { photoUrl, type Place } from '../types'
@@ -61,14 +61,14 @@ const Stop = ({session,place,onOpen}:PlaceCardProps & Pick<MapViewProps,'onOpen'
         <ChevronRight size={15}/>
     </button>
 
-const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}:MapViewProps) => {
+const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,walking,snackFrom,onFed}:MapViewProps) => {
     const {latest,pins}=homeStops(places,dayInKorea())
     const region=latest?regionOf(latest):''
     const map=useMap({mode:'home',pins,region})
     const [chosen,setChosen]=useState<{latest:string;id:string}>()
     const hasWalk=walking && pins.length>0
     const gestureHelp=useId()
-    const {mascot,note,stop:walkStop,call}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk)
+    const {mascot,note,stop:walkStop,call}=useWalk(map.pins,map.viewport?.height ?? 0,hasWalk,!!snackFrom)
     if (!latest) return <button type="button" className={s.empty} onClick={()=>onMap()}>
         <AtlasIcon size={19}/>전국 지도에서 발자국 보기
     </button>
@@ -102,10 +102,10 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                 {map.pins.map(marker=><PhotoPin key={marker.places[0].id} marker={marker} session={session}
                     current={current.id} select={()=>openStop(marker)}/>)}
                 {hasWalk && map.pins.length>0 && <>
-                    <button type="button" ref={mascot} className={s.walker}
+                    <button type="button" ref={mascot} className={s.walker} data-eating={snackFrom?true:undefined} aria-disabled={!!snackFrom}
                         aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
-                        <Companion state={session.state}/>
+                        <Companion state={session.state} snackFrom={snackFrom} walker/>
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>
@@ -113,6 +113,9 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                     <span id={gestureHelp} hidden>누르면 인사하고, 문지르거나 좌우 방향키를 누르면 두리가 좋아해요.</span>
                     <span ref={note} role="status" aria-atomic="true" className={s.note}/>
                 </>}
+                {snackFrom && (!hasWalk || !map.pins.length) && <span className={s.snackGuest} aria-hidden>
+                    <Companion state={session.state} snackFrom={snackFrom}/>
+                </span>}
                 {(!latest.live || pins.length>0) && <button type="button" className={s.region} onClick={()=>onMap(current.id)}
                     aria-label={location+' 지도 보기'}><MapPin size={16}/><span>{location}</span><ChevronRight size={14}/></button>}
                 <button type="button" className={s.nation} onClick={()=>onMap()}><AtlasIcon size={16}/>전국 지도</button>
@@ -127,10 +130,10 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                 <button type="button" className={s.growth} onClick={onGrowth} aria-label="성장 보기">
                     {session.state.growth ? <>성장<GrowthGauge compact xp={session.state.growth.xp}/></> : '성장 보기'}
                 </button>
-                <button type="button" aria-label="홈 지도 설정" onClick={onSettings}><SlidersHorizontal size={19}/></button>
+                <GrowthSnack session={session} onFed={onFed}/>
+                <span className={s.snackStatus} role="status">{snackFrom?'간식 주기 완료':''}</span>
             </div>
         </div>
-        <GrowthSnack session={session}/>
         <MapFailure map={map}/>
     </section>
 }
@@ -162,7 +165,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
 
 const Atlas = (props:MapViewProps) => {
     const {theme}=useTheme()
-    const {session,places,onMap,onOpen,onAdd,onPin,onGrowth,focusId}=props
+    const {session,places,onMap,onOpen,onAdd,onPin,focusId}=props
     const [sheet,setSheet]=useState<'help'|'regions'|'districts'|string[]>()
     const visits=useMemo(()=>visitsByDate(places),[places])
     const counts=useMemo(()=>{
@@ -219,10 +222,10 @@ const Atlas = (props:MapViewProps) => {
     return <section className={s.atlas}>
         <div>
             <div className={s.frame}>
-                <MapSurface map={map} atlas={{wide:country,counts,onRegion:choose,onGroup:select}}>
-                    {map.pins.filter(marker=>marker.places.length===1).map(marker=>
+                <MapSurface map={map} atlas={{wide:country,counts,onRegion:choose,onGroup:select}}
+                    placePins={map.pins.filter(marker=>marker.places.length===1).map(marker=>
                         <PhotoPin key={marker.places[0].id} marker={marker} session={session}
-                            atlas current={focus?.id} select={()=>onOpen(marker.places[0].id)}/>)}
+                            atlas current={focus?.id} select={()=>onOpen(marker.places[0].id)}/>)}>
                     <div className={s.tools}>
                         {target && <button type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></button>}
                         <button type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
@@ -234,13 +237,9 @@ const Atlas = (props:MapViewProps) => {
                             {THEMES[theme].steps.map((color,i)=><i key={AREA_STEPS[i]} style={{backgroundColor:color}}/>)}
                             <span>많음</span>
                         </div>}
-                    {target?<div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>:
-                        <button type="button" className={s.mapGrow} onClick={onGrowth} aria-label="성장 보기">
-                            {session.state.growth ? <>성장<GrowthGauge compact xp={session.state.growth.xp}/></> : '성장 보기'}
-                        </button>}
+                    {target && <div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>}
                 </MapSurface>
             </div>
-            <GrowthSnack session={session}/>
             <MapFailure map={map}/>
             {map.unavailable && <div role="status" className={s.filters}>지역 경계를 불러오지 못했어요.
                 <button type="button" onClick={map.retryAreas}>다시 시도</button></div>}

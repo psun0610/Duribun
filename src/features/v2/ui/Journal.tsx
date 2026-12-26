@@ -75,6 +75,12 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [walking,setWalk] = useState(() => {
         try { return localStorage.getItem('duribun.walk') !== 'off' } catch { return true }
     })
+    const [snackFrom,setSnackFrom] = useState<{x:number;y:number}>()
+    useEffect(()=>{
+        if (!snackFrom) return
+        const timer=window.setTimeout(()=>setSnackFrom(undefined),2350)
+        return ()=>window.clearTimeout(timer)
+    },[snackFrom])
     const [search,setSearch] = useState(false)
     const [due,setDue] = useState(false)
     const visits = usePlaces(session,'visited')
@@ -117,10 +123,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     }
     const focused = candidates.places.find(p => p.id === focusId)
     const map: MapViewProps = {
-        session,places:visits.places,walking,onMap,
+        session,places:visits.places,walking,onMap,snackFrom,onFed:setSnackFrom,
         onOpen:id => setTarget({id}),onVisit:id => setTarget({id,visit:true}),
         onPin:id => setTarget({id,pin:true}),onGrowth:openWardrobe,
-        onSettings:() => setSheet('settings'),onAdd:() => setSheet('visited'),
+        onAdd:() => setSheet('visited'),
     }
     const addChoices = ['visited','candidate'] as const
     const nav = (key:Tab, Icon:typeof Home) => <button aria-current={tab === key ? 'page' : undefined}
@@ -205,7 +211,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             close={() => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/>}
-        {!wardrobe && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
+        {!wardrobe && !snackFrom && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
     </>

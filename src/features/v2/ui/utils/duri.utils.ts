@@ -19,3 +19,21 @@ export const speechPosition = (
         }
     }
 }
+
+// Points use the button's horizontal centre and top edge. Leave room for the
+// map controls, the stamp at the lower left and the attribution line.
+export const walkPoint=(x:number,y:number,width:number,height:number,pins:{x:number;y:number}[])=>{
+    const clamp=(n:number,min:number,max:number)=>Math.min(Math.max(n,min),max)
+    const left=clamp(x,38,width-38)
+    const top=clamp(y-34,46,height-90)
+    const clear=(px:number,py:number)=>!(px<82 && py>height-137)
+        && !pins.some(p=>Math.abs(p.x-px)<53 && py<p.y+2 && py+60>p.y-51)
+    const options=[{x:left,y:top}]
+    for(const distance of [24,48,72,96,124,154]){
+        for(const dx of [-distance,0,distance]) for(const dy of [0,distance,-distance]){
+            options.push({x:clamp(left+dx,38,width-38),y:clamp(top+dy,46,height-90)})
+        }
+    }
+    const distance=(p:{x:number;y:number})=>Math.hypot(p.x-left,p.y-top)
+    return options.filter(p=>clear(p.x,p.y)).sort((a,b)=>distance(a)-distance(b))[0] ?? {x:width/2,y:height-90}
+}

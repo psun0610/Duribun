@@ -1,13 +1,15 @@
-.snack {
-    display:flex;
-    flex-wrap:wrap;
-    gap:6px;
-    margin:8px 0;
-    button {
-        display:flex; align-items:center; justify-content:center;
-        gap:8px; min-height:44px; width:100%; padding:8px;
-        border-radius:14px; font-weight:700; font-size:.875rem;
-        color:var(--choice-ink); background:var(--choice);
+button.feed {
+    flex:none; width:44px; min-height:44px; padding:0; border:0; border-radius:50%;
+    background:radial-gradient(circle, #fff4df 16px, transparent 17px);
+    @media (prefers-reduced-motion:no-preference) {
+        svg {transition:transform .18s ease-out;}
+        &:hover svg {transform:rotate(-12deg) scale(1.1);}
+        &:active svg {transform:scale(.9);}
     }
-    svg { color:#935313; fill:#ffdda1; }
+}
+.feedback {
+    position:absolute; z-index:1; bottom:calc(100% + 26px); left:50%; transform:translateX(-50%);
+    max-width:calc(100% - 20px); width:max-content; padding:8px 14px; border-radius:14px;
+    background:#242729; color:white; font-size:.8125rem; font-weight:600;
+    pointer-events:none; text-align:center;
 }

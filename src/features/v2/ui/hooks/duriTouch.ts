@@ -55,7 +55,7 @@ export const bindDuriTouch = (
         button.dataset.reaction=kind
     }
     const play=(kind:'tap'|'pet',message?:string)=>{
-        if (pointer!==undefined) return
+        if (button.dataset.eating || pointer!==undefined) return
         reset()
         pause()
         respond(kind,message)

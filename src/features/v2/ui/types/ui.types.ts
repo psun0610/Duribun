@@ -51,7 +51,8 @@ export interface MapViewProps {
     onVisit: (id:string) => void
     onPin: (id:string) => void
     onGrowth: () => void
-    onSettings: () => void
+    snackFrom?: {x:number; y:number}
+    onFed: (origin:{x:number; y:number}) => void
     onAdd: () => void
 }
 

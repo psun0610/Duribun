@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type { PetSpecies as Species } from '../../types'
 import { animals, ornaments, stageFor, type Ornament, type Pose } from './const/pet.const'
+import { SnackBite, type SnackOrigin } from './Biscuit'
+import { Stride } from './Stride'
 import styles from './PetArt.module.scss'
 
 export type { Species }
@@ -29,6 +31,7 @@ const muzzle = <>
 </>
 const eye = (x:number, y:number, stage:number) => (
     <g transform={`translate(${x} ${y})`} stroke="none">
+        <path className={styles.pleased} d="M-6 1Q0 -7 6 1" fill="none" stroke="#492820" strokeWidth="3.6"/>
         <g className={styles.eye}>
             <ellipse rx="5.3" ry="6.3" fill="#492820"/>
             <circle cx="1" cy="-2" r={stage >= 2 ? 2.35 : 1.9} fill="white"/>
@@ -42,13 +45,17 @@ const smile = (x:number, y:number, stage:number) => stage >= 2 &&
 const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
     dog: (stage, blush) => <>
         <g transform="translate(10 5)">
+        <g className={styles.seated}>
         <path d="M39 117C9 133 -2 103 10 96C22 91 14 115 39 104Z" fill="#eeb479"/>
         {body}
+        </g>
+        <g className={styles.head}>
         <g transform="translate(-3 4) rotate(-3)">
         <path d="M88 35Q120 22 129 63Q131 83 110 73Z" fill="#eeb479"/>
         <path d="M21 61C23 36 44 23 73 26C101 25 113 44 116 60C135 84 106 96 72 96C27 99 9 84 21 61Z" fill="#fff1d8"/>
         {shade}<path d="M46 33C39 20 18 35 10 53C-3 82 17 88 29 74Q35 66 38 49" fill="#eeb479"/>
         <path d="M13 65Q13 76 25 71Q12 86 9 68Z" fill="#da945b" stroke="none"/>
+        <g>
         <ellipse cx="45" cy="73" rx="10" ry="7" fill={blush} stroke="none"/>
         <ellipse cx="107" cy="73" rx="10" ry="7" fill={blush} stroke="none"/>
         {eye(55,66,stage)}
@@ -56,63 +63,86 @@ const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
         <g transform="translate(76 68)">
         <ellipse cx="0" cy="2" rx="13" ry="8.5" fill="#fff9ed" stroke="none"/>
         {smile(0,1,stage)}
-        {muzzle}</g></g>
-        {paw}</g>
+        {muzzle}</g></g></g>
+        </g>
+        <g className={styles.seated}>
+        {paw}
+        </g></g>
     </>,
     cat: (stage, blush) => <>
         <g transform="translate(10 5)">
+        <g className={styles.seated}>
         <path d="M40 125C16 143 -7 120 1 94C6 80 19 86 15 99Q10 120 36 111Z" fill="#fff1d8"/>
         <path d="M3 100Q9 105 13 102L12 110Q6 110 2 108Z" fill="#eeb479" stroke="none"/>
         {body}
+        </g>
+        <g className={styles.head}>
         <g transform="translate(-1 3) rotate(-3)">
         <path d="M24 55L23 23Q24 12 33 17L58 32Q70 29 84 32L105 15Q113 11 114 22L112 52C130 90 105 97 68 96Q5 99 24 55Z" fill="#fff1d8"/>
         {shade}<path d="M31 45L30 24L48 36ZM94 36L107 23L106 44Z" fill="#ffa6a2" stroke="none"/>
         <path d="M56 34Q62 54 67 33L71 33Q76 50 81 34Q69 31 56 34" fill="#eeb479" stroke="none"/>
+        <g>
         <ellipse cx="42" cy="72" rx="10" ry="7" fill={blush} stroke="none"/>
         <ellipse cx="104" cy="72" rx="10" ry="7" fill={blush} stroke="none"/>
         {eye(52,59,stage)}
         {eye(94,59,stage)}
         <g transform="translate(74 66)">
         {smile(0,0,stage)}<path d="M-8 0Q-5 7 0 0Q4 7 8 0" fill="none" strokeWidth="3.2"/></g>
-        <path d="M31 67l-18 -3M31 74l-16 4M110 67l15 -4M110 74l14 4" fill="none" strokeWidth="2.6"/></g>
-        {paw}</g>
+        <path d="M31 67l-18 -3M31 74l-16 4M110 67l15 -4M110 74l14 4" fill="none" strokeWidth="2.6"/></g></g>
+        </g>
+        <g className={styles.seated}>
+        {paw}
+        </g></g>
     </>,
     hamster: (stage, blush) => <>
         <g transform="translate(10 5)">
+        <g className={styles.seated}>
         {body}
+        </g>
+        <g className={styles.head}>
         <g>
         <path d="M25 50C13 29 37 14 53 32Q68 26 84 30C105 9 122 34 110 49Q122 58 117 68C130 96 82 99 56 96Q10 96 17 73Q11 68 20 61Q15 59 25 50Z"/>
         <path d="M31 44Q24 24 46 36M92 34Q111 24 105 43" fill="#ffa6a2" stroke="none"/>
         <path d="M21 77Q39 98 114 81Q105 96 64 95Q26 95 21 77" stroke="none" fill="#f4d6bd"/>
+        <g>
         <g stroke="none" fill={blush}>
         <ellipse cx="43" cy="73" rx="12" ry="8"/>
         <ellipse cx="106" cy="70" rx="10" ry="8"/></g>
         {eye(53,62,stage)}
         {eye(96,59,stage)}
-        {smile(77,65,stage)}<path d="M69 66q4 7 8-1q5 6 8-1" fill="none"/></g>
-        {paw}</g>
+        {smile(77,65,stage)}<path d="M69 66q4 7 8-1q5 6 8-1" fill="none"/></g></g>
+        </g>
+        <g className={styles.seated}>
+        {paw}
+        </g></g>
     </>,
     bear: (stage, blush) => <>
         <g transform="translate(10 5)">
+        <g className={styles.seated}>
         <ellipse cx="65" cy="104" rx="46" ry="32" fill="#fff1d8" strokeWidth="3.5"/>
         <ellipse cx="69" cy="113" rx="28" ry="21" fill="#fff9ed" stroke="none"/>
         <g className={styles.wave}>
         <path d="M96 99Q104 67 125 73Q140 84 107 112" fill="#fff1d8"/>
         <ellipse cx="120" cy="85" rx="6" ry="7" fill="#ffc6a7" stroke="none"/></g>
+        </g>
+        <g className={styles.head}>
         <g transform="translate(-2 3) rotate(-3)">
         <ellipse cx="31" cy="39" rx="18" ry="18" fill="#fff1d8" strokeWidth="3.5"/>
         <ellipse cx="104" cy="39" rx="18" ry="18" fill="#fff1d8" strokeWidth="3.5"/>
         <ellipse cx="31" cy="39" rx="10" ry="10" fill="#eeb479" stroke="none"/>
         <ellipse cx="104" cy="39" rx="10" ry="10" fill="#eeb479" stroke="none"/>
         <path d="M15 68C14 41 39 27 68 27C99 26 121 44 121 67Q125 98 68 98Q11 99 15 68Z" fill="#fff1d8"/>
-        {shade}<ellipse cx="40" cy="74" rx="10" ry="7" fill={blush} stroke="none"/>
+        {shade}<g>
+        <ellipse cx="40" cy="74" rx="10" ry="7" fill={blush} stroke="none"/>
         <ellipse cx="102" cy="74" rx="10" ry="7" fill={blush} stroke="none"/>
         {eye(50,67,stage)}
         {eye(92,67,stage)}
         <g transform="translate(71 69)">
         <ellipse cx="0" cy="2" rx="13" ry="8.5" fill="#ffe2bb" stroke="none"/>
         {smile(0,1,stage)}
-        {muzzle}</g></g>
+        {muzzle}</g></g></g>
+        </g>
+        <g className={styles.seated}>
         <g transform="translate(28 106) rotate(-22)">
         <ellipse cx="0" cy="0" rx="14" ry="10" fill="#fff1d8" strokeWidth="3.5"/></g>
         <g transform="translate(37 123) rotate(-23)">
@@ -120,9 +150,10 @@ const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
         <ellipse cx="0" cy="1" rx="10" ry="10" fill="#ffc6a7" stroke="none"/></g>
         <g transform="translate(98 123) rotate(23)">
         <ellipse cx="0" cy="0" rx="16" ry="16" fill="#fff1d8" strokeWidth="3.5"/>
-        <ellipse cx="0" cy="1" rx="10" ry="10" fill="#ffc6a7" stroke="none"/></g></g>
+        <ellipse cx="0" cy="1" rx="10" ry="10" fill="#ffc6a7" stroke="none"/></g></g></g>
     </>,
     mochi: (stage, blush) => <>
+        <g className={styles.seated}>
         <g transform="translate(54 133) rotate(24)">
         <ellipse cx="0" cy="0" rx="9" ry="10" fill="#ffc6a7" strokeWidth="3.5"/></g>
         <g transform="translate(108 131) rotate(-32)">
@@ -130,20 +161,28 @@ const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
         <g className={styles.wave}>
         <g transform="translate(137 84) rotate(30)">
         <path d="M-8 13C-15 -4 -7 -15 2 -13Q17 -10 8 15Z" fill="#fffaf1"/></g></g>
+        </g>
+        <g className={styles.head}>
         <path d="M17 97C17 82 32 77 36 64C48 33 104 31 119 66C125 80 140 80 140 103C140 126 110 132 78 132C45 132 14 126 17 97Z" fill="#fffaf1"/>
         <path d="M19 100C28 129 123 132 138 101C138 142 14 138 19 100" fill="#f6dfc9" stroke="none"/>
+        <g>
         <g transform="translate(84 87) rotate(-5)">
         <ellipse cx="-33" cy="8" rx="10" ry="7" fill={blush} stroke="none"/>
         <ellipse cx="33" cy="8" rx="10" ry="7" fill={blush} stroke="none"/>
         {eye(-21,0,stage)}
         {eye(21,0,stage)}
         <g transform="translate(0 4)">
-        {smile(0,0,stage)}<path d="M-8 0Q-5 7 0 0Q4 7 8 0" fill="none" strokeWidth="3.2"/></g></g>
+        {smile(0,0,stage)}<path d="M-8 0Q-5 7 0 0Q4 7 8 0" fill="none" strokeWidth="3.2"/></g></g></g>
+        </g>
+        <g className={styles.seated}>
         <g transform="translate(46 108) rotate(27)">
         <path d="M-8 4C-13 -9 9 -12 9 -1Q9 7 0 7" fill="#fffaf1" strokeWidth="3.2"/></g>
+        </g>
+        <g className={styles.head}>
         <g transform="translate(55 62)">
         <ellipse cx="0" cy="0" rx="3.5" ry="2.8" fill="white" stroke="none"/>
         <ellipse cx="-6" cy="6" rx="1.7" ry="1.6" fill="white" stroke="none"/></g>
+        </g>
     </>,
 }
 
@@ -183,7 +222,7 @@ export const OrnamentIcon = ({item}:{item:Ornament}) => item === 'none' ? null :
     <svg {...shared} viewBox={ornaments[item].anchor === 'top' ? '-27 -39 54 54' : '-27 -27 54 54'}
         strokeWidth="3" aria-hidden="true">{items[item]}</svg>
 
-const accessory = (species:Species, item:Ornament) => {
+export const accessory = (species:Species, item:Ornament) => {
     if (item === 'none') return null
     const anchor = ornaments[item].anchor
     const [x,y,angle] = animals[species][anchor]
@@ -198,30 +237,43 @@ interface Props {
     pose?: Pose
     motion?: boolean
     jump?: boolean
+    walker?: boolean
+    snackFrom?: SnackOrigin
 }
 
-export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=false}: Props) => {
+export const stageRibbon = (stage:number) => stage>=3 && <>
+                <path fill={stage >= 4 ? '#ffce57' : '#ff93a9'} d="M0 -2Q-15 -15 -15 -6L-15 5Q-15 12 0 3Q15 12 15 5L15 -6Q15 -15 0 -2Z"/>
+                <path d="M-9 -1L-4 0M9 -1L4 0" strokeWidth="1.8"/>
+                {stage >= 4 ? <path d="M0 6C-15 -2 -5 -10 0 -5C5 -10 15 -2 0 6Z" fill="#ff7490"/> : <circle r="4" fill="#ffdbb4"/>}
+            </>
+
+export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=false,snackFrom,walker=false}: Props) => {
     const [x,y] = animals[species].chest
     const stage = stageFor(count)
     const size = [.76,.84,.92,1][stage-1] ?? .76
     const blush = ['#ffb3a7','#ffada1','#ffa49a','#ff948e'][stage-1]
-    return <svg {...shared} className={motion ? styles.art+' '+styles.live : styles.art}
-        data-stage={stage} data-pose={pose} viewBox="0 0 160 160" aria-hidden="true" focusable="false" strokeWidth="3.5">
-        <g className={jump ? styles.jump : undefined}>
-            <g transform={`translate(80 145) scale(${size}) translate(-80 -145)`}>
-            <g className={styles.figure}>
-            {faces[species](stage,blush)}
-            {stage >= 3 && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">
-                <path fill={stage >= 4 ? '#ffce57' : '#ff93a9'} d="M0 -2Q-15 -15 -15 -6L-15 5Q-15 12 0 3Q15 12 15 5L15 -6Q15 -15 0 -2Z"/>
-                <path d="M-9 -1L-4 0M9 -1L4 0" strokeWidth="1.8"/>
-                {stage >= 4 ? <path d="M0 6C-15 -2 -5 -10 0 -5C5 -10 15 -2 0 6Z" fill="#ff7490"/> : <circle r="4" fill="#ffdbb4"/>}
-            </g>}
-            {accessory(species,item)}
+    const ribbon = stageRibbon(stage)
+    const bow = stage >= 3 && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">{ribbon}</g>
+    const marks = <>
             {pose==='wave' && <path d="M132 66l9-11m-3 17 13-3" fill="none" strokeWidth="4"/>}
-            {pose==='special' && <g fill="#ff819e" strokeWidth="3">
+            {!snackFrom && pose==='special' && <g fill="#ff819e" strokeWidth="3">
                 <path d="M138 54C112 39 131 28 138 39C149 27 162 41 138 54Z"/>
                 <path d="M17 51C-1 41 11 32 17 40C23 31 35 42 17 51Z"/>
             </g>}
+    </>
+    return <svg {...shared} className={motion && !snackFrom ? styles.art+' '+styles.live : styles.art}
+        data-eating={snackFrom ? true : undefined} data-stage={stage} data-walker={walker ? species : undefined} data-pose={pose} viewBox="0 0 160 160" aria-hidden="true" focusable="false" strokeWidth="3.5">
+        <g className={jump ? styles.jump : undefined}>
+            <g transform={`translate(80 145) scale(${size}) translate(-80 -145)`}>
+            <g className={styles.figure}>
+            {walker ? <Stride species={species} stage={stage} blush={blush} bow={bow} ribbon={ribbon} marks={marks}
+                item={accessory(species,item)} top={item!=='none' && ornaments[item].anchor==='top'}/> : <>
+                {faces[species](stage,blush)}
+                {bow}
+                {accessory(species,item)}
+                {marks}
+            </>}
+            {snackFrom && <SnackBite species={species} from={snackFrom}/>}
             </g>
             </g>
         </g>

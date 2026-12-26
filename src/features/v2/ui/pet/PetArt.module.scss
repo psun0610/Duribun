@@ -58,3 +58,69 @@ svg.art {
   48% { transform: translateY(-10%) scale(.97,1.035); }
   76% { transform: scale(1.04,.94); }
 }
+
+.pleased {display:none;}
+.art[data-eating],:global([data-reaction=pet]) .art {
+    .eye {display:none;}
+    .pleased {display:block;}
+}
+@mixin reactions {
+    :global([data-reaction=pet]) .art.live {
+        transform-origin:50% 82%; transform:rotate(var(--tilt,0deg));
+        transition:transform .1s ease-out;
+    }
+    :global([data-reaction=pet]) .art.live .figure,
+    :global([data-reaction=tap]) .art.live .figure,
+    .art[data-eating] .figure {
+        transform-box:view-box; transform-origin:50% 90%;
+    }
+    :global([data-reaction=pet]) .art.live .figure {animation:nuzzle .76s ease-in-out infinite;}
+    :global([data-reaction=tap]) .art.live .figure {animation:hello .55s ease-out;}
+    .art[data-eating] .figure {animation:nibble 2.32s ease-in-out both;}
+}
+@keyframes hello {
+    0%,100% {transform:none;}
+    38% {transform:translateY(-10px) rotate(-5deg);}
+    70% {transform:rotate(2deg);}
+}
+@keyframes nuzzle {
+    0%,100% {transform:translateY(2px) rotate(-4deg);}
+    50% {transform:translateY(-6px) rotate(5deg);}
+}
+@keyframes nibble {
+    0%,100% {transform:none;}
+    14% {transform:translateY(-4px) rotate(-6deg);}
+    22%,39%,56% {transform:translateY(-4px);}
+    30%,47%,64% {transform:translateY(3px) rotate(3deg);}
+    72% {transform:translateY(1px);}
+    82% {transform:translateY(-12px) rotate(-7deg);}
+    91% {transform:rotate(2deg);}
+}
+
+@media(prefers-reduced-motion:no-preference) { @include reactions; }
+
+
+:global([data-walk=true]) .art.live[data-walker] {
+    animation:none;
+    .figure {animation:none;}
+}
+:global([data-walk=false][data-arrived]:not([data-reaction])) .art.live .eye {
+    transform-box:fill-box; transform-origin:center;
+    animation:pet-blink 4.5s -2.66s ease-in-out infinite;
+}
+
+@media(prefers-reduced-motion:no-preference) {
+    :global([data-walk=false]:not([data-reaction])) .art.live[data-walker] [data-blush] {
+        animation:breathing-cheeks 3.35s ease-in-out infinite;
+    }
+    :global([data-walk=false]:not([data-reaction])) .art.live[data-pose=special] [data-blush] {
+        animation:happy-cheeks 3.2s ease-in-out infinite;
+    }
+}
+@keyframes breathing-cheeks {50% {translate:0 1.25px;}}
+@keyframes happy-cheeks {
+    8%,24% {translate:0 4px;}
+    16%,32% {translate:0 -1px;}
+}
+
+.art[data-walker=mochi] [data-view=near] [data-step] {display:none;}

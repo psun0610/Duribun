@@ -1,0 +1,33 @@
+.paws,.crumb {opacity:0;}
+.love {transform-origin:121px 34px;}
+@mixin snack {
+    .cookie {animation:bites 1.15s ease-in-out .51s both;}
+    .paws {animation:hold 1.44s ease .32s both;}
+    .crumb {animation:crumb .39s ease-out .65s 3;}
+    .love {animation:love .86s ease-out 1.44s both;}
+}
+@keyframes bites {
+    0%,9% {transform:scale(1);}
+    17%,39% {transform:translateY(-3px) rotate(15deg) scale(.76);}
+    49%,71% {transform:translateY(-5px) rotate(-14deg) scale(.46);}
+    84%,100% {transform:translateY(-10px) scale(0);}
+}
+@keyframes hold {
+    0%,100% {opacity:0; transform:translateY(14px);}
+    14%,25% {opacity:1; transform:none;}
+    39%,56% {opacity:1; transform:translateY(-3px) scaleX(.8);}
+    68%,83% {opacity:1; transform:translateY(-6px) scaleX(.56);}
+}
+@keyframes crumb {
+    0% {opacity:0;}
+    20% {opacity:1; transform:translate(6px,-3px);}
+    100% {opacity:0; transform:translate(20px,23px);}
+}
+@keyframes love {
+    0% {opacity:0; transform:translateY(8px) scale(.45);}
+    32% {opacity:1; transform:scale(1.15);}
+    60% {opacity:1; transform:translateY(-6px);}
+    100% {opacity:0; transform:translateY(-22px) scale(.86);}
+}
+
+@media(prefers-reduced-motion:no-preference) { @include snack; }

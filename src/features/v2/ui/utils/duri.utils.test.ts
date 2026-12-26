@@ -1,0 +1,22 @@
+import { describe,expect,it } from 'vitest'
+import { walkPoint } from './duri.utils'
+
+describe('두리 산책 목적지',()=>{
+    it('한 핀 주변의 두 탭을 각각 다른 지점으로 처리한다',()=>{
+        const pins=[{x:165,y:128}]
+        expect(walkPoint(86,168,330,264,pins)).toEqual({x:86,y:134})
+        expect(walkPoint(255,165,330,264,pins)).toEqual({x:255,y:131})
+    })
+    it('핀과 지도 버튼, 하단 출처와 도장을 가리지 않는다',()=>{
+        const pins=[{x:155,y:135}]
+        for(const [x,y] of [[0,0],[344,278],[157,132],[16,206]]){
+            const p=walkPoint(x,y,344,264,pins)
+            expect(p.x).toBeGreaterThanOrEqual(38)
+            expect(p.x).toBeLessThanOrEqual(306)
+            expect(p.y).toBeGreaterThanOrEqual(46)
+            expect(p.y).toBeLessThanOrEqual(174)
+            expect(p.x<82 && p.y>127).toBe(false)
+            expect(Math.abs(p.x-155)<53 && p.y<137 && p.y+60>84).toBe(false)
+        }
+    })
+})
