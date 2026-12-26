@@ -1,7 +1,7 @@
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useState } from 'react'
 import { initialRubrics, updateRubric, writerCategory, writerRubric } from './utils/writer.utils'
-import type { Place, Tag, PhotoCategory } from '../types'
+import type { Place, Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { copy, categories, categoryKeys } from './const/journal.const'
 import { message } from './utils/journal.utils'
@@ -9,6 +9,7 @@ import { meanScore } from './utils/ratings'
 import { Modal } from './Modal'
 import { Art } from './Art'
 import { Photos } from './Photos'
+import { photoConsents } from './utils/photoVisibility.utils'
 import { ReviewStars } from './ReviewStars'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
@@ -27,7 +28,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     const selected = rubric?.selected ?? []
     const changed = original.autoCategory && place.partnerRated && !canChoose && category!==choice && choice!=='pending'
     const [comment,setComment] = useState(my?.comment ?? '')
-    const [classifications,setClassifications] = useState<Record<string,PhotoCategory>>({})
+    const [consents,setConsents] = useState<Record<string,boolean>>({})
     const [error,setError] = useState<{category:Place['category'];text:string}>()
     const [uploading,setUploading] = useState(false)
     const [dirty,setDirty] = useState(false)
@@ -46,9 +47,9 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     const locked = session.busy || pending || uploading
     const submit = async () => {
         if(!rubric || todo.length || conflict || locked) return
-        const photoCategories = Object.fromEntries(photos.map(p=>[p.id,classifications[p.id]??p.category??'private']))
+        const photoCategories = Object.fromEntries(photos.map(p=>[p.id,p.category??'private']))
         const response = await session.save('review', {id:place.id, version:place.version, rating,
-            metrics, tagIds:selected, comment:comment.trim(),photoCategories})
+            metrics, tagIds:selected, comment:comment.trim(),photoCategories,photoConsents:photoConsents(photos,consents)})
         if (response.ok) close()
         else setError({category,text:message(response)})
     }
@@ -98,10 +99,12 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
                 <input id="line" value={comment} onChange={e=>{setDirty(true);setComment(Array.from(e.target.value).slice(0,40).join(''))}}/>
             </label>
             <div id="files" tabIndex={-1}>
-                <Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
-                    categories={classifications} classify={(id,val)=>{setDirty(true);setClassifications(old=>({...old,[id]:val}))}}/>
+                <Photos place={place} session={session} uploading={uploading || pending} setUploading={setUploading}
+                    review={{draft:consents, apply:changes=>{
+                        setDirty(true)
+                        setConsents(previous=>({...previous,...changes}))
+                    }}}/>
             </div>
-            <small>둘 다 후기를 남기면 사진과 후기가 서로에게 보여요. 장소나 음식 사진도 외부에는 공개되지 않아요.</small>
             {conflict && <section className={styles.box}>
                 <b>다른 화면에서 내 후기가 바뀌었어요.</b>
                 <p>{place.myReview ? place.myReview.rating + '점\u2002' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
