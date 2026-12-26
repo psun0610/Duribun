@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import { Camera, ChevronRight, Coffee, Footprints, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
+import { BookOpen, CalendarHeart, PawPrint, Camera, ChevronRight, Coffee, Footprints, MailOpen, SlidersHorizontal, UserRound, Utensils } from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
+import { PairForm } from './guide/PairForm'
+import { PetArt } from './pet/PetArt'
 import { ThemeMenu, ThemePanel } from './ThemePanel'
 import { Skeleton } from './Skeleton'
 import loadingStyle from './Skeleton.module.scss'
 import styles from './Journal.module.scss'
 
-interface Props { data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
+interface Props { choose:()=>void; replay:()=>void; data:PlaceList; session:Session; sheet?:Sheet; open:(sheet?:Sheet)=>void }
 
-export const Account = ({data, session, sheet, open}: Props) => {
+export const Account = ({data, session, sheet, open, choose, replay}: Props) => {
     const {state, api, busy, save} = session
     const [error, setError] = useState('')
     const [confirm, setConfirm] = useState(false)
@@ -31,10 +33,12 @@ export const Account = ({data, session, sheet, open}: Props) => {
         else setError(message(result))
     }
 
+    const pet = state.pair?.pet
     const {places,result} = data
     return <section className={styles.profile}>
         <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} aria-label="두리의 수첩">
-            <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>
+            {pet?.accepted ? <span className={styles.pet}><PetArt species={pet.species} count={places.length}/></span> :
+            <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={138} height={145}/>}
         </button>
         <h1>{state.self?.displayName}와 {state.partner?.displayName}</h1>
         <div className={styles.menus}>
@@ -55,6 +59,19 @@ export const Account = ({data, session, sheet, open}: Props) => {
             <button onClick={() => open('settings')}>
                 <SlidersHorizontal size={17}/><span>홈 지도 설정</span><ChevronRight size={17}/>
             </button>
+            {state.pair && <>
+                <button onClick={() => open('pair')}>
+                    <CalendarHeart size={17}/><span><b>커플 정보</b>
+                    <small>{[state.name,state.pair.startedOn?.replaceAll('-', '. ')].filter(Boolean).join(' / ') || '이름과 사귄 날짜'}</small>
+                    </span><ChevronRight size={17}/>
+                </button>
+                {!pet?.accepted && <button onClick={choose}>
+                    <PawPrint size={17}/><span>{pet ? (pet.mine ? '두리 제안 확인' : '받은 두리 제안') : '두리 고르기'}</span><ChevronRight size={17}/>
+                </button>}
+                <button onClick={replay}>
+                    <BookOpen size={17}/><span>시작 가이드 다시 보기</span><ChevronRight size={17}/>
+                </button>
+            </>}
             <ThemeMenu open={()=>open('theme')}/>
             <button onClick={() => open('legend')}>
                 <MailOpen size={17}/><span>도장 읽는 법</span><ChevronRight size={17}/>
@@ -69,11 +86,12 @@ export const Account = ({data, session, sheet, open}: Props) => {
             <button aria-label="내 프로필 수정" onClick={() => open('profile')}>수정</button>
         </article>
         <article className={styles.group}>
-            <h2>{state.name}</h2>
+            <h2>{state.name || '우리 커플'}</h2>
             <p>{state.partner?.displayName}님과 연결돼 있어요.</p>
             <button onClick={() => open('disconnect')}>{copy.disconnect}</button>
             <button onClick={() => void api.logout()}>로그아웃</button>
         </article>
+        {sheet === 'pair' && <PairForm session={session} editing onContinue={close}/>}
         {sheet === 'theme' && <ThemePanel close={close}/>}
         {sheet === 'profile' && <Modal title={copy.profile} busy={busy} close={close}>
             <form className={styles.stack} onSubmit={event => {

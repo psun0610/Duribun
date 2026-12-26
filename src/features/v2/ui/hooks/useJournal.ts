@@ -90,7 +90,7 @@ export const useJournal = (api: Api) => {
             if (response.error === 'unknown') uncertain.current.set(key, requestId)
             else uncertain.current.delete(key)
             if (response.ok || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
-                if (['profile', 'disconnect', 'restore'].includes(action)) await refresh()
+                if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide'].includes(action)) await refresh()
                 else setRevision(count => count + 1)
             }
             return check(response)

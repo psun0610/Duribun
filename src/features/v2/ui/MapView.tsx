@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { photoUrl, type Place } from '../types'
 import { Art } from './Art'
+import { PetArt } from './pet/PetArt'
 import { Duri } from './Duri'
 import { MapFailure, MapSurface } from './MapSurface'
 import { Modal } from './Modal'
@@ -104,7 +105,9 @@ const HomeMap = ({session,places,onOpen,onMap,onPin,onGrowth,onSettings,walking}
                     <button type="button" ref={mascot} className={s.walker}
                         aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
-                        <Duri count={places.length} pose={STAMPS[current.category][1]}/>
+                        {session.state.pair?.pet?.accepted
+                            ? <PetArt species={session.state.pair.pet.species} count={places.length}/>
+                            : <Duri count={places.length} pose={STAMPS[current.category][1]}/>}
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>

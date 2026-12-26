@@ -13,6 +13,7 @@ import { useNavigation } from './hooks/useNavigation'
 import { usePlaces } from './hooks/usePlaces'
 import { Modal } from './Modal'
 import { Access } from './Access'
+import { PairJourney, PairStatus, type Journey } from './PairJourney'
 import { Account } from './Account'
 import { Notebook } from './Notebook'
 import { Collection, Legacy, ListState } from './Collection'
@@ -30,23 +31,29 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
     const journal = useJournal(api)
     const {state, refresh} = journal
     if (!state) return <main><Skeleton variant="home"/></main>
+    if (state.ok && state.status === 'active' && !journal.restored) {
+        return <Workspace key={state.coupleId + ':' + state.self?.id}
+            session={{...journal, state}} route={initialRoute}/>
+    }
     return <main className={styles.app}>
         {!state.ok ? <section className={styles.empty}>
                 <p role="alert">{message(state)}</p>
                 <button onClick={refresh}>다시 불러오기</button>
             </section>
             : state.status !== 'active' ? <Access session={{...journal, state}}/>
-            : journal.restored ? <section className={styles.quiet}>
+            : <section className={styles.quiet}>
                 <h1>연결 끊기를 취소했어요</h1>
                 <p>두 사람의 데이트 픽, 방문, 사진, 후기를 다시 볼 수 있어요.</p>
                 <button className={styles.dark} onClick={journal.acknowledge}>기존 기록 보기</button>
-            </section>
-            : <Workspace key={state.coupleId + ':' + state.self?.id}
-                session={{...journal, state}} route={initialRoute}/>}
+            </section>}
     </main>
 }
 
 const Workspace = ({session, route}: { session: Session; route: Entry }) => {
+    const [journey, setJourney] = useState<Journey>(() => {
+        const pair = session.state.pair
+        if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
+    })
     const {tab,mounted,showTab} = useNavigation(route.tab ?? 'home')
     const [sheet,setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
     const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write} : undefined)
@@ -111,7 +118,13 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const nav = (key:Tab, Icon:typeof Home) => <button aria-current={tab === key ? 'page' : undefined}
         onClick={() => show(key)}><Icon size={20} aria-hidden/>{copy[key]}</button>
     const common = {session,open:setSheet,detail:setTarget}
-    return <>
+    if (journey && state.pair) return <main>
+        <PairJourney session={session} step={journey} change={setJourney} finish={() => {
+            if (journey === 'replay') show('home')
+            setJourney(undefined)
+        }}/>
+    </main>
+    return <main className={styles.app}>
         <header className={styles.title}>
             <button className={styles.brand} onClick={() => show('home')}><Compass aria-hidden/>두리번</button>
             <div>
@@ -134,6 +147,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {error && <p role="alert">{error}</p>}
         {tab !== 'wish' && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
+            <PairStatus session={session} choose={() => setJourney('choose')}/>
             <section className={styles.panels}>
                 <div className={styles.side}>
                     {visits.pending && !visits.result && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
@@ -150,7 +164,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
             <MapView {...map} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
         </div>}
-        {tab === 'me' && <Account session={session} sheet={sheet} open={setSheet} data={visits}/>}
+        {tab === 'me' && <Account choose={() => setJourney('choose')} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
             <div>
                 {nav('home',Home)}{nav('wish',Heart)}{nav('map',Map)}{nav('me',UserRound)}
@@ -183,5 +197,5 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/>}
         {growth && <GrowthMoment stage={growth} close={() => setGrowth(undefined)}/>}
-    </>
+    </main>
 }

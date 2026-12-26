@@ -33,7 +33,7 @@ export interface Picked {
     category: Category
     hit?: Hit
 }
-export type Sheet = 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
+export type Sheet = 'pair' | 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
     | 'growth' | 'settings' | 'book' | 'legend' | 'theme'
 export type Target = { id: string; write?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
