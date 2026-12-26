@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { Check, ChevronLeft, Heart } from 'lucide-react'
 import type { PairState } from '../../types'
+import { GuideHeader } from '../guide/GuideHeader'
 import type { Session } from '../types/ui.types'
 import { animals, type Ornament } from './const/pet.const'
 import { PetArt, type Species } from './PetArt'
@@ -75,11 +76,10 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
     }
 
     return <div className={styles.screen}>
-        <div className={styles.bar}>
-            {onBack && <button disabled={busy} type="button" onClick={onBack}><ChevronLeft size={20}/>이전</button>}
-            {guide && <span aria-label="4단계 중 2단계" role="img"><i/><i/><i/><i/></span>}
-            {onSkip && <button disabled={busy} type="button" onClick={onSkip}>홈으로</button>}
-        </div>
+        {guide ? <GuideHeader step={2} back={onBack} skip={onSkip} busy={busy}/> :
+            onBack && <button className={styles.back} disabled={busy} type="button" onClick={onBack}>
+                <ChevronLeft size={20}/>이전
+            </button>}
         <h1 aria-live="polite">{title}</h1>
         <p>{note}</p>
         <div className={styles.garden}>

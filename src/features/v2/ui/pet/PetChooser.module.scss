@@ -1,6 +1,6 @@
 .screen {
-    display:flex; flex-direction:column; width:min(100%,430px); min-height:100svh;
-    margin:auto; padding:max(8px,env(safe-area-inset-top)) 20px max(14px,env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; width:min(100%,490px); min-height:100svh;
+    margin:auto; padding:env(safe-area-inset-top) 20px max(14px,env(safe-area-inset-bottom));
     background:white; color:#202a27; font-size:1rem; line-height:1.4;
     text-align:center; letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere;
     :where(button,input) {
@@ -23,14 +23,7 @@
     :where(dialog) { text-align:left; }
     dialog h2 { margin:0; }
 }
-.bar {
-    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; min-height:44px;
-    button { font-size:.9375rem; color:#596762; justify-self:start; }
-    button:last-child:not(:has(svg)) { grid-column:3; justify-self:end; }
-    span { display:flex; gap:5px; grid-column:2; }
-    i { width:7px; height:7px; border-radius:5px; background:#e4e9e6; }
-    i:nth-child(2) { width:21px; background:var(--primary); }
-}
+.back { align-self:flex-start; min-height:60px; font-size:.9375rem; color:#596762; }
 .garden,.preview {
     position:relative; border-radius:24px; background:#e2f4d6 url('/pet/meadow.svg') center/cover; overflow:hidden;
 }
