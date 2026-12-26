@@ -5,6 +5,8 @@ import type { Camera, Label, MapScene, Point } from '../types/map.types'
 import { MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
 import { frame, markers, project } from '../utils/map.utils'
 import { drawPattern, mapStyle } from '../utils/mapStyle.utils'
+import { visitMarkers } from '../utils/visitMarkers'
+import { useAtlas } from './useAtlas'
 
 type Anchor = {element: HTMLElement; point: Point}
 
@@ -73,6 +75,11 @@ export const useMap = (scene:MapScene) => {
     const [progress,setProgress] = useState<'loading'|'ready'|'failed'>('loading')
     const [attempt,setAttempt] = useState(0)
     const isHome = scene.mode==='home'
+    const isAtlas = scene.mode==='map'
+    const [instance,setInstance]=useState<LibreMap|null>(null)
+    const atlas=useAtlas(instance,scene.counts)
+    const [wide,setWide]=useState(true)
+    const pendingArea=useRef<string|undefined>(undefined)
     const anchors=useRef<Anchor[]>([])
     const lastLabels=useRef<Label[]>([])
     useLayoutEffect(()=>{
@@ -90,9 +97,10 @@ export const useMap = (scene:MapScene) => {
         if (progress==='ready') active.current?.triggerRepaint()
     },[progress])
     const currentScene = useEffectEvent(() => scene)
+    // Only explicit navigation may change the atlas camera. Receiving a visit never moves it.
     const scope = [scene.reset,scene.region,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
         scene.mode==='preview'?scene.start?.longitude:null,scene.mode==='preview'?scene.start?.latitude:null,
-        ...scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
+        ...isAtlas?[]:scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
     const recenter = () => {
         const element = container.current
         if (element?.clientWidth) active.current?.easeTo({...frame(scene,element.clientWidth,element.clientHeight),
@@ -115,6 +123,8 @@ export const useMap = (scene:MapScene) => {
         }
         const update = () => {
             if (!map || isClosed || !element.clientWidth) return
+            const z=map.getZoom()
+            if (isAtlas) setWide(previous=>z<(previous?6.98:6.5))
             setViewport({width:element.clientWidth,height:element.clientHeight,
                 camera:{center:map.getCenter().toArray(),zoom:map.getZoom()}})
         }
@@ -135,6 +145,7 @@ export const useMap = (scene:MapScene) => {
                 active.current = map
                 map.touchZoomRotate.disableRotation()
                 map.on('style.load',() => {
+                    if (isAtlas && map) setInstance(map)
                     for (const name of ['park','water']) {
                         const canvas = document.createElement('canvas')
                         canvas.width=canvas.height=128
@@ -159,7 +170,8 @@ export const useMap = (scene:MapScene) => {
                     clearTimeout(timeout)
                     if (!isFailed) setProgress('ready')
                     update()
-                    if (!isHome && element.clientWidth) setLabels(roadLabels(map,element.clientWidth,element.clientHeight,lastLabels.current))
+                    if (!isHome && element.clientWidth) setLabels(isAtlas && map.getZoom()<11.65?[]:
+                        roadLabels(map,element.clientWidth,element.clientHeight,lastLabels.current))
                 })
                 map.on('error',fail)
                 map.on('webglcontextlost',fail)
@@ -186,7 +198,8 @@ export const useMap = (scene:MapScene) => {
             active.current=null
             map?.remove()
         }
-    },[attempt,isHome])
+    },[attempt,isHome,isAtlas])
+    const chooseArea=useEffectEvent((region:string)=>atlas.choose(region))
     useEffect(() => {
         // Hidden tabs have no layout box. Reframe on first reveal without resetting ordinary tab changes.
         const element=container.current
@@ -202,22 +215,31 @@ export const useMap = (scene:MapScene) => {
             }
             restorePending.current=false
             if (!scene.focus) beforeFocus.current=null
-            map?.jumpTo(camera)
-            setViewport({camera,width,height})
+            if (pendingArea.current!==undefined && !scene.focus) {
+                chooseArea(pendingArea.current)
+                pendingArea.current=undefined
+            } else {
+                map?.jumpTo(camera)
+                setViewport({camera,width,height})
+            }
             stopResize()
         })
         return stopResize
     },[scope])
 
-    const pins=viewport?markers(scene,viewport.camera,viewport.width,viewport.height):[]
+    const pins=!viewport?[]:isAtlas?
+        visitMarkers(scene.pins,viewport.camera,viewport.width,viewport.height,wide):
+        markers(scene,viewport.camera,viewport.width,viewport.height)
     const target=scene.mode==='preview' && scene.start && viewport
         ? project([scene.start.longitude,scene.start.latitude],viewport.camera,viewport.width,viewport.height) : null
-    const names=viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
+    const names=isAtlas && (!viewport || viewport.camera.zoom<11.65)?[]:viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
         const pixel=project(point,viewport.camera,viewport.width,viewport.height)
         return {text,point,...pixel}
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
         container,viewport,pins,progress,
+        ...atlas,wide,
+        afterFocus:(region:string)=>{pendingArea.current=region},
         names:names.filter((l,i)=>
             !(target && viewport && (
                 (Math.abs(l.x-target.x)<48 && Math.abs(l.y-target.y+17)<30) ||
@@ -229,6 +251,6 @@ export const useMap = (scene:MapScene) => {
             {duration:matchMedia(MOTION_QUERY).matches?0:220}),
         recenter,
         restore:()=>{restorePending.current=true},
-        retry:()=>{setProgress('loading');setAttempt(n=>n+1)},
+        retry:()=>{setInstance(null);setProgress('loading');setAttempt(n=>n+1)},
     }
 }

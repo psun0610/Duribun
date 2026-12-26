@@ -26,9 +26,11 @@ export type MapScene = {
     focus?: Located
     start?: Pin | null
     reset?: number
+    counts?: Record<string, number>
 }
 
 export type MapSurfaceProps = {
+    atlas?: {wide:boolean; counts:Record<string,number>; onRegion:(region:string)=>void; onGroup:(marker:Marker)=>void}
     map: ReturnType<typeof useMap>
     home?: boolean
     preview?: { address: string; live: boolean; sourceUrl?: string | null }

@@ -46,9 +46,9 @@ export const homeStops = (visits: Place[], today: string) => {
     return {latest, pins: [latest,...nearby]}
 }
 
-const mercator = ([lon,lat]: Point): Point =>
+export const mercator = ([lon,lat]: Point): Point =>
     [(lon+180)/360, (1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2]
-const inverse = ([x,y]: Point): Point =>
+export const inverse = ([x,y]: Point): Point =>
     [x*360-180, Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI]
 
 export const frame = ({mode, region, pins, focus, start}: MapScene, w: number, h: number): Camera => {
