@@ -92,9 +92,25 @@ it('checks receipts before retrying uploads, rejects forged chunk counts', async
     data.set('id', crypto.randomUUID())
     data.set('file', new File([new Uint8Array(partBytes + 1)], 'photo.jpg'))
     expect((await uploadPart(data, 1, 5)).ok).toBe(false)
-    call.mockResolvedValue({ ok: true, result: { ok: true } })
-    expect((await uploadV2(data)).ok).toBe(true)
+    const photoId = crypto.randomUUID()
+    call.mockResolvedValue({ ok: true, result: { ok: true, photoId } })
+    expect(await uploadV2(data)).toEqual({ ok: true, photoId })
     expect(upload).not.toHaveBeenCalled()
+})
+
+it('accepts per-photo boolean choices only on a review, independently of photo categories', async () => {
+    const id = crypto.randomUUID()
+    const fields = { requestId: crypto.randomUUID(), id: crypto.randomUUID() }
+    const tooMany = Object.fromEntries(Array.from({ length: 11 }, () => [crypto.randomUUID(), false]))
+    for (const photoConsents of [null, [], { [id]: 'false' }, { invalid: true }, tooMany]) {
+        expect((await runV2('review', { ...fields, photoConsents })).error).toBe('invalid')
+    }
+    const input = { ...fields, photoCategories: { [id]: 'place' }, photoConsents: { [id]: false } }
+    expect((await runV2('deletePhoto', input)).error).toBe('invalid')
+    expect(call).not.toHaveBeenCalled()
+    call.mockResolvedValueOnce({ ok: true })
+    expect((await runV2('review', input)).ok).toBe(true)
+    expect(call).toHaveBeenCalledWith('review', input)
 })
 
 it('requires approved staging before upload and keeps the final link transactional', async () => {

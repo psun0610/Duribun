@@ -26,8 +26,11 @@ const addPhoto = async (user,id) => {
     await db.exec('reset role')
     await sql("insert into storage.objects(bucket_id,name) values('review-photos',$1)",[path])
     await as(user)
-    await ok('addPhoto',data)
-    await ok('addPhoto',data)
+    const saved=await ok('addPhoto',data)
+    assert.equal(typeof saved.photoId,'string')
+    assert.equal((await ok('addPhoto',data)).photoId,saved.photoId)
+    assert.equal((await ok('receipt',{requestId})).result.photoId,saved.photoId)
+    assert.equal((await ok('detail',{id})).place.photos.find(p=>p.path===path).id,saved.photoId)
     return path
 }
 const ratings = (score, labels=['커피맛','디저트','분위기','좌석편의','만족도']) =>
@@ -115,6 +118,12 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await as(E)
     assert.equal((await ok('state')).pair,undefined)
     await db.exec('reset role')
+  }
+  if(file.includes('photo_consent')) {
+    await db.exec('begin')
+    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec('rollback')
+    assert.equal(await sql("select 1 from information_schema.columns where table_schema='duribun' and table_name='photos' and column_name='share_included'"),undefined)
   }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
@@ -217,6 +226,7 @@ const oldRecord=(await ok('detail',{id:records[1]})).place
 assert.equal(oldRecord.date,null)
 assert.equal(oldRecord.myReview.metrics[0].score,4)
 assert.ok(oldRecord.photos.every(p=>p.mine))
+assert.ok(oldRecord.photos.every(p=>p.shareIncluded===false))
 assert.equal(oldRecord.photos.length,11)
 assert.ok(oldRecord.photos.every(p=>p.category==='place'))
 assert.ok((await ok('detail',{id:records[2]})).place.myReview.incomplete)
@@ -623,15 +633,42 @@ await fails('review',review,'photo_required')
 const pathA=await addPhoto(A,id)
 const first=(await detail()).photos[0]
 assert.equal(first.category,'private')
+assert.equal(first.shareIncluded,false)
 review.photoCategories={[first.id]:'place'}
 for(const changes of [
   {metrics:undefined},{metrics:[]},{metrics:ratings(4.25)},{metrics:ratings(0)},{metrics:ratings(5.5)},
   {metrics:ratings(4).fill({label:'분위기',score:4})},{metrics:ratings(4,['맛','청결도','가성비','만족도'])},
   {tagIds:[]},{tagIds:[tag,tag]},{comment:' '},{comment:'가'.repeat(41)},{comment:'two\nlines'},
   {photoCategories:{[uuid()]:'place'}},{photoCategories:{[first.id]:'public'}},
+  {photoConsents:{[uuid()]:true}},{photoConsents:{[first.id]:'true'}},
+  {photoConsents:null},{photoConsents:[]},{photoConsents:{[first.id]:null}},
+  {photoConsents:{[first.id]:true},comment:''},
 ]) await fails('review',{...review,...changes},'invalid')
+assert.equal((await detail()).photos[0].shareIncluded,false)
+await db.exec('begin')
+await ok('review',review)
+assert.equal((await detail()).photos[0].shareIncluded,false)
+await db.exec('rollback')
+review.photoConsents={[first.id]:true}
 await ok('review',review)
 await ok('review',review)
+assert.equal((await detail()).photos[0].shareIncluded,true)
+await db.exec('begin')
+await addPhoto(A,id)
+const secondPhoto=(await detail()).photos.find(p=>p.id!==first.id)
+assert.equal(secondPhoto.shareIncluded,false)
+const revised={...review,requestId:uuid(),version:(await detail()).version,
+    photoConsents:{[first.id]:false,[secondPhoto.id]:true}}
+await ok('review',revised)
+await ok('review',review)
+await fails('review',{...review,requestId:uuid()},'conflict')
+await ok('review',{...revised,requestId:uuid(),version:(await detail()).version,photoConsents:undefined})
+const updated=(await detail()).photos
+assert.equal(updated.find(p=>p.id===first.id).shareIncluded,false)
+assert.equal(updated.find(p=>p.id===secondPhoto.id).shareIncluded,true)
+await ok('deleteReview',{id,version:(await detail()).version})
+assert.ok((await detail()).photos.every(p=>p.shareIncluded===false))
+await db.exec('rollback')
 assert.equal((await detail()).myReview.rating,4.5)
 assert.deepEqual((await detail()).myReview.metrics,review.metrics)
 assert.equal((await detail()).photos[0].category,'place')
@@ -656,7 +693,11 @@ await assert.rejects(sql('select public.v2_cleanup()'))
 await addPhoto(B,id)
 const partnerReview={id,version:review.version,metrics:ratings(5),tagIds:[tag],comment:'좋아요'}
 await fails('review',{...partnerReview,photoCategories:{[first.id]:'private'}},'invalid')
+await fails('review',{...partnerReview,photoConsents:{[first.id]:false}},'invalid')
 await ok('review',partnerReview)
+assert.equal('shareIncluded' in (await detail()).photos.find(p=>p.id===first.id),false)
+await fails('review',{...partnerReview,version:(await detail()).version,photoConsents:{[first.id]:true}},'invalid')
+console.log('PASS per-photo consent, owner isolation, withdrawal, rollback, old clients and request replay')
 await fails('review',{id,version:review.version,rating:2},'conflict')
 assert.equal((await detail()).average,4.8)
 assert.equal((await detail()).commonTags.length,1)
