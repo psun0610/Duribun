@@ -1,0 +1,15 @@
+<svg viewBox="0 0 260 230" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="b" width="63" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+<rect width="63" height="48" fill="#fdfbf1"/><path fill="#ebdfc8" d="M2 3H40V22H2zM43 3H61V22H43zM2 24H15V46H2zM18 24H61V46H18z"/><path fill="#e2d3b9" d="M4 5H20V16H4zM46 7H58V14H46zM35 26H55V43H35zM21 26H28V32H21z"/></pattern>
+</defs>
+<rect width="260" height="230" fill="url(#b)"/>
+<path fill="#b7d99a" d="M0 0H101L112 41Q86 65 57 71L76 125L0 150ZM260 143L174 153L185 178L134 199L143 230H260"/>
+<path stroke="#95c588" stroke-width="11" d="M5 63L61 28M28 92L55 82M192 170L228 161M233 214L260 201"/>
+<g fill="none" stroke="#fff9eb" stroke-width="2.8"><path d="M10 42L41 76L50 114L4 112M171 225L201 192L250 179M77 0L44 75M190 173L256 162M226 162L241 228M16 94L76 41"/></g>
+<g stroke="#e7bf82" stroke-width="8" fill="none"><path id="road" d="M-12 169L222 97L278 94M87 -16L146 157L187 242M230 -15L208 97L241 160L277 150"/></g>
+<use href="#road" fill="none" stroke="#ffe7ad" stroke-width="5"/>
+<path fill="none" stroke="#eff7d6" stroke-width="44" d="M-10 7C78 137 -34 126 71 240"/>
+<path fill="none" stroke="#9cd7df" stroke-width="32" d="M-10 7C78 137 -34 126 71 240"/>
+<path stroke="#fff" stroke-width="9" d="M0 93L58 75M3 143L62 125M28 198L65 176"/>
+</svg>
