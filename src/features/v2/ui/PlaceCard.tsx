@@ -17,12 +17,13 @@ interface Props extends PlaceCardProps {
     detail: (target:Target) => void
 }
 
-export const PlacePhoto = ({place:{thumbnail,category},session,large}:PlaceCardProps & {large?:boolean}) => {
+export const PlacePhoto = ({place:{thumbnail,category},session,large,priority}:PlaceCardProps & {large?:boolean;priority?:boolean}) => {
     const [broken,setBroken] = useState('')
     const size = large ? 640 : 220
     if (!thumbnail || broken === thumbnail) return <Art category={category}/>
     return <SkeletonImage src={(session.api.photo ?? photoUrl)(thumbnail,!large)} unoptimized width={size} height={size}
-        alt="" draggable={false} onError={() => setBroken(thumbnail)}/>
+        alt="" draggable={false} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}
+        onError={() => setBroken(thumbnail)}/>
 }
 
 export const LegacyCard = ({session,place,detail}:Props) => {
@@ -31,7 +32,7 @@ export const LegacyCard = ({session,place,detail}:Props) => {
         const result = await session.save('interest',{id:place.id,value:true})
         if (!result.ok) setError(message(result))
     }
-    return <article className={styles.candidate}>
+    return <article className={styles.candidate} ref={session.api.demand?.watch(place)}>
         <div className={styles.placeHeading}>
             <Art category={place.category}/>
             <div><h2>{place.name}</h2><small>{categories[place.category]}&ensp;{place.address}</small></div>
@@ -57,6 +58,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
     const scored = myRated && partnerRated && average != null
     return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
+        ref={session.api.demand?.watch(place)}
         aria-label={[name,place.region,formatDay(place.date),unreadLabel,status].filter(Boolean).join(', ')}>
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>

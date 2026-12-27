@@ -29,11 +29,11 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
                     {rows.map(({place,rank,tied,extra,score}) => {
                         const label = (tied ? '공동 ' : '')+rank+'위'
                         const name = place.name+(extra ? ' 외 '+extra+'곳' : '')
-                        return <button key={place.id} className={styles.card}
+                        return <button key={place.id} className={styles.card} ref={i===index ? session.api.demand?.watch(place) : undefined}
                             aria-label={[label,name,'둘의 평균 '+score.toFixed(1)+'점',extra ? '전체 보기' : ''].filter(Boolean).join(', ')}
                             onClick={() => extra ? open() : detail({id:place.id})}>
                             <span className={styles.photo}>
-                                <PlacePhoto session={session} place={place}/>
+                                <PlacePhoto session={session} place={place} priority={i===index && rank===1}/>
                                 <b data-tied={tied}>{tied ? label : rank}</b>
                             </span>
                             <span className={styles.name}><b>{place.name}</b>{extra > 0 && <span>외 {extra}곳</span>}</span>

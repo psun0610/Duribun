@@ -1,6 +1,8 @@
 import type { Action, Category, Hit, Input, Kind, Place, Result } from '../../types'
 
 export interface Api {
+    demand?: ReturnType<typeof import('../utils/locationDemand').locationDemand>
+    list?: (kind: Kind, signal: AbortSignal) => AsyncGenerator<Result>
     push?: Pick<typeof import('../../pushClient'), 'getPushState' | 'savePushSettings' | 'markPushRead' | 'openPush' | 'viewAnniversary'>
     subscribe?: typeof import('../utils/journalBroadcast').subscribeJournal
     run: (action: Action, input?: Input) => Promise<Result>
@@ -62,6 +64,7 @@ export interface MapViewProps {
 }
 
 export interface PlaceList {
+    interrupted?: boolean
     reload: () => Promise<Place[] | undefined>
     places: Place[]
     pending: boolean

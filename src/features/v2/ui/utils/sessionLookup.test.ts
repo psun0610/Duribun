@@ -19,7 +19,7 @@ it('reuses only visible location fields, preserving fresh review visibility and 
     expect(request).toHaveBeenLastCalledWith('detail',undefined,[])
 })
 
-it('never reuses a response after locking, changing couples, or waiting beyond the display window',async()=>{
+it('discards locations on lock and couple changes, with only a short fallback outside a session',async()=>{
     vi.useFakeTimers()
     const request = vi.fn()
     const lookup = sessionLookup(request)

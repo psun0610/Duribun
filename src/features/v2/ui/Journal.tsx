@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import { Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
 
@@ -21,20 +22,24 @@ import { PushReviews, ReviewBell } from './PushReviews'
 import pushStyles from './Push.module.scss'
 import { Modal } from './Modal'
 import { Access } from './Access'
-import { PairJourney, PairStatus, type Journey } from './PairJourney'
-import { WardrobePage } from './WardrobePage'
-import { Account } from './Account'
-import { Notebook } from './Notebook'
+import type { Journey } from './PairJourney'
 import { Collection, Legacy, ListState } from './Collection'
 import { Podium } from './Podium'
-import { Ranking } from './Ranking'
-import { DatePick } from './DatePick'
 import { MapView } from './MapView'
-import { Register } from './Register'
-import { Detail } from './Detail'
 import { GrowthMoment } from './GrowthMoment'
 import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
+
+const loading = () => <Skeleton variant="list"/>
+const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading})
+const PairStatus = dynamic(() => import('./PairJourney').then(m => m.PairStatus), {loading})
+const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading})
+const Account = dynamic(() => import('./Account').then(m => m.Account), {loading})
+const Notebook = dynamic(() => import('./Notebook').then(m => m.Notebook), {loading})
+const Ranking = dynamic(() => import('./Ranking').then(m => m.Ranking), {loading})
+const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading})
+const Register = dynamic(() => import('./Register').then(m => m.Register), {loading})
+const Detail = dynamic(() => import('./Detail').then(m => m.Detail), {loading})
 
 interface Props { api: Api; initialRoute?: Entry }
 
@@ -109,13 +114,18 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     },[snackFrom])
     const [search,setSearch] = useState(false)
     const [due,setDue] = useState(false)
-    const visits = usePlaces(session,'visited')
+    const home = mounted.includes('home')
+    const atlasVisible = tab === 'map' && !wardrobe && !journey
+    useEffect(()=>atlasVisible ? session.api.demand?.expand('visited') : undefined,[atlasVisible,session.api])
+    const visits = usePlaces(session,'visited', !journey && (home || mounted.includes('map') ||
+        tab === 'me' || ranking || sheet === 'book' || sheet === 'pushReviews'))
     const latest = latestVisit(visitsByDate(visits.places),dayInKorea())
-    const needsRecord = mounted.includes('home') && !!visits.result?.ok && (!latest || !isLocated(latest))
+    const needsRecord = home && !!visits.result?.ok && latest?.live !== 'loading' && (!latest || !isLocated(latest))
     const loadPicks = needsRecord
-    const candidates = usePlaces(session,'candidate',mounted.includes('wish') || !!focusId || loadPicks)
+    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId ||
+        (loadPicks && visits.result?.counts?.candidate !== 0)))
     const recentRecord = needsRecord ? latestRecord(visits.places,loadPicks ? candidates.places : []) : undefined
-    const waitingForMap = !visits.result || (loadPicks && !candidates.result)
+    const waitingForMap = !visits.result || (loadPicks && visits.result.counts?.candidate !== 0 && !candidates.result)
     const {busy,state} = session
     const progress = state.growth
     const celebration = seen && progress ? growthMoment(seen,progress) : ''
@@ -211,7 +221,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <div className={styles.feed}>
                     {visits.result?.ok && <Podium session={session} data={visits} detail={setTarget}
                         category={category} select={setCategory} open={openRanking}/>}
-                    <Collection {...common} data={visits} search={search} closeSearch={() => setSearch(false)}
+                    <Collection {...common} data={visits} search={search && tab==='home'} closeSearch={() => setSearch(false)}
                         due={due} setDue={setDue}/>
                 </div>
             </section>
@@ -236,12 +246,13 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {sheet==='couple' && <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
+        {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
         <Notebook wardrobe={() => { close(); openWardrobe() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
-            }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/>
+            }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/>}
         {sheet === 'add' && <Modal title="어디에 남길까요?" close={close}>
             {addChoices.map((purpose,index) => <button key={purpose} className={index === 0 ? styles.primary : undefined}
                 onClick={() => setSheet(purpose)}>{copy[purpose]}</button>)}

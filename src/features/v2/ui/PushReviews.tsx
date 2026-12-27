@@ -6,6 +6,7 @@ import type { PushDestination } from './types/push.types'
 import { PUSH_COPY } from './const/push.const'
 import { reviewBatch, unreadReviews } from './utils/push.utils'
 import { PlaceCard } from './PlaceCard'
+import { VirtualList } from './VirtualList'
 import { ListState } from './Collection'
 import { Modal } from './Modal'
 import { Skeleton } from './Skeleton'
@@ -55,8 +56,10 @@ export const PushReviews = ({session, data, batch, detail, close}: PushReviewsPr
                 <CheckCheck size={31} aria-hidden/>{PUSH_COPY.caughtUp}
             </p>)}
         {!!places.length && <div>
-            {places.map(place => <PlaceCard key={place.id} session={session} place={place} list
-                detail={() => detail({id:place.id, write, fromPush:!!batch})}/>)}
+            <VirtualList items={places} estimate={97}>
+                {place => <PlaceCard key={place.id} session={session} place={place} list
+                    detail={() => detail({id:place.id, write, fromPush:!!batch})}/>}
+            </VirtualList>
         </div>}
     </Modal>
 }

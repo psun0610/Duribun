@@ -1,0 +1,115 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import type { Place, Result } from '../../types'
+import { sessionLookup } from './sessionLookup'
+import { mergeLocations, placeFeed } from './placeFeed'
+
+const entry:Place = {
+    id:'test',name:'처음',address:'주소',category:'restaurant',kind:'visited',region:'서울',
+    version:1,live:'loading',date:null,mine:false,partner:false,myRated:true,partnerRated:false,
+    thumbnail:null,average:null,
+}
+const update:Place = {...entry,live:'found',name:'반가워',latitude:37,longitude:127}
+const first = {ok:true,items:[entry],total:1}
+const patch = {ok:true,items:[update]}
+const response = (...lines:Result[]) => {
+    const raw = new TextEncoder().encode(lines.map(line=>JSON.stringify(line)+'\n').join(''))
+    const body = new ReadableStream({
+        start(controller) {
+            // Exercise both a split UTF-8 character and multiple lines per read.
+            const cut = raw.findIndex(b=>b>127)+1
+            controller.enqueue(raw.slice(0,cut))
+            controller.enqueue(raw.slice(cut))
+            controller.close()
+        },
+    })
+    return new Response(body,{headers:{'content-type':'application/x-ndjson'}})
+}
+afterEach(()=>{
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+})
+
+it('reads a split snapshot immediately, then updates only matching location fields',async()=>{
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response(first,patch,{ok:true})))
+    const stream = placeFeed('visited','a','b',[],new AbortController().signal)
+    expect((await stream.next()).value).toEqual(first)
+    expect((await stream.next()).value).toEqual(patch)
+    expect((await stream.next()).done).toBe(true)
+    expect(mergeLocations(first,[{...update,partnerRated:true,thumbnail:'private',category:'cafe'}])
+        .items).toEqual([update])
+    expect(mergeLocations(first,[{...update,version:2}])).toEqual(first)
+})
+
+it('detects interrupted delivery and distinguishes access denial',async()=>{
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(response(first))
+        .mockResolvedValueOnce(response({ok:false,error:'locked'})))
+    const read = ()=>placeFeed('visited','a','b',[],new AbortController().signal)
+    const stream = read()
+    await stream.next()
+    await expect(stream.next()).rejects.toThrow('Interrupted')
+    expect((await read().next()).value).toEqual({ok:false,error:'locked'})
+})
+
+it('keeps pending locations out of the detail cache and drops late patches after hiding',async()=>{
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response(first,patch,{ok:true})))
+    const request=vi.fn().mockResolvedValueOnce({ok:true,status:'active',coupleId:'a',self:{id:'b'}})
+        .mockResolvedValue({ok:true})
+    const lookup=sessionLookup(request)
+    await lookup.run('state')
+    const stream=lookup.list('visited',new AbortController().signal)
+    await stream.next()
+    await lookup.run('detail')
+    expect(request).toHaveBeenLastCalledWith('detail',undefined,[])
+    lookup.clear()
+    expect((await stream.next()).done).toBe(true)
+    await lookup.run('detail')
+    expect(request).toHaveBeenLastCalledWith('detail',undefined,[])
+})
+
+it('reuses a streamed location for the same session only and keeps the newly published rubric',async()=>{
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response(first,patch,{ok:true})))
+    const request=vi.fn().mockResolvedValueOnce({ok:true,status:'active',coupleId:'a',self:{id:'b'}})
+        .mockResolvedValueOnce({ok:true,place:{id:entry.id,category:'cafe'}})
+    const lookup=sessionLookup(request)
+    await lookup.run('state')
+    const feed=lookup.list('visited',new AbortController().signal)
+    await feed.next()
+    await feed.next()
+    await feed.next()
+    expect((await lookup.run('detail')).place).toMatchObject({name:update.name,category:'cafe'})
+    expect(request).toHaveBeenLastCalledWith('detail',undefined,[entry.id])
+})
+
+it('does not request hidden places until needed, then reuses their display fields across tabs',async()=>{
+    vi.useFakeTimers()
+    vi.stubGlobal('document',{hidden:false})
+    const fetcher = vi.fn().mockResolvedValueOnce(response(first,{ok:true}))
+        .mockResolvedValueOnce(response(patch,{ok:true}))
+        .mockResolvedValueOnce(response({ok:true,items:[{...entry,live:undefined}]},{ok:true}))
+    vi.stubGlobal('fetch',fetcher)
+    const request = vi.fn().mockResolvedValueOnce({ok:true,status:'active',coupleId:'a',self:{id:'b'}})
+        .mockResolvedValueOnce({ok:false,error:'unavailable'})
+        .mockResolvedValue({ok:true,place:{id:'test'}})
+    const lookup = sessionLookup(request)
+    await lookup.run('state')
+    const read = ()=>lookup.list('visited',new AbortController().signal)
+    const stream=read()
+    await stream.next()
+    const next = stream.next()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    const close = lookup.demand.expand('visited')
+    await vi.advanceTimersByTimeAsync(100)
+    expect((await next).value).toMatchObject(patch)
+    expect(JSON.parse(fetcher.mock.calls[1][1].body).ids).toEqual(['test'])
+    close()
+    expect((await stream.next()).done).toBe(true)
+    await vi.advanceTimersByTimeAsync(240000)
+    await lookup.run('state')
+    expect((await lookup.run('detail')).place?.name).toBe('반가워')
+    const refresh=read()
+    expect((await refresh.next()).value).toMatchObject({items:[{name:'반가워'}]})
+    expect(JSON.parse(fetcher.mock.calls[2][1].body).known).toEqual(['test'])
+    expect((await refresh.next()).done).toBe(true)
+    expect(fetcher).toHaveBeenCalledTimes(3)
+})

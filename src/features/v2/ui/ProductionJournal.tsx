@@ -13,7 +13,8 @@ import type { Entry } from './types/ui.types'
 export const ProductionJournal = (initialRoute: Entry) => {
     const lookup = useMemo(() => sessionLookup(runV2), [])
     const api = useMemo(() => ({
-        run: lookup.run, search: searchV2, locate: locateV2, upload: uploadV2,
+        run: lookup.run, list: lookup.list, demand: lookup.demand,
+        search: searchV2, locate: locateV2, upload: uploadV2,
         logout: async () => { await detachPush(); await signOut() },
         push: { getPushState, markPushRead, openPush, savePushSettings, viewAnniversary },
         subscribe: subscribeJournal,

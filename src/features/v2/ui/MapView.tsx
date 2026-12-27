@@ -12,6 +12,7 @@ import { Companion } from './Companion'
 import { GrowthSnack } from './GrowthSnack'
 import { MapFailure, MapSurface } from './MapSurface'
 import { Modal } from './Modal'
+import { VirtualList } from './VirtualList'
 import type { MapViewProps, PlaceCardProps } from './types/ui.types'
 import type { Marker } from './types/map.types'
 import { REGION_NAMES } from './const/map.const'
@@ -124,7 +125,7 @@ const HomeMap = (props:MapViewProps) => {
                     aria-label={label+'으로 돌아가기'}><LocateFixed size={16}/>{label}</button>}
                 <button type="button" className={s.nation} onClick={()=>map.choose('')}>
                     <AtlasIcon size={16}/>전국 지도</button>
-                {latest && !focus && current===latest && <button type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
+                {latest && latest.live!=='loading' && !focus && current===latest && <button type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
                     <MapPin size={16}/>위치 미확인&ensp;{latest.live?'상세 보기':'위치 지정'}
                 </button>}
             </MapSurface>
@@ -141,8 +142,9 @@ const HomeMap = (props:MapViewProps) => {
         </div>
         <MapFailure map={map}/>
         {group && <Modal title="모여 있는 장소" close={closeGroup}>
-            {pins.filter(p=>group.includes(p.id)).map(place=><PlaceRow key={place.id}
-                place={place} session={session} onOpen={openStop} onPin={onPin}/>)}
+            <VirtualList items={pins.filter(p=>group.includes(p.id))} estimate={115}>
+                {place=><PlaceRow key={place.id} place={place} session={session} onOpen={openStop} onPin={onPin}/>}
+            </VirtualList>
         </Modal>}
     </section>
 }
@@ -186,7 +188,8 @@ const Atlas = (props:MapViewProps) => {
     const summary=inFrame.length===2 && !inFrame.includes('')
         ? inFrame.map(name=>name+' '+visible.filter(p=>regionOf(p)===name).length+'곳').join(' ')
         : visible.length+'곳'
-    const missing=visits.filter(p=>!isLocated(p) && (country || !region || regionOf(p)===region))
+    const missing=visits.filter(p=>p.live!=='loading' && !isLocated(p) && (country || !region || regionOf(p)===region))
+    const resolving = visits.some(p=>p.live==='loading')
     const regional=region?visits.filter(p=>regionOf(p)===region):[]
     const towns=[...new Set(regional.map(district).filter(Boolean))]
     const close=()=>{setSheet(undefined);closeGroup()}
@@ -250,14 +253,17 @@ const Atlas = (props:MapViewProps) => {
                 </div>
                 <button type="button" onClick={()=>setSheet('regions')}>지역 선택<ChevronDown size={15}/></button>
             </div>}
-            {failed?visits.map(row):country?visited.map(areaRow):visible.map(row)}
-            {!visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
+            {!failed && country ? visited.map(areaRow)
+                : <VirtualList items={failed ? visits : visible} estimate={115}>{row}</VirtualList>}
+            {resolving ? <p role="status">위치를 확인하고 있어요.</p>
+                : !visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
             {!failed && !country && towns.length>0 && <div className={s.filters}>
                 <button type="button" onClick={()=>setSheet('districts')}>{region} 동네별 보기<ChevronDown size={15}/></button>
             </div>}
-            {!failed && country && visits.filter(p=>isLocated(p)&&!regionOf(p)).map(row)}
+            {!failed && country && <VirtualList items={visits.filter(p=>isLocated(p)&&!regionOf(p))} estimate={115}>{row}</VirtualList>}
             {!failed && missing.length>0 && <details className={s.missingList}>
-                <summary>위치 미확인 {missing.length}곳</summary>{missing.map(row)}
+                <summary>위치 미확인 {missing.length}곳</summary>
+                <VirtualList items={missing} estimate={155}>{row}</VirtualList>
             </details>}
         </div>
         {sheet==='regions' && <Modal title="지역 선택" close={close}>
@@ -268,7 +274,8 @@ const Atlas = (props:MapViewProps) => {
         </Modal>}
         {sheet==='districts' && <Modal title={region+' 동네별 보기'} close={close}>
             {towns.map(town=><details key={town} className={s.missingList}>
-                <summary>{town}</summary>{regional.filter(p=>district(p)===town).map(row)}
+                <summary>{town}</summary>
+                <VirtualList items={regional.filter(p=>district(p)===town)} estimate={115}>{row}</VirtualList>
             </details>)}
         </Modal>}
         {sheet==='help' && <Modal title="둘의 지도" close={close}>
@@ -278,7 +285,7 @@ const Atlas = (props:MapViewProps) => {
             <a href="/maps/ux17/credits.txt" target="_blank" rel="noreferrer">지역 경계 출처와 가공 정보</a>
         </Modal>}
         {group && <Modal title="모여 있는 장소" close={close}>
-            {pins.filter(p=>group.includes(p.id)).map(row)}
+            <VirtualList items={pins.filter(p=>group.includes(p.id))} estimate={115}>{row}</VirtualList>
         </Modal>}
     </section>
 }
