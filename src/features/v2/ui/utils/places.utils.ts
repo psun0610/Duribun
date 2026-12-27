@@ -60,4 +60,7 @@ export const shortDate = (day:string | null) => day
     ? Number(day.slice(5,7)) + '월 ' + Number(day.slice(8,10)) + '일'
     : formatDay(null)
 
+export const visitDate = (day:string | null, today:string) => day && day.slice(0,4) === today.slice(0,4)
+    ? shortDate(day) : day?.replaceAll('-', '. ') ?? formatDay(null)
+
 export const shortRegion = (place:Place) => place.region?.replace(/^서울(?:특별시)? (.+)구$/, '$1') || '지역 미상'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Info, LayoutGrid, List, Mail } from 'lucide-react'
+import { LayoutGrid, List, Mail } from 'lucide-react'
 
 import type { CollectionProps } from './types/ui.types'
 import { categories, copy } from './const/journal.const'
@@ -39,12 +39,13 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
     const {places,result,pending} = data
     const key = 'duribun.photo-view.' + session.state.self?.id
     const [list,setList] = useState(() => {
-        try { return localStorage.getItem(key) === 'list' } catch { return false }
+        try { return localStorage.getItem(key) !== 'photo' } catch { return true }
     })
     const [query,setQuery] = useState('')
     const term = search ? query.trim().toLowerCase() : ''
     const filtered = places.filter(p => (!due || !p.myRated) &&
         [p.name,p.address,p.region,categories[p.category]].join(' ').toLowerCase().includes(term))
+    const dueCount = places.filter(p => !p.myRated).length
     const legacyCount = result?.counts?.legacy ?? 0
     const view = () => {
         setList(!list)
@@ -55,13 +56,12 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
         <div className={styles.bar}>
             <h1>전체 발자국 <span aria-live="polite">{result?.ok ? filtered.length : ''}</span></h1>
             <div>
-                <button className={styles.due} aria-pressed={due} onClick={() => setDue(!due)}>
-                    <Mail size={16} aria-hidden/>내 차례 <b>{result?.ok ? places.filter(p => !p.myRated).length : ''}</b>
-                </button>
+                {(due || dueCount > 0) && <button className={styles.due} aria-pressed={due} onClick={() => setDue(!due)}>
+                    <Mail size={16} aria-hidden/>내 차례 <b>{dueCount}</b>
+                </button>}
                 <button aria-label={list ? '사진 보기' : '목록 보기'} onClick={view}>
                     {list ? <LayoutGrid size={19}/> : <List size={19}/>}
                 </button>
-                <button aria-label="도장 의미 보기" onClick={() => open('legend')}><Info size={18}/></button>
             </div>
         </div>
         {search && <div className={styles.row}>

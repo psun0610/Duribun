@@ -82,28 +82,37 @@ $border: rgba(41,61,49,.11);
 .focus {right:11px; background:white; border-radius:14px; padding:8px; box-shadow:0 2px 14px #172d331c;}
 .home {
     container:home-map / inline-size;
-    margin-bottom:18px; border-radius:22px; overflow:hidden;
-    background:$shade;
-    .cover {border-radius:0;}
+    margin-bottom:17px;
+    .cover { border-radius:16px; }
+    @media(max-width:719.98px) { .cover { height:auto; aspect-ratio:358/264; } }
     .surface :is(.region,.nation) {gap:var(--button-icon-gap); min-height:44px;}
     .zoom button {width:44px; min-height:44px;}
-    .meta {position:relative; display:flex; align-items:center; gap:8px; padding:9px 10px 9px 12px;}
+    .meta {position:relative; display:flex; align-items:center; gap:8px; padding:4px 2px 0; letter-spacing:-.03rem;}
     .mapActions:only-child {margin-left:auto; &::before {display:none;}}
     .failure {padding:0 12px 8px;}
 }
 .mapActions {
     display:flex; align-items:center; flex:none; gap:8px;
-    &::before {content:''; width:1px; height:26px; background:$border;}
 }
 .home .meta .stop {
     color:$quiet; min-height:44px; border:0; background:none;
-    img,svg[data-art] {width:40px; height:40px; flex:none; border-radius:12px;}
+    gap:3px;
+    >span {display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; row-gap:0;}
+    strong {font-size:1.0625rem; font-weight:730; line-height:normal; color:#202225;}
+    small {flex:none; font-size:.8125rem; line-height:normal; font-weight:520; color:#65696e;}
     >svg:not([data-art]) {flex:none; color:#81858b;}
 }
 .meta .growth,.focus button {
     font-size:.8125rem; color:$quiet; border:0; min-height:44px; padding:0 3px; font-weight:700; background:none;
 }
-.meta .growth {color:$ink; flex:none; white-space:nowrap; flex-direction:column; gap:5px; min-width:54px; padding:0 3px; line-height:1.25;}
+.meta .growth {
+    color:#363b3d; position:relative; isolation:isolate; flex:none; white-space:nowrap;
+    font-weight:610; flex-direction:column; gap:5px; min-width:54px; padding:0 11px; line-height:normal;
+    &::before {
+        content:''; position:absolute; z-index:-1; inset:6.5px 0; border-radius:10px; background:#f4f5f7;
+    }
+    &:has(>*)::before { inset:2px 0; }
+}
 button.stop {
     flex:1; min-width:0; justify-content:flex-start; text-align:left; border-radius:12px; padding:0;
     img,svg[data-art] {width:41px; height:41px; border-radius:11px; object-fit:cover;}
@@ -307,7 +316,7 @@ svg.duri {
     .surface button.pin {transition:none;}
 }
 @container home-map (max-width:330px) {
-    .home .meta {gap:4px; padding-left:10px;}
+    .home .meta {gap:4px;}
     .mapActions {gap:4px;}
 }
 @media(max-width:380px),(min-width:720px) and (max-width:870px) {

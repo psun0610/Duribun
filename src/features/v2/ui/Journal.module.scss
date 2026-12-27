@@ -175,7 +175,17 @@ $width: 520px;
     .due b,.dice { color:$ink; }
     :global(html[data-theme=pink]) & .due[aria-pressed=true] b { color:inherit; }
 }
-.records { min-width:0; }
+.feed,.records { min-width:0; }
+.records>.bar {
+    margin:10px 0 6px;
+    h1 { font-size:1.25rem; font-weight:765; line-height:1.25; letter-spacing:-.046em; color:#202225; }
+    h1 span { font-size:.9375rem; font-weight:560; color:#65696e; margin-left:1px; }
+    >div { margin-right:-9px; }
+    @media(max-width:365px) { h1 { font-size:1.1875rem; } }
+}
+.records>.bar button { min-height:44px; min-width:44px; }
+.records>.bar .due { min-height:36px; }
+.visitScore { display:flex; flex:none; gap:5px; align-items:center; font-size:1rem; svg { color:var(--primary); } }
 @media(max-width:719.98px) {
     .records:has(> .row input[type=search]) {
         min-height:calc(100svh - 64px);
@@ -190,7 +200,6 @@ $width: 520px;
         }
     }
 }
-.records>.bar { margin:13px 0 8px; }
 .picker>.bar { margin:0; }
 .records>.row,.records>button { margin-bottom:16px; }
 .records>h2 { margin:18px 0 12px; }
@@ -200,12 +209,25 @@ $width: 520px;
     border:none; border-radius:14px; background:none; justify-content:flex-start;
 }
 .tile { flex-direction:column; gap:8px; }
-.list { display:grid; }
+.list { display:grid; grid-template-columns:minmax(0,1fr); }
 .listItem,.mini {
     align-items:center; gap:var(--button-icon-gap); padding:12px 0; border-radius:0; width:100%;
     border-bottom:1px solid $separator;
     .thumbnail { width:70px; flex:none; }
 }
+.listItem {
+    color:#202225; line-height:normal; letter-spacing:-.03rem;
+    padding:16px 0; gap:12px;
+    .summary {
+        gap:6px;
+        b { font-size:1rem; font-weight:720; line-height:normal; }
+        small { font-size:.8125rem; line-height:1.45; }
+    }
+    .visitScore { gap:5px; line-height:normal; svg { width:16px; height:20px; stroke-width:1.85; } }
+    .thumbnail { width:64px; border-radius:10px; }
+    >svg { color:#656b69; flex:none; width:17px; }
+}
+.records .listItem:first-child { padding-top:4px; }
 .thumbnail {
     position:relative; display:grid; place-items:center; aspect-ratio:1; width:100%;
     border-radius:15px; background:$color-secondary-tint; color:$color-secondary-ink;
@@ -405,16 +427,38 @@ $width: 520px;
     button { flex-direction:column; padding:12px 3px; }
 }
 @media(max-width:380px) {
-    .app { width:calc(100% - 28px); }
+    .app { width:calc(100% - 28px); --home-gutter:14px; }
     .bar h1,.bar h2 { font-size:1.04rem; }
     .bar button { min-width:31px; padding-inline:5px; }
     .summary small { font-size:.74rem; }
 }
 @media(max-width:340px) {
-    .album { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .listItem:has([data-new]) { gap:7px; }
+    .records>.bar .due { padding-inline:6px; gap:4px; }
     .sheet { padding-inline:12px; }
     .row,.switches { flex-wrap:wrap; }
     .scores { flex-direction:column; }
+}
+@media(max-width:719.98px) {
+    .app[data-journal-home] {
+        --home-gutter:clamp(15px,4.6vw,21px);
+        width:min(100% - 2 * var(--home-gutter),510px);
+        .title {
+            min-height:calc(60px + env(safe-area-inset-top)); margin-bottom:3px;
+            color:#202225;
+            >div { margin-right:-7px; gap:0; }
+            >div>button:last-child { flex-basis:44px; }
+        }
+        .brand {
+            font-size:1.4375rem; font-weight:845; letter-spacing:-.065em; gap:6px;
+            >svg,>img { width:21px; }
+        }
+        .pair { gap:6px; font-weight:620; padding-inline:4px; }
+        @media(max-width:365px) {
+            .brand { font-size:1.3125rem; }
+            .pair { font-size:.75rem; gap:4px; }
+        }
+    }
 }
 @media(min-width:720px) {
     .app { width:min(100% - 32px,1120px); }
@@ -422,7 +466,7 @@ $width: 520px;
     .side { position:sticky; top:82px; min-width:0; }
     .sheet { margin:auto; inset:0; border-radius:27px; max-height:90dvh; }
     .title { border-bottom:1px solid $separator; margin-bottom:22px; min-height:64px; }
-    .choices>.bar,.records>.bar { margin-top:0; }
+    .choices>.bar { margin-top:0; }
     .bar h1,.bar h2 { font-size:1.24rem; }
 }
 @media(min-width:871px) {

@@ -6,8 +6,8 @@ import { ChevronRight, Clock3, Heart, Mail } from 'lucide-react'
 import { photoUrl } from '../types'
 import type { PlaceCardProps, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
-import { message, formatDay } from './utils/journal.utils'
-import { shortDate, shortRegion } from './utils/places.utils'
+import { dayInKorea, message, formatDay } from './utils/journal.utils'
+import { shortRegion, visitDate } from './utils/places.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Art } from './Art'
 import styles from './Journal.module.scss'
@@ -55,21 +55,23 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
     </small>
     const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
+    const scored = myRated && partnerRated && average != null
     return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
         aria-label={[name,place.region,formatDay(place.date),unreadLabel,status].filter(Boolean).join(', ')}>
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>
             {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
-            <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
+            {(!list || !scored) && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
                 {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
                     : <><Heart size={13}/>{average?.toFixed(1)}</>}
-            </span>
+            </span>}
         </span>
         <span className={styles.summary}>
             <b>{name}</b>
-            <small>{list ? place.region : shortRegion(place)}&ensp;{list ? formatDay(place.date) : shortDate(place.date)}</small>
-            {list ? !activity && <small>{status}</small> : label}
+            <small>{list ? place.region?.replace(/^서울(?:특별시)? /,'') : shortRegion(place)}　{visitDate(place.date,dayInKorea())}</small>
+            {list ? !activity && !scored && <small>{status}</small> : label}
         </span>
+        {list && scored && <strong className={styles.visitScore}><Heart size={15} aria-hidden fill="currentColor"/>{average.toFixed(1)}</strong>}
         {list && label}
         {list && <ChevronRight size={16}/>}
     </button>

@@ -26,6 +26,8 @@ import { WardrobePage } from './WardrobePage'
 import { Account } from './Account'
 import { Notebook } from './Notebook'
 import { Collection, Legacy, ListState } from './Collection'
+import { Podium } from './Podium'
+import { Ranking } from './Ranking'
 import { DatePick } from './DatePick'
 import { MapView } from './MapView'
 import { Register } from './Register'
@@ -84,7 +86,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         if (batch) return undefined
         if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
-    const {tab,mounted,showTab,wardrobe,openWardrobe} = useNavigation(route.tab ?? 'home')
+    const {tab,mounted,showTab,wardrobe,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home')
     const [sheet,setSheet] = useState<Sheet | undefined>(() => {
         if (batch?.kind === 6) return 'couple'
         if (batch && [2, 3].includes(batch.kind) && batch.targets.length > 1) return 'pushReviews'
@@ -175,7 +177,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     </main>
     return <>
     {wardrobe && <WardrobePage session={session} back={() => history.back()}/>}
-    <main className={styles.app} hidden={wardrobe}>
+    <main className={styles.app} hidden={wardrobe} data-journal-home={tab === 'home' || undefined}>
+        {ranking && <Ranking session={session} data={visits} detail={setTarget} initialCategory={category}/>}
+        <div hidden={ranking}>
         <header className={styles.title}>
             <button className={styles.brand} onClick={() => show('home')}><BrandMark/>두리번</button>
             <div>
@@ -204,8 +208,12 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                     {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
                     {visits.result?.ok && !waitingForMap && <MapView {...map} home recentRecord={recentRecord}/>}
                 </div>
-                <Collection {...common} data={visits} search={search} closeSearch={() => setSearch(false)}
-                    due={due} setDue={setDue}/>
+                <div className={styles.feed}>
+                    {visits.result?.ok && <Podium session={session} data={visits} detail={setTarget}
+                        category={category} select={setCategory} open={openRanking}/>}
+                    <Collection {...common} data={visits} search={search} closeSearch={() => setSearch(false)}
+                        due={due} setDue={setDue}/>
+                </div>
             </section>
         </div>}
         {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
@@ -224,6 +232,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <Plus size={21} aria-hidden/>추가
             </button>
         </nav>
+        </div>
         {sheet==='couple' && <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
@@ -249,7 +258,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             close={() => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/>}
-        {!wardrobe && !snackFrom && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
+        {!wardrobe && !ranking && !snackFrom && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
     </>

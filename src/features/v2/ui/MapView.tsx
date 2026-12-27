@@ -16,7 +16,8 @@ import type { MapViewProps, PlaceCardProps } from './types/ui.types'
 import type { Marker } from './types/map.types'
 import { REGION_NAMES } from './const/map.const'
 import { DETAIL_ZOOM } from './const/visitMarkers.const'
-import { formatDay, reviewStatus } from './utils/journal.utils'
+import { visitDate } from './utils/places.utils'
+import { dayInKorea, reviewStatus } from './utils/journal.utils'
 import { district, isLocated, regionOf } from './utils/map.utils'
 import { useVisitMap } from './hooks/useVisitMap'
 import { AREA_STEPS } from './utils/areaLayers'
@@ -52,11 +53,11 @@ const PhotoPins = ({markers,session,current,select}: {
     })
 }
 
-const Stop = ({session,place,onOpen}:PlaceCardProps & Pick<MapViewProps,'onOpen'>) =>
+const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,'onOpen'> & {compact?:boolean}) =>
     <button type="button" className={s.stop} onClick={()=>onOpen(place.id)}>
-        <Thumb session={session} place={place}/>
+        {!compact && <Thumb session={session} place={place}/>}
         <span><strong>{place.name}</strong><small>
-            {place.kind==='candidate'?'데이트 픽':formatDay(place.date).replace(/^\d{4}년 /,'')}
+            {place.kind==='candidate'?'데이트 픽':visitDate(place.date,dayInKorea())}
         </small></span>
         <ChevronRight size={15}/>
     </button>
@@ -129,7 +130,7 @@ const HomeMap = (props:MapViewProps) => {
             </MapSurface>
         </div>
         <div className={s.meta}>
-            {current && <Stop place={current} session={session} onOpen={onOpen}/>}
+            {current && <Stop compact place={current} session={session} onOpen={onOpen}/>}
             <div className={s.mapActions}>
                 <button type="button" className={s.growth} onClick={onGrowth} aria-label="성장 보기">
                     {session.state.growth ? <>성장<GrowthGauge compact xp={session.state.growth.xp}/></> : '성장 보기'}
@@ -158,7 +159,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
                     {rating!=null && <b>{!both && '내 별점 '}<Heart size={15} aria-hidden/>{rating.toFixed(1)}</b>}
                 </strong>
                 <small>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
-                    &ensp;{formatDay(place.date).replace(/^\d{4}년 /,'')}</small>
+                    &ensp;{visitDate(place.date,dayInKorea())}</small>
                 {place.myRated && (place.preview || place.myReview?.comment) && <span><b>{self?.displayName ?? '나'}</b> {place.preview || place.myReview?.comment}</span>}
                 {both && (place.partnerPreview || place.partnerReview?.comment) && <span><b>{partner?.displayName ?? '상대'}</b> {place.partnerPreview || place.partnerReview?.comment}</span>}
                 {!both && <small>{reviewStatus(place)}</small>}
