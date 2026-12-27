@@ -1,6 +1,6 @@
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { gateway, failure, isId } from './gateway'
-import { convertPhoto } from './image'
+import { convertPhoto, loadPhotoCodec } from './image'
 import { expectsThumbnail } from './photoRequest'
 import { maxPhotoBytes, partBytes, type Result } from './types'
 
@@ -31,10 +31,16 @@ export async function downloadPhoto(path: string, thumb: boolean) {
         const cached = await readThumbnail(storage, small).catch(() => undefined)
         if (cached) return cached
     }
-    const {data, error} = await storage.download(path)
+    // A private thumbnail hit and a v2 original need no native image codec.
+    // Only overlap its first load with a download we know must be re-encoded.
+    const convert = thumb || !path.startsWith('v2/')
+    const [{data, error}, codec] = await Promise.all([
+        storage.download(path),
+        convert ? loadPhotoCodec() : undefined,
+    ])
     if (error || !data) return
     const bytes = Buffer.from(await data.arrayBuffer())
-    return thumb || !path.startsWith('v2/') ? convertPhoto(bytes, thumb) : bytes
+    return convert ? convertPhoto(bytes, thumb, codec) : bytes
 }
 
 export async function savePart(data: FormData, part: number, parts: number): Promise<Result> {

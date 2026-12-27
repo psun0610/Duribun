@@ -1,4 +1,3 @@
-import sharp from 'sharp'
 import { maxPhotoBytes } from './types'
 
 export const safePath = (value: string) =>
@@ -6,8 +5,11 @@ export const safePath = (value: string) =>
         /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(part)
     )
 
-export async function convertPhoto(bytes: Buffer, thumb = false) {
+export const loadPhotoCodec = () => import('sharp')
+
+export async function convertPhoto(bytes: Buffer, thumb = false, codec?: Awaited<ReturnType<typeof loadPhotoCodec>>) {
     if (!bytes.length || bytes.length > maxPhotoBytes) throw new Error('size')
+    const { default: sharp } = codec ?? await loadPhotoCodec()
     const photo = sharp(bytes, { limitInputPixels: 64_000_000, failOn: 'warning' })
     const { format } = await photo.metadata()
     if (!['jpeg', 'png', 'webp'].includes(format)) throw new Error('format')
