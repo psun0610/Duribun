@@ -1,6 +1,7 @@
 @use '../styles/variables' as *;
 
 :root {
+    color-scheme: only light;
     --background: #{$color-background};
     --foreground: #{$color-text};
     --card: #{$color-surface};

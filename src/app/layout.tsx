@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 
 import { AppShell } from '@/components/AppShell'
@@ -17,6 +17,11 @@ const appFont = localFont({
     variable: '--font-app',
     weight: '100 900',
 })
+
+export const viewport: Viewport = {
+    colorScheme: 'only light',
+}
+
 export const metadata: Metadata = {
     title: '두리번',
     description: '둘이 다녀온 곳을 모아두는 커플 기록장',
