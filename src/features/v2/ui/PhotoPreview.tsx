@@ -3,6 +3,8 @@ import { Check, ChevronLeft, ChevronRight, Image as Picture, LockKeyhole, UsersR
 import { useModalDismiss } from './hooks/useModalDismiss'
 import { SkeletonImage } from './SkeletonImage'
 import { setVisibility, visibilityLabel, type PhotoDraft } from './utils/photoVisibility.utils'
+import { PhotoStrip, OrderButtons } from './PhotoStrip'
+import { movePhoto } from './utils/photoOrder'
 import s from './PhotoPreview.module.scss'
 import motion from './Modal.module.scss'
 
@@ -12,7 +14,7 @@ interface Props {
     editing:boolean
     notice:string
     close:()=>void
-    confirm:(items:PhotoDraft[],cover?:string)=>Promise<{saved:number; error?:string}>
+    confirm:(items:PhotoDraft[],cover?:string,reordered?:boolean)=>Promise<{saved:number; error?:string}>
 }
 
 export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props) => {
@@ -25,7 +27,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
     const [removed,setRemoved] = useState<{item:PhotoDraft;index:number}>()
     const inFlight = useRef(false)
     const track = useRef<HTMLDivElement>(null)
-    const thumbs = useRef<HTMLDivElement>(null)
+    const reordered=useRef(false)
     const jump = useRef<number|null>(initial)
     const {ref,dismiss,handle} = useModalDismiss(close,saving)
     const current = items[index]
@@ -46,11 +48,16 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
         node.scrollLeft=node.clientWidth*jump.current
         jump.current=null
     },[items])
-    useLayoutEffect(()=>{
-        const node=thumbs.current
-        const thumb=node?.children[index] as HTMLElement|undefined
-        if (node && thumb) node.scrollLeft=thumb.offsetLeft-(node.clientWidth-thumb.offsetWidth)/2
-    },[index,items.length])
+    const reorder=(from:number,to:number)=>{
+        if(editing||saving) return
+        const next=movePhoto(items,from,to)
+        if(next===items) return
+        reordered.current=true
+        const position=next.findIndex(photo=>photo.id===current.id)
+        jump.current=position
+        setIndex(position)
+        setItems(next)
+    }
 
     const clearFeedback = () => { setRemoved(undefined) }
     const handleExclude = () => {
@@ -78,7 +85,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
         setSaving(true)
         clearFeedback()
         setError('')
-        const result=await confirm(items,cover)
+        const result=await confirm(items,cover,reordered.current)
         if (!result.error) {
             setDone(true)
             setSaving(false)
@@ -125,17 +132,12 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
                         <span>{selected?<Check size={16} aria-hidden/>:<Picture size={16} aria-hidden/>}
                             {selected?'대표 사진':'대표 사진으로 설정'}</span>
                     </button>
+                    {multiple && <OrderButtons index={index} count={items.length} move={reorder} disabled={saving}/>}
                 </div>}
             </div>
             <div className={s.tools}>
-                {multiple && <div className={s.strip} ref={thumbs} role="group" aria-label="사진 목록">
-                    {items.map((item,i)=><button type="button" key={item.id} aria-label={(i+1)+'번째 사진'+', '+visibilityLabel(item.included)}
-                        aria-current={index===i?'true':undefined} disabled={saving} onClick={()=>move(i)}>
-                        <SkeletonImage src={item.thumb??item.src} alt="" width={52} height={52} unoptimized draggable={false}/>
-                        {item.id===cover && <span className={s.chosen} aria-hidden><Check size={12} strokeWidth={3}/></span>}
-                        <span data-shared={item.included}>{item.included?<UsersRound size={12} strokeWidth={2.5}/>:<LockKeyhole size={11} strokeWidth={2.4}/>}</span>
-                    </button>)}
-                </div>}
+                {multiple && <PhotoStrip items={items} index={index} select={move} move={editing?undefined:reorder}
+                    cover={cover} disabled={saving}/>}
                 <div className={s.caption}>
                     <strong>후기를 공유할 때</strong>
                     {removed && <button type="button" disabled={saving} onClick={handleRestore}>사진 제외 취소</button>}

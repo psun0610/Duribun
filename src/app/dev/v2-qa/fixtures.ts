@@ -84,7 +84,7 @@ const sample = (i:number, screen:string):Place => {
 
 export const fixtures = (screen:string,first=false):Api => {
     const switches = new URLSearchParams(typeof window==='undefined'?'':window.location.search)
-    let uploadCount=0, coverCount=0
+    let uploadCount=0, coverCount=0, orderCount=0
     const tracePhoto=(action:string,photoId:unknown,version:unknown)=>{
         window.dispatchEvent(new CustomEvent('qa-photo',{detail:{action,photoId,version}}))
     }
@@ -377,6 +377,18 @@ export const fixtures = (screen:string,first=false):Api => {
                     if ('pin' in input) Object.assign(item,input.pin??{latitude:null,longitude:null})
                     if ('memo' in input) item.memo=String(input.memo)
                 }
+                if(action==='orderPhotos'){
+                    tracePhoto('orderPhotos',input.photoIds,input.version)
+                    if(switches.has('orderConflict') && ++orderCount===1) item.version++
+                    if(input.version!==item.version) return {ok:false,error:'conflict'}
+                    const visible=visiblePlace(item).photos??[]
+                    const ids=input.photoIds as string[]
+                    if(ids.length!==visible.length || new Set(ids).size!==ids.length || visible.some(p=>!ids.includes(p.id)))
+                        return {ok:false,error:'invalid'}
+                    const ordered=visible.slice().sort((a,b)=>Number(!!b.cover)-Number(!!a.cover)||ids.indexOf(a.id)-ids.indexOf(b.id))
+                    item.photos=[...ordered,...item.photos?.filter(p=>!ids.includes(p.id))??[]]
+                    item.thumbnail=ordered[0].path
+                }
                 if (action==='setCover') {
                     tracePhoto('setCover',input.photoId,input.version)
                     if (switches.has('coverConflict') && ++coverCount===1) {
@@ -387,6 +399,7 @@ export const fixtures = (screen:string,first=false):Api => {
                     if (!cover) return {ok:false,error:'not_found'}
                     if (input.version!==item.version) return {ok:false,error:'conflict'}
                     item.thumbnail=cover.path
+                    item.photos=item.photos?.map(p=>({...p,cover:p.id===cover.id}))
                 }
                 if (action==='deletePhoto') {
                     if (!item.photos?.some(photo=>photo.mine && photo.id===input.photoId)) return {ok:false,error:'not_found'}

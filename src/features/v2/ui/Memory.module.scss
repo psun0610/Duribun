@@ -182,6 +182,11 @@
     }
     .previous { left:3px; }
     .next { right:3px; }
+    .sortPhotos {
+        position:absolute;bottom:4px;right:68px;display:flex;align-items:center;gap:4px;
+        padding:0 9px;min-height:44px;font-size:13px;font-weight:600;isolation:isolate;
+        &::before {content:'';position:absolute;inset:7px 0;z-index:-1;border-radius:16px;background:#000a;}
+    }
 }
 .reading .hero {
     width:100%; height:auto; aspect-ratio:10 / 9;

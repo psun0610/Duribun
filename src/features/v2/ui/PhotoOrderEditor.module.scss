@@ -1,0 +1,10 @@
+.sheet.sheet {
+    .preview {position:relative;overflow:hidden;height:clamp(120px,34svh,360px);border-radius:14px;background:#161719;}
+    .preview img {object-fit:contain;}
+    .toolbar {display:flex;align-items:center;justify-content:space-between;font-size:14px;}
+    [data-sortable] {
+        max-width:100%;width:100%;
+        button {min-width:0;background:none;}
+        button[aria-current] {border-color:var(--primary);}
+    }
+}

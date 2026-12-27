@@ -1,5 +1,18 @@
 import { expect, it } from 'vitest'
 import { uploadBatch } from './uploadCover'
+import { movePhoto } from './photoOrder'
+
+it('keeps a pinned cover and maps the arranged files to successful uploads',()=>{
+    const old=[{id:'pinned',cover:true},{id:'other'}]
+    const draft=[{id:'a',included:true},{id:'b',included:false}]
+    const moved=movePhoto(draft,1,0)
+    expect(moved[0]).toBe(draft[1])
+    const batch=uploadBatch(5,old)
+    moved.forEach(item=>batch.added(item.id,'uploaded-'+item.id))
+    expect(batch.order()).toEqual({version:7,photoIds:['pinned','uploaded-b','uploaded-a','other']})
+    batch.added('missing')
+    expect(batch.order()).toBeUndefined()
+})
 
 it('pairs a successful photo with the original revision and only our own uploads',()=>{
     const batch=uploadBatch(18)

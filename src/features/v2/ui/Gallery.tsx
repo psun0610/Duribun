@@ -10,14 +10,14 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
     photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void;onChange?:(index:number)=>void
     coverAction?:(photo:Photo)=>ReactNode
 }) => {
-    const [position,setPosition] = useState(initial)
-    const index = Math.min(position, photos.length-1)
+    const [id,setId] = useState(photos[initial]?.id)
+    const index = Math.max(0,photos.findIndex(photo=>photo.id===id))
     const start = useRef<{x:number;y:number}|null>(null)
     const current = photos[index]
     if (!current) return null
     const move = (delta:number) => {
         const next=(index + delta + photos.length) % photos.length
-        setPosition(next)
+        setId(photos[next].id)
         onChange?.(next)
     }
     return <Modal title="사진 크게 보기" className={s.gallery} close={close}>

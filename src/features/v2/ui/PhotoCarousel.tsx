@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { PhotoOrderEditor } from './PhotoOrderEditor'
 import type { Photo } from '../types'
 import { CoverAction } from './CoverAction'
 import type { Session } from './types/ui.types'
@@ -15,27 +16,43 @@ interface Props {
     thumbnail:string|null
     session:Session
     locked:boolean
-    url:(path:string)=>string
+    url:(path:string,thumb?:boolean)=>string
 }
 
 export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail,session,locked}:Props) => {
     // Match the list when opening. Keep the current slide in place during selection.
-    const [initial]=useState(()=>visible.find(photo=>photo.path===thumbnail)?.id ?? visible.at(-1)?.id)
-    const first=visible.find(photo=>photo.id===initial)
-    const photos=first ? [first,...visible.filter(photo=>photo!==first)] : visible
+    const lead=visible.find(photo=>photo.path===thumbnail) ?? visible.at(-1)!
+    const ordered=[lead,...visible.filter(p=>p!==lead)]
+    const ids=ordered.map(p=>p.id)
+    const key=ids.join(',')
+    const [prior,setPrior]=useState({key,lead:lead.id,ids})
+    // A cover click does not shuffle the open carousel. A saved order does.
+    const same=ids.length===prior.ids.length && ids.every(id=>prior.ids.includes(id))
+    const keep=prior.key===key || (lead.id!==prior.lead && same && !!lead.cover)
+    if(prior.key!==key) setPrior({key,lead:lead.id,ids:keep?prior.ids:ids})
+    const photos=keep ? prior.ids.map(id=>visible.find(p=>p.id===id)!) : ordered
     const action=(photo:Photo)=><CoverAction key={photo.id} photo={photo} placeId={placeId}
         selected={photo.path===thumbnail} version={version} session={session} locked={locked}/>
     const track=useRef<HTMLSpanElement>(null)
-    const [current,setCurrent]=useState(0)
+    const [current,setCurrent]=useState(lead.id)
+    const [edit,setEdit]=useState(false)
     const [expanded,expand]=useState(false)
     const count=photos.length
-    const index=Math.min(current,count-1)
+    const index=Math.max(0,photos.findIndex(photo=>photo.id===current))
+    const signature=photos.map(photo=>photo.id).join(',')
+    const lastOrder=useRef(signature)
+    useLayoutEffect(()=>{
+        if(lastOrder.current===signature) return
+        lastOrder.current=signature
+        const rail=track.current
+        if(rail) rail.scrollTo({left:index*rail.clientWidth,behavior:'instant'})
+    },[signature,index])
     const select=(position:number,instant=false)=>{
         const rail=track.current
         if (!rail) return
         const next=Math.max(0,Math.min(position,count-1))
         rail.scrollTo({left:next*rail.clientWidth,behavior:instant?'instant':'auto'})
-        if (instant) setCurrent(next)
+        if (instant) setCurrent(photos[next].id)
     }
     return <>
         <div className={s.hero} role="group" aria-label="장소 사진" aria-roledescription="캐러셀"
@@ -52,7 +69,7 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                 <span className={s.track} ref={track} tabIndex={-1}
                     onScroll={event=>{
                         const rail=event.currentTarget
-                        if (rail.clientWidth) setCurrent(Math.max(0,Math.min(count-1,Math.round(rail.scrollLeft/rail.clientWidth))))
+                        if (rail.clientWidth) setCurrent(photos[Math.max(0,Math.min(count-1,Math.round(rail.scrollLeft/rail.clientWidth)))].id)
                     }}>
                     {photos.map((photo,i)=><span key={photo.id} aria-hidden={index!==i}>
                         <SkeletonImage src={url(photo.path)} fill unoptimized draggable={false}
@@ -62,6 +79,8 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
             </button>
             {count>1&&<>
                 {action(photos[index])}
+                <button type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
+                    disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</button>
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
                 <button type="button" className={s.previous} aria-label="이전 장소 사진"
                     aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></button>
@@ -69,6 +88,8 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></button>
             </>}
         </div>
+        {edit && count>1 && <PhotoOrderEditor photos={ordered} locked={locked} session={session} selected={photos[index].id}
+            placeId={placeId} version={version} url={url} close={()=>setEdit(false)}/>}
         {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)} coverAction={action}
             onChange={position=>select(position,true)}/>}
     </>

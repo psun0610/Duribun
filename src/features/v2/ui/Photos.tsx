@@ -34,6 +34,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
     const [coverIssue,setCoverIssue] = useState<{photoId:string;message:string}>()
+    const [unsorted,setUnsorted]=useState<{ids:string[];cover?:string}>()
     const batch=useRef<ReturnType<typeof uploadBatch>|undefined>(undefined)
     const [suggestion,setSuggestion] = useState<string>()
     const undated = place.kind==='visited' && place.date===null
@@ -96,7 +97,20 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         try { await chooseCover(coverIssue.photoId,place.version) }
         finally { working.current=false;setUploading(false) }
     }
-    const handleConfirm = async (items:PhotoDraft[],cover?:string) => {
+    const saveOrder=async(ids:string[],version:number,cover?:string)=>{
+        const result=await session.save('orderPhotos',{id:place.id,photoIds:ids,version}).catch(()=>({ok:false}))
+        if(!result.ok) return setUnsorted({ids,cover})
+        setUnsorted(undefined)
+        if(cover) await chooseCover(cover,version+1)
+    }
+    const retryOrder=async()=>{
+        if(!unsorted || working.current || locked) return
+        working.current=true
+        setUploading(true)
+        try{await saveOrder(unsorted.ids,place.version,unsorted.cover)}
+        finally{working.current=false;setUploading(false)}
+    }
+    const handleConfirm = async (items:PhotoDraft[],cover?:string,reordered?:boolean) => {
         let saved=0
         if (!review || locked || working.current) return {saved,error:'잠시 후 다시 시도해 주세요.'}
         if (preview?.editing) {
@@ -122,7 +136,11 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                 if (response.photoId) review.apply({[response.photoId]:item.included})
                 else if(item.included) setError('추가된 사진의 공유 범위를 다시 확인해 주세요.')
             }
-            if (cover && field.current) {
+            if (reordered && field.current) {
+                const order=batch.current?.order()
+                if(order) await saveOrder(order.photoIds,order.version,cover?batch.current?.selection(cover)?.photoId:undefined)
+                else setError('사진은 추가했어요. 장소 상세에서 순서를 확인해 주세요.')
+            } else if (cover && field.current) {
                 const choice=batch.current?.selection(cover)
                 if (choice) await chooseCover(choice.photoId,choice.version)
                 else setError('사진은 추가했어요. 장소 상세에서 대표 사진을 선택해 주세요.')
@@ -138,7 +156,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         event.currentTarget.value = ''
         if (!files.length || locked || working.current || preview) return
         if (!review && files.length>remaining) return setError('사진을 '+remaining+'장까지 골라 주세요.')
-        if (review) batch.current=uploadBatch(place.version)
+        if (review) batch.current=uploadBatch(place.version,place.photos)
         working.current=true
         setError('')
         review?.setSelectionError('')
@@ -236,6 +254,12 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
             </button>
         </>}
         {error && <p role="alert">{error}</p>}
+        {unsorted && !preview && <div>
+            <p role="alert">사진은 추가했지만 순서를 저장하지 못했어요.</p>
+            {unsorted.ids.length===place.photos?.length && unsorted.ids.every(id=>place.photos?.some(p=>p.id===id))
+                ? <button type="button" className={styles.primary} onClick={retryOrder} disabled={locked}>사진 순서 다시 저장</button>
+                : <p>장소 상세에서 사진 순서를 다시 확인해 주세요.</p>}
+        </div>}
         {coverIssue && !preview && <div>
             <p role="alert">{coverIssue.message}</p>
             <button type="button" className={styles.primary} onClick={retryCover}
