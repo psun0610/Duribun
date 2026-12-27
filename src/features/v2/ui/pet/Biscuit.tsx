@@ -3,7 +3,7 @@ import type { Species } from './PetArt'
 import { FoodIcon } from './FoodIcon'
 import style from './Biscuit.module.scss'
 
-export type SnackOrigin = { x:number; y:number; food?:'cookie'|'milk' }
+export type SnackOrigin = { x:number; y:number; food?:Parameters<typeof FoodIcon>[0]['food'] }
 
 export const Biscuit = () => <g strokeWidth="3.5" stroke="#8a501e" fill="#efb668">
     <circle r="23"/>
@@ -41,8 +41,8 @@ export function SnackBite({from,species}:{from:SnackOrigin;species:Species}) {
     return <>
         <g ref={anchor} transform={'translate('+x+' '+y+')'}>
             <g ref={biscuit} transform="translate(0 12)">
-                <g className={style.cookie}>{from.food==='milk' ?
-                    <svg x="-27" y="-27" width="54" height="54"><FoodIcon food="milk"/></svg> : <Biscuit/>}</g>
+                <g className={style.cookie}>{from.food && from.food!=='cookie' ?
+                    <svg x="-27" y="-27" width="54" height="54"><FoodIcon food={from.food}/></svg> : <Biscuit/>}</g>
             </g>
             <g className={style.paws} fill={species==='mochi'?'#fffaf1':'#fff2da'} strokeWidth="3.4">
                 <ellipse cx="-19" cy="21" rx="10" ry="9"/>

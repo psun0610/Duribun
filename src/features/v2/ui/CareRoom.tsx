@@ -12,20 +12,23 @@ import { Ball, Pendant } from './SnackTable'
 import { TreatShelf } from './TreatShelf'
 import { PetArt } from './pet/PetArt'
 import { PetReaction } from './pet/PetReaction'
-import type { CareRoomProps, CareStageProps } from './types/careRoom.types'
+import type { CareRoomProps, CareStageProps, TrialSnackProps } from './types/careRoom.types'
 import { stageFor, ornaments } from './pet/const/pet.const'
 import { useRoomBall } from './hooks/useRoomBall'
 import { useRoomCare } from './hooks/useRoomCare'
+import { useSnackBridge } from './hooks/useSnackBridge'
 import { useRoomWalk } from './hooks/useRoomWalk'
 import { useWardrobeTouch } from './hooks/useWardrobeTouch'
 import s from './CareRoom.module.scss'
 import shelf from './TreatShelf.module.scss'
 
 const CareStage = ({session,growth,care}:CareStageProps) => {
-    const [overlay,setOverlay]=useState<'growth'|'history'>()
+    const [overlay,setOverlay]=useState<'growth'|'history'|'special'>()
     const field=useRef<HTMLElement>(null)
     const touch=useWardrobeTouch(growth.reaction ?? 'heart')
-    const {meal,notice,record,feed}=useRoomCare({session,growth,care})
+    const {meal,notice,record,feed,showTrialSnack}=useRoomCare({session,growth,care})
+    const hasBridge=useSnackBridge()
+    const {self,coupleId,status,now}=session.state
     const selected=session.state.pair?.pet
     const name=selected?.accepted ? selected.name : '두리'
     const species=selected?.accepted ? selected.species : 'hamster'
@@ -66,10 +69,20 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
         if (asleep && !await record('wake')) return
         walk.go(x,y)
     }
-    const open=(sheet:'growth'|'history')=>{
+    const open=(sheet:'growth'|'history'|'special')=>{
         pause()
         setOverlay(sheet)
     }
+
+    const trial:TrialSnackProps|undefined=(hasBridge || overlay==='special') && self?.id && coupleId && status==='active' ? {
+        selfId:self.id, coupleId, serverTime:now,
+        isOpen:overlay==='special',
+        open:()=>open('special'),
+        onEarned:origin=>{
+            setOverlay(undefined)
+            showTrialSnack(origin)
+        },
+    } : undefined
 
     return <section ref={field} className={s.stage} aria-label={name+'의 방'} data-night={asleep} data-game={game}
         onPointerDownCapture={event=>{
@@ -122,7 +135,7 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
         <button type="button" ref={toy} className={s.toy} disabled={!game && blocked}
             onPointerDown={event=>{if (game && event.isPrimary) event.currentTarget.setPointerCapture(event.pointerId)}}
             aria-label={game?'공놀이 멈추기':asleep?'깨워서 공놀이':'공놀이'} onClick={play}><Ball/></button>
-        <TreatShelf key={care.date} care={care} asleep={asleep} name={name} buddy={pet} blocked={blocked}
+        <TreatShelf trial={trial} key={care.date} care={care} asleep={asleep} name={name} buddy={pet} blocked={blocked}
             names={[session.state.self?.displayName ?? '나',session.state.partner?.displayName ?? '상대']}
             onFeed={(kind,origin)=>{pause();void feed(kind,origin)}} historyOpen={overlay==='history'}
             onHistory={()=>open('history')} close={()=>setOverlay(undefined)}/>
@@ -132,7 +145,7 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
         </button>
         <div className={shelf.notice} role="status">{notice}</div>
         {overlay==='growth' && <Modal title="경험치 모으기" close={()=>setOverlay(undefined)}>
-            <GrowthActivity growth={growth}/>
+            <GrowthActivity growth={growth} hasTrial={!!trial}/>
         </Modal>}
     </section>
 }
@@ -149,7 +162,7 @@ export const CareRoom = ({session,back,openWardrobe}:CareRoomProps) => {
             <button type="button" className={s.closet} onClick={openWardrobe}><Shirt size={18}/>옷장</button>
         </header>
         <div className={s.layout}>
-            {growth?.care ? <CareStage key={coupleId+'-'+growth.care.date+'-'+(pair?.pet?.accepted ? pair.pet.species : 'hamster')} session={session} growth={growth} care={growth.care}/> :
+            {growth?.care ? <CareStage key={session.state.self?.id+'-'+coupleId+'-'+growth.care.date+'-'+(pair?.pet?.accepted ? pair.pet.species : 'hamster')} session={session} growth={growth} care={growth.care}/> :
                 <div className={s.missing}>
                     <p role="alert">돌봄 기록을 불러오지 못했어요.</p>
                     <button type="button" onClick={session.refresh}>다시 불러오기</button>

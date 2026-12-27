@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import type { SnackOrigin } from '../pet/Biscuit'
-import type { CareStageProps, Meal, RecordCare } from '../types/careRoom.types'
+import type { CareStageProps, Meal, Point, RecordCare } from '../types/careRoom.types'
+import { careDate } from '../utils/careRoom.utils'
+import { TRIAL_SNACK_COPY } from '../const/careRoom.const'
 
 export const useRoomCare = (props:CareStageProps) => {
     const [meal,setMeal]=useState<SnackOrigin>()
@@ -56,5 +58,10 @@ export const useRoomCare = (props:CareStageProps) => {
         if (meal || props.care.kind!==kind) return
         if (await record(kind)) setMeal({...origin,food:kind})
     }
-    return {meal,notice,record,feed}
+    // Test treats are a visual effect only. Never route an ad callback to record().
+    const showTrialSnack=(origin:Point)=>{
+        setMeal({...origin,food:careDate(date).food})
+        setNotice(TRIAL_SNACK_COPY.earned)
+    }
+    return {meal,notice,record,feed,showTrialSnack}
 }

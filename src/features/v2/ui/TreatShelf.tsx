@@ -1,16 +1,18 @@
 import { useRef } from 'react'
-import { BookHeart, Hand, Moon, Sun, Volleyball } from 'lucide-react'
+import { BookHeart, Check, Hand, Moon, Play, Sun, Volleyball } from 'lucide-react'
 
 import { Modal } from './Modal'
+import { TrialSnackOffer } from './TrialSnackOffer'
 import { SnackTable } from './SnackTable'
 import { FoodIcon } from './pet/FoodIcon'
 import type { TreatShelfProps } from './types/careRoom.types'
-import { CARE_LABELS, WEEKLY_TREATS } from './const/careRoom.const'
+import { CARE_LABELS, TRIAL_SNACK_COPY as copy, WEEKLY_TREATS } from './const/careRoom.const'
 import { careDate, dailyLogs } from './utils/careRoom.utils'
 import { useFeedDrag } from './hooks/useFeedDrag'
+import { useTrialSnack } from './hooks/useTrialSnack'
 import s from './TreatShelf.module.scss'
 
-const History = ({care,names}:Pick<TreatShelfProps,'care'|'names'>) => {
+const History = ({care,names,trial}:Pick<TreatShelfProps,'care'|'names'|'trial'>) => {
     const {day,date}=care
     const {index,food,title,label}=careDate(date)
     const logs=dailyLogs(day)
@@ -33,7 +35,7 @@ const History = ({care,names}:Pick<TreatShelfProps,'care'|'names'>) => {
         {day.cookie!==null && !day.milk && <p>우유는 {names[1-day.cookie]} 차례예요.</p>}
         {day.cookie===null && <p>쿠키는 둘이 하루 한 번, 우유는 쿠키를 주지 않은 사람이 챙길 수 있어요.</p>}
         <section className={s.week}>
-            <h3>이번 주 특별 간식 <span>준비 중</span></h3>
+            <h3>이번 주 특별 간식 <span>{trial ? copy.test : '준비 중'}</span></h3>
             <ol>{WEEKLY_TREATS.map(([weekday,id,foodName],i)=>
                 <li key={id} aria-label={weekday+'요일 '+foodName} aria-current={index===i?'date':undefined}>
                     <span className={s.snack}><FoodIcon food={id}/></span>
@@ -43,10 +45,13 @@ const History = ({care,names}:Pick<TreatShelfProps,'care'|'names'>) => {
     </div>
 }
 
-export const TreatShelf = ({care,asleep,blocked,name,names,buddy,onFeed,onHistory,historyOpen,close}:TreatShelfProps) => {
+export const TreatShelf = ({care,asleep,blocked,name,names,buddy,onFeed,onHistory,historyOpen,close,trial}:TreatShelfProps) => {
     const free=useRef<HTMLButtonElement>(null)
     const kind=care.kind
-    const drag=useFeedDrag(buddy,kind,blocked || !kind || historyOpen,origin=>{
+    const bonus=useRef<HTMLButtonElement>(null)
+    const snack=useTrialSnack(trial,care,close,bonus)
+    const {food,label}=careDate(care.date)
+    const drag=useFeedDrag(buddy,kind,blocked || !kind || historyOpen || !!trial?.isOpen,origin=>{
         const source=free.current
         if (!source || !kind || blocked) return
         const rect=(source.querySelector('svg') ?? source).getBoundingClientRect()
@@ -64,9 +69,18 @@ export const TreatShelf = ({care,asleep,blocked,name,names,buddy,onFeed,onHistor
                 <span className={s.snack}><FoodIcon food={kind}/></span>
                 {asleep ? <small>깨워서 주기</small> : kind==='milk' && <small>무료</small>}
             </button>}
+            {trial && snack.isEligible && <button ref={bonus} type="button" className={s.bonus}
+                aria-label={label+' '+(snack.done ? copy.done : copy.action)}
+                aria-disabled={snack.done || blocked} aria-haspopup={snack.done ? undefined : 'dialog'}
+                onClick={()=>{if (!snack.done && !blocked) trial.open()}}>
+                <span className={s.snack}><FoodIcon food={food}/></span>
+                <small>{snack.done ? <><Check size={12} aria-hidden/>{copy.done}</> :
+                    <><Play size={12} fill="currentColor" aria-hidden/>{copy.ad}</>}</small>
+            </button>}
         </div>
+        {trial?.isOpen && <TrialSnackOffer snack={snack} date={care.date}/>}
         {historyOpen && <Modal title="돌봄 기록" className={s.dialog} close={close}>
-            <History care={care} names={names}/>
+            <History care={care} names={names} trial={trial}/>
         </Modal>}
     </section>
 }

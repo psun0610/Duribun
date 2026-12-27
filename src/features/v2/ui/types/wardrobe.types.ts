@@ -5,6 +5,7 @@ import type { Ornament, Pose } from '../pet/const/pet.const'
 import type { SECTIONS } from '../const/wardrobe.const'
 
 export interface GrowthActivityProps {
+    hasTrial?: boolean
     growth: Growth
 }
 export interface WardrobePageProps {

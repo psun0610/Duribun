@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import type { Growth } from '../../types'
 import type { Session } from './ui.types'
+import type { useTrialSnack } from '../hooks/useTrialSnack'
 import type { SnackOrigin } from '../pet/Biscuit'
 
 export type DailyCare = NonNullable<Growth['care']>
@@ -21,7 +22,22 @@ export interface CareStageProps {
     care: DailyCare
 }
 
+export interface TrialSnackOfferProps {
+    date: number
+    snack: ReturnType<typeof useTrialSnack>
+}
+
+export interface TrialSnackProps {
+    selfId: string
+    coupleId: string
+    serverTime?: string
+    isOpen: boolean
+    open: () => void
+    onEarned: (origin: Point) => void
+}
+
 export interface TreatShelfProps {
+    trial?: TrialSnackProps
     care: DailyCare
     asleep: boolean
     blocked: boolean

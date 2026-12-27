@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import { AppShell } from '@/components/AppShell'
 import { JournalVitals } from '@/components/JournalVitals'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { snackHandshake } from '@/lib/snackHandshake'
 import { initializeTheme, themeStyles } from '@/lib/themes'
 
 import '@/styles/globals.scss'
@@ -30,6 +31,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
         <html className={appFont.variable} lang="ko" suppressHydrationWarning>
             <head>
                 <style>{themeStyles}</style>
+                <script dangerouslySetInnerHTML={{__html:snackHandshake}}/>
                 <script dangerouslySetInnerHTML={{__html:initializeTheme}}/>
             </head>
             <body>

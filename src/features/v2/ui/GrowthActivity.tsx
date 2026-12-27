@@ -1,9 +1,10 @@
 import { Check, ChevronDown, Cookie, Footprints, IceCreamBowl, MapPinPlus, MessagesSquare, Volleyball } from 'lucide-react'
 
 import type { GrowthActivityProps } from './types/wardrobe.types'
+import { TRIAL_SNACK_COPY } from './const/careRoom.const'
 import s from './GrowthActivity.module.scss'
 
-const RewardRules = () => {
+const RewardRules = ({hasTrial}:Pick<GrowthActivityProps,'hasTrial'>) => {
     return <details className={s.rules} onToggle={event=>{
         const panel = event.currentTarget
         if (panel.open) panel.scrollIntoView({
@@ -18,7 +19,7 @@ const RewardRules = () => {
             <dt>후기</dt>
             <dd>같은 방문 기록에 둘 다 후기를 남기면 완료돼요.</dd>
             <dt>간식</dt>
-            <dd>쿠키는 둘 중 한 명이 주면 돼요. 다른 사람은 우유를 줄 수 있어요. 특별 간식은 준비 중이에요.</dd>
+            <dd>쿠키는 둘 중 한 명이 주면 돼요. 다른 사람은 우유를 줄 수 있어요. {hasTrial ? TRIAL_SNACK_COPY.rules : '특별 간식은 준비 중이에요.'}</dd>
             <dt>공놀이</dt>
             <dd>둘 중 한 명이 공을 다섯 번 연속으로 받으면 완료돼요.</dd>
             <dt>보너스</dt>
@@ -27,7 +28,7 @@ const RewardRules = () => {
     </details>
 }
 
-export const GrowthActivity = ({growth}:GrowthActivityProps) => {
+export const GrowthActivity = ({growth,hasTrial}:GrowthActivityProps) => {
     const {weekly,care} = growth
     const tasks = [
         {label:'방문 기록하기', Icon:Footprints, done:weekly.visits>0},
@@ -36,7 +37,7 @@ export const GrowthActivity = ({growth}:GrowthActivityProps) => {
     ]
     const daily = care ? [
         {label:'쿠키 주기', Icon:Cookie, done:care.day.cookie!==null},
-        {label:'특별 간식 주기', Icon:IceCreamBowl, done:care.day.special[care.actor] ?? false},
+        ...(hasTrial ? [] : [{label:'특별 간식 주기', Icon:IceCreamBowl, done:care.day.special[care.actor] ?? false}]),
         {label:'공놀이 5콤보', Icon:Volleyball, done:care.day.events.some(event=>event.kind==='catch')},
     ] : []
     const rows = (list:typeof tasks) => list.map(({label,Icon,done})=><li key={label}>
@@ -52,6 +53,6 @@ export const GrowthActivity = ({growth}:GrowthActivityProps) => {
             <h3 className={s.title}>오늘</h3>
             <ul className={s.tasks} aria-label="오늘 활동">{rows(daily)}</ul>
         </>}
-        <RewardRules/>
+        <RewardRules hasTrial={hasTrial}/>
     </section>
 }
