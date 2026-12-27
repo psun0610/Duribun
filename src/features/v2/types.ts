@@ -40,7 +40,7 @@ export type Place = {
     id: string
     providerId?: string | null
     liveQuery?: string | null
-    live?: 'found' | 'missing'
+    live?: 'loading' | 'found' | 'missing'
     name: string
     address: string
     category: Category | 'pending'

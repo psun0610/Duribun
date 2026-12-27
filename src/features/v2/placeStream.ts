@@ -1,0 +1,109 @@
+import { failure, isId, type gateway } from './gateway'
+import { prepareLookups, resolveLookups } from './live'
+import type { Kind, Place, Result } from './types'
+import { podium } from './ui/utils/podium.utils'
+
+type Session = Pick<NonNullable<Awaited<ReturnType<typeof gateway>>>, 'uid' | 'call'>
+export type PlaceRequest = { userId: string; coupleId: string; kind: Kind; known: string[]; ids?: string[] }
+export type PlaceLine = Result | {ok:true; items:ReturnType<typeof display>[]}
+
+// Never replay review, photo or ownership data from an earlier DB snapshot.
+function display({id, version, live, name, address, latitude, longitude, region, category, autoCategory}: Place) {
+    return {id, version, live, name, address, latitude, longitude, region, category, autoCategory}
+}
+
+function priority(items: Place[]) {
+    if (!items.length || items[0].kind === 'legacy') return new Set<string>()
+    // The DB already sorts dated visits newest first, including a stable tie-break.
+    const recent = items[0].date ? items[0] : items.reduce((best,p) =>
+        (p.recordedAt ?? '') > (best.recordedAt ?? '') ? p : best)
+    const leaders = recent.kind === 'visited' ? podium(items, 'restaurant').slice(0,3).map(row => row.place.id) : []
+    return new Set([recent.id, ...leaders])
+}
+
+// Older duribun.browse ignores snapshot and returns pages of 20. Use the
+// actual first page size for both versions and preserve the server's order.
+const parallel = 3
+
+async function snapshot(db: Session, scope: PlaceRequest, signal: AbortSignal): Promise<Result> {
+    const {kind} = scope
+    const read = (offset: number) => db.call('list', {kind, filter:'all', offset, snapshot:true})
+    const first = await read(0)
+    if (!first.ok) return failure(first.error)
+    const {total, counts, regions} = first
+    if (total == null || !Number.isSafeInteger(total) || total < 0) return failure()
+    const rows = first.items?.length ?? 0
+    if (rows > 250 || (!rows && total)) return failure('conflict')
+    const ids = new Set<string>()
+    const items: Place[] = []
+    let pages = [first]
+    for (;;) {
+        for (const page of pages) {
+            if (!page.ok) return failure(page.error)
+            const end = Math.min(total, items.length + rows)
+            if (page.total !== total || page.hasMore !== (end < total) ||
+                !Array.isArray(page.items) || page.items.length !== end - items.length) {
+                return failure('conflict')
+            }
+            for (const place of page.items) {
+                if (!isId(place.id) || ids.has(place.id) || place.kind !== kind) return failure('conflict')
+                ids.add(place.id)
+                items.push(place)
+            }
+        }
+        signal.throwIfAborted()
+        if (items.length === total) break
+        const length = Math.min(parallel, Math.ceil((total - items.length) / rows))
+        pages = await Promise.all(Array.from({length}, (_, i) => read(items.length + rows * i)))
+    }
+    if (total > rows) {
+        const changed = await checkScope(db, scope)
+        if (changed) return changed
+    }
+    const visible = kind === 'candidate' ? items.filter(p => p.mine || p.partner) : items
+    return {ok:true, items:visible, total, counts, regions, hasMore:false}
+}
+
+// The client supplies expected identities only. The active membership and
+// every page (including private photo/review visibility) come from public.v2.
+async function checkScope(db: Session, scope: PlaceRequest) {
+    if (db.uid !== scope.userId) return failure('unauthorized')
+    const state = await db.call('state')
+    if (!state.ok) return failure(state.error)
+    if (state.status === 'locked' || state.status === 'deleting') return failure('locked')
+    if (state.status !== 'active' || state.self?.id !== db.uid || state.coupleId !== scope.coupleId) {
+        return failure('forbidden')
+    }
+}
+
+export async function* placeStream(db: Session, scope: PlaceRequest, signal: AbortSignal): AsyncGenerator<PlaceLine> {
+    signal.throwIfAborted()
+    const denied = await checkScope(db, scope)
+    if (denied) { yield denied; return }
+    signal.throwIfAborted()
+    const result = await snapshot(db, scope, signal)
+    if (!result.ok || !result.items) { yield result; return }
+
+    // A targeted request can only narrow the freshly authorized set, never
+    // supply a query or expand the visible records to another kind or couple.
+    const requested = scope.ids ? new Set(scope.ids) : priority(result.items)
+    const groups = prepareLookups(result.items, new Set(scope.known), requested)
+    if (!scope.ids) yield result
+    if (groups.length) {
+        signal.throwIfAborted()
+        const limited = await resolveLookups(groups, signal)
+        signal.throwIfAborted()
+        // A disconnect during a slow provider request must stop further delivery.
+        const changed = await checkScope(db, scope)
+        if (changed) { yield changed; return }
+        const items = groups.flatMap(group => group.records.map(display))
+        if (limited) {
+            const resolved = items.filter(item => item.live === 'found')
+            if (resolved.length) yield {ok:true, items:resolved}
+            yield failure('rate_limit')
+            return
+        }
+        yield {ok:true, items}
+    } else if (scope.ids) yield {ok:true, items:[]}
+    yield {ok:true}
+}

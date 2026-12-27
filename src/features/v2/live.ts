@@ -15,7 +15,7 @@ type Document = Record<string,string> & {
 }
 
 // Never put search responses in a process cache, logs, or the database.
-async function request(mode: 'keyword' | 'address', query: string, key: string, page = 1) {
+async function request(mode: 'keyword' | 'address', query: string, key: string, page = 1, signal?: AbortSignal) {
     const url = new URL('/v2/local/search/' + mode + '.json',
         process.env.KAKAO_LOCAL_API_BASE_URL || 'https://dapi.kakao.com')
     if (process.env.NODE_ENV === 'production' && url.origin !== 'https://dapi.kakao.com') {
@@ -25,10 +25,11 @@ async function request(mode: 'keyword' | 'address', query: string, key: string, 
     url.searchParams.set('size', String(pageSize))
     if (mode === 'address') url.searchParams.set('analyze_type', 'exact')
     else url.searchParams.set('page', String(page))
+    const timeout = AbortSignal.timeout(3500)
     const response = await fetch(url, {
         cache: 'no-store',
         redirect: 'error',
-        signal: AbortSignal.timeout(3500),
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         headers: { Authorization: 'KakaoAK ' + key },
     })
     if (!response.ok) return { error: response.status === 429 ? 'rate_limit' : 'unavailable' }
@@ -39,11 +40,11 @@ async function request(mode: 'keyword' | 'address', query: string, key: string, 
     return { documents: documents as Document[], hasMore }
 }
 
-export async function searchKakao(query: string, page: number): Promise<Result> {
+export async function searchKakao(query: string, page: number, signal?: AbortSignal): Promise<Result> {
     const key = process.env.KAKAO_REST_API_KEY
     if (!key) return { ok:false, error:'unavailable' }
     try {
-        const result = await request('keyword', query, key, page)
+        const result = await request('keyword', query, key, page, signal)
         if (!result.documents) return { ok:false, error:result.error }
         const hits = result.documents.map(doc => kakaoHit(doc, key, query))
             .filter((hit): hit is Hit => !!hit && /^\d+$/.test(hit.providerId))
@@ -62,13 +63,13 @@ function addressKey(input: string) {
     return area + ' ' + parts.join(' ').replace(/ 산 (\d)/, ' 산$1')
 }
 
-export async function addressLocation(address: string): Promise<Result> {
+export async function addressLocation(address: string, signal?: AbortSignal): Promise<Result> {
     const normalized = addressKey(address)
     if (!normalized) return { ok:false, error:'not_found' }
     const key = process.env.KAKAO_REST_API_KEY
     if (!key) return { ok:false, error:'unavailable' }
     try {
-        const result = await request('address', address, key)
+        const result = await request('address', address, key, 1, signal)
         if (!result.documents) return { ok:false, error:result.error }
         const matches = result.documents.filter(doc =>
             [doc.address_name, doc.road_address?.address_name, doc.address?.address_name]
@@ -84,29 +85,39 @@ export async function addressLocation(address: string): Promise<Result> {
 
 // Only resolve records the authenticated RPC returned. Deduplicate queries
 // within this request, and never resolve a changed result by its rank or title.
-export async function livePlaces(result: Result, known: Set<string>) {
-    const places = result.items ?? (result.place ? [result.place] : [])
+export function prepareLookups(places: Place[], known: Set<string>, requested?: Set<string>) {
     const groups = new Map<string,Place[]>()
     for (const place of places) {
         if (place.autoCategory) place.category = 'pending'
         const query = place.liveQuery
         delete place.liveQuery
         if (!query || known.has(place.id)) continue
+        if (requested) {
+            // Only a visible or high-priority record may start a provider lookup.
+            place.live = 'loading'
+            if (!requested.has(place.id)) continue
+        }
         const key = (place.providerId ? 'k' : 'a') + query
         if (!groups.has(key)) groups.set(key, [])
-        groups.get(key)!.push(place)
-        place.live = 'missing'
-        if (place.providerId) place.address = '장소 정보 확인 불가'
+        // Stream updates must not mutate a snapshot already handed to the reader.
+        const target = requested ? { ...place } : place
+        groups.get(key)!.push(target)
+        target.live = 'missing'
+        if (target.providerId) target.address = '장소 정보 확인 불가'
     }
-    const pending = [...groups].map(([key, records]) => ({ key, records, page:1 }))
+    return [...groups].map(([key, records]) => ({ key, records, page:1 }))
+}
+
+export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, signal?: AbortSignal) {
+    const pending = [...batch]
     let limited = false
     const deadline = Date.now() + 4500
     async function work() {
-        while (!limited && Date.now() < deadline && pending.length) {
+        while (!signal?.aborted && !limited && Date.now() < deadline && pending.length) {
             const { key, records, page } = pending.shift()!
             const response = key.startsWith('k')
-                ? await searchKakao(key.slice(1), page)
-                : await addressLocation(key.slice(1))
+                ? await searchKakao(key.slice(1), page, signal)
+                : await addressLocation(key.slice(1), signal)
             if (!response.ok) {
                 if (response.error === 'rate_limit') limited = true
                 continue
@@ -138,5 +149,11 @@ export async function livePlaces(result: Result, known: Set<string>) {
         }
     }
     await Promise.all(Array.from({length:Math.min(4,pending.length)}, work))
+    return limited
+}
+
+export async function livePlaces(result: Result, known: Set<string>) {
+    const places = result.items ?? (result.place ? [result.place] : [])
+    await resolveLookups(prepareLookups(places, known))
     return result
 }

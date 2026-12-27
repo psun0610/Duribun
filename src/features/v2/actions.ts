@@ -73,9 +73,12 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
         const db = await gateway()
         if (!db) return failure('unauthorized')
         if (action === 'state') {
-            const result = await db.call(action)
+            const [result, avatar] = await Promise.all([
+                db.call(action),
+                providerPhoto(db).catch(() => undefined),
+            ])
             if (result.ok && result.status === 'active') {
-                result.providerAvatar = await providerPhoto(db).catch(() => undefined)
+                result.providerAvatar = avatar
             }
             return result
         }
