@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { JournalLoading } from './JournalLoading'
-import { Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
+import { Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import { BrandMark } from '@/components/BrandMark'
 import type { Place } from '../types'
@@ -144,14 +144,26 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         const timer=window.setTimeout(()=>setSnackFrom(undefined),2350)
         return ()=>window.clearTimeout(timer)
     },[snackFrom])
-    const [search,setSearch] = useState(false)
+    const [search,setSearch] = useState(()=>!!history.state?.journalSearch)
+    useEffect(()=>{
+        const restoreSearch = ({state}:PopStateEvent) => {
+            if (!state?.journalDialog && !state?.journalRanking && !state?.journalWardrobe)
+                setSearch(!!state?.journalSearch)
+        }
+        window.addEventListener('popstate',restoreSearch)
+        return ()=>window.removeEventListener('popstate',restoreSearch)
+    },[])
+    const closeSearch = () => {
+        if (history.state?.journalSearch) history.back()
+        else setSearch(false)
+    }
     const [due,setDue] = useState(false)
     const home = mounted.includes('home')
     useEffect(()=>session.api.demand?.connect(),[session.api.demand])
     const atlasVisible = tab === 'map' && !wardrobe && !journey
     useEffect(()=>atlasVisible ? session.api.demand?.expand('visited') : undefined,[atlasVisible,session.api])
-    const visits = usePlaces(session,'visited', !journey && (home || mounted.includes('map') ||
-        tab === 'me' || ranking || sheet === 'book' || sheet === 'pushReviews'))
+    // The unread review bell needs visited places even when opening directly on Date Pick.
+    const visits = usePlaces(session,'visited', !journey)
     const latest = latestVisit(visitsByDate(visits.places),dayInKorea())
     const needsRecord = home && !!visits.result?.ok && latest?.live !== 'loading' && (!latest || !isLocated(latest))
     const loadPicks = needsRecord
@@ -227,7 +239,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     return <ReviewTransfer.Provider value={queue}>
     {wardrobe && (room ? <CareRoom session={session} back={()=>history.back()} openWardrobe={openWardrobe}/>
         : <WardrobePage session={session} back={() => history.back()}/>)}
-    <main className={styles.app} hidden={wardrobe} data-journal-home={tab === 'home' || undefined}>
+    <main className={styles.app} hidden={wardrobe} data-journal-workspace>
         {exitHint && <div role="status" className={styles.exitHint}>한 번 더 누르면 앱이 종료돼요</div>}
         {transfer && !transfer.error && <span className={styles.sr} role="status">{transfer.job.place.name} 후기 저장 중</span>}
         {transfer?.error && !target && !sheet && <aside className={styles.saveFailed} role="alert">
@@ -251,17 +263,22 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <button className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
                     <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
                 </button>
-                {tab === 'home' && <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>}
-                {tab === 'home' ? <button aria-label="장소 검색" aria-expanded={search} onClick={() => {
-                    setSearch(!search)
-                    if (search) return
+                <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>
+                <button aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
+                    if (tab === 'home' && search) return closeSearch()
+                    // Switching tabs already adds a history entry. Reuse it so
+                    // one Back always returns to the screen that opened search.
+                    if (tab !== 'home') {
+                        show('home')
+                        history.replaceState({...history.state,journalSearch:true},'')
+                    } else history.pushState({journalTab:'home',journalRoot:false,journalSearch:true},'')
+                    setSearch(true)
                     requestAnimationFrame(() => {
                         const input = document.getElementById('visit-search')
                         input?.focus({preventScroll:true})
                         input?.scrollIntoView({block:matchMedia('(max-width:719.98px)').matches ? 'start' : 'center'})
                     })
-                }}><Search size={21}/></button> : <button aria-label="도장 읽는 법"
-                    onClick={() => setSheet('legend')}><Info size={20}/></button>}
+                }}><Search size={21}/></button>
             </div>
         </header>
         {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
@@ -276,7 +293,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <div className={styles.feed}>
                     {visits.result?.ok && <Podium session={session} data={visits} detail={setTarget}
                         category={category} select={setCategory} open={openRanking}/>}
-                    <Collection {...common} data={visits} search={search && tab==='home'} closeSearch={() => setSearch(false)}
+                    <Collection {...common} data={visits} search={search && tab==='home'} closeSearch={closeSearch}
                         due={due} setDue={setDue}/>
                 </div>
             </section>

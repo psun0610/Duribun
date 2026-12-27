@@ -101,14 +101,15 @@ $width: 520px;
     min-height:calc(61px + env(safe-area-inset-top));
     padding-top:env(safe-area-inset-top); margin-bottom:5px;
     button { background:transparent; padding:0; min-height:44px; }
-    >div { min-width:0; gap:2px; }
+    // Flex sizing can collapse both names to zero on WebKit.
+    >div { display:grid; grid-template-columns:auto 44px 44px; flex:none; min-width:0; gap:2px; }
     >div>button:last-child { flex:0 0 40px; }
 }
 .brand {
-    font-size:1.48rem; font-weight:900; letter-spacing:-.07em; flex:none;
+    font-size:1.48rem; font-weight:900; letter-spacing:-.07em; flex:none; gap:6px;
 }
 .pair {
-    font-size:.8125rem;
+    font-size:.8125rem; flex:none;
     svg { color:var(--primary); fill:currentColor; }
     span { max-width:18vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 }
@@ -455,7 +456,7 @@ $width: 520px;
     .scores { flex-direction:column; }
 }
 @media(max-width:719.98px) {
-    .app[data-journal-home] {
+    .app:is([data-journal-workspace],[data-journal-home]) {
         --home-gutter:clamp(15px,4.6vw,21px);
         width:min(100% - 2 * var(--home-gutter),510px);
         .title {
@@ -469,6 +470,7 @@ $width: 520px;
             >svg,>img { width:21px; }
         }
         .pair { gap:6px; font-weight:620; padding-inline:4px; }
+        .pair span { max-width:min(18vw,50vw - 117px); }
         @media(max-width:365px) {
             .brand { font-size:1.3125rem; }
             .pair { font-size:.75rem; gap:4px; }
@@ -489,11 +491,14 @@ $width: 520px;
     .title { min-height:78px; margin-bottom:34px; }
     .title>div { margin-right:117px; }
     .brand { font-size:1.64rem; }
-    .pair { display:none; }
+    .pair span { max-width:50px; }
     .nav {
         top:14px; bottom:auto; width:min(100% - 44px,1120px); pointer-events:none;
         &::before { display:none; }
-        >div { flex:none; margin:auto; padding:0; box-shadow:none; backdrop-filter:none; pointer-events:auto; }
+        >div {
+            flex:none; margin:auto; padding:0; box-shadow:none; backdrop-filter:none; pointer-events:auto;
+            position:relative; right:clamp(0px,598px - 50vw,82px);
+        }
         button { font-size:.92rem; padding:0 10px; flex-direction:row; min-height:48px; }
         .add { position:absolute; right:0; height:44px; min-height:44px; border-radius:24px;
             font-size:.95rem; pointer-events:auto; padding-inline:18px; }
@@ -502,10 +507,13 @@ $width: 520px;
     .panels { grid-template-columns:minmax(0,40fr) minmax(0,58fr); gap:clamp(27px,4vw,64px); }
     .album { gap:22px 12px; }
 }
+@media(min-width:871px) and (max-width:1060px) {
+    .title>div { margin-right:104px; }
+    .pair { gap:4px; }
+    .pair span { max-width:clamp(25px,25vw - 193px,50px); }
+}
 @media(min-width:1061px) {
     .app,.nav { width:min(100% - 80px,1120px); }
-    .pair { display:flex; }
-    .pair span { max-width:50px; }
 }
 @media(max-height:480px) { .sheet>header,.side { position:relative; top:0; } }
 @keyframes appear { from { transform:translateY(5px); opacity:.45; } to { transform:none; opacity:1; } }
