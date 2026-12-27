@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Image as Picture, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
 import { useModalDismiss } from './hooks/useModalDismiss'
 import { SkeletonImage } from './SkeletonImage'
 import { setVisibility, visibilityLabel, type PhotoDraft } from './utils/photoVisibility.utils'
@@ -12,12 +12,13 @@ interface Props {
     editing:boolean
     notice:string
     close:()=>void
-    confirm:(items:PhotoDraft[])=>Promise<{saved:number; error?:string}>
+    confirm:(items:PhotoDraft[],cover?:string)=>Promise<{saved:number; error?:string}>
 }
 
 export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props) => {
     const [items,setItems] = useState(photos)
     const [index,setIndex] = useState(initial)
+    const [cover,setCover] = useState<string>()
     const [error,setError] = useState(notice)
     const [saving,setSaving] = useState(false)
     const [done,setDone] = useState(false)
@@ -28,6 +29,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
     const jump = useRef<number|null>(initial)
     const {ref,dismiss,handle} = useModalDismiss(close,saving)
     const current = items[index]
+    const selected = cover===current.id
     const multiple = items.length>1
     useLayoutEffect(()=>{
         if(done) dismiss()
@@ -53,6 +55,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
     const clearFeedback = () => { setRemoved(undefined) }
     const handleExclude = () => {
         if (!multiple || saving) return
+        if (selected) setCover(undefined)
         clearFeedback()
         setRemoved({item:current,index})
         const position = Math.min(index,items.length-2)
@@ -75,7 +78,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
         setSaving(true)
         clearFeedback()
         setError('')
-        const result=await confirm(items)
+        const result=await confirm(items,cover)
         if (!result.error) {
             setDone(true)
             setSaving(false)
@@ -116,12 +119,20 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
                 </div>
                 {index>0 && <button type="button" disabled={saving} aria-label="이전 사진" onClick={()=>move(index-1)}><ChevronLeft/></button>}
                 {index<items.length-1 && <button type="button" disabled={saving} aria-label="다음 사진" onClick={()=>move(index+1)}><ChevronRight/></button>}
+                {!editing && <div className={s.cover}>
+                    <button type="button" disabled={saving} aria-pressed={selected}
+                        onClick={()=>setCover(selected?undefined:current.id)}>
+                        <span>{selected?<Check size={16} aria-hidden/>:<Picture size={16} aria-hidden/>}
+                            {selected?'대표 사진':'대표 사진으로 설정'}</span>
+                    </button>
+                </div>}
             </div>
             <div className={s.tools}>
                 {multiple && <div className={s.strip} ref={thumbs} role="group" aria-label="사진 목록">
                     {items.map((item,i)=><button type="button" key={item.id} aria-label={(i+1)+'번째 사진'+', '+visibilityLabel(item.included)}
                         aria-current={index===i?'true':undefined} disabled={saving} onClick={()=>move(i)}>
                         <SkeletonImage src={item.thumb??item.src} alt="" width={52} height={52} unoptimized draggable={false}/>
+                        {item.id===cover && <span className={s.chosen} aria-hidden><Check size={12} strokeWidth={3}/></span>}
                         <span data-shared={item.included}>{item.included?<UsersRound size={12} strokeWidth={2.5}/>:<LockKeyhole size={11} strokeWidth={2.4}/>}</span>
                     </button>)}
                 </div>}

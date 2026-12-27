@@ -83,6 +83,11 @@ const sample = (i:number, screen:string):Place => {
 }
 
 export const fixtures = (screen:string,first=false):Api => {
+    const switches = new URLSearchParams(typeof window==='undefined'?'':window.location.search)
+    let uploadCount=0, coverCount=0
+    const tracePhoto=(action:string,photoId:unknown,version:unknown)=>{
+        window.dispatchEvent(new CustomEvent('qa-photo',{detail:{action,photoId,version}}))
+    }
     let coupleName = first ? '' : '산책단'
     let pair:PairState | undefined = first
         ? {ready:false,startedOn:null,guide:'new',revision:0,pet:null} : undefined
@@ -226,16 +231,19 @@ export const fixtures = (screen:string,first=false):Api => {
             '<path fill="#e46d75" d="M0 110Q50 73 112 144L170 170H0Z"/>' +
             '<path fill="#915f93" d="M0 158H300V300H0Z"/>' +
             '<path stroke="#ffd59f" stroke-linecap="round" stroke-width="6" d="M160 174h89m-59 14h34m-8 15h26m-61 22h34m-9 18h14"/>' +
-            '<path stroke="#6f3c63" stroke-width="4" fill="none" d="M53 56q10-5 20 6 5-16 19-15"/></svg>'),
+            '<path stroke="#6f3c63" stroke-width="4" fill="none" d="M53 56q10-5 20 6 5-16 19-15"/></svg>')+
+            (path.length===36?'#'+path:''),
         logout: async () => { window.location.assign('/dev/v2-qa?screen=empty') },
         upload: async data => {
             const item=places.find(p=>p.id===data.get('id'))
             if(!item)return {ok:false,error:'unavailable'}
+            if(switches.has('uploadFail') && ++uploadCount===2) return {ok:false,error:'unavailable'}
             if ((item.photos??[]).filter(photo=>photo.mine).length>=10) return {ok:false,error:'photo_limit'}
             const path=crypto.randomUUID()
             item.photos=[...item.photos??[],{id:path,path,mine:true,shareIncluded:false}]
             if (item.kind==='visited') item.canUndo=false
             item.version++
+            tracePhoto('upload',path,item.version)
             return {ok:true,photoId:path}
         },
         search: async (query,page=1) => {
@@ -370,6 +378,11 @@ export const fixtures = (screen:string,first=false):Api => {
                     if ('memo' in input) item.memo=String(input.memo)
                 }
                 if (action==='setCover') {
+                    tracePhoto('setCover',input.photoId,input.version)
+                    if (switches.has('coverConflict') && ++coverCount===1) {
+                        item.thumbnail=item.photos?.find(p=>p.id!==input.photoId)?.path ?? null
+                        item.version++
+                    }
                     const cover=visiblePlace(item).photos?.find(photo=>photo.id===input.photoId)
                     if (!cover) return {ok:false,error:'not_found'}
                     if (input.version!==item.version) return {ok:false,error:'conflict'}

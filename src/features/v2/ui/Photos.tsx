@@ -6,6 +6,7 @@ import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { preparePhoto } from './utils/photo.utils'
 import { readCaptureDate } from './utils/photoDate.utils'
+import { uploadBatch } from './utils/uploadCover'
 import { PhotoDatePrompt } from './PhotoDatePrompt'
 import { SkeletonImage } from './SkeletonImage'
 import { PhotoPreview } from './PhotoPreview'
@@ -32,6 +33,8 @@ interface Props {
 export const Photos = ({session, place, review, uploading, setUploading}: Props) => {
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
+    const [coverIssue,setCoverIssue] = useState<{photoId:string;message:string}>()
+    const batch=useRef<ReturnType<typeof uploadBatch>|undefined>(undefined)
     const [suggestion,setSuggestion] = useState<string>()
     const undated = place.kind==='visited' && place.date===null
     const photos = place.photos?.filter(photo => photo.mine) ?? []
@@ -52,6 +55,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
     },[])
 
     const handleClose = () => {
+        batch.current=undefined
         urls.current.forEach(url=>URL.revokeObjectURL(url))
         urls.current.clear()
         setPreview(undefined)
@@ -70,7 +74,29 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
             included:included[photo.id]}))
         setPreview({items,initial:index,editing:true,notice:''})
     }
-    const handleConfirm = async (items:PhotoDraft[]) => {
+    const chooseCover = async (photoId:string,version:number) => {
+        try {
+            const result=await session.save('setCover',{id:place.id,photoId,version})
+            if (result.ok) return setCoverIssue(undefined)
+            if (result.error==='not_found') {
+                setCoverIssue(undefined)
+                return setError('대표로 선택한 사진을 찾을 수 없어요.')
+            }
+            setCoverIssue({photoId,message:result.error==='conflict'
+                ? '장소 정보가 바뀌어 대표 사진을 변경하지 않았어요.'
+                : '사진은 추가했지만 대표 사진을 설정하지 못했어요.'})
+        } catch {
+            setCoverIssue({photoId,message:'사진은 추가했어요. 대표 사진 설정을 다시 확인해 주세요.'})
+        }
+    }
+    const retryCover = async () => {
+        if (working.current || locked || !coverIssue || !photos.some(p=>p.id===coverIssue.photoId)) return
+        working.current=true
+        setUploading(true)
+        try { await chooseCover(coverIssue.photoId,place.version) }
+        finally { working.current=false;setUploading(false) }
+    }
+    const handleConfirm = async (items:PhotoDraft[],cover?:string) => {
         let saved=0
         if (!review || locked || working.current) return {saved,error:'잠시 후 다시 시도해 주세요.'}
         if (preview?.editing) {
@@ -89,11 +115,17 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                 const response=await session.save('upload',{id:place.id},item.file)
                 if(!response.ok) return {saved,error:message(response)}
                 saved++
+                batch.current?.added(item.id,response.photoId)
                 const day = item.capturedOn
                 if (day) setSuggestion(previous=>!previous || day<previous ? day : previous)
                 focusOnReturn.current=true
                 if (response.photoId) review.apply({[response.photoId]:item.included})
                 else if(item.included) setError('추가된 사진의 공유 범위를 다시 확인해 주세요.')
+            }
+            if (cover && field.current) {
+                const choice=batch.current?.selection(cover)
+                if (choice) await chooseCover(choice.photoId,choice.version)
+                else setError('사진은 추가했어요. 장소 상세에서 대표 사진을 선택해 주세요.')
             }
             return {saved}
         } catch {
@@ -106,6 +138,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         event.currentTarget.value = ''
         if (!files.length || locked || working.current || preview) return
         if (!review && files.length>remaining) return setError('사진을 '+remaining+'장까지 골라 주세요.')
+        if (review) batch.current=uploadBatch(place.version)
         working.current=true
         setError('')
         review?.setSelectionError('')
@@ -156,6 +189,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         setError('')
         const response = await session.save('deletePhoto', { id:place.id, photoId:current.id })
         if (response.ok) {
+            if (coverIssue?.photoId===current.id) setCoverIssue(undefined)
             setId(undefined)
         }
         else setError(message(response))
@@ -202,6 +236,11 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
             </button>
         </>}
         {error && <p role="alert">{error}</p>}
+        {coverIssue && !preview && <div>
+            <p role="alert">{coverIssue.message}</p>
+            <button type="button" className={styles.primary} onClick={retryCover}
+                disabled={locked || !photos.some(p=>p.id===coverIssue.photoId)}>대표 사진 다시 설정</button>
+        </div>}
         {preview && <PhotoPreview photos={preview.items} initial={preview.initial} editing={preview.editing} notice={preview.notice}
             close={handleClose} confirm={handleConfirm}/>}
         {undated && suggestion && !preview && <PhotoDatePrompt session={session} date={suggestion}
