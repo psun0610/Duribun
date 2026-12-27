@@ -5,33 +5,38 @@ import type { PlaceList, Session } from '../types/ui.types'
 import { readSnapshot } from '../utils/snapshot'
 import { loadPlaces } from '../utils/places.utils'
 import { mergeLocations } from '../utils/placeFeed'
+import { nextDelta } from '../utils/placeDelta'
 import { unavailable } from '../utils/journal.utils'
 
 export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kind, enabled = true):PlaceList => {
     const version = kind === 'legacy' ? updates?.all : updates?.[kind]
-    const [data,setData] = useState<{revision:number;result:Result;epoch:number;interrupted?:boolean}>()
+    const patch = kind === 'legacy' ? undefined : updates?.patches?.[kind]
+    const [data,setData] = useState<{revision:number;version?:number;result:Result;epoch:number;interrupted?:boolean}>()
+    const previous = useRef<typeof data>(undefined)
     useEffect(()=>enabled ? commits?.mount(kind) : undefined,[commits,kind,enabled])
     useEffect(()=>{
+        previous.current = enabled ? data : undefined
         if (enabled && data?.result.ok) commits?.rendered(kind,data.epoch)
     },[commits,kind,data,enabled])
     const active = useRef<AbortController | undefined>(undefined)
-    const reload = useCallback(async () => {
+    const load = useCallback(async (automatic:boolean) => {
         active.current?.abort()
         const controller = new AbortController()
         active.current = controller
         const cancelled = () => controller.signal.aborted
         const epoch=commits?.version()??0
+        const delta = automatic ? nextDelta(previous.current,patch,revision,epoch) : undefined
         let stream:AsyncGenerator<Result> | undefined
         const result = await readSnapshot(async ()=>{
             if (!api.list) return loadPlaces(api,kind,cancelled)
-            stream = api.list(kind, controller.signal)
+            stream = api.list(kind, controller.signal, delta)
             const first = await stream.next()
             if (first.done) return unavailable()
             if (!first.value.ok) await stream.return(undefined)
             return first.value
         },()=>!cancelled())
         if (cancelled() || !result) return
-        setData({revision,result:check(result),epoch})
+        setData({revision,version,result:check(result),epoch})
         if (!result.ok) return
         // Commit a complete authorized list immediately. Coordinates are optional
         // and must not delay draw eligibility, counts, or the realtime receipt.
@@ -46,7 +51,7 @@ export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kin
                         return
                     }
                     snapshot = mergeLocations(snapshot,patch.items ?? [])
-                    setData({revision,result:snapshot,epoch})
+                    setData({revision,version,result:snapshot,epoch})
                 }
             } catch {
                 // The complete snapshot remains usable after a transport failure.
@@ -57,18 +62,19 @@ export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kin
         }
         if (stream) void enrich(stream)
         return result.items
-    },[api,check,revision,kind,commits])
+    },[api,check,revision,kind,commits,patch,version])
+    const reload = useCallback(()=>load(false),[load])
     useEffect(() => {
         if (!enabled) return
         const request = active
         let disposed = false
         // Skip the discarded mount when React replays effects.
-        queueMicrotask(() => { if (!disposed) void reload() })
+        queueMicrotask(() => { if (!disposed) void load(true) })
         return () => {
             disposed = true
             request.current?.abort()
         }
-    }, [reload,enabled,version])
+    }, [load,enabled])
     return {result:data?.result, places:data?.result.items ?? [], pending:data?.revision !== revision,
         interrupted:data?.interrupted, reload}
 }

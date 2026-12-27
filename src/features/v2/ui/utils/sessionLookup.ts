@@ -1,6 +1,8 @@
 import type { Action, Input, Kind, Place, Result } from '../../types'
 import { placeFeed } from './placeFeed'
 import { locationDemand } from './locationDemand'
+import type { PlaceDelta } from '../types/ui.types'
+import { mergeDelta } from './placeDelta'
 
 type Display = Pick<Place, 'live'|'name'|'address'|'region'|'latitude'|'longitude'>
 
@@ -11,7 +13,10 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
     const visible = new Map<string, { data: Display; suggestion?: Place['category']; until: number }>()
     let scope: {coupleId?:string; userId?:string} | undefined
     let generation = 0
+    let stateRead = 0
     const demand = locationDemand()
+    // A private marker survives immutable location patches but never leaves this session.
+    const owner = Symbol('snapshot')
     let lifetime = new AbortController()
     function clear() {
         visible.clear()
@@ -43,7 +48,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         }
         return result
     }
-    async function* list(kind:Kind, signal:AbortSignal) {
+    async function* list(kind:Kind, signal:AbortSignal, change?:PlaceDelta):AsyncGenerator<Result> {
         const start = generation
         const coupleId = scope?.coupleId
         const userId = scope?.userId
@@ -51,15 +56,38 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         const active = AbortSignal.any([signal,lifetime.signal])
         const known = current()
         const pending = new Map<string,Place>()
-        for await (const result of placeFeed(kind,userId,coupleId,[...known.keys()],active)) {
+        const delta = change && Reflect.get(change.base,owner) === start ? change : undefined
+        let first = true
+        const knownIds = delta ? delta.ids.filter(id=>known.has(id)) : [...known.keys()]
+        for await (const result of placeFeed(kind,userId,coupleId,knownIds,active,undefined,delta?.ids)) {
             if (active.aborted || start !== generation) return
-            if (!result.ok) { yield result; return }
+            if (!result.ok) {
+                if (first && delta && ['conflict','invalid','unavailable'].includes(result.error ?? '')) break
+                yield result
+                return
+            }
+            let snapshot = result
+            if (first) {
+                if (delta && result.order !== undefined) {
+                    const merged = mergeDelta(kind,delta,result)
+                    if (!merged) break
+                    snapshot = merged
+                } else if (delta && (result.items?.length !== result.total || result.hasMore !== false)) break
+                Object.assign(snapshot,{[owner]:start})
+                first = false
+            }
+            // Reconcile only the server's rows, never refresh cache lifetimes
+            // or mutate rows reused from the prior render.
             reconcile(result,known)
-            for (const p of result.items ?? []) {
+            for (const p of snapshot.items ?? []) {
                 if (p.live === 'loading') pending.set(p.id,p)
                 else pending.delete(p.id)
             }
-            yield result
+            yield snapshot
+        }
+        if (first && delta && !active.aborted) {
+            yield* list(kind,signal)
+            return
         }
         while (pending.size && !active.aborted) {
             const ids = await demand.next(kind,new Set(pending.keys()),active)
@@ -81,8 +109,9 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
     }
     async function run(action:Action, input?:Input) {
         if (action === 'state') {
+            const read = ++stateRead
             const state = await request(action, input)
-            if (state.error === 'unavailable') return state
+            if (read !== stateRead || state.error === 'unavailable') return state
             const next = state.ok && state.status === 'active'
                 ? {coupleId:state.coupleId,userId:state.self?.id} : undefined
             if (!next || scope?.coupleId !== next.coupleId || scope?.userId !== next.userId) clear()

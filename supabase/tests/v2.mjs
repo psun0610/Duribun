@@ -180,6 +180,26 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   if(file==='20270110000000_place_cover.sql') {
     await verifyPlaceCover(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
+  if(file==='20270116000000_place_changes.sql') {
+    const migration=readFileSync(new URL(file,base),'utf8')
+    const definition=()=>sql(`select pg_get_functiondef(oid) body,proacl::text acl,prosecdef elevated
+        from pg_proc where oid='duribun.browse(uuid,jsonb)'::regprocedure`)
+    const before=await definition()
+    await db.exec('begin')
+    await db.exec(migration)
+    const after=await definition()
+    assert.equal(after.acl,before.acl)
+    assert.equal(after.elevated,false)
+    await assert.rejects(db.exec(migration),/Unexpected journal snapshot definition/)
+    await db.exec('rollback')
+    assert.deepEqual(await definition(),before)
+    await db.exec('begin')
+    await db.exec(migration)
+    for (const restore of ['20270106000000_list_recorded_at.sql','20270115000000_place_snapshot.sql'])
+        await db.exec(readFileSync(new URL(restore,base),'utf8'))
+    assert.deepEqual(await definition(),before)
+    await db.exec('rollback')
+  }
   await db.exec(readFileSync(new URL(file,base),'utf8'))
 }
 {
@@ -767,6 +787,9 @@ assert.ok(!(await detail()).partnerReview)
 assert.ok(!(await detail()).average)
 assert.equal((await detail()).photos.length,0)
 const hidden=(await ok('list',{kind:'visited'})).items[0]
+const privateSubset=await ok('list',{kind:'visited',snapshot:true,changedIds:[hidden.id]})
+assert.deepEqual(privateSubset.items,[hidden])
+await assert.rejects(sql("select duribun.browse($1,'{}'::jsonb)",[coupleId]))
 assert.equal(hidden.thumbnail,null)
 assert.equal(hidden.partnerRating,null)
 assert.equal(hidden.partnerPreview,'')
@@ -899,6 +922,18 @@ const snapshot=await ok('list',{kind:'candidate',snapshot:true})
 assert.deepEqual(snapshot.items,[...page.items,...tail.items])
 assert.equal(snapshot.hasMore,false)
 assert.equal((await ok('list',{kind:'candidate',snapshot:'true'})).items.length,20)
+const targetRead={kind:'candidate',snapshot:true,changedIds:[snapshot.items[0].id]}
+for(const invalid of [{snapshot:false},{changedIds:[]},{changedIds:[null]},{changedIds:'invalid'},
+    {changedIds:['bad']},{changedIds:Array(21).fill(id)},{offset:20},{filter:'mine'}])
+  await fails('list',{...targetRead,...invalid},'invalid')
+const dropped=await ok('list',{...targetRead,changedIds:[uuid(),hidden.id]})
+assert.deepEqual(dropped,{...snapshot,items:[],order:snapshot.items.map(p=>p.id)})
+await as(C)
+const others=await ok('list',targetRead)
+assert.equal(others.total,1)
+assert.equal(others.items.length,0)
+assert.ok(!others.order.includes(targetRead.changedIds[0]))
+await as(A)
 await db.exec('begin')
 try {
   for(let i=21;i<251;i++) await ok('register',{...direct,kind:'candidate',name:'후보'+i})
@@ -909,6 +944,10 @@ try {
   const remaining=await ok('list',{kind:'candidate',snapshot:true,offset:250})
   assert.equal(remaining.hasMore,false)
   assert.equal(new Set([...batch.items,...remaining.items].map(p=>p.id)).size,251)
+  const order=[...batch.items,...remaining.items].map(p=>p.id)
+  const changes=await ok('list',{...targetRead,changedIds:[order[250],order[0],order[0],uuid()]})
+  assert.deepEqual(changes,{...batch,order,items:[batch.items[0],remaining.items[0]],hasMore:false})
+  assert.ok(Buffer.byteLength(JSON.stringify(changes)) < Buffer.byteLength(JSON.stringify(batch))/3)
 } finally {
   await db.exec('rollback')
 }
@@ -918,6 +957,8 @@ assert.equal(Date.parse(locked.deleteAfter)-Date.parse(locked.requestedAt),168*3
 await as(B)
 await fails('photo',{path},'locked')
 await fails('list',{kind:'candidate',snapshot:true},'locked')
+await fails('list',targetRead,'locked')
+console.log('PASS journal changes, permissions, privacy, order across pages, bounded payload, lock and rollback')
 await fails('detail',{id},'locked')
 await ok('restore',{coupleId})
 await ok('disconnect',{coupleId})

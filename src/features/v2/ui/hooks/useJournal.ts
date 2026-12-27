@@ -12,9 +12,11 @@ import { watchJournal, invalidate } from '../utils/watchJournal'
 import { readSnapshot } from '../utils/snapshot'
 import { keepNewerGrowth, readWardrobe, reconcileGrowth } from '../utils/wardrobeSync'
 import { useJournalPush } from './useJournalPush'
+import { localChange } from '../utils/placeDelta'
 
 export const useJournal = (api: Api) => {
     const [commits]=useState(journalCommit)
+    const batching = useRef(false)
     const [applied,setApplied]=useState(0)
     const deliveries=useRef<ReturnType<typeof journalDelivery>|undefined>(undefined)
     const [state, setState] = useState<Result>()
@@ -89,12 +91,15 @@ export const useJournal = (api: Api) => {
         const queue: Change[]=[]
         const shared=journalDelivery(coupleId,(event,done)=>{
             commits.expect(event,done)
+            batching.current = true
             queue.push(event)
             if (flush!==undefined) return
             flush=setTimeout(()=>{
                 flush=undefined
+                batching.current = false
                 const changes=queue.splice(0).filter(change=>change.kind!=='state')
-                if (changes.length) setUpdates(current=>invalidate(current,changes))
+                const epoch = commits.version()
+                if (changes.length) setUpdates(current=>invalidate(current,changes,epoch))
                 void readState(true,true)
             },100)
         })
@@ -119,12 +124,14 @@ export const useJournal = (api: Api) => {
         delivery.current=channel
         const stop=watchJournal(api.subscribe, coupleId, () => readState(true),
             events => {
-                setUpdates(current => invalidate(current,events))
+                const epoch = batching.current ? -1 : commits.version()
+                setUpdates(current => invalidate(current,events,epoch))
                 void readState(true,true)
             },channel.signal,shared.signal)
         return ()=>{
             stop()
             clearTimeout(flush)
+            batching.current = false
             shared.stop()
             commits.clear()
             deliveries.current=undefined
@@ -169,6 +176,13 @@ export const useJournal = (api: Api) => {
             else uncertain.current.delete(key)
             // A photo can disappear while the picker is open on the other device.
             const missingCover = action === 'setCover' && response.error === 'not_found'
+            const change = response.ok && api.list && localChange(action, response, input)
+            if (change) {
+                const epoch = batching.current ? -1 : commits.version()
+                setUpdates(current => invalidate(current, [change], epoch))
+                if (['visit','register','review','updatePlace'].includes(action)) await readState(false,true)
+                return response
+            }
             if (response.ok || missingCover || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
                 if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'equip', 'snack', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await refresh()
                 else setRevision(count => count + 1)

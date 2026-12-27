@@ -33,8 +33,10 @@ async function readInput(request: Request): Promise<PlaceRequest | undefined> {
         text += decoder.decode(value, {stream:true})
     }
     const body = JSON.parse(text + decoder.decode())
-    if (!body || Object.keys(body).length !== (body.ids === undefined ? 4 : 5) ||
+    if (!body || Object.keys(body).length !== (body.ids === undefined && body.changedIds === undefined ? 4 : 5) ||
         (body.ids !== undefined && (!Array.isArray(body.ids) || body.ids.length > 20 || !body.ids.every(isId))) ||
+        (body.changedIds !== undefined && (!Array.isArray(body.changedIds) || !body.changedIds.length ||
+            body.changedIds.length > 20 || !body.changedIds.every(isId))) ||
         !isId(body.userId) || !isId(body.coupleId) ||
         !['visited','candidate','legacy'].includes(body.kind) ||
         !Array.isArray(body.known) || body.known.length > 500 || !body.known.every(isId)) return

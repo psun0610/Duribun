@@ -4,7 +4,9 @@ import type { Kind, Place, Result } from './types'
 import { podium } from './ui/utils/podium.utils'
 
 type Session = Pick<NonNullable<Awaited<ReturnType<typeof gateway>>>, 'uid' | 'call'>
-export type PlaceRequest = { userId: string; coupleId: string; kind: Kind; known: string[]; ids?: string[] }
+export type PlaceRequest = {
+    userId: string; coupleId: string; kind: Kind; known: string[]; ids?: string[]; changedIds?: string[]
+}
 export type PlaceLine = Result | {ok:true; items:ReturnType<typeof display>[]}
 
 // Never replay review, photo or ownership data from an earlier DB snapshot.
@@ -25,11 +27,37 @@ function priority(items: Place[]) {
 // actual first page size for both versions and preserve the server's order.
 const parallel = 3
 
+function validChanges(data: Result, kind: Kind, requested: string[]) {
+    const {order,items,total,hasMore} = data
+    if (!data.ok || !Array.isArray(order) || !Array.isArray(items) || hasMore !== false ||
+        order.length !== total || !order.every(isId) || new Set(order).size !== total) return false
+    const ids = new Set(requested)
+    const expected = order.filter(id => ids.has(id))
+    return items.length === expected.length && items.every((p,i) =>
+        p?.id === expected[i] && p.kind === kind && (kind !== 'candidate' || p.mine || p.partner))
+}
+
 async function snapshot(db: Session, scope: PlaceRequest, signal: AbortSignal): Promise<Result> {
     const {kind} = scope
-    const read = (offset: number) => db.call('list', {kind, filter:'all', offset, snapshot:true})
-    const first = await read(0)
+    const changed = scope.changedIds ?? scope.ids
+    const read = (offset: number, changedIds?: string[]) => db.call('list', {
+        kind, filter:'all', offset, snapshot:true, ...(changedIds?.length ? {changedIds} : {}),
+    })
+    let first = await read(0, changed)
+    if (changed?.length) {
+        if (validChanges(first, kind, changed)) {
+            const {order,items,total,counts,regions} = first
+            return {ok:true, order, items, total, counts, regions, hasMore:false}
+        }
+        // A pre-migration DB ignores changedIds and already returned page 1.
+        // Never patch from a partial or inconsistent order, or retry a denial.
+        if (first.error === 'invalid' || (first.ok && first.order !== undefined)) {
+            signal.throwIfAborted()
+            first = await read(0)
+        }
+    }
     if (!first.ok) return failure(first.error)
+    if (first.order !== undefined) return failure('conflict')
     const {total, counts, regions} = first
     if (total == null || !Number.isSafeInteger(total) || total < 0) return failure()
     const rows = first.items?.length ?? 0

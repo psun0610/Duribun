@@ -46,6 +46,8 @@ it('rejects foreign origins, arbitrary queries and oversized bodies before acces
         request({query:'untrusted'}), request({known:['bad']}), request({kind:'all'}),
         request({ids:null}), request({ids:['untrusted']}), request({ids:[], query:'untrusted'}),
         request({ids:Array(21).fill(scope.userId)}),
+        request({changedIds:null}), request({changedIds:[]}), request({changedIds:['bad']}),
+        request({changedIds:Array(21).fill(scope.userId)}), request({ids:[],changedIds:[scope.userId]}),
         request({known:Array(501).fill(scope.userId)}), request({kind:'a'.repeat(25_000)}),
         request({}, {'content-length':'90000'}),
     ]) expect((await POST(req)).status).toBe(400)
@@ -184,6 +186,67 @@ it('resolves just the newest recorded candidate on the initial request', async (
     expect(patch.items?.map(row => row.id)).toEqual([records[9].id])
     expect(end).toEqual({ok:true})
     expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+it('delivers only changed records in current order and prioritizes their newest lookup', async () => {
+    const records = Array.from({length:200}, (_,i) => place(i))
+    const order = records.map(p => p.id)
+    const changedIds = [order[199],crypto.randomUUID(),order[0]]
+    const counts = {visited:200,candidate:12,legacy:0}
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({
+        ...page([records[0],records[199]]), total:200, order, counts, regions:['서울'],
+    })
+    fetcher.mockResolvedValue(Response.json({documents:[]}))
+    const result = await lines(request({changedIds, known:[order[199]]}))
+    expect(call).toHaveBeenCalledWith('list',{kind:'visited',filter:'all',offset:0,snapshot:true,changedIds})
+    const [data,patch,end] = result
+    expect(data).toMatchObject({total:200,order,counts,regions:['서울'],hasMore:false})
+    expect(data.items?.map(p => p.id)).toEqual([order[0],order[199]])
+    expect(data.items?.[0].live).toBe('loading')
+    expect(data.items?.[1]).not.toHaveProperty('live')
+    expect(JSON.stringify(result)).not.toMatch(/liveQuery|private-/)
+    expect(patch.items?.map(p => p.id)).toEqual([order[0]])
+    expect(end).toEqual({ok:true})
+    expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+it('supports removed records and keeps location-only reads free of order and card metadata', async () => {
+    const placeA = place(0)
+    const order = [placeA.id]
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({...page([]),order,total:1})
+    expect(await lines(request({changedIds:[crypto.randomUUID()]}))).toEqual([
+        {...page([]),order,total:1},{ok:true},
+    ])
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({...page([placeA]),order})
+    fetcher.mockResolvedValue(Response.json({documents:[]}))
+    const output = await lines(request({ids:order}))
+    expect(call).toHaveBeenCalledWith('list',{kind:'visited',filter:'all',offset:0,snapshot:true,changedIds:order})
+    expect(output[0].items?.map(p => p.id)).toEqual(order)
+    expect(JSON.stringify(output)).not.toMatch(/order|total|liveQuery|private-|providerId/)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+it('uses a complete snapshot on older DBs or invalid subsets and never retries access denial', async () => {
+    const rows = Array.from({length:21}, () => ({id:crypto.randomUUID(),kind:'visited'}))
+    const order = rows.map(p => p.id)
+    const changedIds = [order[0]]
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(rows.slice(0,20),21))
+        .mockResolvedValueOnce(page(rows.slice(20),21,20))
+    expect(await lines(request({changedIds}))).toEqual([page(rows),{ok:true}])
+    const correct = {...page([rows[0]]),order,total:21}
+    for (const invalid of [
+        {...correct,order:[order[1],...order.slice(1)]},
+        {...correct,items:[]}, {...correct,items:[rows[0],rows[1]]},
+        {...correct,items:[{...rows[0],kind:'candidate'}]}, {ok:false,error:'invalid'},
+    ]) {
+        call.mockResolvedValueOnce(active).mockResolvedValueOnce(invalid).mockResolvedValueOnce(page(rows))
+        expect(await lines(request({changedIds}))).toEqual([page(rows),{ok:true}])
+        expect(call).toHaveBeenLastCalledWith('list',{kind:'visited',filter:'all',offset:0,snapshot:true})
+    }
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({ok:false,error:'locked'})
+    expect(await lines(request({changedIds}))).toEqual([{ok:false,error:'locked'}])
+    expect(call).toHaveBeenLastCalledWith('list',expect.objectContaining({changedIds}))
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
 it('resolves only 20 requested IDs among 200 authorized records, four queries at a time', async () => {

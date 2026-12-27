@@ -29,6 +29,35 @@ afterEach(()=>{
     vi.unstubAllGlobals()
 })
 
+it('uses changedIds only on a live baseline, falls back on a gap and never retries a denied read',async()=>{
+    const changed = {ok:true,items:[{...entry,myRated:false,live:undefined}],total:1,order:[entry.id],
+        counts:{visited:1,candidate:0,legacy:0},regions:['서울'],hasMore:false}
+    const fetcher = vi.fn()
+    for (const result of [first,changed,{...changed,items:[]},first,{ok:false,error:'locked'},first]) {
+        fetcher.mockResolvedValueOnce(response(result,{ok:true}))
+    }
+    vi.stubGlobal('fetch',fetcher)
+    const lookup = sessionLookup(vi.fn().mockResolvedValue({ok:true,status:'active',coupleId:'a',self:{id:'b'}}))
+    await lookup.run('state')
+    const read = async (base?:Result) => {
+        const stream = lookup.list('visited',new AbortController().signal,base && {base,ids:[entry.id]})
+        const item = await stream.next()
+        await stream.return(undefined)
+        if (item.done) throw Error('missing result')
+        return item.value
+    }
+    const base = await read()
+    const next = await read(mergeLocations(base,[update]))
+    expect(next.items?.[0].myRated).toBe(false)
+    const restored = await read(next)
+    expect(restored.items?.[0].myRated).toBe(true)
+    expect(await read(restored)).toEqual({ok:false,error:'locked'})
+    lookup.clear()
+    await read(restored)
+    expect(fetcher.mock.calls.map(([,options])=>JSON.parse(options.body).changedIds))
+        .toEqual([undefined,['test'],['test'],undefined,['test'],undefined])
+})
+
 it('reads a split snapshot immediately, then updates only matching location fields',async()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response(first,patch,{ok:true})))
     const stream = placeFeed('visited','a','b',[],new AbortController().signal)

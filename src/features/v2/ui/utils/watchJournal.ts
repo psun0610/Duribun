@@ -3,7 +3,7 @@ import type { ChangeKind, JournalEvent, subscribeJournal } from './journalBroadc
 
 type Updates = NonNullable<Session['updates']>
 
-export function invalidate(current:Updates, events:JournalEvent[]):Updates {
+export function invalidate(current:Updates, events:JournalEvent[], epoch = 0):Updates {
     const details = new Map(current.details)
     const next = {...current,details}
     const stamp = Math.max(current.visited,current.candidate,current.all) + 1
@@ -15,6 +15,16 @@ export function invalidate(current:Updates, events:JournalEvent[]):Updates {
             details.clear()
         } else details.set(event.id,stamp)
     }
+    const patches = {...current.patches}
+    for (const kind of ['visited','candidate'] as const) {
+        if (next[kind] === current[kind]) continue
+        const changes = events.filter(event => event.kind !== (kind === 'visited' ? 'picks' : 'reviews'))
+        const ids = [...new Set(changes.map(event => event.id ?? ''))]
+        if (!ids.includes('') && ids.length <= 20) patches[kind] = {from:current[kind], ids, epoch}
+        else delete patches[kind]
+    }
+    if (patches.visited || patches.candidate) next.patches = patches
+    else delete next.patches
     return next
 }
 

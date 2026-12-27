@@ -124,6 +124,7 @@ export type Result = {
     now?: string
     canCancelInvite?: boolean
     items?: Place[]
+    order?: string[]
     total?: number
     counts?: Record<Kind, number>
     hasMore?: boolean

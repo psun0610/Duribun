@@ -3,6 +3,20 @@ import { sessionLookup } from './sessionLookup'
 
 afterEach(() => vi.useRealTimers())
 
+it('does not let a late active response reopen a locked lookup scope', async()=>{
+    let finish!: () => void
+    const active = {ok:true,status:'active',coupleId:'a',self:{id:'b'}}
+    const request = vi.fn().mockReturnValueOnce(new Promise(resolve=>{finish=()=>resolve(active)}))
+        .mockResolvedValueOnce({ok:true,status:'locked'})
+    const lookup = sessionLookup(request)
+    const earlier = lookup.run('state')
+    await lookup.run('state')
+    finish()
+    await earlier
+    const stream = lookup.list('visited',new AbortController().signal)
+    expect((await stream.next()).value).toEqual({ok:false,error:'unavailable'})
+})
+
 it('reuses only visible location fields, preserving fresh review visibility and discarding on hide',async()=>{
     const request = vi.fn()
     const lookup = sessionLookup(request)

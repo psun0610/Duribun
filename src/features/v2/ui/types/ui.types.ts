@@ -2,7 +2,7 @@ import type { Action, Category, Hit, Input, Kind, Place, Result } from '../../ty
 
 export interface Api {
     demand?: ReturnType<typeof import('../utils/locationDemand').locationDemand>
-    list?: (kind: Kind, signal: AbortSignal) => AsyncGenerator<Result>
+    list?: (kind: Kind, signal: AbortSignal, delta?: PlaceDelta) => AsyncGenerator<Result>
     push?: Pick<typeof import('../../pushClient'), 'getPushState' | 'savePushSettings' | 'markPushRead' | 'openPush' | 'viewAnniversary'>
     subscribe?: typeof import('../utils/journalBroadcast').subscribeJournal
     run: (action: Action, input?: Input) => Promise<Result>
@@ -22,6 +22,8 @@ export interface Entry {
     id?: string
     write?: boolean
 }
+export type PlaceDelta = { ids: string[]; base: Result }
+export type ChangeSet = { from: number; ids: string[]; epoch: number }
 export interface Session {
     push?: ReturnType<typeof import('../hooks/useJournalPush').useJournalPush>
     commits?: ReturnType<typeof import('../utils/journalCommit').journalCommit>
@@ -29,7 +31,8 @@ export interface Session {
     state: Result
     busy: boolean
     revision: number
-    updates?: { visited:number; candidate:number; all:number; details:Map<string,number> }
+    updates?: { visited:number; candidate:number; all:number; details:Map<string,number>
+        patches?: Partial<Record<Purpose,ChangeSet>> }
     refresh: () => void
     save: (action: Action | 'upload', input: Input, file?: File) => Promise<Result>
     check: (result: Result) => Result

@@ -3,10 +3,11 @@ import { unavailable } from './journal.utils'
 
 // Network frames can split both NDJSON lines and multibyte Korean characters.
 // A clean EOF without the final acknowledgement is still an interrupted read.
-export async function* placeFeed(kind:Kind, userId:string, coupleId:string, known:string[], signal:AbortSignal, ids?:string[]) {
+export async function* placeFeed(kind:Kind, userId:string, coupleId:string, known:string[], signal:AbortSignal,
+    ids?:string[], changedIds?:string[]) {
     const response = await fetch('/api/journal/places', {
         method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store', signal,
-        body:JSON.stringify({kind,userId,coupleId,known,ids}),
+        body:JSON.stringify({kind,userId,coupleId,known,ids,changedIds}),
     })
     if (!response.body || !response.headers.get('content-type')?.includes('application/x-ndjson')) {
         yield unavailable()
