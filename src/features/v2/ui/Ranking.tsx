@@ -83,7 +83,7 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
                                 <b>{place.name}</b>
                                 <small>{place.region && <>{place.region}　</>}{date}</small>
                             </span>
-                            <strong><Heart size={15} fill="currentColor" aria-hidden/>{score.toFixed(1)}</strong>
+                            <strong><Heart size={15} fill="currentColor" aria-hidden/><span>{score.toFixed(1)}</span></strong>
                         </button>
                     </li>
                 })}
