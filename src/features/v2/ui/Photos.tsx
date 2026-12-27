@@ -36,8 +36,8 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
     const [coverIssue,setCoverIssue] = useState<{photoId:string;message:string}>()
     const [unsorted,setUnsorted]=useState<{ids:string[];cover?:string}>()
     const batch=useRef<ReturnType<typeof uploadBatch>|undefined>(undefined)
-    const [suggestion,setSuggestion] = useState<string>()
-    const undated = place.kind==='visited' && place.date===null
+    const [suggestion,setSuggestion] = useState<{date:string;original:string|null}>()
+    const earliest=useRef<string|undefined>(undefined)
     const photos = place.photos?.filter(photo => photo.mine) ?? []
     const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
@@ -126,12 +126,16 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         try {
             for(const item of items){
                 if(!item.file || !field.current) return {saved,error:'사진을 다시 골라 주세요.'}
-                const response=await session.save('upload',{id:place.id},item.file)
+                const response=await session.save('upload',{id:place.id,capturedOn:item.capturedOn},item.file)
                 if(!response.ok) return {saved,error:message(response)}
                 saved++
                 batch.current?.added(item.id,response.photoId)
                 const day = item.capturedOn
-                if (day) setSuggestion(previous=>!previous || day<previous ? day : previous)
+                if(day && (!earliest.current || day<earliest.current)) {
+                    earliest.current=day
+                    if(place.kind==='visited' && (!place.date || day<place.date))
+                        setSuggestion({date:day,original:place.date})
+                }
                 focusOnReturn.current=true
                 if (response.photoId) review.apply({[response.photoId]:item.included})
                 else if(item.included) setError('추가된 사진의 공유 범위를 다시 확인해 주세요.')
@@ -157,6 +161,8 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         if (!files.length || locked || working.current || preview) return
         if (!review && files.length>remaining) return setError('사진을 '+remaining+'장까지 골라 주세요.')
         if (review) batch.current=uploadBatch(place.version,place.photos)
+        earliest.current=undefined
+        setSuggestion(undefined)
         working.current=true
         setError('')
         review?.setSelectionError('')
@@ -177,13 +183,13 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                     continue
                 }
                 count++
+                const capturedOn = await readCaptureDate(source)
                 if(review){
                     const src=URL.createObjectURL(result.file)
                     urls.current.add(src)
-                    const capturedOn = undated ? await readCaptureDate(source) : undefined
                     items.push({id:src,src,file:result.file,capturedOn,included:false})
                 } else {
-                    const response=await session.save('upload',{id:place.id},result.file)
+                    const response=await session.save('upload',{id:place.id,capturedOn},result.file)
                     if(!response.ok) {
                         failures.add(message(response))
                         break
@@ -267,7 +273,8 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         </div>}
         {preview && <PhotoPreview photos={preview.items} initial={preview.initial} editing={preview.editing} notice={preview.notice}
             close={handleClose} confirm={handleConfirm}/>}
-        {undated && suggestion && !preview && <PhotoDatePrompt session={session} date={suggestion}
+        {place.kind==='visited' && suggestion && suggestion.original===place.date && !preview &&
+            <PhotoDatePrompt session={session} date={suggestion.date}
             place={place} pending={uploading} close={()=>setSuggestion(undefined)}/>}
         {current && <Gallery photos={photos} initial={photos.indexOf(current)} url={imageUrl} close={()=>setId(undefined)}/>}
     </section>

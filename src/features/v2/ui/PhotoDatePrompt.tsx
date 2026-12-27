@@ -20,18 +20,20 @@ export const PhotoDatePrompt = ({date,place,session,pending,close}:Props) => {
     const [error,setError] = useState('')
     const busy = pending || session.busy
     const confirm = async () => {
-        if (busy || place.date!==null) return
+        if (busy || place.kind!=='visited' || (place.date && date>=place.date)) return
         setError('')
         const result = await session.save('updatePlace',{id:place.id,version:place.version,date}).catch(unavailable)
         if (result.ok) close()
         else setError(message(result))
     }
     return <Modal title={copy.visitDateTitle} className={s.datePrompt} close={close} busy={session.busy}>
-        <p><CalendarDays aria-hidden size={22}/>{formatDay(date)}에 방문하셨나요?</p>
+        <p><CalendarDays aria-hidden size={22}/>{formatDay(date)}{place.date?'로 방문일을 변경할까요?':'에 방문하셨나요?'}</p>
         {error && <p role="alert">{error}</p>}
         <button type="button" className={styles.primary} disabled={busy} onClick={confirm}>
-            {copy.usePhotoDate}
+            {place.date?'변경하기':copy.usePhotoDate}
         </button>
-        <button type="button" disabled={session.busy} className={s.keepDate} onClick={close}>{copy.keepDateUnknown}</button>
+        <button type="button" disabled={session.busy} className={s.keepDate} onClick={close}>
+            {place.date?'기존 날짜 유지':copy.keepDateUnknown}
+        </button>
     </Modal>
 }

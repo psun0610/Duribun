@@ -1,6 +1,7 @@
 import { ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { PhotoOrderEditor } from './PhotoOrderEditor'
+import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
 import { CoverAction } from './CoverAction'
 import type { Session } from './types/ui.types'
@@ -77,6 +78,7 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                     </span>)}
                 </span>
             </button>
+            <CapturedOn date={photos[index].capturedOn}/>
             {count>1&&<>
                 {action(photos[index])}
                 <button type="button" aria-label="사진 순서 변경" className={s.sortPhotos}

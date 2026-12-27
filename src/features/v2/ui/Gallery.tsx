@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
+import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
 import loadingStyle from './Skeleton.module.scss'
 import s from './Memory.module.scss'
@@ -38,6 +39,7 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
             }}>
             <SkeletonImage src={url(current.path)} fill unoptimized alt={'방문 사진 '+(index+1)} />
             <span aria-live="polite">{index+1} / {photos.length}</span>
+            <CapturedOn date={current.capturedOn}/>
             <button ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
                 aria-label="사진 닫기" onClick={event => {
                     event.currentTarget.closest('dialog')?.dispatchEvent(new Event('cancel', {cancelable:true}))

@@ -102,6 +102,7 @@ export const fixtures = (screen:string,first=false):Api => {
         }))
     }
     if (screen==='mixed-dates') places[1].date=null
+    if (screen==='write' && switches.has('visitDate')) places[0].date=switches.get('visitDate')
     if (screen==='recent-review' || screen==='recent-pick') {
         places=screen==='recent-pick' ? [] : places.slice(0,3).map(place=>({...place,date:null}))
         const recent={...sample(screen==='recent-pick'?24:4,screen),date:null,
@@ -240,7 +241,8 @@ export const fixtures = (screen:string,first=false):Api => {
             if(switches.has('uploadFail') && ++uploadCount===2) return {ok:false,error:'unavailable'}
             if ((item.photos??[]).filter(photo=>photo.mine).length>=10) return {ok:false,error:'photo_limit'}
             const path=crypto.randomUUID()
-            item.photos=[...item.photos??[],{id:path,path,mine:true,shareIncluded:false}]
+            item.photos=[...item.photos??[],{id:path,path,mine:true,shareIncluded:false,
+                capturedOn:data.get('capturedOn')?.toString()}]
             if (item.kind==='visited') item.canUndo=false
             item.version++
             tracePhoto('upload',path,item.version)
