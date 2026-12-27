@@ -1,0 +1,22 @@
+@mixin ranking-photo {
+    display:block;
+    position:relative;
+    width:100%;
+    min-width:0;
+    overflow:hidden;
+
+    > img, > svg[data-art] {
+        position:absolute;
+        inset:0;
+        display:block;
+        width:100%;
+        height:100%;
+    }
+
+    > img {
+        object-fit:cover;
+        object-position:center;
+    }
+
+    > svg[data-art] { background:var(--paper); }
+}
