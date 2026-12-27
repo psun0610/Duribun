@@ -3,13 +3,16 @@ import { placeFeed } from './placeFeed'
 import { locationDemand } from './locationDemand'
 import type { PlaceDelta } from '../types/ui.types'
 import { mergeDelta } from './placeDelta'
+import { unavailable } from './journal.utils'
 
 type Display = Pick<Place, 'live'|'name'|'address'|'region'|'latitude'|'longitude'>
+type TakeVisits = (userId:string,coupleId:string)=>Promise<{snapshot:Result;priority:string[]}|null>
+type Warmup = { versions:Map<string,number>; results:Promise<Result[]>; stop:AbortController; reader:AbortSignal }
 
 // Reuse display fields across authorized snapshots in this visible journal only.
 // This map belongs to a single visible Journal instance. No photo, review,
 // user query or credential is retained. Never reuse a response across couples.
-export function sessionLookup(request: (action:Action, input?:Input, known?:string[]) => Promise<Result>) {
+export function sessionLookup(request: (action:Action, input?:Input, known?:string[]) => Promise<Result>, takeVisits?:TakeVisits) {
     const visible = new Map<string, { data: Display; suggestion?: Place['category']; until: number }>()
     let scope: {coupleId?:string; userId?:string} | undefined
     let generation = 0
@@ -18,11 +21,47 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
     // A private marker survives immutable location patches but never leaves this session.
     const owner = Symbol('snapshot')
     let lifetime = new AbortController()
-    function clear() {
+    let warmup:Warmup | undefined
+    function reset() {
+        warmup = undefined
         visible.clear()
         lifetime.abort()
         lifetime = new AbortController()
         generation++
+    }
+    function clear() {
+        takeVisits = undefined
+        reset()
+    }
+    // A subscription refresh replaces the list reader in the same turn. Only
+    // the first display-only request may outlive that reader. Hiding or a
+    // scope change aborts it immediately via lifetime.
+    function retain(job:Warmup, reader:AbortSignal) {
+        job.reader = reader
+        const abort = () => setTimeout(()=>{
+            if (warmup === job && job.reader === reader) {
+                warmup = undefined
+                job.stop.abort()
+            }
+        },0)
+        reader.addEventListener('abort',abort,{once:true})
+        void job.results.then(()=>reader.removeEventListener('abort',abort))
+    }
+    function startWarmup(user:string,couple:string,ids:string[],pending:Map<string,Place>,reader:AbortSignal) {
+        const stop = new AbortController()
+        const signal = AbortSignal.any([stop.signal,lifetime.signal])
+        const versions = new Map(ids.map(id=>[id,pending.get(id)!.version]))
+        const collect = async () => {
+            const results:Result[] = []
+            for await (const batch of placeFeed('visited',user,couple,[],signal,ids)) results.push(batch)
+            return results
+        }
+        const job:Warmup = {versions,stop,reader,results:collect().catch(()=>[unavailable()]).finally(()=>{
+            if (warmup === job) warmup = undefined
+        })}
+        warmup = job
+        retain(job,reader)
+        return job
     }
     function current() {
         const now = Date.now()
@@ -57,9 +96,21 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         const known = current()
         const pending = new Map<string,Place>()
         const delta = change && Reflect.get(change.base,owner) === start ? change : undefined
+        if (active.aborted) return
+        const take = kind === 'visited' && !change ? takeVisits : undefined
+        if (kind === 'visited') takeVisits = undefined
+        const seed = take ? await take(userId,coupleId).catch(()=>null) : null
+        if (active.aborted) return
+        let shared = kind === 'visited' ? warmup : undefined
+        if (shared) retain(shared,active)
+        let priority = seed?.priority ?? []
+        let warm = !!seed
         let first = true
-        const knownIds = delta ? delta.ids.filter(id=>known.has(id)) : [...known.keys()]
-        for await (const result of placeFeed(kind,userId,coupleId,knownIds,active,undefined,delta?.ids)) {
+        const knownIds = [...new Set([...(shared?.versions.keys() ?? []), ...known.keys()])]
+            .filter(id=>!delta || delta.ids.includes(id)).slice(0,500)
+        const source = seed ? [{...seed.snapshot,items:seed.snapshot.items?.map(p=>({...p}))}]
+            : placeFeed(kind,userId,coupleId,knownIds,active,undefined,delta?.ids)
+        for await (const result of source) {
             if (active.aborted || start !== generation) return
             if (!result.ok) {
                 if (first && delta && ['conflict','invalid','unavailable'].includes(result.error ?? '')) break
@@ -81,6 +132,9 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
             }
             // Reconcile only the server's rows, never refresh cache lifetimes
             // or mutate rows reused from the prior render.
+            if (shared) for (const p of result.items ?? []) {
+                if (shared.versions.has(p.id) && !p.live) p.live = 'loading'
+            }
             reconcile(result,known)
             for (const p of snapshot.items ?? []) {
                 if (p.live === 'loading') pending.set(p.id,p)
@@ -94,12 +148,37 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
             return
         }
         while (pending.size && !active.aborted) {
-            const ids = await demand.next(kind,new Set(pending.keys()),active)
+            if (shared) {
+                const {versions,results} = shared
+                shared = undefined
+                for (const batch of await results) {
+                    if (active.aborted) return
+                    if (!batch.ok) { yield batch; return }
+                    const items = batch.items?.filter(p=>versions.has(p.id) && versions.get(p.id)===p.version &&
+                        pending.get(p.id)?.version===p.version)
+                    if (items?.length) yield reconcile({ok:true,items},known)
+                }
+                for (const [id,version] of versions) {
+                    if (pending.get(id)?.version === version) pending.delete(id)
+                    else if (pending.has(id)) priority.push(id)
+                }
+                continue
+            }
+            const ids = await demand.next(kind,new Set(pending.keys()),active,priority)
+            priority = []
             if (!ids.length || active.aborted) return
             const cache = current()
             const resolved = ids.filter(id=>cache.has(id)).map(id=>({...pending.get(id)!,live:undefined}))
             if (resolved.length) yield reconcile({ok:true,items:resolved},cache)
             const needed = ids.filter(id=>!cache.has(id))
+            if (active.aborted) return
+            // Missing records are not resubmitted, even after a partial batch.
+            for (const id of ids) if (cache.has(id)) pending.delete(id)
+            if (warm && needed.length) {
+                warm = false
+                shared = startWarmup(userId,coupleId,needed,pending,active)
+                continue
+            }
             if (needed.length) {
                 for await (const batch of placeFeed(kind,userId,coupleId,[],active,needed)) {
                     if (active.aborted) return
@@ -107,8 +186,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                     yield reconcile(batch,cache)
                 }
             }
-            // A removed record can be absent. Don't spin or resubmit it.
-            for (const id of ids) pending.delete(id)
+            for (const id of needed) pending.delete(id)
         }
     }
     async function run(action:Action, input?:Input) {
@@ -118,7 +196,8 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
             if (read !== stateRead || state.error === 'unavailable') return state
             const next = state.ok && state.status === 'active'
                 ? {coupleId:state.coupleId,userId:state.self?.id} : undefined
-            if (!next || scope?.coupleId !== next.coupleId || scope?.userId !== next.userId) clear()
+            if (!next || scope?.coupleId !== next.coupleId || scope?.userId !== next.userId) reset()
+            if (!next || read !== 1) takeVisits = undefined
             scope = next
             return state
         }

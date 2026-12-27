@@ -36,7 +36,7 @@ export const locationDemand = () => {
         changed()
         return () => { whole.delete(kind) }
     }
-    const next = (kind:Kind, pending:Set<string>, signal:AbortSignal) =>
+    const next = (kind:Kind, pending:Set<string>, signal:AbortSignal, priority:string[] = []) =>
         new Promise<string[]>(resolve => {
             let timer:ReturnType<typeof setTimeout> | undefined
             const finish = (ids:string[]) => {
@@ -51,7 +51,8 @@ export const locationDemand = () => {
                 timer = setTimeout(()=>{
                     timer = undefined
                     if (document.hidden) return
-                    const ids = new Set<string>()
+                    // The most recent visit may be off-screen but still anchors the map.
+                    const ids = new Set(priority.filter(id=>pending.has(id)))
                     for (const id of targets.values()) if (pending.has(id)) ids.add(id)
                     if (whole.has(kind)) for (const id of pending) {
                         if (ids.size >= 20) break
