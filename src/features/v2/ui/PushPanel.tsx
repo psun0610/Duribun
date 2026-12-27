@@ -16,9 +16,12 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
     const unsupported = value?.permission === 'unsupported'
     const dismissed = error === PUSH_COPY.dismissed
     const on = !!value?.subscribed && value.enabled
+    const canPair = value?.android?.canPair
+    const canMigrate = canPair && !value?.android?.bound && on
+    const retryAndroid = error === PUSH_COPY.androidRetry || error === PUSH_COPY.webRetained
     const change = () => {
         if (!value) return
-        if (blocked) return setHelp(true)
+        if (blocked && !canPair) return setHelp(true)
         if (value.permission === 'default' && !dismissed) return setPrompt(true)
         void save(!on, value.kinds)
     }
@@ -28,11 +31,16 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
             <button type="button" role="switch" aria-checked={on} disabled={saving || unsupported} onClick={change}>
                 <strong>{PUSH_COPY.master}</strong><i aria-hidden/>
             </button>
+            {canMigrate && <button type="button" disabled={saving} className={styles.transfer}
+                onClick={() => void save(true, value.kinds, true)}>{PUSH_COPY.android}</button>}
+            {saving && canPair && !on && <p role="status">{PUSH_COPY.androidPending}</p>}
             {unsupported && <p role="status">{PUSH_COPY.unavailable}</p>}
-            {(blocked || dismissed) && <div className={styles.warning} role="status">
-                <strong><BellOff size={18} aria-hidden/>{blocked ? PUSH_COPY.blocked : PUSH_COPY.dismissed}</strong>
-                <p>{blocked ? '기기 설정에서 두리번의 알림을 허용해 주세요.' : '알림 없이도 앱에서 새 소식을 볼 수 있어요.'}</p>
-                <button type="button" disabled={saving} onClick={change}>{blocked ? '알림 허용 방법 보기' : '다시 시도하기'}</button>
+            {(blocked || dismissed || retryAndroid) && <div className={styles.warning} role="status">
+                <strong><BellOff size={18} aria-hidden/>{retryAndroid ? error : blocked ? PUSH_COPY.blocked : PUSH_COPY.dismissed}</strong>
+                {!retryAndroid && <p>{blocked ? '기기 설정에서 두리번의 알림을 허용해 주세요.' : '알림 없이도 앱에서 새 소식을 볼 수 있어요.'}</p>}
+                {!canMigrate && <button type="button" disabled={saving} onClick={change}>
+                    {canPair ? PUSH_COPY.androidSettings : blocked ? '알림 허용 방법 보기' : '다시 시도하기'}
+                </button>}
             </div>}
             {PUSH_GROUPS.map(({title, options}) => <fieldset key={title} disabled={saving || !on}>
                 <legend>{title}</legend>
@@ -51,7 +59,7 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
             </fieldset>)}
             <p className={styles.foot}><Info size={16} aria-hidden/>{on ? PUSH_COPY.importance : PUSH_COPY.off}</p>
         </div>}
-        {error && !dismissed && <p role="alert">{error}</p>}
+        {error && !dismissed && !retryAndroid && <p role="alert">{error}</p>}
         {error === PUSH_COPY.loadError && <button type="button" disabled={saving} onClick={reload}>다시 확인하기</button>}
         {prompt && value && <Modal title="두리번 소식을 받을까요?" className={styles.prompt} close={() => setPrompt(false)}>
             <Image src="/duri/letter.webp" width={90} height={90} alt="" loading="eager" unoptimized/>

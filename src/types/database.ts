@@ -420,6 +420,10 @@ export type Database = {
             };
         };
         Functions: {
+            push_native: {
+                Args: { p_action: string; p_input: Json };
+                Returns: Json;
+            };
             push_client: {
                 Args: { p_action: string; p_input: Json };
                 Returns: Json;

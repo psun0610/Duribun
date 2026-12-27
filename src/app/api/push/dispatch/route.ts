@@ -1,5 +1,6 @@
 import webPush from 'web-push'
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
+import { sendNativePush } from '@/features/v2/fcmServer'
 import { approvedEndpoint } from '@/features/v2/webPush'
 
 export const runtime = 'nodejs'
@@ -25,7 +26,13 @@ export async function POST(req:Request) {
     const results = await Promise.all((data as Delivery[]).map(async job => {
         const expired:string[] = []
         const sent = await Promise.all(job.devices.map(async ({id,subscription}) => {
-            if (![1,2,3,5,6,7].includes(job.kind) || !approvedEndpoint(subscription.endpoint)) return false
+            if (![1,2,3,5,6,7].includes(job.kind)) return false
+            if (/^fcm:[0-9a-f]{64}$/.test(subscription.endpoint)) {
+                const outcome = await sendNativePush(subscription.keys?.p256dh,job.id,id,job.kind)
+                if (outcome === 'expired') expired.push(id)
+                return outcome === 'sent'
+            }
+            if (!approvedEndpoint(subscription.endpoint)) return false
             try {
                 await webPush.sendNotification(subscription, JSON.stringify({id:job.id,device:id}), {
                     vapidDetails, TTL:job.kind===7 ? 3600 : 300, urgency:'high',

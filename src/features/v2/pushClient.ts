@@ -1,5 +1,7 @@
 'use client'
 
+import { androidInstallation, androidPermission, markAndroidGranted } from '@/lib/androidPush'
+
 export type PushItem = { id: string; kind: number; target: string | null; revision?: number | null }
 export type PushState = {
     enabled: boolean
@@ -7,17 +9,23 @@ export type PushState = {
     unread: PushItem[]
     subscribed: boolean
     permission: NotificationPermission | 'unsupported'
+    android?: { userId: string; bound: boolean; canPair: boolean }
 }
-type State = Pick<PushState, 'enabled' | 'kinds' | 'unread'> & { deviceId?: string | null }
+type State = Pick<PushState, 'enabled' | 'kinds' | 'unread'> & {
+    deviceId?: string | null
+    userId?: string
+    native?: boolean
+    available?: boolean
+}
 const permission = (): PushState['permission'] =>
     typeof window !== 'undefined' && 'Notification' in window && 'PushManager' in window &&
     'serviceWorker' in navigator && window.isSecureContext ? Notification.permission : 'unsupported'
 
-const request = async <T>(action: string, input: object = {}): Promise<T> => {
+const request = async <T>(action: string, input: object = {}, signal?: AbortSignal): Promise<T> => {
     const result = await fetch('/api/push', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, input }), cache: 'no-store',
-        signal: AbortSignal.timeout(10000),
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
     })
     if (!result.ok) throw new Error('push unavailable')
     return result.json()
@@ -39,10 +47,17 @@ const current = async () => {
     const reg = await navigator.serviceWorker.getRegistration('/')
     return await reg?.pushManager.getSubscription() ?? null
 }
-const format = (data: State): PushState => ({
-    enabled: data.enabled, kinds: data.kinds, unread: data.unread,
-    permission: permission(), subscribed: Boolean(data.deviceId) && permission() === 'granted',
-})
+const format = (data: State): PushState => {
+    const {enabled, kinds, unread, userId, native} = data
+    const canPair = Boolean(androidInstallation() && data.available)
+    const android = userId && (native || canPair) ? {userId, bound: !!native, canPair} : undefined
+    const hasWeb = !native && !!data.deviceId && permission() === 'granted'
+    const grant = canPair && !hasWeb ? androidPermission() : native ? 'granted' : permission()
+    return {
+        enabled, kinds, unread, android, permission: grant,
+        subscribed: Boolean(data.deviceId) && grant === 'granted',
+    }
+}
 const clear = async (sub: PushSubscription | null) => {
     const reg = await navigator.serviceWorker.getRegistration('/')
     const notifications = await reg?.getNotifications()
@@ -56,22 +71,94 @@ const clear = async (sub: PushSubscription | null) => {
 
 export async function getPushState(): Promise<PushState> {
     const sub = await current().catch(() => null)
-    const data = await request<State>('state', sub ? { endpoint: sub.endpoint } : {})
+    const installation = androidInstallation()
+    const data = await request<State>('state', {
+        ...(installation && {installation}),
+        ...(sub && {endpoint: sub.endpoint}),
+    })
     // Never transfer a previous user's permission to a different account.
-    if (sub && (!data.deviceId || !data.enabled || permission() !== 'granted')) {
+    if (sub && (data.native || !data.deviceId || !data.enabled || permission() !== 'granted')) {
         await clear(sub).catch(() => {})
-        data.deviceId = null
+        if (!data.native) data.deviceId = null
     }
     return format(data)
 }
 
-export async function savePushSettings(enabled: boolean, kinds: number[]): Promise<PushState> {
+const PAIRING_LIFETIME = 110_000
+const RETURN_GRACE = 5000
+const RETRY_AFTER = 800
+let pairing: AbortController | undefined
+
+export class AndroidPushUnavailable extends Error {}
+
+const enableAndroid = async (userId: string, kinds: number[], signal?: AbortSignal): Promise<PushState> => {
+    const installation = androidInstallation()
+    if (!installation || pairing || signal?.aborted) throw new AndroidPushUnavailable()
+    const nonce = crypto.randomUUID()
+    const pending = new AbortController()
+    pairing = pending
+    const cancel = () => pending.abort()
+    const expires = Date.now() + PAIRING_LIFETIME
+    let deadline = Date.now() + RETURN_GRACE
+    const refocus = () => { deadline = Date.now() + RETURN_GRACE }
+    signal?.addEventListener('abort', cancel)
+    window.addEventListener('pagehide', cancel)
+    document.addEventListener('visibilitychange', refocus)
+    window.addEventListener('focus', refocus)
+    try {
+        // Chrome only permits external intents synchronously from a user gesture.
+        window.location.assign('intent://enable/' + nonce +
+            '#Intent;scheme=duribun-push;package=app.duribun.preview;end')
+        const sub = await current()
+        while (!pending.signal.aborted && Date.now() < expires) {
+            await new Promise(resolve => setTimeout(resolve, RETRY_AFTER))
+            if (pending.signal.aborted || Date.now() >= expires) break
+            if (document.hidden) continue
+            const state = await request<State | {pending:true}>('nativeSubscribe', {
+                installation, userId, nonce, kinds, ...(sub && {endpoint: sub.endpoint}),
+            }, pending.signal)
+            if ('pending' in state) {
+                if (Date.now() >= deadline) break
+                continue
+            }
+            if (pending.signal.aborted || state.userId !== userId || !state.native ||
+                !state.enabled || !state.deviceId) break
+            markAndroidGranted()
+            // The server atomically replaced this endpoint. Drop the local subscription last.
+            if (sub) await clear(sub).catch(() => {})
+            return format(state)
+        }
+    } catch {
+        // Cancellation, a missing app or a denied permission never opt into browser alerts.
+    } finally {
+        if (pairing === pending) pairing = undefined
+        signal?.removeEventListener('abort', cancel)
+        window.removeEventListener('pagehide', cancel)
+        document.removeEventListener('visibilitychange', refocus)
+        window.removeEventListener('focus', refocus)
+    }
+    throw new AndroidPushUnavailable()
+}
+
+export async function savePushSettings(
+    enabled: boolean, kinds: number[], value?: PushState, migrate = false, signal?: AbortSignal
+): Promise<PushState> {
+    const android = value?.android
+    const needsConsent = value && ((!value.subscribed && !android?.bound) || value.permission !== 'granted')
+    if (enabled && android?.canPair && (migrate || needsConsent)) {
+        return enableAndroid(android.userId, kinds, signal)
+    }
+    if (android?.bound) {
+        const state = await request<State>('nativeSettings', {enabled, kinds, userId: android.userId})
+        if (!state.native || state.userId !== android.userId) throw new Error('push unavailable')
+        return format(state)
+    }
     const previous = permission()
     if (enabled && previous === 'default') await Notification.requestPermission()
     if (!enabled) {
         const state = await request<State>('settings', { enabled, kinds })
         await detachPush()
-        return format(state)
+        return android ? getPushState() : format(state)
     }
     if (permission() !== 'granted') return getPushState()
     await bounded(navigator.serviceWorker.register('/push-sw.js', { scope: '/', updateViaCache: 'none' }))
@@ -86,12 +173,15 @@ export async function savePushSettings(enabled: boolean, kinds: number[]): Promi
     const { id } = await request<{ id: string }>('subscribe', { endpoint, p256dh: keys.p256dh, auth: keys.auth })
     const state = await request<State>('settings', { enabled, kinds, endpoint })
     if (!id || state.deviceId !== id) throw new Error('push registration')
-    return format(state)
+    return {...format(state), android}
 }
 
 export async function detachPush(): Promise<void> {
-    if (!('serviceWorker' in navigator)) return
-    await current().then(clear).catch(() => {})
+    pairing?.abort()
+    await Promise.allSettled([
+        request('nativeDetach'),
+        current().then(clear),
+    ])
 }
 
 export async function markPushRead(ids: string[]): Promise<void> {

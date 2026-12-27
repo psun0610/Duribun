@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import { AppShell } from '@/components/AppShell'
 import { JournalVitals } from '@/components/JournalVitals'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { androidPushMarker } from '@/lib/androidPush'
 import { snackHandshake } from '@/lib/snackHandshake'
 import { initializeTheme, themeStyles } from '@/lib/themes'
 
@@ -36,6 +37,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
         <html className={appFont.variable} lang="ko" suppressHydrationWarning>
             <head>
                 <style>{themeStyles}</style>
+                <script dangerouslySetInnerHTML={{__html:androidPushMarker}}/>
                 <script dangerouslySetInnerHTML={{__html:snackHandshake}}/>
                 <script dangerouslySetInnerHTML={{__html:initializeTheme}}/>
             </head>

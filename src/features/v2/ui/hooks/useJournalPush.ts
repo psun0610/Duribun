@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { PushState } from '../../pushClient'
+import { AndroidPushUnavailable, type PushState } from '../../pushClient'
 import type { Result } from '../../types'
 import type { Api, Session } from '../types/ui.types'
 import { PUSH_COPY } from '../const/push.const'
@@ -14,7 +14,7 @@ export const useJournalPush = (
     const [error, setError] = useState('')
     const [saving, setSaving] = useState(false)
     const sequence = useRef(0)
-    const writing = useRef(false)
+    const writing = useRef<AbortController | null>(null)
     const reading = useRef(new Set<string>())
     const confirmed = useRef(new Set<string>())
     const value = snapshot?.scope === scope ? snapshot.value : undefined
@@ -37,10 +37,13 @@ export const useJournalPush = (
     useEffect(() => {
         const token = sequence
         const seen = reading.current
+        const controller = writing
         document.addEventListener('visibilitychange', reload)
         window.addEventListener('focus', reload)
         return () => {
             token.current++
+            controller.current?.abort()
+            controller.current = null
             seen.clear()
             document.removeEventListener('visibilitychange', reload)
             window.removeEventListener('focus', reload)
@@ -54,24 +57,34 @@ export const useJournalPush = (
         return () => window.clearTimeout(timer)
     }, [scope, reload, revision, updates, state?.pair?.revision])
 
-    const save = async (enabled: boolean, kinds: number[]) => {
+    const save = async (enabled: boolean, kinds: number[], migrate = false) => {
         if (writing.current || !client || !scope) return
-        writing.current = true
+        const controller = new AbortController()
+        writing.current = controller
         const request = ++sequence.current
         confirmed.current.clear()
         setSaving(true)
         setError('')
         try {
             // Permission requests must begin during the initiating tap.
-            const next = await client.savePushSettings(enabled, kinds)
+            const next = await client.savePushSettings(enabled, kinds, value, migrate, controller.signal)
             if (request !== sequence.current) return
             setSnapshot({scope, value: reconcileReads(next, confirmed.current)})
             if (enabled && next.permission === 'default') setError(PUSH_COPY.dismissed)
-        } catch {
-            if (request === sequence.current) setError(PUSH_COPY.saveError)
+        } catch (cause) {
+            if (request !== sequence.current) return
+            if (!(cause instanceof AndroidPushUnavailable)) return setError(PUSH_COPY.saveError)
+            if (!migrate) return setError(PUSH_COPY.androidRetry)
+            // A lost response could hide a successful transfer. Check both providers before promising fallback.
+            const current = await client.getPushState().catch(() => null)
+            if (request !== sequence.current) return
+            if (!current || current.android?.userId !== value?.android?.userId) return setError(PUSH_COPY.loadError)
+            setSnapshot({scope, value: reconcileReads(current, confirmed.current)})
+            if (!current.enabled || !current.subscribed) setError(PUSH_COPY.androidRetry)
+            else if (!current.android?.bound) setError(PUSH_COPY.webRetained)
         } finally {
-            writing.current = false
-            setSaving(false)
+            if (writing.current === controller) writing.current = null
+            if (!writing.current) setSaving(false)
         }
     }
 

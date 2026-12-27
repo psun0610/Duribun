@@ -2,6 +2,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { createServerSupabaseClient, getServerUserId } from '@/lib/supabase/server'
 import { approvedEndpoint, pushMessage, type Notice } from '@/features/v2/webPush'
 import type { Json } from '@/types/database'
+import { detachNative, nativeRequest } from './native'
 
 const reply = (data: unknown, status = 200) =>
     Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
@@ -16,7 +17,14 @@ export async function POST(req: Request) {
     const {action, input} = body as {action: string; input: Record<string,Json>}
     const db = await createServerSupabaseClient()
     const user = await getServerUserId(db)
-    if (!user) return reply({}, 401)
+    if (!user) {
+        if (action === 'nativeDetach') return detachNative()
+        return reply({}, 401)
+    }
+    if (['state','subscribe','nativeState','nativeSubscribe','nativeSettings','nativeDetach'].includes(action)) {
+        const response = await nativeRequest(action,input,user,db)
+        if (response) return response
+    }
     if (action === 'key') {
         const key = process.env.PUSH_VAPID_PUBLIC_KEY?.trim()
         return key ? reply({key}) : reply({}, 503)

@@ -15,6 +15,11 @@ export const PUSH_GROUPS = [
 export const PUSH_COPY = {
     settings:'알림',
     master:'전체 알림',
+    android:'두리번 앱으로 받기',
+    webRetained:'앱에 연결하지 못했어요. 브라우저 알림은 그대로 받아요.',
+    androidRetry:'앱 알림을 연결하지 못했어요. 기기 설정에서 두리번 알림을 허용한 뒤 다시 시도해 주세요.',
+    androidSettings:'앱 알림 다시 확인하기',
+    androidPending:'두리번 앱에서 알림을 허용해 주세요.',
     importance:'연결 끊기 신청과 취소는 밤에도 바로 알려드려요.',
     off:'전체 알림이 꺼져 있으면 연결 끊기 소식도 받지 않아요.',
     blocked:'기기 알림이 꺼져 있어요',

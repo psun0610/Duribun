@@ -6,6 +6,8 @@ vi.mock('web-push', () => ({
     default: {sendNotification, WebPushError: class WebPushError extends Error {}},
 }))
 
+vi.mock('@/features/v2/fcmServer',()=>({sendNativePush:vi.fn()}))
+import { sendNativePush } from '@/features/v2/fcmServer'
 import webPush from 'web-push'
 import { POST } from './route'
 
@@ -37,6 +39,17 @@ describe('single-use push dispatch',()=>{
         expect((await POST(req())).status).toBe(204)
         expect(JSON.parse(sendNotification.mock.calls[0][1])).toEqual({id,device:'device'})
         expect(rpc).toHaveBeenLastCalledWith('push_finish',{p_id:id,p_sent:true,p_expired:['expired']})
+    })
+    it('routes each installation through one transport and finishes the existing job only once',async()=>{
+        const native = {id:'android',subscription:{endpoint:'fcm:'+'a'.repeat(64),keys:{p256dh:'token'}}}
+        start([{...job,devices:[native,device]}])
+        vi.mocked(sendNativePush).mockResolvedValueOnce('expired')
+        sendNotification.mockResolvedValueOnce({})
+        expect((await POST(req())).status).toBe(204)
+        expect(sendNativePush).toHaveBeenCalledWith('token',id,'android',7)
+        expect(sendNotification).toHaveBeenCalledTimes(1)
+        expect(rpc).toHaveBeenCalledTimes(3)
+        expect(rpc).toHaveBeenLastCalledWith('push_finish',{p_id:id,p_sent:true,p_expired:['android']})
     })
     it('rejects 04, arbitrary endpoints and failed deliveries without counting a send',async()=>{
         start([{...job,kind:4},{...job,devices:[{id:'invalid',subscription:{endpoint:'https://example.org'}}]},job])

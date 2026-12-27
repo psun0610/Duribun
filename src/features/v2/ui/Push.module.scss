@@ -15,7 +15,7 @@
 
 .options {
     button[role=switch] {
-        width:100%; min-height:68px; gap:11px;
+        display:flex; align-items:center; width:100%; min-height:68px; gap:11px;
         text-align:left; font-size:.9375rem;
         padding:10px 2px; justify-content:space-between;
         background:none; border-radius:0;
@@ -39,6 +39,11 @@
         padding:14px 16px; background:$color-muted-surface;
         border-radius:16px; min-height:64px; font-size:1.0625rem;
     }
+    > button.transfer {
+        width:100%; min-height:48px; margin-top:12px; border-radius:16px;
+        background:var(--primary-tint); color:var(--accent-ink); font-weight:700;
+        &:disabled { opacity:.62; }
+    }
     fieldset { margin:24px 0 0; padding:0; border:none; min-width:0; }
     legend { padding:0 0 4px; font-size:.8125rem; font-weight:700; color:$color-muted; }
     .foot {
@@ -52,6 +57,7 @@
         background:$color-secondary-tint; border-radius:16px;
         color:$color-honey;
         strong { display:flex; align-items:center; gap:6px; font-size:.9375rem; }
+        svg { flex:none; }
         p { color:inherit; font-size:.8125rem; }
         button { margin-top:6px; background:white; min-height:44px; font-size:.875rem; }
     }
