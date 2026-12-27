@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
-import { LayoutGrid, List, Mail } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { LayoutGrid, List } from 'lucide-react'
 
 import type { CollectionProps } from './types/ui.types'
 import { categories, copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
+import { type Order, sortVisits } from './utils/footprintSort'
 import { usePlaces } from './hooks/usePlaces'
 import { PlaceCard, LegacyCard } from './PlaceCard'
 import { VirtualList } from './VirtualList'
 import { Skeleton } from './Skeleton'
+import { FootprintSort } from './FootprintSort'
 import styles from './Journal.module.scss'
+import orderUI from './FootprintSort.module.scss'
 
 export const ListState = ({session,data:{result,pending,interrupted,reload}}:Pick<CollectionProps,'session'|'data'>) => {
     if (pending) return result ? <p role="status" className={styles.sr}>{copy.loading}</p> : null
@@ -50,8 +53,12 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
     })
     const [query,setQuery] = useState('')
     const term = search ? query.trim().toLowerCase() : ''
-    const filtered = !due && !term ? places : places.filter(p => (!due || !p.myRated) &&
-        (!term || [p.name,p.address,p.region,categories[p.category]].join(' ').toLowerCase().includes(term)))
+    const [order,setOrder] = useState<Order>('최신순')
+    const filtered = useMemo(() => {
+        const matches = !due && !term ? places : places.filter(p => (!due || !p.myRated) &&
+            (!term || [p.name,p.address,p.region,categories[p.category]].join(' ').toLowerCase().includes(term)))
+        return sortVisits(matches, order)
+    }, [places,due,term,order])
     const dueCount = places.filter(p => !p.myRated).length
     const searching = !!term && places.some(p => p.live === 'loading')
     useEffect(()=>{
@@ -61,22 +68,26 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
         return ()=>{ clearTimeout(timer); stop?.() }
     },[searching,term,session.api])
     const legacyCount = result?.counts?.legacy ?? 0
-    const view = () => {
-        setList(!list)
-        try { localStorage.setItem(key,list ? 'photo' : 'list') } catch { /* session only */ }
+    const view = (asList:boolean) => {
+        setList(asList)
+        try { localStorage.setItem(key,asList ? 'list' : 'photo') } catch { /* session only */ }
     }
     const clear = () => { setQuery(''); closeSearch() }
-    return <section className={styles.records} aria-busy={pending}>
-        <div className={styles.bar}>
-            <h1>전체 발자국 <span aria-live="polite">{result?.ok ? filtered.length : ''}</span></h1>
-            <div>
-                {(due || dueCount > 0) && <button className={styles.due} aria-pressed={due} onClick={() => setDue(!due)}>
-                    <Mail size={16} aria-hidden/>내 차례 <b>{dueCount}</b>
-                </button>}
-                <button aria-label={list ? '사진 보기' : '목록 보기'} onClick={view}>
-                    {list ? <LayoutGrid size={19}/> : <List size={19}/>}
-                </button>
-            </div>
+    return <section className={styles.records} data-footprints="home" aria-busy={pending}>
+        <div className={orderUI.heading}>
+            <h1>전체 발자국 <small aria-live="polite">{result?.ok ? filtered.length : ''}</small></h1>
+            {(due || dueCount>0) && <button type="button" className={orderUI.segment}
+                aria-pressed={due} onClick={()=>setDue(!due)}>
+                <span>내 차례 <b>{dueCount}</b></span>
+            </button>}
+            <FootprintSort scope="전체 발자국" order={order} setOrder={setOrder}>
+                <div className={orderUI.mode} role="group" aria-label="보기 방식">
+                    <button type="button" aria-pressed={list} onClick={()=>view(true)}>
+                        <List size={18} aria-hidden/>목록 보기</button>
+                    <button type="button" aria-pressed={!list} onClick={()=>view(false)}>
+                        <LayoutGrid size={17} aria-hidden/>사진 보기</button>
+                </div>
+            </FootprintSort>
         </div>
         {search && <div className={styles.row}>
             <input id="visit-search" type="search" aria-label="방문 기록 검색" placeholder="장소 이름, 동네, 분류"

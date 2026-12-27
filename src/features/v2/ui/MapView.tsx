@@ -1,8 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, LocateFixed, Map as AtlasIcon, MapPin, Plus, Sparkle } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, LocateFixed, Map as AtlasIcon, MapPin, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { photoUrl, type Place } from '../types'
@@ -12,12 +12,14 @@ import { Companion } from './Companion'
 import { GrowthSnack } from './GrowthSnack'
 import { MapFailure, MapSurface } from './MapSurface'
 import { Modal } from './Modal'
+import { FootprintSort } from './FootprintSort'
 import { VirtualList } from './VirtualList'
 import type { MapViewProps, PlaceCardProps } from './types/ui.types'
 import type { Marker } from './types/map.types'
 import { REGION_NAMES } from './const/map.const'
 import { DETAIL_ZOOM } from './const/visitMarkers.const'
 import { visitDate } from './utils/places.utils'
+import { sortVisits, type Order } from './utils/footprintSort'
 import { dayInKorea, reviewStatus } from './utils/journal.utils'
 import { district, isLocated, regionOf } from './utils/map.utils'
 import { useVisitMap } from './hooks/useVisitMap'
@@ -27,6 +29,7 @@ import { useTheme } from '@/components/ThemeProvider'
 import { inView } from './utils/atlasCamera'
 import { useWalk } from './hooks/useWalk'
 import s from './MapView.module.scss'
+import orderUI from './FootprintSort.module.scss'
 
 export { Duri } from './Duri'
 export { PinPicker } from './PinPicker'
@@ -163,18 +166,18 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
         <button type="button" onClick={()=>onOpen(place.id)}>
             <Thumb session={session} place={place}/>
             <span>
-                <strong>{place.name}
+                <strong><span className={s.placeName}>{place.name}</span>
                     {rating!=null && <b>{!both && '내 별점 '}<Heart size={15} aria-hidden/>{rating.toFixed(1)}</b>}
                 </strong>
                 <small>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
                     &ensp;{visitDate(place.date,dayInKorea())}</small>
-                {place.myRated && (place.preview || place.myReview?.comment) && <span><b>{self?.displayName ?? '나'}</b> {place.preview || place.myReview?.comment}</span>}
-                {both && (place.partnerPreview || place.partnerReview?.comment) && <span><b>{partner?.displayName ?? '상대'}</b> {place.partnerPreview || place.partnerReview?.comment}</span>}
+                {place.myRated && (place.preview || place.myReview?.comment) && <span className={s.snippet}><b>{self?.displayName ?? '나'}</b> {place.preview || place.myReview?.comment}</span>}
+                {both && (place.partnerPreview || place.partnerReview?.comment) && <span className={s.snippet}><b>{partner?.displayName ?? '상대'}</b> {place.partnerPreview || place.partnerReview?.comment}</span>}
                 {!both && <small>{reviewStatus(place)}</small>}
             </span>
             <ChevronRight size={14}/>
         </button>
-        {!isLocated(place) && <button type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
+        {place.live!=='loading' && !isLocated(place) && <button type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
             <MapPin size={15}/>위치 미확인&ensp;{place.live?'상세 보기':'위치 지정'}
         </button>}
     </article>
@@ -182,29 +185,30 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
 
 const Atlas = (props:MapViewProps) => {
     const {theme}=useTheme()
-    const {session,onMap,onOpen,onAdd,onPin,focusId}=props
+    const {session,onMap,onOpen,onPin,focusId}=props
     const [sheet,setSheet]=useState<'help'|'regions'|'districts'>()
     const {visits,counts,target,focus,pins,map,group,selectGroup,closeGroup}=useVisitMap(props)
     const regions=REGION_NAMES.slice().sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b,'ko'))
     const visited=regions.filter(name=>counts[name])
     const {country,region}=map.position
     const failed=map.progress==='failed'
-    const visible=visits.filter(p=>isLocated(p) && map.viewport && inView(p,map.viewport))
-    const inFrame=[...new Set(visible.map(regionOf))]
-    const summary=inFrame.length===2 && !inFrame.includes('')
-        ? inFrame.map(name=>name+' '+visible.filter(p=>regionOf(p)===name).length+'곳').join(' ')
-        : visible.length+'곳'
-    const missing=visits.filter(p=>p.live!=='loading' && !isLocated(p) && (country || !region || regionOf(p)===region))
+    const [byArea,setByArea]=useState(false)
+    const [order,setOrder]=useState<Order>('최신순')
+    const grouped=country && byArea && visited.length>0 && !failed
+    const heading=failed?'전체 기록':country?'전국 발자국':'화면 안의 장소'
+    const showLegend=!target && !map.unavailable && (map.viewport?.camera.zoom ?? 0)<11.65
+    // Reuse the list order while panning. Pins and the camera keep their original input.
+    const sorted=useMemo(()=>sortVisits(visits,order),[visits,order])
+    const viewport=map.viewport
+    const visible=useMemo(()=>failed || country ? sorted :
+        sorted.filter(p=>isLocated(p) && viewport && inView(p,viewport)),[failed,country,sorted,viewport])
+    const missing=useMemo(()=>!failed && (!country || grouped) ? sorted.filter(p=>
+        p.live!=='loading' && !isLocated(p) && (country || !region || regionOf(p)===region)) : [],
+        [country,failed,grouped,region,sorted])
     const resolving = visits.some(p=>p.live==='loading')
-    const regional=region?visits.filter(p=>regionOf(p)===region):[]
+    const regional=region?sorted.filter(p=>regionOf(p)===region):[]
     const towns=[...new Set(regional.map(district).filter(Boolean))]
     const close=()=>{setSheet(undefined);closeGroup()}
-    const filters=useRef<HTMLDivElement>(null)
-    useEffect(()=>{
-        const group=filters.current
-        const button=group?.querySelector<HTMLElement>('[aria-pressed=true]')
-        if (group) group.scrollLeft=button?button.offsetLeft-(group.clientWidth-button.offsetWidth)/2:0
-    },[country,region])
     const choose=(name:string)=>{
         close()
         if (focusId) {
@@ -229,45 +233,45 @@ const Atlas = (props:MapViewProps) => {
                         select={m=>onOpen(m.places[0].id)}/>}>
                     <div className={s.tools}>
                         {target && <button type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></button>}
-                        <button type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
-                            <AtlasIcon size={16}/>{country?'전국':region || '현재 지도'}
+                        {!country && !target && <button type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
+                            <ChevronLeft size={18}/>
+                        </button>}
+                        <button type="button" className={s.chooseArea} aria-label={'지역 선택, '+(country?'전국':region || '현재 지도')}
+                            aria-haspopup="dialog" onClick={()=>setSheet('regions')}>
+                            <AtlasIcon size={16}/>{country?'전국':region || '현재 지도'}<ChevronDown size={14}/>
                         </button>
                     </div>
-                    {!target && !map.unavailable && (map.viewport?.camera.zoom ?? 0)<11.65 &&
-                        <div className={s.legend} aria-label="방문 장소 수"><span>적음</span>
+                    {showLegend ?
+                        <button type="button" className={s.legend} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
+                            <span>적음</span>
                             {THEMES[theme].steps.map((color,i)=><i key={AREA_STEPS[i]} style={{backgroundColor:color}}/>)}
-                            <span>많음</span>
-                        </div>}
+                            <span>많음</span><Info size={13} aria-hidden/>
+                        </button> :
+                        <button type="button" className={s.help} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
+                            <Info size={17} aria-hidden/>
+                        </button>}
                     {target && <div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>}
                 </MapSurface>
             </div>
             <MapFailure map={map}/>
         </div>
-        <div className={s.places}>
-            <div className={s.heading}>
-                <h2>{failed?'전체 기록':country?'전국 발자국':'화면 안의 장소'} <small aria-live="polite">
-                    {failed?visits.length+'곳':country?visited.length+'개 지역 '+visits.length+'곳':summary}
-                </small></h2>
-                <button type="button" aria-label="지도 안내" onClick={()=>setSheet('help')}><Info size={17}/></button>
-                <button type="button" onClick={onAdd}><Plus size={16}/>기록</button>
+        <div className={s.places} data-footprints="map">
+            <div className={orderUI.heading}>
+                <h2>{heading} <small aria-live="polite">{visible.length}</small></h2>
+                {country && !failed && visited.length>0 && <button type="button" className={orderUI.segment}
+                    onClick={()=>setByArea(!byArea)}>
+                    <span>{grouped?'장소별 보기':visited.length+'개 지역 보기'}</span>
+                </button>}
+                {grouped?<small>방문 많은 순</small>:<FootprintSort scope={heading} order={order} setOrder={setOrder}/>}
             </div>
-            {!failed && <div className={s.filters}>
-                <button type="button" aria-pressed={country} onClick={()=>choose('')}>전국</button>
-                <div ref={filters} className={s.tabs} aria-label="지역 이동">
-                    {regions.map(name=><button type="button" key={name}
-                        aria-pressed={name===region} onClick={()=>choose(name)}>{name}</button>)}
-                </div>
-                <button type="button" onClick={()=>setSheet('regions')}>지역 선택<ChevronDown size={15}/></button>
-            </div>}
-            {!failed && country ? visited.map(areaRow)
-                : <VirtualList items={failed ? visits : visible} estimate={115}>{row}</VirtualList>}
+            {grouped ? visited.map(areaRow) : <VirtualList items={visible} estimate={115}>{row}</VirtualList>}
             {resolving ? <p role="status">위치를 확인하고 있어요.</p>
                 : !visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
             {!failed && !country && towns.length>0 && <div className={s.filters}>
                 <button type="button" onClick={()=>setSheet('districts')}>{region} 동네별 보기<ChevronDown size={15}/></button>
             </div>}
-            {!failed && country && <VirtualList items={visits.filter(p=>isLocated(p)&&!regionOf(p))} estimate={115}>{row}</VirtualList>}
-            {!failed && missing.length>0 && <details className={s.missingList}>
+            {grouped && <VirtualList items={sorted.filter(p=>isLocated(p)&&!regionOf(p))} estimate={115}>{row}</VirtualList>}
+            {missing.length>0 && <details className={s.missingList}>
                 <summary>위치 미확인 {missing.length}곳</summary>
                 <VirtualList items={missing} estimate={155}>{row}</VirtualList>
             </details>}

@@ -171,20 +171,13 @@ $width: 520px;
     button { background:none; min-width:36px; min-height:44px; padding:0 5px; font-size:.8125rem; }
     button[aria-pressed=true] { color:var(--tab-fg); background:var(--tab-bg); }
     button[aria-pressed=true] > svg { color:var(--tab-icon); }
-    .due { padding:0 9px; min-height:36px; background:$group; white-space:nowrap; }
-    .due b,.dice { color:$ink; }
-    :global(html[data-theme=pink]) & .due[aria-pressed=true] b { color:inherit; }
+    .dice { color:$ink; }
 }
 .feed,.records { min-width:0; }
-.records>.bar {
-    margin:10px 0 6px;
-    h1 { font-size:1.25rem; font-weight:765; line-height:1.25; letter-spacing:-.046em; color:#202225; }
-    h1 span { font-size:.9375rem; font-weight:560; color:#65696e; margin-left:1px; }
-    >div { margin-right:-9px; }
-    @media(max-width:365px) { h1 { font-size:1.1875rem; } }
+.records[data-footprints] {
+    scroll-margin-top:calc(68px + env(safe-area-inset-top));
+    >.row {margin-top:6px;}
 }
-.records>.bar button { min-height:44px; min-width:44px; }
-.records>.bar .due { min-height:36px; }
 .visitScore { display:flex; flex:none; gap:5px; align-items:center; font-size:1rem; svg { color:var(--primary); } }
 @media(max-width:719.98px) {
     .records:has(> .row input[type=search]) {
@@ -436,7 +429,6 @@ $width: 520px;
 }
 @media(max-width:340px) {
     .listItem:has([data-new]) { gap:7px; }
-    .records>.bar .due { padding-inline:6px; gap:4px; }
     .sheet { padding-inline:12px; }
     .row,.switches { flex-wrap:wrap; }
     .scores { flex-direction:column; }

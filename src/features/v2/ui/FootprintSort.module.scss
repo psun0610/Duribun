@@ -1,0 +1,60 @@
+@use '../../../styles/variables' as *;
+
+.heading {
+    display:flex; align-items:center; gap:9px; margin:0 0 3px; min-height:44px;
+    container-type:inline-size; flex-wrap:wrap;
+    scroll-margin-top:calc(68px + env(safe-area-inset-top));
+    @media(min-width:871px) {scroll-margin-top:86px;}
+    h1,h2 {
+        display:inline-flex; align-items:baseline; gap:5px;
+        color:$color-text; letter-spacing:-.045em; font-size:1.19rem;
+        line-height:1.3; font-weight:760; margin:0;
+        small {font-size:.9rem; color:$color-muted; font-weight:540; letter-spacing:-.015em;}
+    }
+    button.segment,button.trigger {
+        border:0; background:transparent; color:$color-text;
+        min-height:44px; min-width:44px; padding:0; white-space:nowrap;
+        border-radius:12px; letter-spacing:-.025em;
+    }
+    button.segment {
+        font-size:.8rem; font-weight:600;
+        span {background:$color-muted-surface; border-radius:10px; padding:6px 9px;}
+        b {font-variant-numeric:tabular-nums; font-weight:650; margin-left:1px;}
+        &[aria-pressed=true] span {background:var(--tab-bg);color:var(--tab-fg);}
+        &[aria-pressed=true] span::before {content:'✓ ';}
+    }
+    button.trigger {
+        margin-left:auto; gap:6px; font-size:.875rem; font-weight:600;
+        svg {color:$color-muted;}
+    }
+    >small {margin-left:auto; color:$color-muted; font-size:.85rem;}
+}
+@container (max-width:335px) {
+    .heading h1,.heading h2 {font-size:1.08rem; gap:4px;}
+    .heading button.segment span {padding:6px 7px;}
+    .heading button.trigger {font-size:.815rem;gap:4px;}
+}
+@container (max-width:298px) {
+    .heading button.trigger svg {width:14px;}
+    .heading h1,.heading h2 {font-size:1rem;}
+    .heading button.trigger {font-size:.78rem;}
+    .heading button.segment span {padding:6px;}
+}
+.sheet .mode {
+    background:$color-muted-surface; display:flex; gap:3px; padding:4px; border-radius:14px;
+    button[aria-pressed] {flex:1; white-space:nowrap; background:none; border:0; min-height:44px; border-radius:11px;
+        color:$color-muted; font-size:.9rem; padding:0 4px;
+        &[aria-pressed=true] {color:$color-text; background:$color-surface; box-shadow:0 1px 4px #0001;}
+    }
+}
+.sheet .options {
+    display:grid; gap:4px;
+    button[aria-pressed] {
+        display:flex; justify-content:space-between; align-items:center; padding:0 15px;
+        text-align:left; min-height:54px; color:$color-text; background:transparent;
+        border:0; border-radius:14px; font-size:1rem; font-weight:540; letter-spacing:-.025em;
+        &[aria-pressed=true] {background:var(--tab-bg); color:var(--tab-fg); font-weight:700;}
+        svg { color:var(--tab-icon); }
+        &:active:not([aria-pressed=true]) {background:$color-muted-surface;}
+    }
+}

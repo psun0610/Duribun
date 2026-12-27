@@ -129,42 +129,33 @@ button.stop {
     button {border:0; background:none; text-decoration:underline; padding:0; color:$pine;}
 }
 .atlas {display:grid; grid-template-columns:minmax(0,1fr); gap:16px;}
-.heading,.filters {display:flex; align-items:center; flex-wrap:wrap; gap:8px;}
-.heading {
-    justify-content:space-between;
-    h2 {font-size:1.08rem;}
-    h2 small {font-size:.94rem; font-weight:500;}
-}
-.heading button,.filters button,.regions button,.editor>button {
+.filters button,.regions button,.editor>button {
     border-radius:14px; min-height:36px; border:1px solid transparent; padding:6px 9px; color:$ink; background:$shade;
     font-size:.8125rem; font-weight:600;
 }
 .filters {
     padding:16px 0 7px;
-    button[aria-pressed=true] {background:var(--tab-bg); color:var(--tab-fg); font-weight:800;}
+    button {min-height:44px;}
 }
 .places {min-width:0;}
-.heading h2 {
-    display:flex; align-items:baseline; flex-wrap:wrap; column-gap:8px; row-gap:2px;
-    flex:1; margin-right:auto;
-    small {white-space:nowrap; font-size:.85rem; color:$quiet;}
+// Match the home collection gutter without moving the map or navigation.
+@media(max-width:719.98px) {
+    .places {justify-self:center; width:min(100vw - 2 * clamp(15px,4.6vw,21px),510px);}
 }
+.places > div:first-child {margin-bottom:0;}
 .frame .credits {padding-right:13px;}
 .frame .focus {bottom:32px;}
 .frame .surface .zoom {right:10px;}
 .frame .surface .zoom button {min-height:40px;}
-.surface .tools button[aria-label="전국으로 돌아가기"] {width:auto; padding:0 11px;}
-.legend {
-    position:absolute; top:13px; right:11px; display:flex; align-items:center; gap:2px;
-    font-size:.7rem; color:$ink; font-weight:600; background:#fffffff2; border-radius:14px;
-    padding:7px 8px; pointer-events:none;
-    i {width:11px; height:11px; border-radius:3px;}
+.surface .tools button.chooseArea {width:auto; padding:0 11px; gap:5px;}
+.surface button.legend {
+    position:absolute; top:11px; right:11px; display:flex; align-items:center; gap:2px;
+    font-size:.7rem; color:$ink; font-weight:600; background:#fffffff2; border-radius:20px;
+    padding:0 9px; min-height:37px; border:0; z-index:3;
+    i {width:11px; height:11px; border-radius:3px; pointer-events:none;}
     span {padding:0 2px;}
-}
-.tabs {
-    flex:1; min-width:0; position:relative; display:flex; gap:5px; overflow-x:auto; scrollbar-width:none;
-    button {flex:none; min-width:48px;}
-    button:focus-visible {outline-offset:-3px;}
+    svg {margin-left:2px;}
+    @media (max-width:365px) {i {width:8px;} padding-inline:7px;}
 }
 .places button.areaRow {
     width:100%; min-height:54px; justify-content:flex-start; padding:12px 2px;
@@ -186,13 +177,16 @@ button.stop {
     >button {border:none; border-radius:0; background:transparent;}
     >button:first-child {
         width:100%; justify-content:start; padding:13px 0; font-size:.79rem; text-align:left; font-weight:500; color:$ink;
-        img,svg[data-art] {width:68px; height:68px; object-fit:cover; border-radius:14px;}
-        >span {flex:1; display:grid; min-width:0; gap:4px;}
-        span span b {color:$pine;}
-        span span:nth-child(4) b {color:#a44838;}
+        img,svg[data-art] {flex:none; width:68px; height:68px; object-fit:cover; border-radius:14px;}
+        >span {flex:1; display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:3px;}
+        >svg:not([data-art]) {flex:none;}
+        .snippet,.placeName {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+        .snippet {font-size:.845rem; line-height:1.42;}
+        .snippet b {font-weight:690; color:$color-text;}
+        .snippet + .snippet b {color:var(--choice-text);}
         small {font-size:.78rem; color:$quiet;}
-        strong {font-size:.975rem; display:flex; align-items:baseline; justify-content:space-between; gap:6px;}
-        strong b {display:flex; align-items:center; white-space:nowrap; gap:4px; font-size:.91rem;}
+        strong {font-size:.975rem; display:flex; align-items:center; justify-content:space-between; gap:6px;}
+        strong b {flex:none; display:flex; align-items:center; white-space:nowrap; gap:4px; font-size:.91rem;}
         strong b svg {fill:var(--primary); stroke:var(--primary);}
     }
     >button+button {color:$pine; font-size:.8rem; min-height:38px; padding:0; margin:-4px 0 6px 78px;}
