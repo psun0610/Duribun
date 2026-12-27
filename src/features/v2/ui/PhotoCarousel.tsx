@@ -81,8 +81,8 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
             <CapturedOn date={photos[index].capturedOn}/>
             {count>1&&<>
                 {action(photos[index])}
-                <button type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
-                    disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</button>
+                {(count>2 || !lead.cover) && <button type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
+                    disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</button>}
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
                 <button type="button" className={s.previous} aria-label="이전 장소 사진"
                     aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></button>

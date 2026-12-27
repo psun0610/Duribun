@@ -237,7 +237,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                     onClick={() => setSheet('legend')}><Info size={20}/></button>}
             </div>
         </header>
-        {notice && <p role="status" className={styles.notice}>{notice}</p>}
+        {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
         {error && <p role="alert">{error}</p>}
         {tab !== 'wish' && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
