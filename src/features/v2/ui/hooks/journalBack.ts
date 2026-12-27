@@ -10,6 +10,20 @@ const installedAndroid = () => /Android/i.test(navigator.userAgent) && (
     matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches
 )
 
+// An in-place release reload can preserve a pre-BACK-01 tab without a root flag.
+// A second Home reached via another tab must still go back to that tab.
+const restoreLegacyRoot = () => {
+    const state = history.state
+    if (state?.journalRoot !== undefined || !state?.journalTab || state.journalDialog ||
+        state.journalWardrobe || state.journalRanking) return
+    const nav = window.navigation
+    const index = nav?.currentEntry?.index ?? -1
+    const prior = index > 0 ? nav.entries()[index-1]?.url : null
+    if (index < 0 && history.length !== 1) return
+    if (index > 0 && (!prior || new URL(prior).pathname === location.pathname)) return
+    history.replaceState({...state,journalRoot:true},'')
+}
+
 // A native Android close request is not necessarily a popstate. Watch only
 // the root, never a dialog or a screen with its own back destination.
 export const watchExit = (notify:(visible:boolean)=>void) => {
@@ -41,13 +55,17 @@ export const watchExit = (notify:(visible:boolean)=>void) => {
     const observer = new MutationObserver(sync)
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})
     document.addEventListener('visibilitychange',sync)
-    window.addEventListener('popstate',sync)
-    sync()
+    const onPage = () => {
+        restoreLegacyRoot()
+        sync()
+    }
+    window.addEventListener('popstate',onPage)
+    onPage()
     return () => {
         stop()
         observer.disconnect()
         document.removeEventListener('visibilitychange',sync)
-        window.removeEventListener('popstate',sync)
+        window.removeEventListener('popstate',onPage)
     }
 }
 
@@ -56,6 +74,7 @@ export const watchExit = (notify:(visible:boolean)=>void) => {
 export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) => {
     let moving = false
     let dismissing = 0
+    let observed = 0
     let frame = 0
     let afterClose:(()=>void) | undefined
     const depth = () => Number(history.state?.journalDialog || 0)
@@ -66,12 +85,18 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
         const returning = dismissing > 0
         dismissing = 0
         const stored = depth()
+        // React can remount the same sheet between a history traversal and
+        // this listener's popstate. Only a newly opened layer may push.
+        const opened = count > observed
+        observed = count
         // Back can arrive twice during a single sheet's exit animation.
         if (returning && count > stored) return dismiss()
+        // Additional Back presses may already have crossed into a prior tab.
+        if (returning && !count && !stored) return restorePage(history.state)
         if (count < stored) {
             moving = true
             history.go(count - stored)
-        } else {
+        } else if (opened) {
             for (let level=stored+1;level<=count;level++) {
                 history.pushState({journalDialog:level,journalTab:history.state?.journalTab},'')
             }

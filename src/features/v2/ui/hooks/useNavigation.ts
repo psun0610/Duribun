@@ -67,12 +67,12 @@ export const useNavigation = (initial:Tab, journey:boolean) => {
         if (inRanking.current) {
             inRanking.current = false
             setRanking(false)
-            history.replaceState({journalTab:next},'')
+            history.replaceState({journalTab:next,journalRoot:false},'')
             navigate(next)
             return
         }
         if (next === tab) return
-        history.pushState({journalTab:next},'')
+        history.pushState({journalTab:next,journalRoot:false},'')
         navigate(next)
     }
     useLayoutEffect(() => {
