@@ -194,6 +194,29 @@ const items = {
         <circle cx="10" cy="6" r="9.7" fill="#ff7a7e"/>
         <path d="M-14 8q0-2 3-3M6 4q0-2 3-3" fill="none" stroke="#ffe2d7" strokeWidth="2.8"/>
     </>,
+    pudding: <>
+        <ellipse cy="0" rx="24" ry="5.5" fill="#fff8f1"/>
+        <path d="M-19-3L-14-20Q0-25 14-20L19-3Q0 5-19-3Z" fill="#ffdb69"/>
+        <path d="M-15-16Q-19-25 0-25Q20-25 15-15Q9-11 7-14T0-11Q-4-6-7-13Q-9-16-15-16Z" fill="#df8642" strokeWidth="2.2"/>
+        <path stroke="#fff5b7" d="M-11-6l1-4"/>
+        <path d="M3-28q2-8 7-8" fill="none" strokeWidth="2.3"/>
+        <circle cx="2" cy="-27" r="5.2" fill="#ff707d" strokeWidth="2.4"/>
+    </>,
+    crown: <>
+        <path d="M-21 2L-25-22L-12-14L-2-29L11-14L24-25L20 2Z" fill="#ffce51"/>
+        <path d="M-21 2L-22-5L20-8V2Z" fill="#ffa748" strokeWidth="2.2"/>
+        <path d="M-16-14v6m-3-3h6m21-7v6m-3-3h6" stroke="#fff9da" strokeWidth="2.7"/>
+        <path d="M0-5Q-12-13-6-16Q-3-18 0-14Q6-21 8-14Q9-11 0-5Z" fill="#ff869d" strokeWidth="2"/>
+    </>,
+    whiskers: <>
+        <path d="M0-4Q8-14 15-5Q19-1 23-3C25 10 9 16 0 6C-11 18-25 9-23-3Q-17-1-13-6Q-6-12 0-4Z" fill="white"/>
+        <path d="M-15 4q4 4 8 1M8 5q6 1 8-2" stroke="#aed7ed" strokeWidth="2.5" fill="none"/>
+    </>,
+    rice: <>
+        <path d="M-21 4L-8-15Q0-24 8-15L21 4Q26 18 12 18H-12Q-25 18-21 4Z" fill="#fff9ef"/>
+        <path d="M-8 18V6Q-8 3-5 3H5Q8 3 8 6V18Z" fill="#47735c"/>
+        <path d="M-6-9l1 1M5-4v1M-11 2l-1 1" stroke="#dcaf7f" strokeWidth="2.2"/>
+    </>,
     clover: <>
         <path d="M0-12Q4-4-3 2" strokeWidth="4" fill="none"/>
         <path d="M0-13C-10-10-20-19-12-22C-13-31 0-28 0-13Z" fill="#9ddd77"/>

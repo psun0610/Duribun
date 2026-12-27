@@ -16,6 +16,10 @@ export const animals = {
 export const ornaments = {
     none: {label:'없음'},
     cherry: {label:'체리 핀', anchor:'pin'},
+    pudding: {label:'푸딩 모자', anchor:'top'},
+    crown: {label:'종이 왕관', anchor:'top'},
+    whiskers: {label:'우유 수염 핀', anchor:'pin'},
+    rice: {label:'주먹밥 핀', anchor:'pin'},
     clover: {label:'행운 클로버', anchor:'top'},
     sticker: {label:'별 스티커', anchor:'pin'},
     tiara: {label:'보석 티아라', anchor:'top'},

@@ -10,7 +10,7 @@ try {
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))
     await page.route('**/api/tiles/**',route=>route.fulfill({status:204}))
-    await page.goto('http://127.0.0.1:'+(process.env.PORT || 3276)+'/dev/v2-qa?screen=xp200-cat')
+    await page.goto('http://127.0.0.1:'+(process.env.PORT || 3236)+'/dev/v2-qa?screen=care')
     const button=name=>page.getByRole('button',{name,exact:true})
     const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]})
     const hold=async (name,kind,cancel=false)=>{
@@ -51,10 +51,10 @@ try {
         await page.locator('[data-walker][data-reaction], [aria-label="두리 모습"][data-playing=true]').waitFor({state:'hidden'})
         console.log('PASS',name,kind,cancel?'cancel':'hold and release')
     }
-    await button('성장 보기').waitFor()
+    await button('모찌 돌보기').waitFor()
     for (const [kind,label] of [['heart','하트 뿅'],['wiggle','뒤돌아 씰룩'],['spin','빙글 뾰로롱']]) {
-        await button('성장 보기').click()
-        await button('쓰다듬기').click()
+        await button('모찌 돌보기').click()
+        await button('옷장').click()
         const choice=page.getByRole('group',{name:'쓰다듬기 반응'}).getByText(label,{exact:false})
         await choice.click()
         await page.locator('[data-rx="'+kind+'"]').waitFor()
@@ -63,8 +63,10 @@ try {
         if (kind==='wiggle') await hold('두리 쓰다듬기, '+label,kind,true)
         if (kind!=='heart') {
             await button('우리 두리에 적용').click()
-            await button('적용 중').waitFor()
+            await page.getByText('우리 두리에 적용했어요.').waitFor()
         }
+        await button('뒤로 가기').click()
+        await button('돌봄 기록').waitFor()
         await button('뒤로 가기').click()
         await page.locator('[data-skeleton=map]').waitFor({state:'hidden'})
         await hold('두리 쓰다듬기',kind)

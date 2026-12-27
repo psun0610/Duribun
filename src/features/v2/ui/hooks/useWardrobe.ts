@@ -1,61 +1,75 @@
 import { useRef, useState } from 'react'
-import type { Draft, Section, WardrobeProps } from '../types/wardrobe.types'
-import { costs, nextReward, required } from '../pet/const/rewards.const'
-import { stageFor } from '../pet/const/pet.const'
-import { collection, currentOutfit, differs } from '../utils/wardrobe.utils'
+import type { Draft, WardrobeProps } from '../types/wardrobe.types'
+import { required } from '../pet/const/rewards.const'
+import { currentOutfit, differs, unclaimed, unlockLabel } from '../utils/wardrobe.utils'
 
 export const useWardrobe = ({session,growth}:WardrobeProps) => {
-    const [section,setSection] = useState<Section>('추천')
-    const [preview,setPreview] = useState<number>()
+    const [shop,setShop] = useState(false)
+    const [map,setMap] = useState(false)
     const [draft,setDraft] = useState<Draft>()
     const [error,setError] = useState('')
-    const [saved,setSaved] = useState<number>()
-    const [map,setMap] = useState(false)
-    const [expanded,setExpanded] = useState(false)
+    const [notice,setNotice] = useState('')
+    const [claiming,setClaiming] = useState(false)
     const submitting = useRef(false)
-    const {state,busy} = session
-    const {xp,revision} = growth
-    const stage = stageFor(xp)
-    const viewing = preview ?? stage
     const current = currentOutfit(growth)
     const changed = !!draft && differs(draft,current)
     const {item,pose,reaction} = changed ? draft : current
-    const conflict = !!draft && draft.revision!==revision && changed
-    const cost = Math.max(costs[item],costs[pose])
-    const locked = required(item,growth) || required(pose,growth)
-    const goal = cost > xp ? '선택한 조합까지' : nextReward(growth)
+    // Feeding, gifts and XP change the shared revision, not the outfit underneath a preview.
+    const conflict = changed && draft.revision!==current.revision
+    const gift = unclaimed(item,growth)
+    const locked = unlockLabel(item,growth,true) || unlockLabel(pose,growth,true)
+    const busy = session.busy || claiming
+    const clear = () => {setNotice('');setError('')}
     const choose = (next:Partial<Omit<Draft,'revision'>>) => {
         const proposed = {...(changed ? draft : current),...next}
         setDraft(differs(proposed,current) ? proposed : undefined)
-        setError('')
-        setSaved(undefined)
+        clear()
     }
-    const reset = () => {
-        setDraft(undefined)
-        setPreview(undefined)
-        setError('')
-        setSaved(undefined)
+    const reset = () => {setDraft(undefined);clear()}
+    const switchShop = (open:boolean) => {
+        if (busy || conflict || shop===open) return
+        if (!open && (gift || required(item,growth))) choose({item:current.item})
+        if (open && required(pose,growth)) choose({pose:current.pose})
+        clear()
+        setShop(open)
+    }
+    const claim = async () => {
+        if (!gift || !shop || busy || conflict || submitting.current || !growth.care) return
+        submitting.current = true
+        setClaiming(true)
+        clear()
+        try {
+            const result = await session.save('snack',{
+                coupleId:session.state.coupleId,revision:growth.revision,date:growth.care.date,kind:'gift',item:gift,
+            })
+            if (result.ok) setNotice('둘의 옷장에 담았어요.')
+            else if (result.error==='conflict') setError('옷장이 바뀌었어요. 소품을 다시 확인해 주세요.')
+            else setError('소품을 받지 못했어요. 다시 시도해 주세요.')
+        } catch {
+            setError('소품을 받지 못했어요. 다시 시도해 주세요.')
+        } finally {
+            setClaiming(false)
+            submitting.current = false
+        }
     }
     const save = async () => {
-        if (!changed || busy || conflict || locked || submitting.current) return
+        if (!changed || busy || conflict || gift || locked || submitting.current) return
         submitting.current = true
-        setError('')
+        clear()
         try {
-            const result = await session.save('equip',{coupleId:state.coupleId,revision,item,pose,reaction})
+            const result = await session.save('equip',{
+                coupleId:session.state.coupleId,revision:growth.revision,outfitVersion:draft.revision,item,pose,reaction,
+            })
             if (result.ok) {
                 reset()
-                setSaved(revision+1)
+                setNotice('우리 두리에 적용했어요.')
             } else if (result.error==='conflict') {
                 setError('두리의 모습이 바뀌었어요. 다시 확인해 주세요.')
             } else setError('저장하지 못했어요. 다시 시도해 주세요.')
         } catch {
             setError('저장하지 못했어요. 다시 시도해 주세요.')
-        } finally { submitting.current=false }
+        } finally {submitting.current=false}
     }
-    const toggleStages = () => {
-        if (expanded) setPreview(undefined)
-        setExpanded(!expanded)
-    }
-    return {section,setSection,viewing,setPreview,expanded,toggleStages,map,setMap,error,saved:saved===revision,
-        stage,item,pose,reaction,current,changed,conflict,cost,locked,goal,choose,reset,save,items:collection(section,growth)}
+    return {shop,switchShop,map,setMap,error,notice,busy,claiming,claim,gift,
+        item,pose,reaction,current,changed,conflict,locked,choose,reset,save}
 }

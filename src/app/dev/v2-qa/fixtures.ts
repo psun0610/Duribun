@@ -1,6 +1,6 @@
 import type { PushState } from '@/features/v2/pushClient'
 import type { Api } from '@/features/v2/ui/types/ui.types'
-import type { Growth, Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
+import type { Growth, Hit, Input, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
 import { REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
 import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
 import { sessionLookup } from '@/features/v2/ui/utils/sessionLookup'
@@ -25,6 +25,39 @@ const visiblePlace = (place:Place):Place => {
     const photos = place.photos?.filter(photo=>photo.mine || shared) ?? []
     const cover=photos.find(photo=>photo.path===place.thumbnail) ?? photos.at(-1)
     return {...place,photos,thumbnail:cover?.path ?? null}
+}
+
+const careAction = (growth:Growth, input:Input, roundId?:string):Growth | undefined => {
+    const {care,revision} = growth
+    const {kind,item} = input
+    if (!care || care.date!==input.date || typeof kind!=='string') return
+    const next = {...growth, revision:revision+1}
+    if (kind==='gift') {
+        if (item!=='pudding' && item!=='crown' || growth.gifts?.includes(item)) return
+        return {...next, gifts:[...growth.gifts ?? [],item]}
+    }
+    const {day,actor} = care
+    const events = [...day.events,{actor,kind}]
+    next.care = {...care,day:{...day,events}}
+    if (kind==='cookie' || kind==='milk') {
+        if (kind!==care.kind) return
+        if (kind==='cookie') {
+            next.care.day.cookie = actor
+            next.xp += .5
+        } else {
+            next.care.day.milk = true
+            next.milkDays = (growth.milkDays ?? 0)+1
+        }
+        next.care.kind = null
+        next.snack = false
+        next.asleep = false
+    } else if (kind==='sleep' || kind==='wake' || kind==='play') {
+        next.asleep = kind==='sleep'
+    } else if (kind==='catch') {
+        if (!roundId || roundId!==input.roundId || input.combo!==5 || day.events.some(event=>event.kind==='catch')) return
+        next.xp += .5
+    } else if (kind!=='pet') return
+    return next
 }
 const sample = (i:number, screen:string):Place => {
     const candidate = i >= 24
@@ -96,6 +129,19 @@ export const fixtures = (screen:string,first=false):Api => {
         weekly:{visits:base>0?1:0,registered:base>0,reviewed:false,snacked:false},
         recent:base>0 ? [{kind:'visit',xp:20,week:sampleWeek},{kind:'register',xp:2,week:sampleWeek}] : []
     } : undefined
+    let roundId:string | undefined
+    if (screen==='care') {
+        const query = new URLSearchParams(typeof window==='undefined' ? '' : window.location.search)
+        const species = (['dog','cat','bear','hamster','mochi'] as const).find(name=>query.get('species')===name) ?? 'cat'
+        const milk = query.get('milk')==='1'
+        pair = {ready:true,guide:'done',startedOn:null,revision:1,pet:{name:'모찌',species,mine:true,accepted:true}}
+        growth = {
+            xp:190,revision:1,outfitVersion:1,cherry:true,snack:true,item:'cherry',pose:'none',asleep:false,
+            weekly:{visits:1,registered:true,reviewed:false,snacked:false},recent:[],gifts:[],milkDays:2,visitsForRice:1,
+            care:{date:Math.floor((Date.now()+9*3600000)/86400000),actor:0,kind:milk?'milk':'cookie',
+                day:{cookie:milk?1:null,milk:false,special:[false,false],events:milk?[{actor:1,kind:'cookie'}]:[]}},
+        }
+    }
     let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : screen === 'push-locked' ? 'locked' : 'active'
     let displayName = '윤서'
     let listFailed = false
@@ -220,6 +266,18 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             if (growth && (action==='snack' || action==='equip')) {
                 if (input.revision!==growth.revision || input.coupleId!=='qa') return {ok:false,error:'conflict'}
+                if (growth.care) {
+                    if (action==='snack') {
+                        const next = careAction(growth,input,roundId)
+                        if (!next) return {ok:false,error:'conflict'}
+                        if (input.kind==='play' && typeof input.roundId==='string') roundId=input.roundId
+                        growth = next
+                        return {ok:true,revision:growth.revision}
+                    }
+                    if (input.outfitVersion!==growth.outfitVersion || ((input.item==='pudding' || input.item==='crown') &&
+                        !growth.gifts?.includes(input.item))) return {ok:false,error:'conflict'}
+                    growth = {...growth,outfitVersion:(growth.outfitVersion ?? 0)+1}
+                }
                 if (action==='snack') {
                     if (!growth.snack) return {ok:false,error:'conflict'}
                     growth={...growth,snack:false,xp:growth.xp+2,revision:growth.revision+1,

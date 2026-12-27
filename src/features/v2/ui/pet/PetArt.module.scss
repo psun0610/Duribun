@@ -60,6 +60,13 @@ svg.art {
 }
 
 .pleased {display:none;}
+:global([data-night=true]) .art{
+    .eye{display:none}
+    .pleased{display:block;transform:scaleY(-1)}
+    .figure{transform-box:view-box;transform-origin:50% 90%;transform:scale(1.02,.94)}
+    @media(prefers-reduced-motion:no-preference){.figure{animation:resting 3.2s ease-in-out alternate infinite}}
+}
+@keyframes resting { to{transform:scale(1,.977) rotate(1.4deg)} }
 .art[data-eating] {
     .eye {display:none;}
     .pleased {display:block;}

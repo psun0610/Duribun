@@ -14,6 +14,12 @@ export interface WardrobePageProps {
 export interface WardrobeProps extends GrowthActivityProps {
     session: Session
 }
+export interface RackProps extends GrowthActivityProps {
+    section: Exclude<Section,'쓰다듬기'>
+    item: Ornament
+    select: (item:Ornament) => void
+    busy: boolean
+}
 export interface Draft {
     item: Ornament
     pose: Pose
