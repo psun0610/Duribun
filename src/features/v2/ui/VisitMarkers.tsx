@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+
 import type { MapSurfaceProps } from './types/map.types'
 import { COMPACT_ZOOM, DETAIL_ZOOM } from './const/visitMarkers.const'
 import { regionAt } from './utils/areaLayers'
@@ -6,6 +8,10 @@ import s from './VisitMarkers.module.scss'
 import mapStyles from './MapView.module.scss'
 
 export const VisitMarkers = ({map:{viewport,pins,names,areas},atlas}:Pick<MapSurfaceProps,'map'|'atlas'>) => {
+    const provinces = useMemo(()=>{
+        if (!areas || !viewport || viewport.camera.zoom<DETAIL_ZOOM || atlas?.wide) return []
+        return borderLabels(viewport.camera,viewport.width,viewport.height,pins,p=>regionAt(areas,p))
+    },[areas,viewport,pins,atlas?.wide])
     if (!viewport || !atlas) return null
     const {camera,width,height} = viewport
     const {onRegion,onGroup,counts} = atlas
@@ -19,7 +25,6 @@ export const VisitMarkers = ({map:{viewport,pins,names,areas},atlas}:Pick<MapSur
     const detailed = camera.zoom>=DETAIL_ZOOM
     const markers = arrangeMarkers(pins,compact,width,height)
     const districts = detailed ? [] : districtLabels(markers,compact,width,height)
-    const provinces = detailed && areas ? borderLabels(camera,width,height,pins,p=>regionAt(areas,p)) : []
     return <>
         {names.filter(n=>!provinces.some(p=>Math.abs(p.x-n.x)<34+n.text.length*6 && Math.abs(p.y-n.y)<28))
             .map(n=><span key={n.text} className={mapStyles.street} aria-hidden

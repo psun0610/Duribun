@@ -19,9 +19,13 @@ export const useVisitMap = ({places,home,focusId,resetIndex,recentRecord}:MapVie
     },[visits])
     const target=home ? recentRecord ?? latestVisit(visits,dayInKorea()) : places.find(p=>p.id===focusId)
     const focus=target && isLocated(target)?target:undefined
-    const pins=visits.filter(isLocated).filter(p=>p.id!==focus?.id)
-    if (focus) pins.unshift(focus)
-    const map=useMap({mode:home?'home':'map',region:'',pins,focus,counts,reset:resetIndex})
+    const pins=useMemo(()=>{
+        const located=visits.filter(isLocated).filter(p=>p.id!==focus?.id)
+        if (focus) located.unshift(focus)
+        return located
+    },[visits,focus])
+    const map=useMap({mode:home?'home':'map',region:'',pins,focus,counts,reset:resetIndex,
+        pendingFocus:target?.live==='loading'})
     const [group,setGroup]=useState<string[]>()
     const selectGroup=(marker:Marker)=>{
         if (!map.expand(marker.places)) setGroup(marker.places.map(p=>p.id))

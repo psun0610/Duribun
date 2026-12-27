@@ -24,5 +24,8 @@ export const PROVINCES: Record<string, string> = {
 export const NATIONAL_CENTER: Point = [127.62,36.06]
 export const HOME_MIN_ZOOM = 4.43
 export const ATLAS_MIN_ZOOM = 4.7
+// The visit fills are transparent at this scale. Detailed outlines can follow the first paint.
+export const AREA_FILL_LIMIT = 13
+export const INITIAL_FOCUS_GRACE_MS = 350
 export const MAP_BOUNDS: [Point, Point] = [[119,29],[137,42]]
 export const MOTION_QUERY = '(prefers-reduced-motion: reduce)'

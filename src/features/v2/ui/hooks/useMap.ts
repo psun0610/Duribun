@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Map as LibreMap } from 'maplibre-gl'
 
 import type { Camera, Label, MapScene, Point } from '../types/map.types'
-import { ATLAS_MIN_ZOOM, HOME_MIN_ZOOM, MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
+import { ATLAS_MIN_ZOOM, HOME_MIN_ZOOM, INITIAL_FOCUS_GRACE_MS, MAP_BOUNDS, MOTION_QUERY, REGIONS } from '../const/map.const'
+import { DETAIL_ZOOM } from '../const/visitMarkers.const'
 import { frame, markers, project } from '../utils/map.utils'
 import { atCamera } from '../utils/atlasCamera'
 import { drawPattern, mapStyle } from '../utils/mapStyle.utils'
@@ -69,6 +70,7 @@ const afterResize = (element:HTMLElement, layout:()=>void) => {
 export const useMap = (scene:MapScene) => {
     const container = useRef<HTMLDivElement>(null)
     const active = useRef<LibreMap | null>(null)
+    const releaseFocus = useRef<(() => void) | undefined>(undefined)
     const beforeFocus = useRef<Camera | null>(null)
     const homeAnchor = useRef<Camera | null>(null)
     const restorePending = useRef(false)
@@ -97,6 +99,9 @@ export const useMap = (scene:MapScene) => {
         if (progress==='ready') active.current?.triggerRepaint()
     },[progress])
     const currentScene = useEffectEvent(() => scene)
+    useEffect(()=>{
+        if (!scene.pendingFocus) releaseFocus.current?.()
+    },[scene.pendingFocus])
     // Only explicit navigation may change the atlas camera. Receiving a visit never moves it.
     const scope = [scene.reset,scene.region,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
         scene.mode==='preview'?scene.start?.longitude:null,scene.mode==='preview'?scene.start?.latitude:null,
@@ -118,6 +123,8 @@ export const useMap = (scene:MapScene) => {
         let isFailed = false
         let lastGrouping = 0
         let holdingMarker = false
+        let labelFrame = 0
+        let labelKey = ''
         const listeners = new AbortController()
         const fail = () => {
             if (!isClosed) {
@@ -127,15 +134,55 @@ export const useMap = (scene:MapScene) => {
         }
         const update = () => {
             if (!map || isClosed || !element.clientWidth || holdingMarker) return
-            setViewport({width:element.clientWidth,height:element.clientHeight,
-                camera:{center:map.getCenter().toArray(),zoom:map.getZoom()}})
+            const {clientWidth:width,clientHeight:height}=element
+            const center=map.getCenter().toArray(), zoom=map.getZoom()
+            setViewport(previous=>previous && previous.width===width && previous.height===height &&
+                previous.camera.zoom===zoom && previous.camera.center[0]===center[0] &&
+                previous.camera.center[1]===center[1] ? previous : {width,height,camera:{center,zoom}})
+        }
+        const updateLabels = () => {
+            labelFrame=0
+            if (isClosed || !map || map.isMoving() || !element.clientWidth || !map.isStyleLoaded()) return
+            const {clientWidth:width,clientHeight:height}=element
+            const zoom=map.getZoom()
+            if (zoom<(isAtlas?DETAIL_ZOOM:9)) {
+                labelKey=''
+                if (lastLabels.current.length) setLabels([])
+                return
+            }
+            // Boundary styling and the WebKit repaint each produce another idle.
+            // Query only when the displayed land tiles have a new camera or size.
+            const key=[...map.getCenter().toArray(),zoom,width,height].join('/')
+            if (labelKey===key) return
+            labelKey=key
+            setLabels(roadLabels(map,width,height,lastLabels.current))
         }
         const start = async () => {
             isStarted = true
             timeout = setTimeout(fail,14000)
             try {
+                const deadline=performance.now()+INITIAL_FOCUS_GRACE_MS
                 const { Map: MapLibre } = await import('maplibre-gl')
                 if (isClosed) return
+                // Let a pending recent location arrive alongside MapLibre instead
+                // of fetching national tiles immediately before the local tiles.
+                if (currentScene().pendingFocus && performance.now()<deadline) {
+                    await new Promise<void>(resolve=>{
+                        const release=()=>{
+                            clearTimeout(timer)
+                            releaseFocus.current=undefined
+                            resolve()
+                        }
+                        const timer=setTimeout(release,deadline-performance.now())
+                        releaseFocus.current=release
+                    })
+                }
+                if (isClosed) return
+                if (!element.clientWidth || !element.clientHeight) {
+                    clearTimeout(timeout)
+                    isStarted=false
+                    return
+                }
                 const initial=frame(currentScene(),element.clientWidth,element.clientHeight)
                 map = new MapLibre({
                     container:element,style:mapStyle(window.location.origin),...initial,
@@ -205,8 +252,7 @@ export const useMap = (scene:MapScene) => {
                     clearTimeout(timeout)
                     if (!isFailed) setProgress('ready')
                     update()
-                    if (element.clientWidth) setLabels(isAtlas && map.getZoom()<11.65?[]:
-                        roadLabels(map,element.clientWidth,element.clientHeight,lastLabels.current))
+                    if (!labelFrame) labelFrame=requestAnimationFrame(updateLabels)
                 })
                 map.on('error',fail)
                 map.on('webglcontextlost',fail)
@@ -229,6 +275,8 @@ export const useMap = (scene:MapScene) => {
             isClosed=true
             listeners.abort()
             stopResize()
+            releaseFocus.current?.()
+            cancelAnimationFrame(labelFrame)
             clearTimeout(timeout)
             active.current=null
             map?.remove()
@@ -269,12 +317,13 @@ export const useMap = (scene:MapScene) => {
         return stopResize
     },[scope])
 
-    const pins=!viewport?[]:isAtlas?
-        visitMarkers(scene.pins,viewport.camera,viewport.width,viewport.height,atlas.position.country):
-        markers(scene,viewport.camera,viewport.width,viewport.height)
+    const atlasPins=useMemo(()=>!viewport || !isAtlas?[]:
+        visitMarkers(scene.pins,viewport.camera,viewport.width,viewport.height,atlas.position.country),
+        [isAtlas,scene.pins,viewport,atlas.position.country])
+    const pins=!viewport || isAtlas?atlasPins:markers(scene,viewport.camera,viewport.width,viewport.height)
     const target=scene.mode==='preview' && scene.start && viewport
         ? project([scene.start.longitude,scene.start.latitude],viewport.camera,viewport.width,viewport.height) : null
-    const names=isAtlas && (!viewport || viewport.camera.zoom<11.65)?[]:viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
+    const names=isAtlas && (!viewport || viewport.camera.zoom<DETAIL_ZOOM)?[]:viewport && viewport.camera.zoom<9 ? Object.entries(REGIONS).map(([text,point])=>{
         const pixel=project(point,viewport.camera,viewport.width,viewport.height)
         return {text,point,...pixel}
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []

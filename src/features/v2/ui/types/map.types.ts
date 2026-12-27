@@ -24,6 +24,7 @@ export type MapScene = {
     pins: Located[]
     region: string
     focus?: Located
+    pendingFocus?: boolean
     start?: Pin | null
     reset?: number
     counts?: Record<string, number>
