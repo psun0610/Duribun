@@ -1,3 +1,5 @@
+import { PUSH_COPY } from './const/push.const'
+import pushStyles from './Push.module.scss'
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Check, ChevronLeft, ChevronRight, Dices, Ellipsis, Heart, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
@@ -13,9 +15,10 @@ import { PlacePhoto } from './PlaceCard'
 import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
-export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
+export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
     const {places,pending,result} = data
-    const [segment,setSegment] = useState<Filter>('all')
+    const [segment,setSegment] = useState<Filter | 'new'>(batch?.kind === 5 ? 'new'
+        : batch?.kind === 1 && batch.targets.length > 1 ? 'both' : 'all')
     const [region,setRegion] = useState('')
     const [category,setCategory] = useState('')
     const [filters,setFilters] = useState(false)
@@ -32,9 +35,11 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
     const disabled = pending || session.busy || drawing
     const pool = drawPool(places)
     const winner = pool.find(p => p.id === draw?.id)
-    const items = places.filter(p => (segment === 'all' || picks(p) === segment) &&
+    const items = places.filter(p => (segment === 'all' || picks(p) === segment ||
+        (segment === 'new' && session.push?.fresh.candidates.has(p.id) && p.partner && !p.mine)) &&
         (!region || region === p.region) && (!category || category === p.category))
     const place = items.find(p => p.id === active) ?? items[0]
+    const direct = segment === 'new' || (segment === 'both' && batch?.kind === 1 && batch.targets.length > 1)
     const reset = () => { setSegment('all'); setRegion(''); setCategory('') }
     const select = (id:string) => {
         setActive(id)
@@ -80,21 +85,28 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                     <Dices size={18}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '데이트 뽑기'}
                 </button>
             </div>
-            <div className={styles.pickTabs} role="group" aria-label="픽한 사람">
+            <div className={styles.pickTabs + (session.push ? ' ' + pushStyles.candidates : '')} role="group" aria-label="픽한 사람">
                 {interests.map(([value,label]) => <button key={value} aria-pressed={segment === value}
                     onClick={() => setSegment(value)}><span>{value === 'partner' ? labels.partner : label}</span></button>)}
+                {session.push && <button aria-pressed={segment === 'new'}
+                    onClick={() => setSegment('new')}><span>{PUSH_COPY.newPicks}</span></button>}
             </div>
             <ListState session={session} data={data}/>
-            {pending && !result && <Skeleton variant="deck" label="데이트 픽 불러오는 중"/>}
-            {!place && result?.ok && <section className={styles.empty}>
+            {segment === 'new' && !session.push?.value && session.push?.error &&
+                <section className={styles.box}>
+                    <p role="alert">새 후보를 불러오지 못했어요.</p>
+                    <button onClick={session.push.reload}>다시 불러오기</button>
+                </section>}
+            {pending && !result && !direct && <Skeleton variant="deck" label="데이트 픽 불러오는 중"/>}
+            {!place && result?.ok && (segment !== 'new' || session.push?.value) && <section className={styles.empty}>
                 <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
                 {places.length ? <>
-                    <p>조건에 맞는 후보가 없어요.</p><button onClick={reset}>전체 후보 보기</button>
+                    <p>{segment === 'new' && !region && !category ? '새 후보를 모두 확인했어요.' : '조건에 맞는 후보가 없어요.'}</p><button onClick={reset}>전체 후보 보기</button>
                 </> : <>
                     <p>아직 후보가 없어요.</p><button onClick={() => open('candidate')}>후보 추가</button>
                 </>}
             </section>}
-            {place && <>
+            {place && !direct && <>
                 <article ref={deck} className={styles.deck} tabIndex={-1} aria-label={place.name}
                     onPointerDown={e => {
                         if ((e.target as Element).closest('button')) return
@@ -140,14 +152,20 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
                 </div>
             </div>
             {pending && !result && <Skeleton variant="list" label="후보 불러오는 중"/>}
-            {items.map(p => <button key={p.id} className={styles.mini} aria-pressed={p.id === place?.id}
-                onClick={() => select(p.id)}>
+            {items.map(p => <button key={p.id} className={styles.mini} aria-pressed={direct ? undefined : p.id === place?.id}
+                onClick={() => direct || session.push?.fresh.picks.has(p.id) ? detail({id:p.id}) : select(p.id)}>
                 <span className={styles.thumbnail}>
                     <PlacePhoto session={session} place={p}/>
-                    {p.id===place?.id && <Check className={styles.activePick} size={21} strokeWidth={3} aria-hidden/>}
+                    {!direct && p.id===place?.id && <Check className={styles.activePick} size={21} strokeWidth={3} aria-hidden/>}
                 </span>
                 <span className={styles.summary}><b>{p.name}</b><small>{shortRegion(p)}&ensp;{categories[p.category]}</small></span>
-                <span>{p.mine && p.partner && <Heart size={16}/>}{labels[picks(p)]}</span>
+                {segment !== 'new' && (session.push?.fresh.picks.has(p.id)
+                    ? <small className={pushStyles.activity} data-new="true">
+                        <span className={pushStyles.badge} role="img" aria-label={PUSH_COPY.newActivity}/>
+                        {p.mine ? '둘 다 픽' : PUSH_COPY.newPicks}
+                    </small>
+                    : <span>{p.mine && p.partner && <Heart size={16}/>}{labels[picks(p)]}</span>)}
+                {direct && <ChevronRight size={16} aria-hidden/>}
             </button>)}
         </section>
 
@@ -173,6 +191,11 @@ export const DatePick = ({session,data,detail,visit,open}:PickProps) => {
         </Modal>}
         {draw && <Modal title="데이트 뽑기" close={() => setDraw(undefined)}>
             <ListState session={session} data={data}/>
+            {segment === 'new' && !session.push?.value && session.push?.error &&
+                <section className={styles.box}>
+                    <p role="alert">새 후보를 불러오지 못했어요.</p>
+                    <button onClick={session.push.reload}>다시 불러오기</button>
+                </section>}
             {result?.ok && (winner ? <>
                 <div className={styles.winner} key={winner.id}>
                     <PlacePhoto session={session} place={winner} large/>

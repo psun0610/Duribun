@@ -46,6 +46,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
             {review.previousRating!=null&&<small>이전 총점 {review.previousRating.toFixed(1)}</small>}
         </article>
     }
+
     return <section className={s.reviews}>
         {mine && card(me,mine,true)}
         {open && other && card(partner,other,false)}

@@ -1,3 +1,4 @@
+import type { PushState } from '@/features/v2/pushClient'
 import type { Api } from '@/features/v2/ui/types/ui.types'
 import type { Growth, Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
 import { REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
@@ -37,7 +38,7 @@ const sample = (i:number, screen:string):Place => {
         ...coordinates[i],id:String(i),category:['cafe','activity','activity','restaurant','activity','cafe',
             'restaurant','cafe','activity'][i % names.length] as Place['category'],
         name:names[i % names.length],address:'서울 마포구 합정동 '+(i+24),region:'서울 마포구',
-        mine:i !== 25,partner:i !== 26, kind:candidate ? 'candidate':'visited',
+        mine:i !== 25,partner:i !== 26 || screen.startsWith('push'), kind:candidate ? 'candidate':'visited',
         date:candidate || (i===0 && screen==='undated') ? null : dayInKorea(Date.now()-86400000*i),
         recordedAt:new Date(Date.now()-86400000*(i+1)).toISOString(),
         version:1,thumbnail:null,myRated,partnerRated,photos,canUndo:!myRated && !partnerRated && !photos.length,
@@ -85,7 +86,7 @@ export const fixtures = (screen:string,first=false):Api => {
         weekly:{visits:base>0?1:0,registered:base>0,reviewed:false,snacked:false},
         recent:base>0 ? [{kind:'visit',xp:20,week:sampleWeek},{kind:'register',xp:2,week:sampleWeek}] : []
     } : undefined
-    let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : 'active'
+    let status:Result['status'] = screen === 'locked' || screen === 'deleting' ? screen : screen === 'push-locked' ? 'locked' : 'active'
     let displayName = '윤서'
     let listFailed = false
     let listRecovered = false
@@ -118,7 +119,47 @@ export const fixtures = (screen:string,first=false):Api => {
     let checkedAddress = ''
     let lookupFailed = false
     const start = Date.now()
+    if (screen.startsWith('push')) pair = {ready:true,guide:'done',startedOn:'2025-12-10',revision:3,
+        pet:{name:'두리',species:'cat',mine:false,accepted:false}}
+    let attempts = 0
+    let notifications: PushState = {
+        enabled:false, kinds:[1,2,3], permission:screen==='push-blocked' ? 'denied' : screen==='push-granted' ? 'granted' : 'default',
+        subscribed:false, unread:[
+            {id:'a',kind:1,target:'24'},
+            {id:'b',kind:2,target:'1'},
+            {id:'c',kind:3,target:'4'},
+            {id:'d',kind:3,target:'8'},
+            {id:'f',kind:1,target:'26'},
+            {id:'g',kind:2,target:'5'},
+            {id:'e',kind:5,target:'25'},
+        ],
+    }
     const api:Api = {
+        push:screen.startsWith('push') ? {
+            getPushState:async () => {
+                if (screen==='push-recovery' && !notifications.subscribed) {
+                    notifications={...notifications, permission:typeof Notification !== 'undefined' && Notification.permission==='granted'
+                        ? 'granted' : 'denied'}
+                }
+                return notifications
+            },
+            savePushSettings:async (enabled,kinds) => {
+                await new Promise(resolve=>setTimeout(resolve,250))
+                if (screen==='push-denied' && !attempts++) return notifications
+                if (screen==='push-error') throw new Error('fixture')
+                notifications={...notifications,enabled,kinds,subscribed:enabled,permission:'granted'}
+                return notifications
+            },
+            markPushRead:async ids => {
+                notifications={...notifications,unread:notifications.unread.filter(evt=>!ids.includes(evt.id))}
+            },
+            openPush:async id => {
+                const [value,...targets]=id.split('-')
+                const kind=Number(value)
+                return [1,2,3,5,6,7].includes(kind) ? {kind,targets}:null
+            },
+            viewAnniversary:async () => {},
+        } : undefined,
         photo: path => 'data:image/svg+xml,' + encodeURIComponent(path==='peer' ?
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
             '<path fill="#d1ecf1" d="M0 0h300v300H0z"/><circle cx="91" cy="110" r="39" fill="#fffde0"/>' +

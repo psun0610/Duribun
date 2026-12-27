@@ -1,6 +1,7 @@
 import type { Action, Category, Hit, Input, Kind, Place, Result } from '../../types'
 
 export interface Api {
+    push?: Pick<typeof import('../../pushClient'), 'getPushState' | 'savePushSettings' | 'markPushRead' | 'openPush' | 'viewAnniversary'>
     subscribe?: typeof import('../utils/journalBroadcast').subscribeJournal
     run: (action: Action, input?: Input) => Promise<Result>
     search: (query: string, page?: number) => Promise<Result>
@@ -12,6 +13,7 @@ export interface Api {
 export type Tab = 'home' | 'wish' | 'map' | 'me'
 export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
+    push?: import('./push.types').PushDestination
     wardrobe?: boolean
     tab?: Tab
     add?: boolean
@@ -19,6 +21,7 @@ export interface Entry {
     write?: boolean
 }
 export interface Session {
+    push?: ReturnType<typeof import('../hooks/useJournalPush').useJournalPush>
     commits?: ReturnType<typeof import('../utils/journalCommit').journalCommit>
     api: Api
     state: Result
@@ -36,8 +39,8 @@ export interface Picked {
     hit?: Hit
 }
 export type Sheet = 'pair' | 'couple' | 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
-    | 'settings' | 'book' | 'legend' | 'theme'
-export type Target = { id: string; write?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
+    | 'settings' | 'book' | 'legend' | 'theme' | 'push' | 'pushReviews'
+export type Target = { id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
 
 export interface MapViewProps {
@@ -78,6 +81,7 @@ export interface PlaceCardProps {
 }
 
 export interface PickProps extends CollectionProps {
+    batch?: import('./push.types').PushDestination
     visit: (place:Place) => void
 }
 

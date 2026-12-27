@@ -1,3 +1,4 @@
+import { useAnniversaryView } from './hooks/useAnniversaryView'
 import { useEffect, useState } from 'react'
 import type { Session } from './types/ui.types'
 import { formatDay, dayInKorea, message } from './utils/journal.utils'
@@ -49,6 +50,7 @@ export function PairJourney({session,step,change,finish}:Props) {
 
 export function PairStatus({session,choose,close}:{session:Session;choose:()=>void;close:()=>void}) {
     const {pair,name,self,partner} = session.state
+    useAnniversaryView(session, true)
     const [editing,setEditing] = useState(false)
     const [today,setToday] = useState(() => dayInKorea())
     useEffect(() => {
@@ -83,7 +85,7 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
         </div>
         {pet?.accepted ? <div className={styles.ourPet}>
             <span aria-hidden><Companion state={session.state}/></span>두리 이름<b>{pet.name}</b>
-        </div> : pet && <button onClick={choose}>{pet.mine ? '두리 제안 확인' : '받은 두리 제안'}</button>}
+        </div> : pet && <button onClick={choose}>두리 고르기</button>}
         {pair && <button onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden/>커플 정보 수정</button>}
     </Modal>
 }

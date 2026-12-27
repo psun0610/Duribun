@@ -10,6 +10,7 @@ import { sendChange } from '../utils/journal.utils'
 import { watchJournal, invalidate } from '../utils/watchJournal'
 import { readSnapshot } from '../utils/snapshot'
 import { keepNewerGrowth, readWardrobe, reconcileGrowth } from '../utils/wardrobeSync'
+import { useJournalPush } from './useJournalPush'
 
 export const useJournal = (api: Api) => {
     const [commits]=useState(journalCommit)
@@ -177,7 +178,8 @@ export const useJournal = (api: Api) => {
             setBusy(false)
         }
     }
-    return { state, commits, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
+    const push = useJournalPush(api.push, state, revision, updates)
+    return { state, push, commits, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {

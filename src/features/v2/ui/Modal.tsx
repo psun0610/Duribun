@@ -6,7 +6,7 @@ import styles from './Journal.module.scss'
 import motion from './Modal.module.scss'
 
 interface Props {
-    back?: boolean
+    back?: boolean | string
     className?: string
     title: string
     close: () => void
@@ -26,7 +26,7 @@ export const Modal = ({title, close, canDismiss, busy = false, children, back, c
         }}>
         <span aria-hidden="true" className={motion.handle} data-busy={busy || undefined} {...handle}/>
         <header>
-            {back && <button type="button" aria-label="상세로 돌아가기" disabled={busy} onClick={dismiss}><ChevronLeft/></button>}
+            {back && <button type="button" aria-label={typeof back === 'string' ? back : '상세로 돌아가기'} disabled={busy} onClick={dismiss}><ChevronLeft/></button>}
             <h2 tabIndex={-1}>{title}</h2>
             <button type="button" disabled={busy} aria-label="닫기" onClick={dismiss}><X/></button>
         </header>

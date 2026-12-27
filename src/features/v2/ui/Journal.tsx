@@ -14,6 +14,11 @@ import { growthMoment, type Progress } from './utils/growth.utils'
 import { useJournal } from './hooks/useJournal'
 import { useNavigation } from './hooks/useNavigation'
 import { usePlaces } from './hooks/usePlaces'
+import { usePushEntry } from './hooks/usePushEntry'
+import { hasNew } from './utils/push.utils'
+import { PUSH_COPY } from './const/push.const'
+import { PushReviews } from './PushReviews'
+import pushStyles from './Push.module.scss'
 import { Modal } from './Modal'
 import { Access } from './Access'
 import { PairJourney, PairStatus, type Journey } from './PairJourney'
@@ -34,8 +39,18 @@ interface Props { api: Api; initialRoute?: Entry }
 export const Journal = ({api, initialRoute = {}}: Props) => {
     const journal = useJournal(api)
     const {state, refresh} = journal
+    const entry = usePushEntry(api.push, state?.ok && state.coupleId
+        ? state.coupleId + ':' + state.self?.id : undefined)
     if (!state) return <main><Skeleton variant="home"/></main>
     if (state.ok && state.status === 'active' && !journal.restored) {
+        if (entry.loading) return <main><Skeleton variant="home"/></main>
+        if (entry.failed || entry.route === null) return <main className={styles.app}>
+            <section className={styles.empty}>
+                <p role="alert">{entry.failed ? PUSH_COPY.retry : PUSH_COPY.expired}</p>
+                {entry.failed && <button onClick={entry.retry}>다시 시도하기</button>}
+                <button onClick={entry.dismiss}>홈으로</button>
+            </section>
+        </main>
         if (initialRoute.wardrobe) return <WardrobePage session={{...journal,state}} back={() => {
             if (history.state?.journalWardrobe) return history.back()
             if (process.env.NODE_ENV === 'development' && location.pathname === '/dev/v2-qa') {
@@ -46,7 +61,7 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
             location.replace('/app/places')
         }}/>
         return <Workspace key={state.coupleId + ':' + state.self?.id}
-            session={{...journal, state}} route={initialRoute}/>
+            session={{...journal, state}} route={entry.route ?? initialRoute}/>
     }
     return <main className={styles.app}>
         {!state.ok ? <section className={styles.empty}>
@@ -63,17 +78,23 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
 }
 
 const Workspace = ({session, route}: { session: Session; route: Entry }) => {
+    const batch = route.push
     const [journey, setJourney] = useState<Journey>(() => {
         const pair = session.state.pair
+        if (batch) return undefined
         if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
     const {tab,mounted,showTab,wardrobe,openWardrobe} = useNavigation(route.tab ?? 'home')
-    const [sheet,setSheet] = useState<Sheet | undefined>(route.add ? 'add' : undefined)
-    const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write} : undefined)
+    const [sheet,setSheet] = useState<Sheet | undefined>(() => {
+        if (batch?.kind === 6) return 'couple'
+        if (batch && [2, 3].includes(batch.kind) && batch.targets.length > 1) return 'pushReviews'
+        return route.add ? 'add' : undefined
+    })
+    const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write,fromPush:!!batch} : undefined)
     const [seen,setSeen] = useState<Progress | undefined>(session.state.growth)
     const [resetIndex,setResetIndex] = useState(0)
     const [focusId,setFocusId] = useState<string>()
-    const [notice,setNotice] = useState('')
+    const [notice,setNotice] = useState(batch?.kind === 7 ? '현재 두 사람이 연결돼 있어요.' : '')
     const [error,setError] = useState('')
     const [walking,setWalk] = useState(() => {
         try { return localStorage.getItem('duribun.walk') !== 'off' } catch { return true }
@@ -137,8 +158,14 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         onAdd:() => setSheet('visited'),
     }
     const addChoices = ['visited','candidate'] as const
-    const nav = (key:Tab, Icon:typeof Home) => <button aria-current={tab === key ? 'page' : undefined}
-        onClick={() => show(key)}><Icon size={20} aria-hidden/>{copy[key]}</button>
+    const nav = (key:Tab, Icon:typeof Home) => {
+        const fresh = session.push && hasNew(session.push.fresh, key)
+        return <button aria-current={tab === key ? 'page' : undefined}
+            className={fresh ? pushStyles.unread : undefined}
+            onClick={() => show(key)}><Icon size={20} aria-hidden/>{copy[key]}
+            {fresh && <span className={styles.sr}>{PUSH_COPY.newActivity}</span>}
+        </button>
+    }
     const common = {session,open:setSheet,detail:setTarget}
     if (journey && state.pair) return <main>
         <PairJourney session={session} step={journey} change={setJourney} finish={() => {
@@ -181,7 +208,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </section>
         </div>}
         {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
-            <DatePick {...common} data={candidates} visit={visit}/>
+            <DatePick {...common} data={candidates} visit={visit} batch={batch}/>
         </div>}
         {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
@@ -197,6 +224,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </button>
         </nav>
         {sheet==='couple' && <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/>}
+        {sheet === 'pushReviews' && batch &&
+            <PushReviews session={session} data={visits} batch={batch} close={close} detail={setTarget}/>}
         <Notebook wardrobe={() => { close(); openWardrobe() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)

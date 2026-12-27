@@ -1,3 +1,5 @@
+import { PushPanel } from './PushPanel'
+import { PUSH_COPY } from './const/push.const'
 import { useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 
@@ -10,6 +12,7 @@ import styles from './Journal.module.scss'
 export const Access = ({session}: {session:Session}) => {
     const {state, api, busy, save, refresh} = session
     const [error, setError] = useState('')
+    const [settings, setSettings] = useState(false)
     const restore = async () => {
         const response = await save('restore', {coupleId: state.coupleId})
         if (!response.ok) setError(message(response))
@@ -39,6 +42,10 @@ export const Access = ({session}: {session:Session}) => {
             <a href="/couple/connect">둘이 연결하기</a>
         </>}
         {error && <p role="alert">{error}</p>}
+        {state.status === 'locked' && session.push && <>
+            <button disabled={busy} onClick={() => setSettings(true)}>{PUSH_COPY.settings}</button>
+            {settings && <PushPanel push={session.push} close={() => setSettings(false)}/>}
+        </>}
         <button disabled={busy} onClick={() => void api.logout()}>로그아웃</button>
     </section>
 }

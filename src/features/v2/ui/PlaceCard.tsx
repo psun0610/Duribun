@@ -1,3 +1,5 @@
+import { PUSH_COPY } from './const/push.const'
+import pushStyles from './Push.module.scss'
 import { useState } from 'react'
 import { ChevronRight, Clock3, Heart, Mail } from 'lucide-react'
 
@@ -44,10 +46,15 @@ export const LegacyCard = ({session,place,detail}:Props) => {
 
 export const PlaceCard = ({session,place,list,detail}:Props) => {
     const {id,name,myRated,partnerRated,average} = place
+    const fresh = session.push?.fresh.reviews.has(id)
+    const activity = !myRated && partnerRated ? '내 차례' : fresh && myRated && partnerRated ? '후기 열림' : ''
+    const label = activity && <small className={pushStyles.activity} data-new={!!fresh}>
+        {fresh && <span className={pushStyles.badge} aria-hidden/>}{activity}
+    </small>
     const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
     return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
-        aria-label={[name,place.region,formatDay(place.date),status].join(', ')}>
+        aria-label={[name,place.region,formatDay(place.date),fresh && PUSH_COPY.newActivity, activity || status].filter(Boolean).join(', ')}>
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>
             <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
@@ -58,8 +65,9 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
         <span className={styles.summary}>
             <b>{name}</b>
             <small>{list ? place.region : shortRegion(place)}&ensp;{list ? formatDay(place.date) : shortDate(place.date)}</small>
-            {list && <small>{status}</small>}
+            {list ? !activity && <small>{status}</small> : label}
         </span>
+        {list && label}
         {list && <ChevronRight size={16}/>}
     </button>
 }

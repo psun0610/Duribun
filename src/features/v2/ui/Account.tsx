@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-    BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, Heart, LogOut, Shirt,
+    Bell, BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, Heart, LogOut, Shirt,
     MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
 } from 'lucide-react'
 
@@ -12,6 +12,9 @@ import { Modal } from './Modal'
 import { PairForm } from './guide/PairForm'
 import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
+import { PUSH_COPY } from './const/push.const'
+import { PushPanel } from './PushPanel'
+import { useAnniversaryView } from './hooks/useAnniversaryView'
 import { ThemeMenu, ThemePanel } from './ThemePanel'
 import { Skeleton } from './Skeleton'
 import loadingStyle from './Skeleton.module.scss'
@@ -38,6 +41,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
         else setError(message(result))
     }
 
+    useAnniversaryView(session, sheet === 'pair')
     const pet = state.pair?.pet
     const {places,result} = data
     const seen = new Set(places.map(place => place.category))
@@ -77,7 +81,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 <ChevronRight aria-hidden/>
             </button>
             {state.pair && !pet?.accepted && <button onClick={choose}>
-                <PawPrint aria-hidden/><span>{pet ? (pet.mine ? '두리 제안 확인' : '받은 두리 제안') : '두리 고르기'}</span>
+                <PawPrint aria-hidden/><span>두리 고르기</span>
                 <ChevronRight aria-hidden/>
             </button>}
         </div>
@@ -87,6 +91,11 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 <SlidersHorizontal aria-hidden/><span>홈 지도 설정</span><ChevronRight aria-hidden/>
             </button>
             <ThemeMenu open={()=>open('theme')}/>
+            {session.push && <button type="button" onClick={() => open('push')} aria-haspopup="dialog">
+                <Bell aria-hidden/><span>{PUSH_COPY.settings}</span>
+                <small>{session.push.value ? session.push.value.enabled && session.push.value.subscribed ? '켜짐' : '꺼짐' : ''}</small>
+                <ChevronRight aria-hidden/>
+            </button>}
         </section>
         <section className={account.group}>
             <h2>도움말</h2>
@@ -131,6 +140,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
             </button>
         </article>
         {sheet === 'pair' && <PairForm session={session} editing onContinue={close}/>}
+        {sheet === 'push' && session.push && <PushPanel push={session.push} close={close}/>}
         {sheet === 'theme' && <ThemePanel close={close}/>}
         {sheet === 'profile' && <Modal title={copy.profile} busy={busy} close={close}>
             <form className={styles.stack} onSubmit={event => {

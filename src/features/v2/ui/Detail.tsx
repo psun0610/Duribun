@@ -1,3 +1,5 @@
+import { usePushSeen } from './hooks/usePushSeen'
+import { detailActivity } from './utils/push.utils'
 import { useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
@@ -43,7 +45,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     const visited=kind==='visited'
     const manual=!live
     const kakaoUrl=providerId && /^\d+$/.test(providerId) ? 'https://place.map.kakao.com/'+providerId : null
-    const [write,setWrite]=useState(!!target.write)
+    const [write,setWrite]=useState(!!target.write && (!target.fromPush || !place.myRated))
     const [edit,setEdit]=useState((manual && target.pin) || (target.visit && !visited) ? place : null)
     const [date,setDate]=useState<string|null>(visited?place.date:dayInKorea())
     const [confirm,setConfirm]=useState(false)
@@ -77,6 +79,8 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         if(action==='visit')saved(id)
         if(action==='updatePlace')setEdit(null)
     }
+    const seen=usePushSeen<HTMLDivElement>(session.push,
+        !edit && !write && !target.done ? detailActivity(place) : 0, id)
     const stop=()=>{setConfirm(false);setUndo(false);setEdit(null);setError('')}
     const visiting=!visited && (target.visit||kind==='legacy') && !pinOpen
     if(edit) return <Modal title={name} close={stop} busy={busy}>
@@ -126,7 +130,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
     return <Modal title={name} close={close} busy={busy||uploading} className={layout}>
         {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
             placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
-        <div className={s.info}>
+        <div ref={seen} className={s.info}>
             {!!photos.length&&<div className={s.between}><h2>{name}</h2>
                 {complete&&<strong><small>둘의 평균 </small><Heart size={18} fill="var(--primary)" stroke="none"/> {place.average?.toFixed(1)}</strong>}
             </div>}

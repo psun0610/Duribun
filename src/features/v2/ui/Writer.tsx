@@ -1,3 +1,4 @@
+import { usePushSeen } from './hooks/usePushSeen'
 import { Check } from 'lucide-react'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useState } from 'react'
@@ -20,6 +21,7 @@ import w from './Writer.module.scss'
 interface Props { place:Place; tags:Tag[]; session:Session; close:()=>void; pending:boolean }
 
 export const Writer = ({place, tags, session, close, pending}:Props) => {
+    const seen = usePushSeen<HTMLDivElement>(session.push, !place.myRated && place.partnerRated ? 2 : 0, place.id)
     const [original,setOriginal] = useState(place)
     const my = original.myReview
     const [choice,setChoice] = useState(place.category)
@@ -52,7 +54,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
         else setError({category,text:message(response)})
     }
     return <Modal back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={close} canDismiss={canDismiss}>
-        <div className={s.identity}>
+        <div ref={seen} className={s.identity}>
             <Art category={category}/>
             <div><strong>{place.name}</strong><small>{!canChoose && categories[category]+'\u2002'}{place.region}</small></div>
         </div>

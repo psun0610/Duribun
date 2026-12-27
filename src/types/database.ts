@@ -420,6 +420,26 @@ export type Database = {
             };
         };
         Functions: {
+            push_client: {
+                Args: { p_action: string; p_input: Json };
+                Returns: Json;
+            };
+            push_subscribe: {
+                Args: { p_recipient: string; p_input: Json };
+                Returns: Json;
+            };
+            push_redeem: {
+                Args: { p_ticket: string };
+                Returns: boolean;
+            };
+            push_claim: {
+                Args: { p_limit: number };
+                Returns: Json;
+            };
+            push_finish: {
+                Args: { p_id: string; p_sent: boolean; p_expired: string[] };
+                Returns: boolean;
+            };
             journal_signal: {
                 Args: { p_couple: string; p_delivery: string; p_signal: string };
                 Returns: boolean;

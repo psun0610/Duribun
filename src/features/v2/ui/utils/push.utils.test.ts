@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest'
+import type { PushItem } from '../../pushClient'
+import type { Place } from '../../types'
+import { PUSH_GROUPS } from '../const/push.const'
+import { detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reviewBatch } from './push.utils'
+
+const event = (kind: number, target: string | null): PushItem =>
+    ({id:String(kind), kind, target})
+
+describe('PUSH-01 journal destinations', () => {
+    it('keeps only the three default and two evening choices in settings', () => {
+        expect(PUSH_GROUPS.map(group => group.options.map(([kind]) => kind))).toEqual([[1,2,3],[5,6]])
+    })
+    it('resolves only a server-approved target and reserves the form for 02', () => {
+        expect(pushEntry(null)).toBeNull()
+        expect(pushEntry({kind:3,targets:[]})).toBeNull()
+        expect(pushEntry({kind:99,targets:['1']})).toBeNull()
+        expect(pushEntry({kind:1,targets:['1']})).toMatchObject({id:'1',tab:'wish',write:false})
+        expect(pushEntry({kind:2,targets:['2']})).toMatchObject({id:'2',tab:'home',write:true})
+        expect(pushEntry({kind:3,targets:['3']})).toMatchObject({id:'3',tab:'home',write:false})
+    })
+    it('opens a collection for grouped activities and the current account for connection changes', () => {
+        for (const kind of [1, 2, 3, 5]) {
+            const destination = pushEntry({kind,targets:['a','b']})
+            expect(destination?.tab).toBe(kind === 1 || kind === 5 ? 'wish' : 'home')
+            expect(destination?.id).toBeUndefined()
+        }
+        for (const kind of [6,7]) expect(pushEntry({kind,targets:[]})?.tab).toBe('me')
+    })
+    it('does not re-open withdrawn or inaccessible reviews', () => {
+        const visit = (id: string, myRated: boolean, partnerRated: boolean): Place => ({
+            id, kind:'visited', category:'cafe', name:'카페', address:'', region:'', thumbnail:null,
+            date:null, mine:false, partner:false, version:1, myRated, partnerRated,
+        })
+        const visits = [visit('a',true,true),visit('b',false,true),visit('c',true,false),visit('d',true,true)]
+        expect(detailActivity(visits[1])).toBe(2)
+        expect(detailActivity(visits[0])).toBe(0)
+        expect(detailActivity({...visits[0],kind:'candidate',partner:true,mine:false})).toBe(5)
+        expect(detailActivity({...visits[0],kind:'candidate',partner:true,mine:true})).toBe(1)
+        const targets = ['a','b','c','missing']
+        expect(reviewBatch({kind:2,targets}, visits)).toEqual([visits[1]])
+        expect(reviewBatch({kind:3,targets}, visits)).toEqual([visits[0]])
+    })
+    it('only counts matching subjects without reviving retired destinations', () => {
+        expect(matchesSeen(event(3,'a'),{kind:3,target:'a'})).toBe(true)
+        expect(matchesSeen(event(3,'a'),{kind:2,target:'a'})).toBe(false)
+        expect(matchesSeen(event(5,'a'),{kind:5,target:'b'})).toBe(false)
+        expect(pushEntry({kind:4,targets:[]})).toBeNull()
+    })
+    it('keeps unviewed items in their own tabs', () => {
+        const unseen = newActivities([event(1,'a'),event(3,'b'),event(4,null),event(5,'c')])
+        expect(unseen.picks).toEqual(new Set(['a','c']))
+        expect(unseen.reviews).toEqual(new Set(['b']))
+        expect(hasNew(unseen,'me')).toBe(false)
+        expect(unseen.candidates).toEqual(new Set(['c']))
+        expect(hasNew(unseen,'map')).toBe(false)
+        expect(hasNew(newActivities([]),'home')).toBe(false)
+    })
+})
