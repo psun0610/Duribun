@@ -47,6 +47,7 @@ $wash-top: radial-gradient(
 // 타이포 — 서체는 layout.tsx의 next/font(--font-app)가 로드합니다.
 $font-body:
     var(--font-app),
+    DuriExtended,
     'Apple SD Gothic Neo',
     'Malgun Gothic',
     system-ui,

@@ -6,9 +6,11 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import { initializeTheme, themeStyles } from '@/lib/themes'
 
 import '@/styles/globals.scss'
+import './fonts/ranges.css'
 
-const pretendard = localFont({
-    src: './fonts/PretendardVariable.woff2',
+const appFont = localFont({
+    src: './fonts/ui.woff2',
+    adjustFontFallback: false,
     display: 'swap',
     variable: '--font-app',
     weight: '100 900',
@@ -24,7 +26,7 @@ type RootLayoutProps = Readonly<{
 
 const RootLayout = ({ children }: RootLayoutProps) => {
     return (
-        <html className={pretendard.variable} lang="ko" suppressHydrationWarning>
+        <html className={appFont.variable} lang="ko" suppressHydrationWarning>
             <head>
                 <style>{themeStyles}</style>
                 <script dangerouslySetInnerHTML={{__html:initializeTheme}}/>
