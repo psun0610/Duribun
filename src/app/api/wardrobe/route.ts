@@ -1,4 +1,5 @@
 import { gateway } from '@/features/v2/gateway'
+import { roomItems } from '@/features/v2/types'
 
 const headers = {
     'Cache-Control':'private, no-store',
@@ -7,7 +8,7 @@ const headers = {
 }
 
 // No caller-provided identifiers. The existing authenticated RPC resolves membership.
-export async function GET() {
+export async function GET(request: Request) {
     try {
         const db=await gateway()
         if (!db) return new Response(null,{status:401,headers})
@@ -16,7 +17,12 @@ export async function GET() {
         if (result.status!=='active' || !result.coupleId || result.self?.id!==db.uid || !result.growth) {
             return new Response(null,{status:403,headers})
         }
-        return Response.json({coupleId:result.coupleId,userId:db.uid,growth:result.growth},{headers})
+        const {growth}=result
+        // A tab opened before the rollout cannot render the new ornaments.
+        if (new URL(request.url).searchParams.get('v')!=='8' && roomItems.some(item=>item===growth.item)) {
+            growth.item='none'
+        }
+        return Response.json({coupleId:result.coupleId,userId:db.uid,growth},{headers})
     } catch {
         return new Response(null,{status:503,headers})
     }

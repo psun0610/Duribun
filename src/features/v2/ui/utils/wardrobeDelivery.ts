@@ -46,14 +46,14 @@ export function wardrobeDelivery({send,load}:Options) {
     }
     return {
         begin(revision:number) { sending=revision },
-        finish(revision:number,ok:boolean) {
+        finish(revision:number,ok:boolean,committed=revision) {
             if (stopped || sending!==revision) return
             sending=-1
             if (ok) {
-                own=revision
+                own=committed
                 clearTimeout(retry)
-                schedule(revision)
-                if (wanted===revision) wanted=-1
+                schedule(committed)
+                if (wanted>=0 && wanted<=committed) wanted=-1
             } else if (wanted===revision) void receive(revision)
         },
         signal(kind:'state'|'applied',revision:number) {

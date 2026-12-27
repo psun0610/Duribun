@@ -43,6 +43,12 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
         ['acceptPet', { coupleId, revision: 2 }],
         ['equip', { coupleId, revision: 0, item: 'none', pose: 'none' }],
         ['equip', { coupleId, revision: 1, item: 'none', pose: 'none', reaction: 'wiggle' }],
+        ['equip', { coupleId, revision: 2, outfitVersion: 0, item: 'whiskers', pose: 'wave', reaction: 'heart' }],
+        ['snack', { coupleId, revision: 3, date: 20000, kind: 'cookie' }],
+        ['snack', { coupleId, revision: 4, date: 20000, kind: 'milk' }],
+        ['snack', { coupleId, revision: 5, date: 20000, kind: 'gift', item: 'pudding' }],
+        ['snack', { coupleId, revision: 6, date: 20000, kind: 'play', roundId: crypto.randomUUID() }],
+        ['snack', { coupleId, revision: 7, date: 20000, kind: 'catch', roundId: crypto.randomUUID(), combo: 5 }],
     ] as const
     for (const [action, fields] of changes) {
         const requestId = crypto.randomUUID()
@@ -57,6 +63,19 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
         expect(call.mock.calls).toEqual([[action, input], ['receipt', { requestId }]])
         call.mockClear()
     }
+})
+
+it('forwards only supported room activities and never accepts ad grants or supplied XP', async () => {
+    const input = { coupleId: crypto.randomUUID(), requestId: crypto.randomUUID(), revision: 0, date: 20000, kind: 'cookie' }
+    for (const patch of [
+        { date: undefined }, { date: 'today' }, { date: -1 }, { kind: undefined }, { kind: 'special' },
+        { kind: 'gift', item: 'tiara' }, { kind: 'play', roundId: 'x' },
+        { kind: 'catch', combo: 5 }, { kind: 'catch', combo: 4, roundId: crypto.randomUUID() },
+    ]) expect((await runV2('snack', { ...input, ...patch })).error).toBe('invalid')
+    expect(call).not.toHaveBeenCalled()
+    call.mockResolvedValueOnce({ ok: true, revision: 1 })
+    await runV2('snack', { ...input, xp: 999, actor: 'other', earned: true })
+    expect(call.mock.calls).toEqual([['snack', input]])
 })
 
 it('requires a versioned place and photo for a cover and ignores client-supplied visibility', async () => {

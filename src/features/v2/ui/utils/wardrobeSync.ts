@@ -7,7 +7,7 @@ export async function readWardrobe():Promise<Snapshot|'expired'|undefined> {
     const controller=new AbortController()
     const timeout=setTimeout(()=>controller.abort(),8000)
     try {
-        const response=await fetch('/api/wardrobe',{signal:controller.signal,cache:'no-store'})
+        const response=await fetch('/api/wardrobe?v=8',{signal:controller.signal,cache:'no-store'})
         if (response.status===401 || response.status===403) return 'expired'
         if (response.ok) return await response.json()
     } catch {
@@ -20,7 +20,9 @@ export async function readWardrobe():Promise<Snapshot|'expired'|undefined> {
 export function reconcileGrowth(previous:Result|undefined, next:Snapshot) {
     if (!previous?.growth || !next.growth || previous.status!=='active' ||
         !previous.coupleId || previous.coupleId!==next.coupleId || !previous.self?.id ||
-        previous.self.id!==next.userId || next.growth.revision<=previous.growth.revision) return previous
+        previous.self.id!==next.userId || next.growth.revision<previous.growth.revision) return previous
+    if (next.growth.revision===previous.growth.revision &&
+        (next.growth.care?.date??0)<=(previous.growth.care?.date??0)) return previous
     return {...previous,growth:next.growth}
 }
 

@@ -28,3 +28,10 @@ it('aborts a stalled read and distinguishes loss of access from a network error'
     expect(await pending).toBeUndefined()
     expect(await readWardrobe()).toBe('expired')
 })
+
+it('reopens daily slots across midnight even when the couple has made no writes',()=>{
+    const previous={status:'active',coupleId:'pair',self:{id:'me'},growth:{revision:4,care:{date:20001}}} as Result
+    const next={...previous,growth:{revision:4,care:{date:20002}}} as Result
+    expect(keepNewerGrowth(previous,next)).toBe(next)
+    expect(keepNewerGrowth(next,previous).growth).toBe(next.growth)
+})

@@ -56,6 +56,15 @@ it('handles an early confirmation and caps retransmissions for an absent partner
     expect(send.mock.calls).toEqual(Array(3).fill(['retry',5]))
 })
 
+it('uses the server revision if a partner fed the pet while an outfit was being saved',async()=>{
+    const {send,flow}=setup()
+    flow.begin(4)
+    flow.finish(4,true,5)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(send.mock.calls).toEqual([['retry',5]])
+    flow.stop()
+})
+
 it('recovers a concurrent winner after a failed write and cancels on teardown',async()=>{
     const {send,load,flow}=setup()
     flow.begin(4)

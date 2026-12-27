@@ -1,6 +1,6 @@
 import { createServerSupabaseClient, getServerUserId } from '@/lib/supabase/server'
 import type { Json } from '@/types/database'
-import type { Action, Input, Result } from './types'
+import { roomItems, type Action, type Input, type Result } from './types'
 
 export const failure = (error = 'unavailable'): Result => ({ ok: false, error })
 export const isId = (value: unknown): value is string =>
@@ -18,7 +18,14 @@ export const journalCaller = (client: Awaited<ReturnType<typeof createServerSupa
         if (error || !data || typeof data !== 'object' || !('ok' in data)) {
             return failure()
         }
-        return data as Result
+        const result = data as Result
+        // The database keeps the original item field safe for earlier servers.
+        if (result.growth && 'roomItem' in result.growth) {
+            const { roomItem, ...growth } = result.growth
+            const item = roomItems.find(value => value === roomItem)
+            result.growth = item ? { ...growth, item } : growth
+        }
+        return result
     }
 }
 

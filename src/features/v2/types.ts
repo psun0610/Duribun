@@ -96,10 +96,29 @@ export type PairState = {
 }
 export const petReactions = ['heart', 'wiggle', 'spin'] as const
 export type PetReaction = typeof petReactions[number]
+export const roomItems = ['pudding', 'crown', 'whiskers', 'rice'] as const
+export const careActions = ['cookie', 'milk', 'pet', 'sleep', 'wake', 'play', 'catch', 'gift'] as const
+export type Care = {
+    actor: 0 | 1
+    date: number
+    kind: 'cookie' | 'milk' | null
+    day: {
+        cookie: 0 | 1 | null
+        milk: boolean
+        special: boolean[]
+        events: { actor: 0 | 1; kind: string }[]
+    }
+}
 export type Growth = {
     xp: number
     cherry: boolean
-    item: 'none' | 'cherry' | 'clover' | 'sticker' | 'tiara'
+    item: 'none' | 'cherry' | 'clover' | 'sticker' | 'tiara' | typeof roomItems[number]
+    care?: Care
+    asleep?: boolean
+    gifts?: string[]
+    outfitVersion?: number
+    milkDays?: number
+    visitsForRice?: number
     pose: 'none' | 'wave' | 'special'
     reaction?: PetReaction
     revision: number
@@ -108,6 +127,7 @@ export type Growth = {
     recent: { kind: string; xp: number; week: string }[]
 }
 export type Result = {
+    revision?: number
     growth?: Growth
     pair?: PairState
     ok: boolean

@@ -65,6 +65,16 @@ export const useJournal = (api: Api) => {
     const delivery=useRef<ReturnType<typeof wardrobeDelivery>|undefined>(undefined)
     const coupleId = state?.coupleId
     useEffect(()=>{commits.rendered('state',applied)},[commits,applied])
+    const day=state?.growth?.care?.date
+    const serverTime=state?.now
+    useEffect(()=>{
+        if (day===undefined || !serverTime) return
+        const midnight=(day+1)*86400000-9*3600000
+        const remaining=midnight-Date.parse(serverTime)
+        if (!Number.isFinite(remaining)) return
+        const timer=setTimeout(()=>void readState(true,true),Math.max(1000,remaining+150))
+        return ()=>clearTimeout(timer)
+    },[day,serverTime,readState])
     const subscribed=!!coupleId && !!api.subscribe
     const resumeVisible=useCallback(()=>{ if (!document.hidden && !subscribed) void refresh() },[subscribed,refresh])
     useEffect(()=>{
@@ -174,7 +184,7 @@ export const useJournal = (api: Api) => {
             if (keyForPeer) shared?.begin(keyForPeer)
             pending?.channel?.begin(pending.revision)
             const response = await sendChange(api, action, input, requestId, file, !!old)
-            pending?.channel?.finish(pending.revision,response.ok)
+            pending?.channel?.finish(pending.revision,response.ok,response.revision)
             if (keyForPeer) shared?.finish(keyForPeer,response.ok)
             if (response.error === 'unknown') uncertain.current.set(key, requestId)
             else uncertain.current.delete(key)
@@ -188,7 +198,8 @@ export const useJournal = (api: Api) => {
                 return response
             }
             if (response.ok || missingCover || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
-                if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'equip', 'snack', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await refresh()
+                if (pending) await readState(false,true)
+                else if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await refresh()
                 else setRevision(count => count + 1)
             }
             return check(response)

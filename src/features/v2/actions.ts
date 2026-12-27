@@ -6,9 +6,45 @@ import { failure, gateway, isId } from './gateway'
 import { isVerified } from './kakao'
 import { addressLocation, livePlaces, maxKeywordPage, searchKakao } from './live'
 import { savePart } from './photos'
-import { actions, petReactions, type Action, type Input, type Result } from './types'
+import { actions, careActions, petReactions, roomItems, type Action, type Input, type Result } from './types'
 
 type Session = NonNullable<Awaited<ReturnType<typeof gateway>>>
+
+const version = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 2147483647
+
+function growthInput(action: 'equip' | 'snack', input: Input): Input | undefined {
+    const { requestId, coupleId, revision, item, pose, reaction, outfitVersion, kind, date, roundId, combo } = input
+    if (!isId(coupleId) || !version(revision)) return
+    const fields: Input = { requestId, coupleId, revision }
+    if (action === 'equip') {
+        if (typeof item !== 'string' || typeof pose !== 'string' ||
+            !['none', 'cherry', 'clover', 'sticker', 'tiara', ...roomItems].includes(item) ||
+            !['none', 'wave', 'special'].includes(pose)) return
+        if (reaction !== undefined) {
+            if (!petReactions.some(value => value === reaction)) return
+            fields.reaction = reaction
+        }
+        if (outfitVersion !== undefined) {
+            if (!version(outfitVersion)) return
+            fields.outfitVersion = outfitVersion
+        }
+        return { ...fields, item, pose }
+    }
+    if (!careActions.some(value => value === kind) || !version(date)) return
+    if (kind === 'gift') {
+        if (item !== 'pudding' && item !== 'crown') return
+        fields.item = item
+    }
+    if (kind === 'play' || kind === 'catch') {
+        if (!isId(roundId)) return
+        fields.roundId = roundId
+        if (kind === 'catch') {
+            if (typeof combo !== 'number' || !Number.isInteger(combo) || combo < 5 || combo > 10000) return
+            fields.combo = combo
+        }
+    }
+    return { ...fields, kind, date }
+}
 
 async function active(db: Session) {
     const state = await db.call('state')
@@ -43,18 +79,9 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
         const read = ['state', 'list', 'detail', 'match'].includes(action)
         if (!read && !isId(input.requestId)) return failure('invalid')
         if (action === 'equip' || action === 'snack') {
-            const { requestId, coupleId, revision, item, pose, reaction } = input
-            if (!isId(coupleId) || typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
-                return failure('invalid')
-            }
-            if (action === 'equip' && (typeof item !== 'string' || typeof pose !== 'string' ||
-                !['none', 'cherry', 'clover', 'sticker', 'tiara'].includes(item) ||
-                !['none', 'wave', 'special'].includes(pose))) return failure('invalid')
-            input = action === 'equip' ? { requestId, coupleId, revision, item, pose } : { requestId, coupleId, revision }
-            if (action === 'equip' && reaction !== undefined) {
-                if (!petReactions.some(value => value === reaction)) return failure('invalid')
-                input.reaction = reaction
-            }
+            const fields = growthInput(action, input)
+            if (!fields) return failure('invalid')
+            input = fields
         }
         if ('photoConsents' in input) {
             const choices = input.photoConsents

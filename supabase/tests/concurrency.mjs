@@ -51,6 +51,9 @@ try {
     console.log((await admin.query('select version()')).rows[0].version)
     await admin.query(file('isolated.sql'))
     const [A,B,C,D,E]=Array.from({length:5},()=>uuid())
+    // Mark this disposable cluster like the PGlite fixture. No push worker
+    // or external scheduler is installed in the local PostgreSQL distribution.
+    await admin.query("select set_config('test.uid',$1,false)",[A])
     const legacy=uuid()
     for(const f of readdirSync(new URL('../migrations/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort()){
         if(f.includes('private_journal')){
@@ -144,17 +147,27 @@ try {
     await race(a,b,['review',review],['review',{...review,metrics:ratings(5)}])
     assert.equal((await growth(a)).xp,26)
     assert.equal((await growth(b)).weekly.reviewed,true)
-    // The time window is covered in PGlite. Force this disposable cluster's
-    // snack to have appeared before racing the two reservations.
-    await admin.query(`create or replace function duribun.snack_at(space_id uuid,monday date)
-        returns timestamptz language sql immutable set search_path='' as $$
-            select monday::timestamp at time zone 'Asia/Seoul'
-        $$`)
-    const meal={coupleId,revision:(await growth(a)).revision}
+    const before=await growth(a)
+    const meal={coupleId,revision:before.revision,date:before.care.date,kind:'cookie'}
     await race(a,b,['snack',meal],['snack',meal],'conflict')
-    assert.equal((await growth(b)).xp,28)
+    assert.equal((await growth(b)).xp,26.5)
     assert.equal((await growth(a)).snack,false)
-    console.log('PASS two-session visit, equip, snack and joint review XP under row contention')
+    assert.equal((await growth(b)).care.kind,'milk')
+    const milk={...meal,kind:'milk',revision:(await growth(b)).revision}
+    const draft={...equip,revision:before.revision,outfitVersion:before.outfitVersion,reaction:'wiggle'}
+    await race(b,a,['snack',milk],['equip',draft])
+    assert.equal((await growth(a)).milkDays,1)
+    assert.equal((await growth(b)).reaction,'wiggle')
+    const gift={...meal,kind:'gift',item:'crown'}
+    await race(a,b,['snack',gift],['snack',gift],'conflict')
+    const roundA={...meal,kind:'play',roundId:uuid()},roundB={...roundA,roundId:uuid()}
+    await race(a,b,['snack',roundA],['snack',roundB])
+    await admin.query('select pg_sleep(2.05)')
+    await race(a,b,['snack',{...roundA,kind:'catch',combo:5}],['snack',{...roundB,kind:'catch',combo:5}],'conflict')
+    assert.equal((await growth(a)).xp,27)
+    assert.equal((await growth(b)).xp,27)
+    assert.equal((await growth(b)).care.day.events.filter(e=>e.kind==='catch').length,1)
+    console.log('PASS two-session visit, outfit, daily cookie, milk, gift, 5-combo and review under row contention')
     assert.equal((await info(a)).average,4.8)
     assert.equal((await info(b)).average,4.8)
     assert.equal((await info(b)).photos.length,11)
