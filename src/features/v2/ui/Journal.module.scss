@@ -81,8 +81,8 @@ $width: 520px;
     :where(svg) { flex-shrink:0; }
     :where(label) { display:grid; gap:$space-label; font-size:.875rem; font-weight:700; }
     :where(input,select,textarea) {
-        font-size:1rem; width:100%; padding:12px 14px;
-        font-weight:400; background:white; border:1px solid $color-field-line;
+        font-size:1rem; width:100%; padding:11px 13px;
+        font-weight:400; background:white; border:var(--field-border);
     }
     :where(select) { appearance:auto; }
     :where(input[type=date]) { display:block; min-height:52px; text-align:left; }

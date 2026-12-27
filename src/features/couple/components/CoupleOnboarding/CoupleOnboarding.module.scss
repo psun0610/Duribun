@@ -136,7 +136,7 @@ p.notice { margin-top: $space-group; }
         font-weight: $weight-bold;
         border-radius: $radius-control;
         background: color-mix(in srgb, $color-selected 60%, $color-surface);
-        border: 1.5px solid transparent;
+        border: var(--field-border);
     }
 }
 

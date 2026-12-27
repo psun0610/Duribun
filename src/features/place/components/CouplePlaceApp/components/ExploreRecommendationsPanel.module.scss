@@ -34,7 +34,9 @@
 .searchInput {
     align-items: center;
     background: $color-surface;
-    border: 1px solid $color-line;
+    border: var(--field-border);
+
+    &:focus-within { border-color: var(--ring); }
     border-radius: $radius-control;
     color: $color-muted;
     display: grid;

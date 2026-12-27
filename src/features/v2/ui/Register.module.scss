@@ -20,7 +20,7 @@
         margin:0;
         cursor:pointer;
         background:white;
-        border:2px solid $color-field-line;
+        border:var(--field-border);
         border-radius:7px;
         &::after {
             content:'';

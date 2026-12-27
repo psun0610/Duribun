@@ -64,7 +64,7 @@
 
     input {
         background: $color-muted-surface;
-        border: 2px solid var(--border);
+        border: var(--field-border);
         border-radius: $radius-control;
         color: $color-text;
         font: inherit;
@@ -78,7 +78,7 @@
         }
 
         &:focus {
-            border-color: rgba($color-primary, 0.56);
+            border-color: var(--ring);
             outline: 3px solid rgba($color-primary, 0.22);
         }
 

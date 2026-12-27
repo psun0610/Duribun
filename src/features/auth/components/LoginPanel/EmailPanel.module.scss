@@ -54,7 +54,7 @@
     input {
         padding: 12px 14px;
         background: #f4f5f5;
-        border: 1.5px solid transparent;
+        border: var(--field-border);
         border-radius: $radius-control;
         width: 100%;
         min-width: 0;

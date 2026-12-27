@@ -46,7 +46,7 @@
     input {
         font-size: 1rem;
         font-weight: $weight-medium;
-        border: 1px solid $color-field-line;
+        border: var(--field-border);
         border-radius: $radius-control;
         width: 100%;
         min-width: 0;
@@ -184,7 +184,7 @@
     line-height: 1.4;
     background: color-mix(in srgb, $color-selected 60%, $color-surface);
     padding: 14px;
-    border: 1.5px solid transparent;
+    border: var(--field-border);
     color: inherit;
     border-radius: $radius-control;
 

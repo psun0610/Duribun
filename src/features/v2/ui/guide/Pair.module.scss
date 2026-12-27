@@ -43,7 +43,7 @@
         border-radius:14px;
         padding:12px 14px;
         background:#f6f8f7;
-        border:1px solid #e5e9e6;
+        border:var(--field-border);
         color:inherit;
         justify-content:flex-start;
     }
@@ -56,6 +56,6 @@
     text-align:center;
     & strong { display:inline-block; padding:8px 18px; border-radius:25px; color:var(--choice-text); background:var(--primary-tint); font-size:1.25rem; }
     & div { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; margin:24px 0 16px; }
-    & select { appearance:auto; padding:6px; min-height:52px; min-width:0; text-align:center; font-size:1rem; color:inherit; border:0; background:#f2f5f3; border-radius:14px; }
+    & select { appearance:auto; padding:6px; min-height:52px; min-width:0; text-align:center; font-size:1rem; color:inherit; border:var(--field-border); background:#f2f5f3; border-radius:14px; }
     & p { margin:12px 0 20px; color:#535d57; }
 }

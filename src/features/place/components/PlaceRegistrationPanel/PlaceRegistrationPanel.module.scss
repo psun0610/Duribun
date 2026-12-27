@@ -142,7 +142,7 @@
 .searchField {
     align-items: center;
     background: $color-muted-surface;
-    border: 1.5px solid transparent;
+    border: var(--field-border);
     border-radius: $radius-control;
     color: $color-muted;
     display: flex;
@@ -154,7 +154,7 @@
         box-shadow 0.35s ease;
 
     &:focus-within {
-        border-color: rgba($color-primary, 0.45);
+        border-color: var(--ring);
         box-shadow: 0 0 0 4px rgba($color-primary, 0.14);
     }
 
