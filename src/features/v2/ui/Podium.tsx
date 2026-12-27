@@ -5,12 +5,12 @@ import { PlacePhoto } from './PlaceCard'
 import type { PodiumProps } from './types/podium.types'
 import { categories, categoryKeys } from './const/journal.const'
 import { podium } from './utils/podium.utils'
-import { usePodiumSwipe } from './hooks/usePodiumSwipe'
+import { useCategorySwipe } from './hooks/useCategorySwipe'
 import styles from './Podium.module.scss'
 import common from './Journal.module.scss'
 
 export const Podium = ({session,data:{places},detail,category,select,open}:PodiumProps) => {
-    const {index,handlers} = usePodiumSwipe({category,select})
+    const {index,handlers,handleTabKey} = useCategorySwipe(category,select)
     const panels = useMemo(() => categoryKeys.map(key => podium(places,key)),[places])
     return <section className={styles.shelf} aria-label="우리 랭킹">
         <button className={styles.heading} onClick={open}>
@@ -18,13 +18,9 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
         </button>
         <div className={styles.tabs} role="group" aria-label="랭킹 카테고리">
             {categoryKeys.map((key,i) => <button key={key} aria-pressed={category === key}
-                onClick={() => select(key)} onKeyDown={e => {
-                    const next = i + (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0)
-                    if (next === i || !categoryKeys[next]) return
-                    e.preventDefault()
-                    select(categoryKeys[next])
-                    e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus()
-                }}><span>{categories[key]}</span></button>)}
+                onClick={() => select(key)} onKeyDown={event => handleTabKey(event, i)}>
+                <span>{categories[key]}</span>
+            </button>)}
         </div>
         <div className={styles.window} {...handlers}>
             <div className={styles.track} style={{transform:'translate3d(calc('+(-100*index)+'% + var(--drag, 0px)),0,0)'}}>

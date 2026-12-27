@@ -1,9 +1,11 @@
-import { useRef, type MouseEvent, type PointerEvent } from 'react'
+import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 
-import type { PodiumProps } from '../types/podium.types'
+import type { Category } from '../../types'
 import { categoryKeys } from '../const/journal.const'
 
-export const usePodiumSwipe = ({category,select}: Pick<PodiumProps,'category'|'select'>) => {
+export const useCategorySwipe = (
+    category: Category, select: (key: Category) => void, surface?: RefObject<HTMLElement | null>,
+) => {
     const finger = useRef<{id:number; x:number; y:number; horizontal?:boolean} | null>(null)
     const moved = useRef(false)
     const index = categoryKeys.indexOf(category)
@@ -11,9 +13,24 @@ export const usePodiumSwipe = ({category,select}: Pick<PodiumProps,'category'|'s
         const next = categoryKeys[index+delta]
         if (next) select(next)
     }
+    const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>, position: number) => {
+        const next = position + (event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0)
+        if (next === position || !categoryKeys[next]) return
+        event.preventDefault()
+        select(categoryKeys[next])
+        event.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
+    }
     const onPointerDown = (event:PointerEvent<HTMLDivElement>) => {
-        if (!event.isPrimary || event.button !== 0) return
+        if (!event.isPrimary) {
+            finger.current = null
+            moved.current = true
+            const root = surface?.current ?? event.currentTarget
+            root.style.removeProperty('--drag')
+            return
+        }
+        if (event.button !== 0) return
         moved.current = false
+        if (event.pointerType === 'touch' && Math.min(event.clientX, window.innerWidth - event.clientX) < 20) return
         finger.current = {id:event.pointerId,x:event.clientX,y:event.clientY}
     }
     const onPointerMove = (event:PointerEvent<HTMLDivElement>) => {
@@ -23,18 +40,20 @@ export const usePodiumSwipe = ({category,select}: Pick<PodiumProps,'category'|'s
         const y = event.clientY-start.y
         if (!moved.current && Math.max(Math.abs(x),Math.abs(y)) < 9) return
         moved.current = true
-        start.horizontal ??= Math.abs(x) > Math.abs(y)*1.2
+        start.horizontal ??= Math.abs(x) > Math.abs(y)*1.5
         if (!start.horizontal) return
         const pane = event.currentTarget
         if (!pane.hasPointerCapture(start.id)) pane.setPointerCapture(start.id)
         const distance = categoryKeys[index-Math.sign(x)] ? x : x*0.18
-        pane.style.setProperty('--drag',distance+'px')
+        const root = surface?.current ?? pane
+        root.style.setProperty('--drag',distance+'px')
     }
     const finish = (event:PointerEvent<HTMLDivElement>) => {
         const start = finger.current
         if (!start || start.id !== event.pointerId) return
         finger.current = null
-        event.currentTarget.style.removeProperty('--drag')
+        const root = surface?.current ?? event.currentTarget
+        root.style.removeProperty('--drag')
         const x = event.clientX-start.x
         if (start.horizontal && event.type === 'pointerup' && Math.abs(x) >= 38) change(-Math.sign(x))
     }
@@ -44,7 +63,7 @@ export const usePodiumSwipe = ({category,select}: Pick<PodiumProps,'category'|'s
             event.stopPropagation()
         }
     }
-    return {index,handlers:{onPointerDown,onPointerMove,onPointerUp:finish,onPointerCancel:finish,
+    return {index,handleTabKey,handlers:{onPointerDown,onPointerMove,onPointerUp:finish,onPointerCancel:finish,
         onLostPointerCapture:(e:PointerEvent<HTMLDivElement>) => {
             // Touch capture transfers from the card to the track when a drag begins.
             if (e.target === e.currentTarget) finish(e)

@@ -6,6 +6,8 @@ $selected: rgb(37 39 42);
 
 .page {
     --rank-side:clamp(15px,4.6vw,21px);
+    --rank-controls:calc(56px + 45px + 65px + env(safe-area-inset-top));
+    display:flex; flex-direction:column; min-height:calc(100svh - 110px - env(safe-area-inset-bottom));
     max-width:620px; margin:auto; font-size:1rem; color:$ink;
     letter-spacing:-.03em; line-height:normal; font-kerning:normal; font-synthesis:none;
     button { background:none; min-height:44px; padding:0; font-weight:650; }
@@ -25,17 +27,40 @@ $selected: rgb(37 39 42);
     }
 }
 .categories {
-    display:flex; margin-inline:calc(-1 * var(--rank-side)); padding-inline:var(--rank-side);
-    box-shadow:inset 0 -1px rgb(233 234 238);
+    display:flex; position:relative;
+    &::before {
+        content:''; position:absolute; inset:auto calc(-1 * var(--rank-side)) 0;
+        height:1px; background:rgb(233 234 238);
+    }
     button {
         position:relative; flex:1; min-height:45px; font-size:1rem; color:rgb(106 109 115);
         font-weight:560; letter-spacing:-.035em; border-radius:0;
         &[aria-pressed=true] {
             color:rgb(31 33 36); background:none; font-weight:740;
-            &::after { content:''; position:absolute; inset:auto 0 0; height:3px; background:var(--primary); border-radius:3px 3px 0 0; }
         }
     }
 }
+.indicator {
+    position:absolute; bottom:0; left:0; pointer-events:none;
+    width:calc(100% / 3); height:3px; background:var(--primary); border-radius:3px 3px 0 0;
+    transform:translate3d(calc(var(--rank-index) * 100% - var(--drag, 0px) / 3),0,0);
+}
+.categories, .window {
+    touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
+}
+.window { flex:1; overflow:clip; margin-inline:calc(-1 * var(--rank-side)); }
+.track {
+    display:flex; align-items:flex-start;
+    transform:translate3d(calc(var(--rank-index) * -100% + var(--drag, 0px)),0,0);
+}
+.panel {
+    flex:0 0 100%; min-width:0; padding-inline:var(--rank-side);
+    // Preview the top of the next list without extending the active list's scroll range.
+    &[inert] { position:sticky; top:var(--rank-controls); height:0; }
+    button:focus-visible { outline-offset:-3px; }
+}
+.page:has(.menu) :is(.categories,.window) { pointer-events:none; }
+.page[style*="--drag"] :is(.categories,.window) button:active { opacity:1; transform:none; }
 .filters,.people { display:flex; align-items:center; gap:7px; }
 .filters { justify-content:space-between; flex-wrap:wrap; padding:10px 0 11px; }
 .people button, .period .trigger {
@@ -172,7 +197,12 @@ $selected: rgb(37 39 42);
     .menu { max-height:min(144px, 55dvh); }
 }
 @media(prefers-reduced-motion:no-preference) {
+    .page:not([style*="--drag"]) :is(.indicator,.track) { transition:transform .26s $ease-journal; }
     .people button::before { transition:background-color .16s; }
     .trigger svg:last-child { transition:transform .16s; }
     .page button:active:not(:disabled) { transform:scale(.978); }
+}
+@media(prefers-reduced-motion:reduce) {
+    .indicator,.track { --drag:0px; }
+    .page button:active:not(:disabled) { transform:none; }
 }

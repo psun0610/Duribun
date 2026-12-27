@@ -1,0 +1,46 @@
+import { Heart, Trophy } from 'lucide-react'
+
+import { PlacePhoto } from './PlaceCard'
+import type { RankingListProps } from './types/ranking.types'
+import { RANKING_COPY as copy } from './const/ranking.const'
+import { visitDate } from './utils/places.utils'
+import push from './Push.module.scss'
+import styles from './Ranking.module.scss'
+
+export const RankingList = ({ rows, session, detail, today, period, scoreLabel, reset }: RankingListProps) => {
+    return <>
+        {!rows.length && <div className={styles.empty}>
+            <p>{period === 'all' ? copy.empty : copy.emptyPeriod}</p>
+            {period !== 'all' && <button onClick={reset}>{copy.reset}</button>}
+        </div>}
+        <ol className={styles.list}>
+            {rows.map(({ place, rank, score }, index) => {
+                const isTied = rows[index - 1]?.rank === rank || rows[index + 1]?.rank === rank
+                const isWinner = rank === 1 && !isTied
+                const isUnread = session.push?.fresh.reviews.has(place.id)
+                const rankLabel = (isTied ? copy.shared + ' ' : '') + rank + '위'
+                const date = visitDate(place.date, today)
+                const label = [rankLabel, place.name, place.region, date, scoreLabel + ' ' + score.toFixed(1) + '점',
+                    isUnread && copy.unread].filter(Boolean).join(', ')
+                return <li key={place.id} value={rank}>
+                    <button className={isWinner ? styles.winner : styles.row}
+                        onClick={() => detail({ id: place.id })} aria-label={label}>
+                        <span className={styles.photo}>
+                            <PlacePhoto place={place} session={session} large={isWinner}/>
+                            {isWinner ? <span className={styles.prize}><Trophy size={20} aria-hidden/>{copy.first}</span>
+                                : <span className={styles.rank}>
+                                    {isTied && <small>{copy.shared}</small>}{rank}
+                                </span>}
+                            {isUnread && !isWinner && <span className={push.reviewDot + ' ' + styles.dot} aria-hidden/>}
+                        </span>
+                        <span className={styles.name}>
+                            <b>{place.name}</b>
+                            <small>{place.region && <>{place.region}　</>}{date}</small>
+                        </span>
+                        <strong><Heart size={15} fill="currentColor" aria-hidden/><span>{score.toFixed(1)}</span></strong>
+                    </button>
+                </li>
+            })}
+        </ol>
+    </>
+}
