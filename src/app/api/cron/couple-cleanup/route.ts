@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { getEnv } from '@/lib/env'
 import { safePath } from '@/features/v2/image'
+import { thumbnailPath } from '@/features/v2/photos'
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
@@ -48,6 +49,10 @@ export const GET = async (request: NextRequest) => {
             const batch = data.paths.slice(0, 100)
             if (!batch.every((path): path is string =>
                 typeof path === 'string' && safePath(path))) throw new Error('path')
+            // The queue tracks originals. Keep each original until derivative
+            // removal succeeds so a failed cleanup can retry the same paths.
+            const thumbnails = batch.map(thumbnailPath).filter((path): path is string => !!path)
+            if (thumbnails.length && (await bucket.remove(thumbnails)).error) throw new Error('storage')
             const deletion = await bucket.remove(batch)
             if (deletion.error) throw new Error('storage')
             removed = batch

@@ -4,18 +4,19 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { GET as cleanup } from '@/app/api/cron/couple-cleanup/route'
 import { GET as photo } from '@/app/api/photo/route'
 import { convertPhoto, safePath } from './image'
+import { photoRequestId } from './photoRequest'
 import { maxPhotoBytes, partBytes } from './types'
 import { locateV2, runV2, searchV2, uploadPart } from './actions'
 import { uploadV2 } from './upload'
 import { kakaoHit, isVerified } from './kakao'
 
-const { call, download, remove, rpc, upload, session } = vi.hoisted(() => ({
+const { call, download, remove, rpc, upload, session, actor } = vi.hoisted(() => ({
     call: vi.fn(), download: vi.fn(), remove: vi.fn(), rpc: vi.fn(), upload: vi.fn(),
-    session: vi.fn(),
+    session: vi.fn(), actor: crypto.randomUUID(),
 }))
 vi.mock('./gateway', async importOriginal => ({
     ...await importOriginal<typeof import('./gateway')>(),
-    gateway: async () => session() === false ? null : { uid: 'user', call },
+    gateway: async () => session() === false ? null : { uid: actor, call },
 }))
 vi.mock('@/lib/supabase/admin', () => ({
     createAdminSupabaseClient: () => ({
@@ -121,9 +122,61 @@ it('does not download without permission or return bytes after a lock', async ()
     expect(await denied.text()).toBe('')
 })
 
+const original = () => 'v2/' + actor + '/' + photoRequestId() + '.webp'
+const thumbnail = (path: string) => 'thumbs-384/' + path
+const getPhoto = (path: string, thumb = true) => photo(new Request(
+    'https://example.org/api/photo?path=' + encodeURIComponent(path) + (thumb ? '&thumb=1' : '')
+))
+const stored = (bytes: Buffer) => ({data:new Blob([new Uint8Array(bytes)]),error:null})
+
+it('uses only the small private object and checks its original permission on both sides of a hit', async () => {
+    const path = original()
+    const bytes = await image().resize(50).webp().toBuffer()
+    call.mockResolvedValue({ok:true})
+    download.mockResolvedValue(stored(bytes))
+    expect((await getPhoto(thumbnail(path), false)).status).toBe(404)
+    expect(download).not.toHaveBeenCalled()
+    const response = await getPhoto(path)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes)
+    expect(call.mock.calls).toEqual([['photo',{path}],['photo',{path}]])
+    expect(download.mock.calls.map(([key]) => key)).toEqual([thumbnail(path)])
+    call.mockResolvedValueOnce({ok:false})
+    expect((await getPhoto(path)).status).toBe(404)
+    expect(download).toHaveBeenCalledOnce()
+    call.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:false})
+    const locked = await getPhoto(path)
+    expect(locked.status).toBe(404)
+    expect(await locked.text()).toBe('')
+    expect(download).toHaveBeenCalledTimes(2)
+})
+
+it('falls back to the private original on missing, unreadable or invalid thumbnails without writing old files', async () => {
+    call.mockResolvedValue({ok:true})
+    const path = original()
+    const bytes = await image().webp().toBuffer()
+    const fallback = await convertPhoto(bytes,true)
+    download.mockResolvedValue(stored(bytes))
+    for (const error of ['missing','unreadable','broken']) {
+        if (error === 'missing') download.mockResolvedValueOnce({data:null,error:{}})
+        if (error === 'unreadable') download.mockRejectedValueOnce(Error('read'))
+        if (error === 'broken') download.mockResolvedValueOnce(stored(bytes.subarray(0,32)))
+        const response = await getPhoto(path)
+        expect(Buffer.from(await response.arrayBuffer())).toEqual(fallback)
+        expect(download.mock.calls.slice(-2).map(([key]) => key)).toEqual([thumbnail(path),path])
+    }
+    download.mockClear()
+    expect(Buffer.from(await (await getPhoto(path,false)).arrayBuffer())).toEqual(bytes)
+    const legacy = await getPhoto('legacy/photo.jpg')
+    expect(Buffer.from(await legacy.arrayBuffer())).toEqual(fallback)
+    expect(download.mock.calls.map(([key]) => key)).toEqual([path,'legacy/photo.jpg'])
+    expect(upload).not.toHaveBeenCalled()
+})
+
 it('checks receipts before retrying uploads, rejects forged chunk counts', async () => {
     const data = new FormData()
-    data.set('requestId', crypto.randomUUID())
+    data.set('requestId', photoRequestId())
     data.set('id', crypto.randomUUID())
     data.set('file', new File([new Uint8Array(partBytes + 1)], 'photo.jpg'))
     expect((await uploadPart(data, 1, 5)).ok).toBe(false)
@@ -150,7 +203,7 @@ it('accepts per-photo boolean choices only on a review, independently of photo c
 
 it('requires approved staging before upload and keeps the final link transactional', async () => {
     const data = new FormData()
-    data.set('requestId', crypto.randomUUID())
+    data.set('requestId', photoRequestId())
     data.set('id', crypto.randomUUID())
     data.set('file', new File([new Uint8Array(await image().jpeg().toBuffer())], 'photo.jpg'))
     call.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false, error: 'locked' })
@@ -160,10 +213,60 @@ it('requires approved staging before upload and keeps the final link transaction
         .mockResolvedValueOnce({ ok: false, error: 'photo_limit' })
     upload.mockResolvedValue({ error: null })
     expect((await uploadV2(data)).error).toBe('photo_limit')
-    expect(upload).toHaveBeenCalledOnce()
+    expect(upload).toHaveBeenCalledTimes(2)
     expect(call.mock.calls.map(args => args[0])).toEqual([
         'receipt','stagePhoto','receipt','stagePhoto','addPhoto',
     ])
+    expect(remove).not.toHaveBeenCalled()
+})
+
+it('serves an existing v2 thumbnail in one Storage request', async () => {
+    const path = 'v2/' + actor + '/' + crypto.randomUUID() + '.webp'
+    call.mockResolvedValue({ok:true})
+    download.mockResolvedValue(stored(await image().webp().toBuffer()))
+    expect((await getPhoto(path)).status).toBe(200)
+    expect(download.mock.calls).toEqual([[path]])
+})
+
+async function stagedPhoto() {
+    const data = new FormData()
+    const requestId = photoRequestId()
+    const id = crypto.randomUUID()
+    const path = 'v2/' + actor + '/' + requestId + '.webp'
+    const jpeg = await image().jpeg().withMetadata({orientation:6}).toBuffer()
+    data.set('id',id)
+    data.set('requestId',requestId)
+    data.set('file',new File([new Uint8Array(jpeg)], 'image.jpg'))
+    const linked = {ok:true, photoId:crypto.randomUUID()}
+    call.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:true}).mockResolvedValueOnce(linked)
+    expect(await uploadV2(data)).toEqual(linked)
+    expect(call).toHaveBeenLastCalledWith('addPhoto',{id,path,requestId})
+    return path
+}
+
+it('prepares a 384px EXIF-free derivative during staging and never registers it as another photo', async () => {
+    upload.mockResolvedValue({error:null})
+    const path = await stagedPhoto()
+    expect(upload.mock.calls.map(([key]) => key)).toEqual([path,thumbnail(path)])
+    expect(upload.mock.calls[1][2]).toEqual({contentType:'image/webp',cacheControl:'0',upsert:false})
+    expect(upload.mock.invocationCallOrder[1]).toBeLessThan(call.mock.invocationCallOrder[2])
+    const preview = upload.mock.calls[1][1]
+    const info = await sharp(preview).metadata()
+    expect(info).toMatchObject({format:'webp',width:192,height:384})
+    expect(info.exif).toBeUndefined()
+    expect(preview).toEqual(await convertPhoto(upload.mock.calls[0][1],true))
+    expect(call).toHaveBeenCalledTimes(3)
+})
+
+it('never associates retried bytes with an already stored original and tolerates preview failures', async () => {
+    upload.mockResolvedValueOnce({error:{message:'duplicate'}})
+    const path = await stagedPhoto()
+    expect(upload.mock.calls.map(([key]) => key)).toEqual([path])
+    upload.mockResolvedValueOnce({error:null}).mockRejectedValueOnce(Error('storage'))
+    await stagedPhoto()
+    upload.mockResolvedValueOnce({error:null}).mockResolvedValueOnce({error:{}})
+    await stagedPhoto()
+    expect(upload).toHaveBeenCalledTimes(5)
     expect(remove).not.toHaveBeenCalled()
 })
 
@@ -388,6 +491,30 @@ it('retains failed cleanup work and acknowledges only a successful retry', async
     expect((await cleanup(request)).status).toBe(200)
     expect(rpc).toHaveBeenLastCalledWith('v2_cleanup', { p_removed: paths })
     log.mockRestore()
+})
+
+it('cleans derivatives first and only acknowledges queued originals, legacy objects and parts', async () => {
+    vi.stubEnv('CRON_SECRET','test')
+    const request = new NextRequest('https://example.org',{headers:{Authorization:'Bearer test'}})
+    const paths = [original(),original(),original() + '.0','legacy/old.jpg']
+    const thumbnails = paths.slice(0,2).map(thumbnail)
+    const pending = {data:{paths,overdue:0}}
+    rpc.mockResolvedValueOnce(pending).mockResolvedValueOnce(pending).mockResolvedValueOnce(pending)
+       .mockResolvedValueOnce({data:{paths:[],overdue:0}})
+    remove.mockResolvedValueOnce({error:{}}).mockResolvedValueOnce({error:null})
+        .mockResolvedValueOnce({error:{}}).mockResolvedValue({error:null})
+    const log = vi.spyOn(console,'error').mockImplementation(() => {})
+    try {
+        expect((await cleanup(request)).status).toBe(500)
+        expect(remove.mock.calls).toEqual([[thumbnails]])
+        expect((await cleanup(request)).status).toBe(500)
+        expect(remove.mock.calls.slice(-2)).toEqual([[thumbnails],[paths]])
+        expect((await cleanup(request)).status).toBe(200)
+        expect(remove.mock.calls.slice(-2)).toEqual([[thumbnails],[paths]])
+        expect(rpc.mock.calls.map(([,input]) => input.p_removed)).toEqual([[],[],[],paths])
+    } finally {
+        log.mockRestore()
+    }
 })
 
 it('sends only a pending flag instead of the suggested rubric',async()=>{

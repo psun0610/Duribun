@@ -1,4 +1,5 @@
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser'
+import { photoRequestId } from '../../photoRequest'
 import { journalCommit } from '../utils/journalCommit'
 import { deliveryKey, journalDelivery, type Change } from '../utils/journalDelivery'
 import { wardrobeDelivery } from '../utils/wardrobeDelivery'
@@ -154,7 +155,7 @@ export const useJournal = (api: Api) => {
         try {
             const key = JSON.stringify([action, input, file?.name, file?.size, file?.lastModified])
             const old = uncertain.current.get(key)
-            const requestId = old ?? crypto.randomUUID()
+            const requestId = old ?? (file ? photoRequestId() : crypto.randomUUID())
             const pending=(action==='equip' || action==='snack') && typeof input.revision==='number'
                 ? {channel:delivery.current,revision:input.revision+1} : undefined
             const shared=!pending && action!=='guide' ? deliveries.current : undefined

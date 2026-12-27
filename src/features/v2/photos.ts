@@ -1,10 +1,41 @@
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { gateway, failure, isId } from './gateway'
 import { convertPhoto } from './image'
+import { expectsThumbnail } from './photoRequest'
 import { maxPhotoBytes, partBytes, type Result } from './types'
 
 export const photoBucket = () =>
     createAdminSupabaseClient().storage.from('review-photos')
+
+// Only the canonical, staged v2 original owns a derivative. Legacy objects
+// and temporary upload parts never produce a thumbnail path.
+export const thumbnailPrefix = 'thumbs-384/'
+export function thumbnailPath(path: string) {
+    const match = /^v2\/([^/]+)\/([^/]+)\.webp$/.exec(path)
+    if (match && isId(match[1]) && isId(match[2]) && expectsThumbnail(match[2])) return thumbnailPrefix + path
+}
+
+async function readThumbnail(storage: ReturnType<typeof photoBucket>, path: string) {
+    const {data, error} = await storage.download(path)
+    if (error || !data || data.size < 20 || data.size > maxPhotoBytes) return
+    const bytes = Buffer.from(await data.arrayBuffer())
+    // Reject truncated or non-WebP objects without decoding every thumbnail.
+    if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.readUInt32LE(4) + 8 === bytes.length &&
+        bytes.toString('ascii', 8, 12) === 'WEBP') return bytes
+}
+
+export async function downloadPhoto(path: string, thumb: boolean) {
+    const storage = photoBucket()
+    const small = thumb && thumbnailPath(path)
+    if (small) {
+        const cached = await readThumbnail(storage, small).catch(() => undefined)
+        if (cached) return cached
+    }
+    const {data, error} = await storage.download(path)
+    if (error || !data) return
+    const bytes = Buffer.from(await data.arrayBuffer())
+    return thumb || !path.startsWith('v2/') ? convertPhoto(bytes, thumb) : bytes
+}
 
 export async function savePart(data: FormData, part: number, parts: number): Promise<Result> {
     const id = data.get('id')
@@ -44,9 +75,17 @@ export async function savePart(data: FormData, part: number, parts: number): Pro
     chunks.push(Buffer.from(await file.arrayBuffer()))
     const photo = await convertPhoto(Buffer.concat(chunks)).catch(() => null)
     if (!photo) return failure('invalid_photo')
-    const { error } = await storage.upload(path, photo, {
-        contentType: 'image/webp', cacheControl: '0', upsert: false,
-    })
+    const options = { contentType: 'image/webp', cacheControl: '0', upsert: false }
+    const small = thumbnailPath(path)
+    const [{error}, thumbnail] = await Promise.all([
+        storage.upload(path, photo, options),
+        small ? convertPhoto(photo, true).catch(() => undefined) : undefined,
+    ])
+    // Only the winner of the immutable original write may add its derivative.
+    // Keep it inside the staged lifetime. Failure falls back to resizing on read.
+    if (!error && small && thumbnail) {
+        await storage.upload(small, thumbnail, options).catch(() => undefined)
+    }
     // A previous attempt can have stored the object before the link failed.
     // addPhoto checks the staged path and storage.objects in one transaction.
     const result = await db.call('addPhoto', { id, path, requestId })
