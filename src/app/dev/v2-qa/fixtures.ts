@@ -86,7 +86,7 @@ export const fixtures = (screen:string,first=false):Api => {
     const switches = new URLSearchParams(typeof window==='undefined'?'':window.location.search)
     let uploadCount=0, coverCount=0, orderCount=0
     const tracePhoto=(action:string,photoId:unknown,version:unknown)=>{
-        window.dispatchEvent(new CustomEvent('qa-photo',{detail:{action,photoId,version}}))
+        if(typeof window!=='undefined') window.dispatchEvent(new CustomEvent('qa-photo',{detail:{action,photoId,version}}))
     }
     let coupleName = first ? '' : '산책단'
     let pair:PairState | undefined = first
