@@ -151,17 +151,28 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
             if (shared) {
                 const {versions,results} = shared
                 shared = undefined
+                const matched = new Set<string>()
                 for (const batch of await results) {
                     if (active.aborted) return
                     if (!batch.ok) { yield batch; return }
                     const items = batch.items?.filter(p=>versions.has(p.id) && versions.get(p.id)===p.version &&
                         pending.get(p.id)?.version===p.version)
-                    if (items?.length) yield reconcile({ok:true,items},known)
+                    if (items?.length) {
+                        for (const item of items) matched.add(item.id)
+                        yield reconcile({ok:true,items},known)
+                    }
                 }
+                // A record may change or disappear during lookup. End only
+                // its old loading state, without caching a version mismatch.
+                const missing:Place[] = []
                 for (const [id,version] of versions) {
-                    if (pending.get(id)?.version === version) pending.delete(id)
-                    else if (pending.has(id)) priority.push(id)
+                    const current = pending.get(id)
+                    if (current?.version === version) {
+                        if (!matched.has(id)) missing.push({...current,live:'missing'})
+                        pending.delete(id)
+                    } else if (current) priority.push(id)
                 }
+                if (missing.length && !active.aborted) yield {ok:true,items:missing}
                 continue
             }
             const ids = await demand.next(kind,new Set(pending.keys()),active,priority)

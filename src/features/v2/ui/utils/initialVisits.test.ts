@@ -91,6 +91,16 @@ it('rechecks the list without waiting for the first locations, sharing only matc
     expect((await refresh.next()).done).toBe(true)
 })
 
+it('finishes stale and missing rows without caching a newer version or repeating a lookup',async()=>{
+    const {patch,finish,lookup} = await start()
+    finish(feed(snapshot([found('a',2)])))
+    expect((await patch).value).toMatchObject({items:['a','b'].map(id=>({...row(id),live:'missing'}))})
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    fetcher.mockResolvedValueOnce(feed(snapshot([])))
+    await lookup.list('visited',new AbortController().signal).next()
+    expect(body(1).known).toEqual([])
+})
+
 it('aborts the first batch on a scope change and never seeds the other couple',async()=>{
     const {patch,finish,lookup,request} = await start()
     request.mockResolvedValueOnce({...state,coupleId:'other'})
