@@ -58,7 +58,7 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
             </div>
         </div>
         <ListState session={session} data={data}/>
-        {!result && <Skeleton variant="list"/>}
+        {!result && <Skeleton variant="rankingList"/>}
         {result?.ok && <>
             <span className={common.sr} aria-live="polite">
                 {categories[category]} {RANKING_PERIODS[period]} {scoreLabel} {panels[index].length}곳

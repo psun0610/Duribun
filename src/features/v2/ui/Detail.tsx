@@ -30,7 +30,7 @@ export const Detail = (props:Props) => {
     const {session,target,close}=props
     const {result,pending}=useQuery(session,'detail',{id:target.id})
     if(!result?.ok||!result.place) return <Modal title="장소 기록" close={close}>
-        {!result?<Skeleton variant={target.done?'receipt':'detail'}/>:<>
+        {!result?<Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/>:<>
             <p role="alert">{message(result)}</p>
             <button onClick={session.refresh}>다시 불러오기</button>
         </>}

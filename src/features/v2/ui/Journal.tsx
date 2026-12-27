@@ -1,7 +1,8 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { JournalLoading } from './JournalLoading'
 import { Heart, Home, Info, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import { BrandMark } from '@/components/BrandMark'
@@ -33,17 +34,16 @@ import { GrowthMoment } from './GrowthMoment'
 import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
-const loading = () => <Skeleton variant="list"/>
-const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading})
-const PairStatus = dynamic(() => import('./PairJourney').then(m => m.PairStatus), {loading})
-const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading})
-const CareRoom = dynamic(() => import('./CareRoom').then(m => m.CareRoom),{loading})
-const Account = dynamic(() => import('./Account').then(m => m.Account), {loading})
-const Notebook = dynamic(() => import('./Notebook').then(m => m.Notebook), {loading})
-const Ranking = dynamic(() => import('./Ranking').then(m => m.Ranking), {loading})
-const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading})
-const Register = dynamic(() => import('./Register').then(m => m.Register), {loading})
-const Detail = dynamic(() => import('./Detail').then(m => m.Detail), {loading})
+const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <Skeleton variant="guide"/>})
+const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <Skeleton variant="wardrobe"/>})
+const CareRoom = dynamic(() => import('./CareRoom').then(m => m.CareRoom), {loading:()=> <Skeleton variant="room"/>})
+const Account = dynamic(() => import('./Account').then(m => m.Account), {loading:()=> <Skeleton variant="account"/>})
+const Ranking = dynamic(() => import('./Ranking').then(m => m.Ranking), {loading:()=> <Skeleton variant="ranking"/>})
+const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading:()=> <Skeleton variant="datePick"/>})
+const PairStatus = lazy(async () => ({default:(await import('./PairJourney')).PairStatus}))
+const Notebook = lazy(async () => ({default:(await import('./Notebook')).Notebook}))
+const Register = lazy(async () => ({default:(await import('./Register')).Register}))
+const Detail = lazy(async () => ({default:(await import('./Detail')).Detail}))
 
 interface Props { api: Api; initialRoute?: Entry }
 
@@ -63,9 +63,9 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
     },[directSpace])
     const entry = usePushEntry(api.push, state?.ok && state.coupleId
         ? state.coupleId + ':' + state.self?.id : undefined)
-    if (!state) return <main><Skeleton variant="home"/></main>
+    if (!state) return <JournalLoading route={initialRoute}/>
     if (state.ok && state.status === 'active' && !journal.restored) {
-        if (entry.loading) return <main><Skeleton variant="home"/></main>
+        if (entry.loading) return <JournalLoading route={initialRoute}/>
         if (entry.failed || entry.route === null) return <main className={styles.app}>
             <section className={styles.empty}>
                 <p role="alert">{entry.failed ? PUSH_COPY.retry : PUSH_COPY.expired}</p>
@@ -280,7 +280,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </button>
         </nav>
         </div>
-        {sheet==='couple' && <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/>}
+        {sheet==='couple' && <Suspense fallback={<Modal title="커플 정보" close={close}><Skeleton variant="couple"/></Modal>}>
+            <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/></Suspense>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
@@ -289,7 +290,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
-            }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/>}
+            }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/></Suspense>}
         {sheet === 'add' && !addChoice && <Modal title="어디에 남길까요?" close={close}>
             {addChoices.map((purpose,index) => <button key={purpose} className={index === 0 ? styles.primary : undefined}
                 onClick={() => setAddChoice(purpose)}>{copy[purpose]}</button>)}
@@ -299,16 +300,22 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 close={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
                 if (record.kind === 'visited') saved(record.id)
                 else show('wish','데이트 픽에 저장했어요.')
-            }}/>}
+            }}/></Suspense>}
         {sheet === 'legacy' && <Modal title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
+        <Suspense fallback={<Modal title={sheet==='book'?'두리의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
+            <Skeleton variant="notebook"/></Modal>}>
         </Modal>}
-        {target && <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
+        {target && <Suspense fallback={<Modal title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
+            <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></Modal>}>
+            <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
             close={() => {
                 setTarget(undefined)
-            }} show={show} saved={saved} onMap={onMap}/>}
+            }} show={show} saved={saved} onMap={onMap}/></Suspense>}
         {!wardrobe && !ranking && !snackFrom && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
     </>
 }
+            <Suspense fallback={<Modal steps={sheet==='add'?2:1} title="장소 찾기"
+                close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></Modal>}>
