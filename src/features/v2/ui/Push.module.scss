@@ -78,6 +78,12 @@
         background:var(--primary); box-shadow:0 0 0 2px white;
     }
 }
+.reviewDot {
+    position:absolute; top:4px; right:4px;
+    width:13px; height:13px;
+    border:2px solid $color-surface; border-radius:50%;
+    background:$color-primary;
+}
 .badge {
     display:inline-block; width:7px; height:7px;
     background:var(--primary); border-radius:50%;
@@ -89,10 +95,18 @@
     &[data-new=true] { color:var(--choice-text,$color-rose); }
     .badge { background:var(--primary-deep); }
 }
-.batch.batch >header {
-    justify-content:center;
-    h2 { padding-inline:36px; text-align:center; }
-    button { position:absolute; right:0; background:none; }
+.bell.bell {
+    position:relative; flex:0 0 44px;
+    .reviewDot { width:12px; height:12px; top:6px; right:6px; }
+}
+.batch.batch >header button { background:none; }
+.caughtUp {
+    display:grid; justify-items:center; gap:12px;
+    padding:26px 0 34px;
+    svg { color:$color-field-line; }
+}
+@media (forced-colors:active) {
+    .reviewDot { background:CanvasText; forced-color-adjust:none; border-color:Canvas; }
 }
 .candidates button[aria-pressed] span { padding-inline:9px; }
 .candidates button[aria-pressed] { min-width:39px; }

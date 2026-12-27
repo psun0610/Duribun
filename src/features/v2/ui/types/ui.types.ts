@@ -39,7 +39,7 @@ export interface Picked {
     hit?: Hit
 }
 export type Sheet = 'pair' | 'couple' | 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
-    | 'settings' | 'book' | 'legend' | 'theme' | 'push' | 'pushReviews'
+    | 'settings' | 'book' | 'legend' | 'theme' | 'push' | 'pushReviews' | 'unreadReviews'
 export type Target = { id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
 

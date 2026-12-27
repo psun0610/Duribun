@@ -17,7 +17,7 @@ import { usePlaces } from './hooks/usePlaces'
 import { usePushEntry } from './hooks/usePushEntry'
 import { hasNew } from './utils/push.utils'
 import { PUSH_COPY } from './const/push.const'
-import { PushReviews } from './PushReviews'
+import { PushReviews, ReviewBell } from './PushReviews'
 import pushStyles from './Push.module.scss'
 import { Modal } from './Modal'
 import { Access } from './Access'
@@ -182,6 +182,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <button className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
                     <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
                 </button>
+                {tab === 'home' && <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>}
                 {tab === 'home' ? <button aria-label="장소 검색" aria-expanded={search} onClick={() => {
                     setSearch(!search)
                     if (search) return
@@ -224,8 +225,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </button>
         </nav>
         {sheet==='couple' && <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/>}
-        {sheet === 'pushReviews' && batch &&
-            <PushReviews session={session} data={visits} batch={batch} close={close} detail={setTarget}/>}
+        {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
+            <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         <Notebook wardrobe={() => { close(); openWardrobe() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)

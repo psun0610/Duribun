@@ -46,17 +46,20 @@ export const LegacyCard = ({session,place,detail}:Props) => {
 
 export const PlaceCard = ({session,place,list,detail}:Props) => {
     const {id,name,myRated,partnerRated,average} = place
-    const fresh = session.push?.fresh.reviews.has(id)
-    const activity = !myRated && partnerRated ? '내 차례' : fresh && myRated && partnerRated ? '후기 열림' : ''
+    const activity = !myRated && partnerRated ? '내 차례' : ''
+    const fresh = activity && session.push?.fresh.turns.has(id)
+    const unreadReview = myRated && partnerRated && session.push?.fresh.reviews.has(id)
+    const unreadLabel = unreadReview ? '미확인 후기' : fresh && PUSH_COPY.newActivity
     const label = activity && <small className={pushStyles.activity} data-new={!!fresh}>
         {fresh && <span className={pushStyles.badge} aria-hidden/>}{activity}
     </small>
     const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
     return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
-        aria-label={[name,place.region,formatDay(place.date),fresh && PUSH_COPY.newActivity, activity || status].filter(Boolean).join(', ')}>
+        aria-label={[name,place.region,formatDay(place.date),unreadLabel,status].filter(Boolean).join(', ')}>
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>
+            {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
             <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
                 {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
                     : <><Heart size={13}/>{average?.toFixed(1)}</>}
