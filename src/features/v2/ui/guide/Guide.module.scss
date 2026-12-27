@@ -4,7 +4,7 @@
     box-sizing:border-box;
     margin:auto;
     width:min(100%,490px);
-    padding:env(safe-area-inset-top) 20px max(20px,env(safe-area-inset-bottom));
+    padding:env(safe-area-inset-top) var(--gutter) max(var(--space-20),env(safe-area-inset-bottom));
     min-height:100svh;
     color:#222926;
     font-size:1rem;
@@ -13,11 +13,11 @@
     overflow-wrap:anywhere;
     display:flex;
     flex-direction:column;
-    gap:16px;
+    gap:var(--space-16);
     text-align:center;
     & button:not(:disabled) { cursor:pointer; }
     & h1 { margin:0; font-size:clamp(1.38rem,7vw,1.75rem); font-weight:800; letter-spacing:-.05em; line-height:1.32; outline:none; }
-    & p { color:#606963; line-height:1.55; margin:8px 0 0; }
+    & p { color:#606963; line-height:1.55; margin:var(--space-8) 0 0; }
     & p strong { color:var(--choice-text); }
 }
 
@@ -29,7 +29,7 @@
     & strong, & button { display:flex; gap:var(--button-icon-gap); align-items:center; justify-self:start; color:#22473c; font-weight:800; }
     & button { padding:0; background:transparent; border:none; min-height:44px; font-size:.935rem; color:#535d57; }
     & button:last-child { justify-self:end; }
-    & span { display:flex; gap:6px; }
+    & span { display:flex; gap:var(--space-4); }
     & i { width:7px; height:7px; border-radius:8px; background:#e0e4e2; }
     & i[data-current=true] { width:22px; background:var(--primary); }
 }

@@ -9,8 +9,9 @@
     top:0;
     z-index:7;
     width:min(132px, 45%);
-    height:28px;
-    margin:0 auto -28px;
+    --grip-height:28px;
+    height:var(--grip-height);
+    margin:0 auto calc(-1 * var(--grip-height));
     touch-action:none;
     user-select:none;
     cursor:grab;

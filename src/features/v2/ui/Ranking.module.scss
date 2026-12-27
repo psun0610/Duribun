@@ -6,7 +6,7 @@ $chip: rgb(243 244 246);
 $selected: rgb(37 39 42);
 
 .page {
-    --rank-side:clamp(15px,4.6vw,21px);
+    --rank-side:var(--gutter);
     --rank-controls:calc(56px + 45px + 65px + env(safe-area-inset-top));
     display:flex; flex-direction:column; min-height:calc(100svh - 110px - env(safe-area-inset-bottom));
     max-width:620px; margin:auto; font-size:1rem; color:$ink;
@@ -18,7 +18,7 @@ $selected: rgb(37 39 42);
     position:sticky; top:0; z-index:2; padding-top:env(safe-area-inset-top); background:$color-surface;
     header {
         display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center;
-        min-height:56px; margin-inline:-8px; text-align:center;
+        min-height:56px; margin-inline:calc(-1 * var(--space-8)); text-align:center;
         svg { width:21px; height:21px; stroke-width:1.85; }
         h1 {
             font-size:1.1875rem; font-weight:760; letter-spacing:-.035em;
@@ -62,11 +62,11 @@ $selected: rgb(37 39 42);
 }
 .page:has(.menu) :is(.categories,.window) { pointer-events:none; }
 .page[style*="--drag"] :is(.categories,.window) button:active { opacity:1; transform:none; }
-.filters,.people { display:flex; align-items:center; gap:7px; }
-.filters { justify-content:space-between; flex-wrap:wrap; padding:10px 0 11px; }
+.filters,.people { display:flex; align-items:center; gap:var(--control-gap); }
+.filters { justify-content:space-between; flex-wrap:wrap; padding:var(--space-10) 0; }
 .people button, .period .trigger {
     position:relative; isolation:isolate; font-size:.875rem; white-space:nowrap;
-    padding-inline:13px; font-weight:610; letter-spacing:-.034em;
+    padding-inline:var(--space-12); font-weight:610; letter-spacing:-.034em;
     color:rgb(83 87 91); border-radius:$radius-pill; min-width:44px;
     &::before {
         content:''; position:absolute; inset:5px 0; z-index:-1; border-radius:inherit; background:$chip;
@@ -79,7 +79,7 @@ $selected: rgb(37 39 42);
 .period {
     position:relative; margin-left:auto;
     .trigger {
-        gap:6px; color:$ink; padding-inline:12px 10px; font-weight:600;
+        gap:var(--button-icon-gap); color:$ink; padding-inline:var(--space-12) var(--space-10); font-weight:600;
         &::before { background:$color-surface; border:1px solid rgb(223 225 229); }
         svg:first-child { color:rgb(69 73 78); stroke-width:1.85; }
         svg:last-child { color:rgb(88 93 99); }
@@ -90,12 +90,12 @@ $selected: rgb(37 39 42);
     }
 }
 .menu {
-    position:absolute; right:0; top:calc(100% + 1px); width:156px; padding:5px;
+    position:absolute; right:0; top:calc(100% + 1px); width:156px; padding:var(--space-4);
     border-radius:16px; background:$color-surface; border:1px solid rgb(20 25 31 / .07);
     box-shadow:0 4px 22px rgb(17 24 32 / .13), 0 2px 7px rgb(17 24 32 / .04);
     max-height:calc(100dvh - 175px); overflow-y:auto;
     button {
-        width:100%; justify-content:space-between; padding-inline:13px 11px;
+        width:100%; justify-content:space-between; padding-inline:var(--space-12) var(--space-10);
         border-radius:11px; font-weight:530; letter-spacing:-.035em; font-size:.9375rem;
         &[aria-checked=true] { background:rgb(244 245 247); font-weight:710; }
         &:focus-visible { outline-offset:-3px; }
@@ -106,15 +106,15 @@ $selected: rgb(37 39 42);
     margin:0; padding:0; list-style:none;
     li:not(:last-child) button { border-bottom:1px solid rgb(237 240 239); }
     button {
-        display:grid; width:100%; padding:14px 0; gap:12px; text-align:left;
+        display:grid; width:100%; padding:var(--row-inset) 0; gap:var(--row-gap); text-align:left;
         scroll-margin-block:190px 18px; border-radius:0;
     }
     strong {
-        display:flex; align-items:center; gap:5px; font-size:1rem; font-weight:900; line-height:1.25; align-self:center;
+        display:flex; align-items:center; gap:var(--space-4); font-size:1rem; font-weight:900; line-height:1.25; align-self:center;
         svg { color:var(--primary); width:16px; height:20px; stroke-width:1.85; }
     }
     .winner {
-        grid-template-columns:minmax(0,1fr) auto; padding:0 0 17px; row-gap:9px;
+        grid-template-columns:minmax(0,1fr) auto; padding:0 0 var(--row-inset); row-gap:var(--control-gap);
         .photo {
             grid-column:1/-1; aspect-ratio:auto; height:min(45vw,310px); border-radius:18px;
             background:$color-muted-surface;
@@ -125,7 +125,7 @@ $selected: rgb(37 39 42);
 .list .row {
     grid-template-columns:84px minmax(0,1fr) auto;
     grid-template-rows:1fr 1fr;
-    gap:10px 12px;
+    gap:var(--control-gap) var(--row-gap);
     .photo { grid-row:1 / -1; border-radius:12px; }
     .name { display:contents; }
     .name b { grid-area:1/2; align-self:end; font-size:1.0625rem; }
@@ -136,9 +136,9 @@ $selected: rgb(37 39 42);
     strong { grid-area:1/3/3/4; }
 }
 .rank {
-    display:flex; align-items:center; justify-content:center; gap:2px;
+    display:flex; align-items:center; justify-content:center; gap:var(--space-2);
     position:absolute; top:0; left:0; min-width:27px;
-    padding:5px 8px; border-radius:12px 0 10px 0;
+    padding:var(--space-4) var(--space-8); border-radius:12px 0 10px 0;
     color:$color-surface; background:rgb(36 37 42 / .9);
     font-weight:730; font-size:.875rem; line-height:1.1;
     small { font-size:.6875rem; color:inherit; }
@@ -149,12 +149,12 @@ $selected: rgb(37 39 42);
     .dot { width:11px; height:11px; top:7px; right:7px; }
 }
 .prize {
-    position:absolute; top:10px; left:10px; display:flex; align-items:center; gap:4px;
-    background:$color-surface; padding:6px 10px; border-radius:18px; font-size:.875rem;
+    position:absolute; top:10px; left:10px; display:flex; align-items:center; gap:var(--space-4);
+    background:$color-surface; padding:var(--chip-padding); border-radius:18px; font-size:.875rem;
     svg { color:rgb(158 90 2); fill:rgb(255 213 105); stroke-width:1.85; }
 }
 .name {
-    display:grid; min-width:0; gap:6px;
+    display:grid; min-width:0; gap:var(--caption-gap);
     b {
         font-size:1rem; font-weight:720; line-height:normal;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -165,24 +165,24 @@ $selected: rgb(37 39 42);
     }
 }
 .empty {
-    display:grid; gap:12px; justify-items:center; padding:32px 0 42px; text-align:center;
+    display:grid; gap:var(--space-12); justify-items:center; padding:var(--space-32) 0 var(--space-40); text-align:center;
     p { line-height:normal; color:rgb(81 88 86); font-weight:570; }
     button { text-decoration:underline; text-underline-offset:4px; font-size:.875rem; }
 }
 @media(max-width:395px) {
-    .people { gap:5px; }
-    .people button { padding-inline:11px; font-size:.84375rem; }
+    .people { gap:var(--space-4); }
+    .people button { padding-inline:var(--space-10); font-size:.84375rem; }
     .period .trigger { font-size:.84375rem; }
 }
 @media(max-width:373px) {
-    .people { gap:4px; }
-    .people button { padding-inline:10px; font-size:.8125rem; }
-    .period .trigger { padding-inline:10px 8px; gap:4px; font-size:.8125rem; }
+    .people { gap:var(--space-4); }
+    .people button { padding-inline:var(--space-10); font-size:.8125rem; }
+    .period .trigger { padding-inline:var(--space-10) var(--space-8); gap:var(--space-4); font-size:.8125rem; }
 }
 @media(max-width:351px) {
-    .people button { padding-inline:8px; font-size:.78125rem; }
+    .people button { padding-inline:var(--space-8); font-size:.78125rem; }
     .period .trigger {
-        padding-inline:9px 7px; font-size:.78125rem;
+        padding-inline:var(--space-8) var(--space-6); font-size:.78125rem;
         svg:first-child { display:none; }
     }
 }

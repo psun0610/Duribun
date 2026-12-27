@@ -5,18 +5,19 @@
 
 .score {
     display:flex;
-    gap:4px;
+    gap:var(--space-4);
     align-items:center;
     justify-content:center;
     b { font-size:.8125rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
 }
 @media (max-width:420px) {
-    details:has(> .table) { margin-inline:-8px; padding-inline:8px; }
+    details:has(> .table) { margin-inline:calc(-1 * var(--space-8)); padding-inline:var(--space-8); }
 }
 .hearts {
     display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:2%;
+    --heart-separation:2%;
+    gap:var(--heart-separation);
     width:min(100%,6.25rem);
     min-width:0;
     color:var(--primary);

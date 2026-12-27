@@ -9,13 +9,13 @@
     margin: 0 auto;
     max-width: 26rem;
     min-height: 100dvh;
-    padding: 2.75rem 1.25rem 2.125rem;
+    padding: var(--space-44) var(--gutter) var(--space-32);
 }
 
 .brandRow {
     align-items: center;
     display: flex;
-    gap: 0.5rem;
+    gap: var(--space-8);
     justify-content: center;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .hero {
-    padding: 1.625rem 0.75rem 0;
+    padding: var(--space-24) var(--space-12) 0;
     text-align: center;
 }
 
@@ -58,13 +58,13 @@
     color: $color-muted;
     font-size: 0.875rem;
     line-height: 1.7;
-    margin: 0.75rem 0 0;
+    margin: var(--space-12) 0 0;
     white-space: pre-line;
 }
 
 .collage {
     flex: 1;
-    margin-top: 1.875rem;
+    margin-top: var(--space-28);
     min-height: 15.875rem;
     position: relative;
 }
@@ -139,7 +139,7 @@
     border-radius: $radius-pill;
     height: 2.5rem;
     left: 50%;
-    margin-left: -1.25rem;
+    translate: -50% 0;
     position: absolute;
     top: 42%;
     width: 2.5rem;
@@ -163,10 +163,10 @@
     display: inline-flex;
     font-size: 0.78125rem;
     font-weight: $weight-bold;
-    gap: 0.5rem;
+    gap: var(--space-8);
     height: 2.625rem;
     left: 50%;
-    padding: 0 0.875rem 0 0.5rem;
+    padding: 0 var(--space-12) 0 var(--space-8);
     position: absolute;
     transform: translateX(-50%);
     white-space: nowrap;
@@ -186,13 +186,13 @@
 .actions {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    margin-top: 1.75rem;
+    gap: var(--space-8);
+    margin-top: var(--space-28);
 }
 
 .privacyCaption {
     color: $color-muted-light;
     font-size: 0.75rem;
-    margin: 0.25rem 0 0;
+    margin: var(--space-4) 0 0;
     text-align: center;
 }

@@ -7,7 +7,7 @@
         align-items: center;
         gap: var(--button-icon-gap);
         min-height: 72px;
-        padding: 4px 2px;
+        padding: var(--row-inset) 0;
         width: 100%;
         background: transparent;
         text-align: left;
@@ -37,7 +37,7 @@ p.notice { margin-top: $space-group; }
     align-items: center;
     border-radius: $radius-control;
     background: $color-mint;
-    padding: 14px 17px 14px 21px;
+    padding: var(--button-padding);
     color: $color-pine;
 
     input {
@@ -74,17 +74,17 @@ p.notice { margin-top: $space-group; }
     grid-template-columns: 1fr 26px 1fr;
     width: 100%;
     max-width: 300px;
-    gap: 10px;
-    margin-top: 38px;
+    gap: var(--space-8);
+    margin-top: var(--space-40);
     >div {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
+        gap: var(--space-8);
         min-width: 0;
     }
     strong { max-width: 100%; }
-    svg { fill: $color-primary; color: $color-primary; margin: 26px auto 0; }
+    svg { fill: $color-primary; color: $color-primary; margin: var(--space-24) auto 0; }
 }
 
 .avatar {
@@ -111,8 +111,8 @@ p.notice { margin-top: $space-group; }
         opacity: 0;
         cursor: text;
         height: 100%;
-        padding: 0 calc((100cqw - 35px) / 12 - .5ch);
-        letter-spacing: calc((100cqw + 7px) / 6 - 1ch);
+        padding: 0 calc((100cqw - 5 * var(--control-gap)) / 12 - .5ch);
+        letter-spacing: calc((100cqw + var(--control-gap)) / 6 - 1ch);
         font-family: monospace;
         font-size: 1.2rem;
     }
@@ -127,7 +127,7 @@ p.notice { margin-top: $space-group; }
 .cells {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 7px;
+    gap: var(--control-gap);
     span {
         display: grid;
         place-items: center;
@@ -141,10 +141,10 @@ p.notice { margin-top: $space-group; }
 }
 
 @media (max-height: 715px) {
-    .pair { margin-top: 20px; }
+    .pair { margin-top: var(--space-20); }
 }
 
 @media (forced-colors: active) {
-    .code input { position: static; opacity: 1; padding: 14px; letter-spacing: normal; }
+    .code input { position: static; opacity: 1; padding: var(--field-padding); letter-spacing: normal; }
     .cells { display: none; }
 }

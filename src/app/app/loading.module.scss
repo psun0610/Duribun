@@ -11,7 +11,7 @@
         $color-background;
     display: flex;
     flex-direction: column;
-    gap: 0.8125rem;
+    gap: var(--space-12);
     margin: 0 auto;
     max-width: 28rem;
     min-height: 100vh;
@@ -28,18 +28,18 @@
 .toolbarRow {
     display: flex;
     justify-content: space-between;
-    padding: 0.25rem 0 0.5rem;
+    padding: var(--space-4) 0 var(--space-8);
 }
 
 .grid {
     display: grid;
-    gap: 0.8125rem 0.5rem;
+    gap: var(--space-12) var(--space-8);
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .card {
     display: grid;
-    gap: 0.44rem;
+    gap: var(--space-8);
 }
 
 .block {

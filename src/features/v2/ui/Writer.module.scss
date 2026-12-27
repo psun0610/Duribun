@@ -4,7 +4,7 @@
     box-sizing:border-box;
     line-height:1.5;
     background:#f5f7f6;
-    min-height:calc(3em + 26px);
+    min-height:calc(3em + 2 * var(--space-10) + 4px);
     resize:none;
     overflow:hidden;
     overflow-wrap:anywhere;
@@ -16,5 +16,5 @@
     gap: $space-label;
 
     > [role=group] { margin: 0; }
-    button { min-height: 44px; }
+    button { min-height: 44px; padding: var(--chip-padding); }
 }

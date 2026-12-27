@@ -10,7 +10,7 @@ button.feed {
 .milk { width:24px; display:flex; }
 .feedback {
     position:absolute; z-index:1; bottom:calc(100% + 26px); left:50%; transform:translateX(-50%);
-    max-width:calc(100% - 20px); width:max-content; padding:8px 14px; border-radius:14px;
+    max-width:calc(100% - 20px); width:max-content; padding:var(--space-8) var(--space-12); border-radius:14px;
     background:#242729; color:white; font-size:.8125rem; font-weight:600;
     pointer-events:none; text-align:center;
 }

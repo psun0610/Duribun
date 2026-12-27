@@ -3,10 +3,10 @@
 .panel {
     cursor: grab;
     display: grid;
-    gap: 0.7rem;
+    gap: var(--row-gap);
     min-height: 0;
     overflow-y: auto;
-    padding: 0 0.1rem 5.5rem;
+    padding: 0 var(--space-2) var(--nav-clearance);
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -27,8 +27,8 @@
 
 .searchPanel {
     display: grid;
-    gap: 0.65rem;
-    padding: 0 0.05rem 0.1rem;
+    gap: var(--row-gap);
+    padding: 0 var(--space-2) var(--space-2);
 }
 
 .searchInput {
@@ -42,10 +42,10 @@
     display: grid;
     font-size: 0.75rem;
     font-weight: $weight-bold;
-    gap: 0.45rem;
+    gap: var(--button-icon-gap);
     grid-template-columns: auto 1fr auto;
     min-height: 2.75rem;
-    padding: 0.55rem 0.8rem;
+    padding: var(--field-padding);
 
     input {
         background: transparent;
@@ -64,9 +64,9 @@
 .chipRow,
 .iconChipRow {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--control-gap);
     overflow-x: auto;
-    padding: 0.05rem;
+    padding: var(--space-2);
     scrollbar-width: none;
     touch-action: pan-x;
 
@@ -95,7 +95,7 @@
 .filterChip,
 .filterChipActive {
     border-radius: $radius-pill;
-    padding: 0.42rem 0.72rem;
+    padding: var(--space-6) var(--space-12);
 }
 
 .iconChip,
@@ -144,14 +144,14 @@
 
 .recommendationList {
     display: grid;
-    gap: 0.7rem;
+    gap: var(--row-gap);
 }
 
 .recommendationCard {
     display: grid;
-    gap: 0.65rem;
+    gap: var(--row-gap);
     grid-template-columns: 4.6rem 1fr;
-    padding: 0.55rem;
+    padding: var(--space-8);
 }
 
 .photoFrame {
@@ -172,14 +172,14 @@
 
 .recommendationBody {
     display: grid;
-    gap: 0.3rem;
+    gap: var(--space-4);
     min-width: 0;
 }
 
 .recommendationHeader {
     align-items: flex-start;
     display: flex;
-    gap: 0.45rem;
+    gap: var(--control-gap);
     justify-content: space-between;
     min-width: 0;
 
@@ -201,7 +201,7 @@
         color: $color-muted;
         font-size: 0.71875rem;
         font-weight: $weight-medium;
-        margin-top: 0.16rem;
+        margin-top: var(--space-2);
     }
 }
 
@@ -209,7 +209,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
+    gap: var(--space-4);
 
     > span:not([class]) {
         align-items: center;
@@ -217,7 +217,7 @@
         display: inline-flex;
         font-size: 0.71875rem;
         font-weight: $weight-bold;
-        gap: 0.16rem;
+        gap: var(--space-2);
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -242,7 +242,7 @@
 .ratingRow {
     align-items: center;
     display: flex;
-    gap: 0.45rem;
+    gap: var(--control-gap);
 
     > span:not([class]) {
         color: $color-muted;
@@ -254,7 +254,7 @@
 .tagList {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
+    gap: var(--space-4);
 
     span {
         background: $color-muted-surface;
@@ -262,7 +262,7 @@
         color: $color-muted;
         font-size: 0.71875rem;
         font-weight: $weight-bold;
-        padding: 0.3rem 0.5rem;
+        padding: var(--space-4) var(--space-8);
     }
 }
 
@@ -271,12 +271,12 @@
     color: $color-muted;
     display: grid;
     justify-items: center;
-    padding: 1.5rem 1rem;
+    padding: var(--space-24) var(--space-16);
     text-align: center;
 
     svg {
         color: $color-primary;
-        margin-bottom: 0.6rem;
+        margin-bottom: var(--space-10);
     }
 
     strong {
@@ -289,6 +289,6 @@
         font-size: 0.82rem;
         font-weight: 500;
         line-height: 1.45;
-        margin: 0.35rem 0 0;
+        margin: var(--space-6) 0 0;
     }
 }

@@ -7,28 +7,31 @@
     padding-top:env(safe-area-inset-top);
     > span:first-child, > header button:last-child { display:none; }
     > header {
-        padding:8px 0 16px;
-        button { background:none; flex-basis:44px; min-height:44px; margin-left:-10px; }
-        h2 { font-size:1.1875rem; flex:1; text-align:center; padding-right:44px; }
+        padding:var(--space-8) 0 var(--heading-gap);
+        button { background:none; flex-basis:44px; min-height:44px; margin-left:calc(-1 * var(--space-10)); }
+        h2 { font-size:1.1875rem; flex:1; text-align:center; padding-right:var(--space-44); }
     }
 }
 
 .options {
     button[role=switch] {
-        display:flex; align-items:center; width:100%; min-height:68px; gap:11px;
+        display:flex; align-items:center; width:100%; min-height:68px; gap:var(--button-icon-gap);
         text-align:left; font-size:.9375rem;
-        padding:10px 2px; justify-content:space-between;
+        padding:var(--space-12) 0; justify-content:space-between;
         background:none; border-radius:0;
         + button { border-top:1px solid $color-line; }
         > span { flex:1; min-width:0; }
         svg { color:$color-muted; flex:none; }
-        small { display:block; margin-top:5px; font-size:.8125rem; font-weight:500; }
+        small { display:block; margin-top:var(--caption-gap); font-size:.8125rem; font-weight:500; }
         i {
             display:flex; align-items:center; flex:none;
-            width:46px; height:28px; padding:3px;
+            --track-height:28px;
+            --thumb-size:22px;
+            width:46px; height:var(--track-height);
+            padding:calc((var(--track-height) - var(--thumb-size)) / 2);
             border-radius:99px; background:$color-field-line;
             &::after {
-                content:''; width:22px; height:22px;
+                content:''; width:var(--thumb-size); height:var(--thumb-size);
                 border-radius:50%; background:white;
             }
         }
@@ -41,25 +44,25 @@
         &:disabled { opacity:.62; }
     }
     > button[role=switch] {
-        padding:14px 16px; background:$color-muted-surface;
+        padding:var(--button-padding); background:$color-muted-surface;
         border-radius:16px; min-height:64px; font-size:1.0625rem;
     }
-    fieldset { margin:24px 0 0; padding:0; border:none; min-width:0; }
-    legend { padding:0 0 4px; font-size:.8125rem; font-weight:700; color:$color-muted; }
+    fieldset { margin:var(--space-24) 0 0; padding:0; border:none; min-width:0; }
+    legend { padding:0; font-size:.8125rem; font-weight:700; color:$color-muted; }
     .foot {
-        display:flex; align-items:flex-start; gap:8px;
-        padding-top:16px; margin-top:16px;
+        display:flex; align-items:flex-start; gap:var(--button-icon-gap);
+        padding-top:var(--section-inset); margin-top:var(--section-inset);
         border-top:1px solid $color-line; font-size:.8125rem;
-        svg { flex:none; margin-top:2px; }
+        svg { flex:none; margin-top:var(--space-2); }
     }
     .warning {
-        display:grid; gap:6px; margin-top:12px; padding:14px;
+        display:grid; gap:var(--caption-gap); margin-top:var(--heading-gap); padding:var(--space-12);
         background:$color-secondary-tint; border-radius:16px;
         color:$color-honey;
-        strong { display:flex; align-items:center; gap:6px; font-size:.9375rem; }
+        strong { display:flex; align-items:center; gap:var(--button-icon-gap); font-size:.9375rem; }
         svg { flex:none; }
         p { color:inherit; font-size:.8125rem; }
-        button { margin-top:6px; background:white; min-height:44px; font-size:.875rem; }
+        button { margin-top:var(--space-8); background:white; min-height:44px; font-size:.875rem; }
     }
 }
 @media (forced-colors:active) {
@@ -86,7 +89,7 @@
 .badge {
     display:inline-block; width:7px; height:7px;
     background:var(--primary); border-radius:50%;
-    vertical-align:middle; margin-right:5px;
+    vertical-align:middle; margin-right:var(--space-4);
 }
 .activity.activity {
     font-weight:700; white-space:nowrap; font-size:.78rem;
@@ -100,12 +103,12 @@
 }
 .batch.batch >header button { background:none; }
 .caughtUp {
-    display:grid; justify-items:center; gap:12px;
-    padding:26px 0 34px;
+    display:grid; justify-items:center; gap:var(--space-12);
+    padding:var(--space-24) 0 var(--space-32);
     svg { color:$color-field-line; }
 }
 @media (forced-colors:active) {
     .reviewDot { background:CanvasText; forced-color-adjust:none; border-color:Canvas; }
 }
-.candidates button[aria-pressed] span { padding-inline:9px; }
+.candidates button[aria-pressed] span { padding-inline:var(--space-8); }
 .candidates button[aria-pressed] { min-width:39px; }

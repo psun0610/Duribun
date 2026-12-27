@@ -9,8 +9,8 @@
  pointer-events:none;white-space:nowrap;text-align:center;
  display:flex;align-items:center;color:#673d24;
  &:not(:empty){border-radius:30px;box-shadow:var(--lift);background:var(--cream)}
- strong{font-size:1.03rem;font-weight:800;line-height:1.25;padding:6px 15px}
- small{font-weight:700;font-size:.85rem;padding:0 13px 0 10px;margin-left:-4px;border-left:1px solid #eacbad}
+ strong{font-size:1.03rem;font-weight:800;line-height:1.25;padding:var(--space-6) var(--space-16)}
+ small{font-weight:700;font-size:.85rem;padding:0 var(--space-12) 0 var(--space-10);margin-left:calc(-1 * var(--space-4));border-left:1px solid #eacbad}
 }
 @media(prefers-reduced-motion:no-preference){
  .counter strong,.counter small{animation:pop .29s ease-out both}

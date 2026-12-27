@@ -6,7 +6,7 @@
     border-radius: $radius-pill;
     display: inline-flex;
     font-weight: $weight-bold;
-    gap: 0.25rem;
+    gap: var(--space-4);
     line-height: 1;
     max-width: 100%;
     min-width: 0;
@@ -20,13 +20,13 @@
 .sm {
     font-size: 0.71875rem; // 11.5px
     min-height: 1.625rem; // 26px
-    padding: 0.3rem 0.625rem;
+    padding: var(--space-4) var(--space-10);
 }
 
 .md {
     font-size: 0.78125rem;
     min-height: 1.875rem;
-    padding: 0.4rem 0.75rem;
+    padding: var(--chip-padding);
 }
 
 .primary {

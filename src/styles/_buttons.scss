@@ -1,5 +1,14 @@
 @use 'variables' as *;
 
+// Shared shell for the sign-in, email, profile and invitation flows.
+@mixin auth-layout {
+    --auth-intro: clamp(var(--space-28), 8svh, 90px);
+    --auth-fields: clamp(var(--space-28), 5.4svh, 52px);
+    --auth-footer: clamp(var(--space-24), 6svh, 72px);
+    --auth-columns: clamp(54px, 7vw, 114px);
+    padding: max(var(--space-6), env(safe-area-inset-top)) var(--gutter) max(var(--space-12), env(safe-area-inset-bottom));
+}
+
 @mixin action {
     display: flex;
     align-items: center;
@@ -8,7 +17,7 @@
     width: 100%;
     min-height: $height-field;
     border-radius: $radius-control;
-    padding: 12px;
+    padding: var(--button-padding);
     font-size: 1.04rem;
     font-weight: $weight-bold;
     line-height: 1.35;

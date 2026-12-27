@@ -1,6 +1,29 @@
 @use '../styles/variables' as *;
 
 :root {
+    @each $step in 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 44, 48, 60 {
+        --space-#{$step}: #{$step * 1px};
+    }
+    --gutter: var(--space-16);
+    --nav-clearance: 5.5rem;
+    --section-inset: var(--space-16);
+    --section-divider: var(--space-8);
+    // A 44px touch row contains a 24px title and a 36px visible chip.
+    --section-title-height: 44px;
+    --section-title-line: 24px;
+    --heading-inset: var(--space-8);
+    --heading-clearance: var(--space-4);
+    --heading-gap: var(--space-12);
+    --row-gap: var(--space-12);
+    --row-inset: var(--space-16);
+    --caption-gap: var(--space-4);
+    --control-gap: var(--space-8);
+    --button-padding: var(--space-12) var(--space-16);
+    --field-padding: var(--space-10) var(--space-12);
+    --chip-padding: var(--space-6) var(--space-12);
+    --brand-gap: var(--space-6);
+    --nav-icon-gap: .25em;
+    @media (min-width: 400px) { --gutter: var(--space-20); }
     color-scheme: only light;
     --background: #{$color-background};
     --foreground: #{$color-text};

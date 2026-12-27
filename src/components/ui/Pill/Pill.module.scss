@@ -7,11 +7,11 @@
     display: inline-flex;
     font-size: 0.71875rem;
     font-weight: $weight-bold;
-    gap: 0.35rem;
+    gap: var(--space-4);
     line-height: 1;
     min-height: 1.5rem;
     min-width: 0;
-    padding: 0.35rem 0.5625rem;
+    padding: var(--space-6) var(--space-8);
     white-space: nowrap;
 
     svg {

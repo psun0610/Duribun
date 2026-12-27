@@ -8,14 +8,14 @@
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: calc(env(safe-area-inset-top) + 2rem) 1.5rem calc(env(safe-area-inset-bottom) + 1.5rem);
+    gap: var(--space-16);
+    padding: calc(env(safe-area-inset-top) + var(--space-32)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--space-24));
     text-align: center;
     word-break: keep-all;
     overflow-wrap: anywhere;
 
     h1 {
-        margin: 1rem 0 0;
+        margin: var(--space-16) 0 0;
         font-size: clamp(1.25rem, 5.8vw, 1.5rem);
         letter-spacing: -.04em;
         line-height: 1.4;
@@ -38,7 +38,7 @@
         text-align: left;
         font-weight: $weight-bold;
         display: grid;
-        gap: .5rem;
+        gap: var(--space-label);
         margin-top: 0;
         font-size: .9375rem;
     }
@@ -52,7 +52,7 @@
         min-width: 0;
         min-height: $height-field;
         color: inherit;
-        padding: .75rem 1rem;
+        padding: var(--field-padding);
 
         &:read-only { background: $color-muted-surface; }
         &[aria-invalid='true'] { border-color: $color-primary-deep; }
@@ -76,7 +76,7 @@
         &:disabled { opacity: .55; cursor: progress; }
     }
 
-    .primary, .soft { min-height: $height-button; padding: .75rem; }
+    .primary, .soft { min-height: $height-button; padding: var(--button-padding); }
     .primary { background: var(--primary); color: $color-primary-foreground; }
     .soft { background: $color-mint; color: $color-pine; }
 }
@@ -87,7 +87,7 @@
     min-height: 100svh;
     max-width: 486px;
     margin: auto;
-    padding: max(6px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
+    @include buttons.auth-layout;
 }
 
 .header, .logo, .back, .textButton {
@@ -100,7 +100,7 @@
     font-size: 1.47rem;
     font-weight: $weight-black;
     letter-spacing: -.071em;
-    gap: 6px;
+    gap: var(--brand-gap);
 }
 
 .page {
@@ -116,14 +116,14 @@
     background: transparent;
     min-height: 44px;
     justify-content: center;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     color: $color-muted;
     font-size: .91rem;
     font-weight: 560;
     border-radius: $radius-control;
 }
 
-.back { margin-left: -10px; width: 44px; color: $color-text; }
+.back { margin-left: calc(-1 * var(--space-10)); width: 44px; color: $color-text; }
 .scene { display: none; }
 .stage, .body, .form {
     display: flex;
@@ -135,7 +135,7 @@
 }
 
 .body {
-    padding-top: clamp(28px, 8svh, 90px);
+    padding-top: var(--auth-intro);
     text-align: center;
     &[data-choosing='true'] { padding-top: clamp(48px, 14svh, 148px); }
     h1 {
@@ -164,7 +164,7 @@
 }
 
 .inputs {
-    margin-top: clamp(29px, 5.4svh, 52px);
+    margin-top: var(--auth-fields);
     text-align: left;
 }
 
@@ -183,7 +183,7 @@
     font-size: 1.025rem;
     line-height: 1.4;
     background: color-mix(in srgb, $color-selected 60%, $color-surface);
-    padding: 14px;
+    padding: var(--field-padding);
     border: var(--field-border);
     color: inherit;
     border-radius: $radius-control;
@@ -196,7 +196,7 @@
 .footer {
     margin-top: auto;
     align-items: center;
-    padding-top: clamp(26px, 6svh, 72px);
+    padding-top: var(--auth-footer);
     gap: $space-label;
 }
 
@@ -218,12 +218,12 @@
 .srOnly { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 
 @media (min-width: 880px) {
-    .page { max-width: 1100px; padding: 18px 40px 40px; }
+    .page { max-width: 1100px; padding: var(--space-16) var(--space-40) var(--space-40); }
     .stage {
         display: grid;
         grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
-        gap: clamp(54px, 7vw, 114px);
-        padding-block: 26px 60px;
+        gap: var(--auth-columns);
+        padding-block: var(--space-24) var(--space-60);
     }
     .scene { display: block; width: 100%; margin: auto; }
     .body, .body[data-choosing='true'] {
@@ -232,14 +232,14 @@
         padding: 0;
         h1 { font-size: 1.84rem; }
     }
-    .inputs { margin-top: 36px; }
-    .footer { padding-top: 45px; }
+    .inputs { margin-top: var(--space-32); }
+    .footer { padding-top: var(--space-44); }
 }
 
 @media (max-width: 879px) and (max-height: 715px) {
-    .body, .body[data-choosing='true'] { padding-top: 16px; }
-    .inputs { margin-top: 20px; }
-    .footer { padding-top: 22px; }
+    .body, .body[data-choosing='true'] { padding-top: var(--space-16); }
+    .inputs { margin-top: var(--space-20); }
+    .footer { padding-top: var(--space-20); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

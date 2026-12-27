@@ -3,9 +3,9 @@
 .emptyState {
     align-items: center;
     display: grid;
-    gap: 1.25rem;
+    gap: var(--space-20);
     justify-items: center;
-    padding: clamp(2.5rem, 12vw, 5rem) 1rem;
+    padding: clamp(2.5rem, 12vw, 5rem) var(--space-16);
     text-align: center;
 }
 
@@ -28,7 +28,7 @@
 
 .copy {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--caption-gap);
     justify-items: center;
 
     h2,

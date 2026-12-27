@@ -72,7 +72,7 @@
 .ghost {
     background: transparent;
     color: $color-primary;
-    padding-inline: 0.25rem;
+    padding-inline: var(--space-4);
 
     &:hover:not(:disabled) {
         opacity: 0.75;
@@ -82,19 +82,19 @@
 
 .sm {
     min-height: $height-button-sm;
-    padding: 0.5rem 1.15rem;
+    padding: var(--space-8) var(--space-12);
     font-size: 0.875rem;
 }
 
 .md {
     min-height: $height-button;
-    padding: 0.75rem 1.35rem;
+    padding: var(--button-padding);
     font-size: 0.96875rem;
 }
 
 .lg {
     min-height: $height-button;
-    padding: 0.85rem 1.5rem;
+    padding: var(--button-padding);
     font-size: 1rem;
 }
 

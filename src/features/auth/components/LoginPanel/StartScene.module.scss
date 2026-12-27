@@ -106,7 +106,7 @@
 
 @media (max-width: 879px) and (max-height: 715px) {
     .scene { height: max(169px, 32svh); }
-    .mini { height: 94px; margin-bottom: 12px; }
+    .mini { height: 94px; margin-bottom: var(--space-12); }
 }
 
 @keyframes greet {

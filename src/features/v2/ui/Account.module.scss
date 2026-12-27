@@ -3,8 +3,8 @@
 .heading {
     display: grid;
     justify-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--control-gap);
+    margin-bottom: var(--heading-gap);
     text-align: center;
 
     > button { width: 96px; height: 96px; }
@@ -22,8 +22,8 @@
 
 .group {
     & + & {
-        margin-top: 8px;
-        padding-top: $space-group;
+        margin-top: var(--control-gap);
+        padding-top: var(--section-inset);
         border-top: 1px solid $color-line;
     }
 
@@ -31,12 +31,12 @@
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        gap: 12px;
+        gap: var(--row-gap);
         p { text-align: right; }
     }
 
     h2, p {
-        margin: 0 4px 4px;
+        margin: 0 0 var(--caption-gap);
         color: $color-muted;
         font-size: .8125rem;
         letter-spacing: inherit;
@@ -49,7 +49,7 @@
         gap: var(--button-icon-gap);
         width: 100%;
         min-height: $height-field;
-        padding: 10px 4px;
+        padding: var(--space-12) 0;
         text-align: left;
         background: transparent;
         border-radius: $radius-control;
@@ -70,7 +70,7 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: flex-end;
-            gap: 2px 8px;
+            gap: var(--caption-gap) var(--control-gap);
             min-width: 0;
             color: $color-muted;
             font-size: .875rem;

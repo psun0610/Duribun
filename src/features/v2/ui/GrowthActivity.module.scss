@@ -1,5 +1,5 @@
 .activity {
-    padding-bottom:4px;
+    padding-bottom:var(--space-4);
     font-size:.9375rem;
     line-height:1.45;
     color:#222725;
@@ -8,17 +8,17 @@
     h3 {margin:0; font-size:1.0625rem; letter-spacing:-.035em; font-weight:750;}
     ul {padding:0; margin:0; list-style:none;}
 }
-.activity .tasks + .title {margin-top:21px;}
+.activity .tasks + .title {margin-top:var(--space-20);}
 .activity .tasks {
-    margin-top:12px; padding:2px 14px; background:#f6f7f8; border-radius:16px;
+    margin-top:var(--heading-gap); padding:var(--space-2) var(--space-12); background:#f6f7f8; border-radius:16px;
     li {
         display:grid; grid-template-columns:20px minmax(0,1fr) auto;
-        align-items:center; gap:9px; min-height:48px; padding:9px 0; font-weight:600;
+        align-items:center; gap:var(--button-icon-gap); min-height:48px; padding:var(--space-8) 0; font-weight:600;
         +li {border-top:1px solid #e5e7e9;}
         >svg {color:#535b61; stroke-width:1.85;}
     }
     strong,.status {
-        display:flex; align-items:center; gap:4px; font-size:.875rem;
+        display:flex; align-items:center; gap:var(--button-icon-gap); font-size:.875rem;
         white-space:nowrap; font-weight:550; color:#555e65;
     }
     strong {font-weight:700; color:var(--choice-text);}
@@ -27,7 +27,7 @@
 .rules {
     scroll-margin-block:82px 18px;
     summary {
-        display:flex; align-items:center; justify-content:space-between; padding:0 3px;
+        display:flex; align-items:center; justify-content:space-between; padding:0 var(--space-2);
         min-height:46px; font-weight:600; color:#51595f; font-size:.875rem; cursor:pointer;
         list-style:none; border-radius:6px; scroll-margin-block-start:82px;
         &::-webkit-details-marker {display:none;}
@@ -35,13 +35,13 @@
         @media (prefers-reduced-motion:no-preference) {svg {transition:transform .2s ease;}}
     }
     &[open] svg {transform:rotate(180deg);}
-    dl {display:grid; grid-template-columns:auto minmax(0,1fr); margin:0; gap:12px 16px; padding:2px 3px 15px; font-size:.875rem; line-height:1.55;}
+    dl {display:grid; grid-template-columns:auto minmax(0,1fr); margin:0; gap:var(--row-gap) var(--section-inset); padding:var(--space-2) var(--space-2) var(--space-16); font-size:.875rem; line-height:1.55;}
     dt {font-weight:650;}
     dd {margin:0; color:#50585d;}
 }
 @container weekly (max-width:300px) {
-    .activity .tasks {padding-inline:10px;}
-    .tasks li {gap:6px; font-size:.875rem;}
+    .activity .tasks {padding-inline:var(--space-10);}
+    .tasks li {gap:var(--button-icon-gap); font-size:.875rem;}
 }
 @container weekly (max-width:16.5rem) {
     .tasks li {grid-template-columns:1fr auto;}

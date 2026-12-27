@@ -4,10 +4,10 @@
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
     align-items:end;
-    gap:16px;
+    gap:var(--space-group);
     label:first-child { min-width:0; }
     input[type=date] { min-width:0; max-width:100%; }
-    label:last-child { display:flex; align-items:center; min-height:52px; gap:7px; cursor:pointer; }
+    label:last-child { display:flex; align-items:center; min-height:52px; gap:var(--button-icon-gap); cursor:pointer; }
     input[type=checkbox] {
         appearance:none;
         display:inline-grid;
@@ -81,25 +81,25 @@
     pointer-events:none;
 }
 .picked {
-    display:flex; gap:12px; align-items:center; justify-content:space-between;
-    padding-bottom:12px; border-bottom:1px solid var(--line,#e2e6e4);
-    button { flex:none; padding-inline:8px; color:var(--choice-text); }
-    h3 { margin-bottom:4px; }
+    display:flex; gap:var(--row-gap); align-items:center; justify-content:space-between;
+    padding-bottom:var(--space-12); border-bottom:1px solid var(--line,#e2e6e4);
+    button { flex:none; padding-inline:var(--space-8); color:var(--choice-text); }
+    h3 { margin-bottom:var(--caption-gap); }
 }
 .results .resultTitle {
-    display:flex; align-items:baseline; gap:7px;
+    display:flex; align-items:baseline; gap:var(--control-gap);
     b { min-width:0; }
     small { flex:none; font-size:.78rem; }
 }
 @media(max-width:360px) {
-    .visitDate { gap:8px; }
-    .visitDate input[type=date] { padding-inline:7px; }
+    .visitDate { gap:var(--control-gap); }
+    .visitDate input[type=date] { padding-inline:var(--space-6); }
 }
 
 .map .expand {
     position:absolute;left:6px;top:6px;z-index:2;
     padding:0;width:44px;min-height:44px;background:transparent;color:$color-pine;
-    svg {box-sizing:content-box;background:white;padding:8px;border-radius:11px;box-shadow:0 1px 4px #0002;}
+    svg {box-sizing:content-box;background:white;padding:var(--space-8);border-radius:11px;box-shadow:0 1px 4px #0002;}
 }
 
 .searchSheet.searchSheet[open] {
@@ -122,7 +122,7 @@
     >div {
         flex:1;
         min-height:0;
-        gap:12px;
+        gap:var(--heading-gap);
         >div:first-child { flex:none; margin:0; flex-wrap:nowrap; }
         >form {
             flex:none; flex-wrap:nowrap;
@@ -153,22 +153,22 @@
     overflow-y:auto;
     overscroll-behavior-y:contain;
     overflow-anchor:none;
-    margin-inline:-6px;
-    padding:2px 6px 12px;
+    margin-inline:calc(-1 * var(--space-6));
+    padding:var(--space-2) var(--space-6) var(--space-12);
     >* { flex:none; }
     >button {
         scroll-margin:6px;
-        &:has(.resultTitle) { padding-block:11px; }
+        &:has(.resultTitle) { padding-block:var(--space-12); }
     }
-    >button:last-child { margin-top:12px; }
-    >p { padding-block:10px; }
+    >button:last-child { margin-top:var(--heading-gap); }
+    >p { padding-block:var(--space-12); }
 }
 
 // A very short landscape keyboard can leave less room than the controls alone.
 @container (max-height: 280px) {
     .searchSheet.searchSheet[open] {
-        >header { padding:12px 0 5px; }
-        >div { gap:6px; }
+        >header { padding:var(--space-12) 0 var(--space-4); }
+        >div { gap:var(--space-4); }
     }
 }
 @container (max-height: 220px) {

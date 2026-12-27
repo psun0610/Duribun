@@ -9,17 +9,17 @@
     border:none;
     border-radius:$radius-surface;
     background:$color-surface;
-    padding:24px;
+    padding:var(--space-24);
     color:$color-text;
     text-align:center;
     overscroll-behavior:contain;
     &::backdrop { background:rgba($color-text,.54); }
     p {
-        display:flex; align-items:center; justify-content:center; gap:6px;
+        display:flex; align-items:center; justify-content:center; gap:var(--space-4);
         margin-top:$space-group;
         color:$color-pine; font-weight:700;
     }
-    h2 { margin:$space-label 0 24px; font-size:1.42rem; }
+    h2 { margin:$space-label 0 var(--space-24); font-size:1.42rem; }
     h2:focus { outline:none; }
     button { width:100%; }
 }

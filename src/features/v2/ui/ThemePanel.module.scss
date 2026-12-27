@@ -2,9 +2,9 @@
 .current {color:var(--muted-foreground);}
 .dot {width:18px; height:18px; border-radius:50%; background:var(--primary); flex:none;}
 .options {
-    display:grid; gap:8px; margin:0; padding:0; border:none; min-width:0;
+    display:grid; gap:var(--control-gap); margin:0; padding:0; border:none; min-width:0;
     label {
-        display:flex; position:relative; align-items:center; gap:12px; padding:14px;
+        display:flex; position:relative; align-items:center; gap:var(--row-gap); padding:var(--button-padding);
         border:1px solid var(--line-strong, #dedfe1); min-height:58px; border-radius:14px;
         font-size:1rem; cursor:pointer; background:white;
         &[data-active=true] {background:var(--primary-tint);border-color:var(--choice-mark);}

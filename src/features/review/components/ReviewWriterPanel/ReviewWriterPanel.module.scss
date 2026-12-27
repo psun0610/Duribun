@@ -5,7 +5,7 @@
     display: flex;
     inset: 0;
     justify-content: center;
-    padding: 1rem;
+    padding: var(--space-16);
     position: fixed;
     z-index: 45;
 }
@@ -48,9 +48,9 @@
 .header {
     align-items: center;
     display: grid;
-    gap: 0.65rem;
+    gap: var(--row-gap);
     grid-template-columns: auto 1fr auto;
-    padding: 0.95rem 0.95rem 0.85rem;
+    padding: var(--section-inset) var(--gutter) var(--heading-gap);
 }
 
 .closeButton {
@@ -59,7 +59,7 @@
 
 .headerText {
     display: grid;
-    gap: 0.2rem;
+    gap: var(--caption-gap);
     min-width: 0;
     text-align: center;
 }
@@ -89,18 +89,18 @@
 .content {
     min-height: 0;
     overflow-y: auto;
-    padding: 0 0.95rem 1rem;
+    padding: 0 var(--gutter) var(--section-inset);
 }
 
 .form {
     display: grid;
-    gap: 1rem;
-    padding-bottom: 0.3rem;
+    gap: var(--space-16);
+    padding-bottom: var(--space-4);
 }
 
 .fieldGroup {
     display: grid;
-    gap: 0.65rem;
+    gap: var(--row-gap);
 }
 
 .label {
@@ -109,7 +109,7 @@
     display: flex;
     font-size: 1rem;
     font-weight: $weight-bold;
-    gap: 0.45rem;
+    gap: var(--control-gap);
     justify-content: space-between;
     letter-spacing: -0.02em;
 
@@ -124,7 +124,7 @@
 .labelWithHint {
     align-items: baseline;
     display: flex;
-    gap: 0.4375rem;
+    gap: var(--control-gap);
     min-width: 0;
 }
 
@@ -142,9 +142,9 @@
     border-radius: $radius-surface;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     display: flex;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-    padding: 0.75rem;
+    gap: var(--row-gap);
+    margin-bottom: var(--space-20);
+    padding: var(--space-12);
 }
 
 .placeThumb {
@@ -161,7 +161,7 @@
 
 .placeSummaryBody {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--caption-gap);
     min-width: 0;
 
     strong {
@@ -187,9 +187,9 @@
     display: inline-flex;
     font-size: 0.8125rem;
     font-weight: $weight-bold;
-    gap: 0.3125rem;
+    gap: var(--space-4);
     height: 1.875rem;
-    padding: 0 0.75rem;
+    padding: 0 var(--space-12);
 
     svg {
         fill: currentcolor;
@@ -200,9 +200,9 @@
     align-items: center;
     display: flex;
     flex-grow: 1;
-    gap: 0.18rem;
+    gap: var(--space-2);
     justify-content: center;
-    padding: 0.1rem 0 0.2rem;
+    padding: var(--space-2) 0 var(--space-4);
     touch-action: none;
     user-select: none;
 
@@ -217,14 +217,14 @@
     background: $color-surface;
     border: 1px solid $color-line;
     border-radius: $radius-surface;
-    padding: 0.25rem 0.875rem;
+    padding: var(--space-4) var(--space-12);
 }
 
 .ratingRow {
     align-items: center;
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     display: flex;
-    gap: 0.625rem;
+    gap: var(--control-gap);
     min-height: 3.125rem;
 
     &:last-of-type {
@@ -251,7 +251,7 @@
     height: 1.5625rem;
     justify-content: center;
     min-width: 2.5rem;
-    padding: 0 0.5rem;
+    padding: 0 var(--space-8);
 }
 
 .ratingRowScore {
@@ -305,7 +305,7 @@
 .tagGrid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: var(--control-gap);
 }
 
 .tagChip,
@@ -319,10 +319,10 @@
     display: inline-flex;
     font-size: 0.8125rem;
     font-weight: $weight-bold;
-    gap: 0.3rem;
+    gap: var(--space-4);
     justify-content: center;
     min-height: $height-chip;
-    padding: 0.55rem 0.7rem;
+    padding: var(--space-8) var(--space-12);
     transition:
         border-color 0.15s,
         box-shadow 0.15s,
@@ -346,7 +346,7 @@
 
 .tagChip {
     min-height: $height-chip;
-    padding-inline: 0.8rem;
+    padding-inline: var(--space-12);
 }
 
 .oneLineInput {
@@ -358,7 +358,7 @@
     font-size: 0.875rem;
     line-height: 1.65;
     min-height: 4.375rem;
-    padding: 0.875rem 1rem;
+    padding: var(--field-padding);
     resize: none;
     width: 100%;
 
@@ -376,8 +376,8 @@
 // 저장은 폼 끝에 붙여 두고, 아래 안내로 무슨 일이 생기는지 알립니다.
 .saveBar {
     display: grid;
-    gap: 0.625rem;
-    padding-top: 0.5rem;
+    gap: var(--control-gap);
+    padding-top: var(--space-8);
 }
 
 .saveNote {
@@ -398,19 +398,19 @@
 .photoHeader {
     align-items: center;
     display: flex;
-    gap: 0.75rem;
+    gap: var(--row-gap);
     justify-content: space-between;
 }
 
 .photoGrid {
     display: grid;
-    gap: 0.6rem;
+    gap: var(--control-gap);
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .photoTile {
     display: grid;
-    gap: 0.45rem;
+    gap: var(--control-gap);
     min-width: 0;
 }
 
@@ -458,7 +458,7 @@
     border-radius: $radius-pill;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 0.18rem;
+    padding: var(--space-2);
 }
 
 .photoKindOption,
@@ -473,7 +473,7 @@
     justify-content: center;
     min-height: 1.45rem;
     overflow: hidden;
-    padding: 0 0.25rem;
+    padding: 0 var(--space-4);
     text-align: center;
     white-space: nowrap;
 
@@ -503,7 +503,7 @@
     font-weight: $weight-bold;
     gap: var(--button-icon-gap);
     justify-content: center;
-    padding: 0.75rem;
+    padding: var(--space-12);
 
     svg {
         color: $color-text;
@@ -526,7 +526,7 @@
 
 @media (max-width: $breakpoint-sm) {
     .overlay {
-        padding: 0.5rem;
+        padding: var(--space-8);
     }
 
     .panel {
@@ -534,15 +534,15 @@
     }
 
     .header {
-        padding-inline: 0.8rem;
+        padding-inline: var(--space-12);
     }
 
     .content {
-        padding-inline: 0.8rem;
+        padding-inline: var(--space-12);
     }
 
     .ratingControl {
-        gap: 0.25rem;
+        gap: var(--space-4);
     }
 
     .photoGrid {
