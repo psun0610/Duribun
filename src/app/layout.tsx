@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 
 import { AppShell } from '@/components/AppShell'
+import { JournalVitals } from '@/components/JournalVitals'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { initializeTheme, themeStyles } from '@/lib/themes'
 
@@ -33,6 +34,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
             </head>
             <body>
                 <ThemeProvider><AppShell>{children}</AppShell></ThemeProvider>
+                {process.env.NODE_ENV === 'production' && <JournalVitals />}
             </body>
         </html>
     )
