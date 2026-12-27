@@ -15,6 +15,7 @@ import { growthMoment, type Progress } from './utils/growth.utils'
 import { useJournal } from './hooks/useJournal'
 import { useIdleRelease } from './hooks/useIdleRelease'
 import { useNavigation } from './hooks/useNavigation'
+import { trackLayers } from './hooks/journalBack'
 import { usePlaces } from './hooks/usePlaces'
 import { usePushEntry } from './hooks/usePushEntry'
 import { hasNew } from './utils/push.utils'
@@ -56,6 +57,10 @@ export const Journal = (props: Props) => {
 
 const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: ReturnType<typeof useJournal>}) => {
     const {state, refresh} = journal
+    const directSpace = !!(initialRoute.room || initialRoute.wardrobe)
+    useEffect(() => {
+        if (directSpace) return trackLayers(() => {}).dispose
+    },[directSpace])
     const entry = usePushEntry(api.push, state?.ok && state.coupleId
         ? state.coupleId + ':' + state.self?.id : undefined)
     if (!state) return <main><Skeleton variant="home"/></main>
@@ -114,7 +119,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         if (batch) return undefined
         if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
-    const {tab,mounted,showTab,wardrobe,room,openRoom,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home')
+    const {exitHint,tab,mounted,showTab,wardrobe,room,openRoom,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home', !!journey)
     const [sheet,setSheet] = useState<Sheet | undefined>(() => {
         if (batch?.kind === 6) return 'couple'
         if (batch && [2, 3].includes(batch.kind) && batch.targets.length > 1) return 'pushReviews'
@@ -197,6 +202,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         onAdd:() => setSheet('visited'),
     }
     const addChoices = ['visited','candidate'] as const
+    const [addChoice,setAddChoice] = useState<typeof addChoices[number]>()
+    const registration = sheet === 'add' ? addChoice :
+        sheet === 'candidate' || sheet === 'visited' ? sheet : undefined
     const nav = (key:Tab, Icon:typeof Home) => {
         const fresh = session.push && hasNew(session.push.fresh, key)
         return <button aria-current={tab === key ? 'page' : undefined}
@@ -216,6 +224,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     {wardrobe && (room ? <CareRoom session={session} back={()=>history.back()} openWardrobe={openWardrobe}/>
         : <WardrobePage session={session} back={() => history.back()}/>)}
     <main className={styles.app} hidden={wardrobe} data-journal-home={tab === 'home' || undefined}>
+        {exitHint && <div role="status" className={styles.exitHint}>한 번 더 누르면 앱이 종료돼요</div>}
         {ranking && <Ranking session={session} data={visits} detail={setTarget} initialCategory={category}/>}
         <div hidden={ranking}>
         <header className={styles.title}>
@@ -266,7 +275,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <div>
                 {nav('home',Home)}{nav('wish',Heart)}{nav('map',Map)}{nav('me',UserRound)}
             </div>
-            <button className={styles.add} onClick={() => setSheet('add')} aria-label={copy.add}>
+            <button className={styles.add} onClick={() => { setAddChoice(undefined); setSheet('add') }} aria-label={copy.add}>
                 <Plus size={21} aria-hidden/>추가
             </button>
         </nav>
@@ -281,12 +290,13 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
             }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/>}
-        {sheet === 'add' && <Modal title="어디에 남길까요?" close={close}>
+        {sheet === 'add' && !addChoice && <Modal title="어디에 남길까요?" close={close}>
             {addChoices.map((purpose,index) => <button key={purpose} className={index === 0 ? styles.primary : undefined}
-                onClick={() => setSheet(purpose)}>{copy[purpose]}</button>)}
+                onClick={() => setAddChoice(purpose)}>{copy[purpose]}</button>)}
         </Modal>}
-        {(sheet === 'candidate' || sheet === 'visited') &&
-            <Register session={session} initial={sheet} close={close} detail={setTarget} saved={record => {
+        {registration &&
+            <Register session={session} initial={registration} steps={sheet === 'add' ? 2 : 1}
+                close={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
                 if (record.kind === 'visited') saved(record.id)
                 else show('wish','데이트 픽에 저장했어요.')
             }}/>}

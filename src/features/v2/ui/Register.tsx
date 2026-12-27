@@ -18,6 +18,7 @@ import styles from './Journal.module.scss'
 interface Props {
     session: Session
     initial: Purpose
+    steps: number
     close: () => void
     detail: (target: Target) => void
     saved: (record: Saved) => void
@@ -33,7 +34,7 @@ const locationError = (result: Result) => {
     }
 }
 
-export const Register = ({session, initial, close, detail, saved}:Props) => {
+export const Register = ({session, initial, steps, close, detail, saved}:Props) => {
     const [purpose, setPurpose] = useState(initial)
     const [submitting, setSubmitting] = useState(false)
     const inFlight = useRef(false)
@@ -133,8 +134,8 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     }
 
     if (selection === undefined) return <PlaceSearch session={session} purpose={purpose} setPurpose={setPurpose}
-        choose={choose} existing={existing} close={close}/>
-    return <Modal key={hit ? 'selected' : 'direct'} title={copy[purpose]} close={close} busy={locked}>
+        choose={choose} existing={existing} steps={steps} close={close}/>
+    return <Modal steps={steps+1} key={hit ? 'selected' : 'direct'} title={copy[purpose]} close={() => choose()} busy={locked}>
         <form onSubmit={event => { event.preventDefault(); void submit() }}>
             <fieldset className={`${styles.stack} ${r.fields}`} disabled={locked}>
                 {hit ? <div className={r.picked}>

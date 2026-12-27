@@ -96,7 +96,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
         </footer>
     </form>
     return <>
-        {editing ? <Modal title="커플 정보" close={onContinue} busy={busy}>{fields}</Modal> :
+        {editing ? <Modal steps={2} title="커플 정보" close={onContinue} busy={busy}>{fields}</Modal> :
             <section className={s.page}>
                 <GuideHeader step={1} skip={onSkip} busy={busy}/>
                 <div><h1>반가워요!</h1><p>{state.partner?.displayName}님과 연결됐어요.</p></div>

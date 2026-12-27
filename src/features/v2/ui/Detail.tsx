@@ -83,7 +83,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         !edit && !write && !target.done ? detailActivity(place) : 0, id)
     const stop=()=>{setConfirm(false);setUndo(false);setEdit(null);setError('')}
     const visiting=!visited && (target.visit||kind==='legacy') && !pinOpen
-    if(edit) return <Modal title={name} close={stop} busy={busy}>
+    if(edit) return <Modal steps={2} title={name} close={stop} busy={busy}>
         <small>{categories[category]}&ensp;{address}</small>
         {(visited||visiting)&&<VisitDate value={date} change={setDate}/>}
         {!visiting&&<>
@@ -115,7 +115,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             <button disabled={waiting} onClick={()=>process('undo')}>방문 취소하기</button>
         </Modal>}
     </Modal>
-    if (write && target.write && visited) return <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>
+    if (write && target.write && visited) return <Writer fromDetail place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>
     if (target.done && visited && !place.myRated) return <Modal title="방문 기록을 남겼어요" close={close}>
         <div className={s.identity}>
             <Art category={category}/>

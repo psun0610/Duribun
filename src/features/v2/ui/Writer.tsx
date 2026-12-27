@@ -17,9 +17,9 @@ import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
 import w from './Writer.module.scss'
 
-interface Props { place:Place; tags:Tag[]; session:Session; close:()=>void; pending:boolean }
+interface Props { place:Place; tags:Tag[]; session:Session; close:()=>void; pending:boolean; fromDetail?:boolean }
 
-export const Writer = ({place, tags, session, close, pending}:Props) => {
+export const Writer = ({place, tags, session, close, pending, fromDetail}:Props) => {
     const seen = usePushSeen<HTMLDivElement>(session.push, !place.myRated && place.partnerRated ? 2 : 0, place.id)
     const [original,setOriginal] = useState(place)
     const my = original.myReview
@@ -53,7 +53,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
         if (response.ok) close()
         else setError({category,text:message(response)})
     }
-    return <Modal back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={close} canDismiss={canDismiss}>
+    return <Modal steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={close} canDismiss={canDismiss}>
         <div ref={seen} className={s.identity}>
             <Art category={category}/>
             <div><strong>{place.name}</strong><small>{!canChoose && categories[category]+'\u2002'}{place.region}</small></div>

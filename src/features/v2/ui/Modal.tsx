@@ -6,6 +6,7 @@ import styles from './Journal.module.scss'
 import motion from './Modal.module.scss'
 
 interface Props {
+    steps?: number
     back?: boolean | string
     className?: string
     title: string
@@ -15,10 +16,10 @@ interface Props {
     children: ReactNode
 }
 
-export const Modal = ({title, close, canDismiss, busy = false, children, back, className = ''}: Props) => {
+export const Modal = ({title, close, canDismiss, busy = false, children, back, steps, className = ''}: Props) => {
     const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss)
     return <dialog ref={ref} className={[styles.sheet,motion.dialog,className].join(' ')} aria-label={title}
-        onPointerDown={onPointerDown} onClick={onClick}
+        data-back-steps={steps} onPointerDown={onPointerDown} onClick={onClick}
         onCancel={event => {
             event.preventDefault()
             event.stopPropagation()

@@ -15,13 +15,14 @@ import styles from './Journal.module.scss'
 interface Props {
     session: Session
     purpose: Purpose
+    steps: number
     setPurpose: (purpose: Purpose) => void
     choose: (item: Hit | null, query: string) => void
     existing: (match: Match) => void
     close: () => void
 }
 
-export const PlaceSearch = ({session: {api, check}, purpose, setPurpose, choose, existing, close}: Props) => {
+export const PlaceSearch = ({session: {api, check}, purpose, setPurpose, choose, existing, steps, close}: Props) => {
     const [query, setQuery] = useState('')
     const [result, setResult] = useState<Result>()
     const [loading, setLoading] = useState(false)
@@ -112,7 +113,7 @@ export const PlaceSearch = ({session: {api, check}, purpose, setPurpose, choose,
         if (text.trim().length >= 2) pending.current = setTimeout(() => void search(text.trim()), 350)
     }
 
-    return <Modal title="장소 찾기" close={close} className={r.searchSheet}>
+    return <Modal steps={steps} title="장소 찾기" close={close} className={r.searchSheet}>
         <div className={styles.switches}>
             {(['visited','candidate'] as const).map(kind =>
                 <button key={kind} onClick={() => setPurpose(kind)} aria-pressed={kind === purpose}>{copy[kind]}</button>)}

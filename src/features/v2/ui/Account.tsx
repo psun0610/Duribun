@@ -160,7 +160,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 <button className={styles.primary} disabled={busy}>저장하기</button>
             </form>
         </Modal>}
-        {sheet === 'disconnect' && <Modal title={copy.disconnect} close={close} busy={busy}>
+        {sheet === 'disconnect' && <Modal steps={confirm ? 2 : 1} title={copy.disconnect} close={confirm ? () => setConfirm(false) : close} busy={busy}>
             <h2>{confirm ? '지금 연결 끊기를 신청할까요?' : '신청 즉시 둘 다 기록을 볼 수 없어요'}</h2>
             <p>{copy.expire}</p>
             <p>{copy.scope}</p>

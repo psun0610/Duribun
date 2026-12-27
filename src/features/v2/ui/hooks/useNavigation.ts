@@ -4,9 +4,11 @@ import type { Category } from '../../types'
 import { categoryKeys } from '../const/journal.const'
 import type { Tab } from '../types/ui.types'
 
-const activeDialog = () => Array.from(document.querySelectorAll('dialog[open]')).at(-1)
+import { activeDialog, trackLayers, watchExit } from './journalBack'
 
-export const useNavigation = (initial:Tab) => {
+export const useNavigation = (initial:Tab, journey:boolean) => {
+    const [exitHint,setExitHint] = useState(false)
+    const stack = useRef<ReturnType<typeof trackLayers> | null>(null)
     const [tab,setTab] = useState<Tab>(() => {
         const saved = history.state?.journalTab
         return ['home','wish','map','me'].includes(saved) ? saved : initial
@@ -32,8 +34,8 @@ export const useNavigation = (initial:Tab) => {
         inRanking.current = true
         setRanking(true)
     }
-    const openSpace = (toRoom:boolean) => {
-        const fromSheet = !!history.state?.journalDialog
+    const openSpace = (toRoom:boolean,fromSheet = !!history.state?.journalDialog):void => {
+        if (history.state?.journalDialog) return stack.current?.leave(() => openSpace(toRoom,true))
         if (!inWardrobe.current) {
             trigger.current = fromSheet ? 'button[aria-label="두리의 수첩"]'
                 : toRoom ? '[data-room-trigger]' : '[data-closet-trigger]'
@@ -48,9 +50,7 @@ export const useNavigation = (initial:Tab) => {
             url.searchParams.set(toRoom?'room':'wardrobe','1')
         }
         const entry = {journalWardrobe:true,journalRoom:toRoom,journalTab:tab}
-        // The notebook already owns an entry. Replace it so Back skips the sheet.
-        if (fromSheet) history.replaceState(entry,'',url)
-        else history.pushState(entry,'',url)
+        history.pushState(entry,'',url)
         inWardrobe.current = true
         setRoom(toRoom)
         setWardrobe(true)
@@ -62,7 +62,8 @@ export const useNavigation = (initial:Tab) => {
         setMounted(old => old.includes(next) ? old : [...old,next])
         setTab(next)
     }
-    const showTab = (next:Tab) => {
+    const showTab = (next:Tab):void => {
+        if (history.state?.journalDialog) return stack.current?.leave(() => showTab(next))
         if (inRanking.current) {
             inRanking.current = false
             setRanking(false)
@@ -71,8 +72,7 @@ export const useNavigation = (initial:Tab) => {
             return
         }
         if (next === tab) return
-        if (history.state?.journalDialog) history.replaceState({journalTab:next},'')
-        else history.pushState({journalTab:next},'')
+        history.pushState({journalTab:next},'')
         navigate(next)
     }
     useLayoutEffect(() => {
@@ -95,27 +95,14 @@ export const useNavigation = (initial:Tab) => {
     useEffect(() => {
         const restore = history.scrollRestoration
         history.scrollRestoration = 'manual'
-        if (!history.state?.journalWardrobe && !history.state?.journalRanking) history.replaceState({journalTab:previous.current},'')
-        // One browser entry represents the active sheet stack, even if a form
-        // swaps sheets or asks for confirmation before it can be dismissed.
-        let closing = false
-        const track = () => {
-            // A save can remove the dialog and then replace its list before the
-            // asynchronous popstate arrives. Consume the dialog entry only once.
-            if (closing) return
-            if (activeDialog()) {
-                if (!history.state?.journalDialog) history.pushState({journalDialog:true},'')
-            } else if (history.state?.journalDialog) {
-                closing = true
-                history.back()
-            }
+        if (!history.state?.journalWardrobe && !history.state?.journalRanking && !history.state?.journalDialog && !history.state?.journalTab) {
+            history.replaceState({journalTab:previous.current,journalRoot:true},'')
         }
-        const back = (event:PopStateEvent) => {
-            if (event.state?.journalWardrobe) {
-                if (closing) closing=false
-                else activeDialog()?.dispatchEvent(new Event('cancel',{cancelable:true}))
+        const layers = trackLayers(state => {
+            if (!state?.journalTab) return
+            if (state.journalWardrobe) {
                 inWardrobe.current = true
-                setRoom(!!event.state.journalRoom)
+                setRoom(!!state.journalRoom)
                 setWardrobe(true)
                 return
             }
@@ -125,34 +112,22 @@ export const useNavigation = (initial:Tab) => {
                 setRoom(false)
                 setWardrobe(false)
             }
-            if (closing) {
-                closing = false
-                track()
-                return
-            }
-            // A detail dialog can return to the ranking. Dismiss it before restoring its parent.
-            const dialog = activeDialog()
-            if (dialog) {
-                dialog.dispatchEvent(new Event('cancel',{cancelable:true}))
-                requestAnimationFrame(track)
-            } else if (event.state?.journalTab) {
-                if (!event.state.journalRanking && inRanking.current) returning.current = true
-                inRanking.current = !!event.state.journalRanking
-                if (inRanking.current && categoryKeys.includes(event.state.journalCategory)) setCategory(event.state.journalCategory)
-                setRanking(inRanking.current)
-                navigate(event.state.journalTab)
-            }
-        }
-        const observer = new MutationObserver(track)
-        observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})
-        track()
-        window.addEventListener('popstate',back)
+            if (!state.journalRanking && inRanking.current) returning.current = true
+            inRanking.current = !!state.journalRanking
+            if (inRanking.current && categoryKeys.includes(state.journalCategory)) setCategory(state.journalCategory)
+            setRanking(inRanking.current)
+            navigate(state.journalTab)
+        })
+        stack.current = layers
         return () => {
-            observer.disconnect()
-            window.removeEventListener('popstate',back)
+            layers.dispose()
+            stack.current = null
             history.scrollRestoration = restore
         }
     },[initial])
-    return {tab,mounted,showTab,wardrobe,room,openRoom:()=>openSpace(true),openWardrobe:()=>openSpace(false),
+    useEffect(() => {
+        if (!wardrobe && !ranking && !journey) return watchExit(setExitHint)
+    },[tab,wardrobe,ranking,journey])
+    return {exitHint,tab,mounted,showTab,wardrobe,room,openRoom:()=>openSpace(true),openWardrobe:()=>openSpace(false),
         ranking,openRanking,category,setCategory}
 }
