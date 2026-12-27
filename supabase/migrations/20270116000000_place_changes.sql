@@ -64,9 +64,16 @@ begin
       'hasMore',changed is null and (select count(*) from filtered)>page_size+page_offset::bigint,
       'counts',(select jsonb_build_object('visited',count(*) filter(where kind='visited'),
         'candidate',count(*) filter(where kind='candidate'),'legacy',count(*) filter(where kind='legacy')) from cards))
-    || case when changed is null then '{}'::jsonb else jsonb_build_object('order',
-      array(select id from filtered order by date desc nulls last,(mine and partner) desc,
-        latest desc nulls last,created_at desc,id)) end
+    -- Both arrays describe exactly the same sorted rows. An unexpected revision
+    -- outside the requested set means the reader missed a change and must reload.
+    || case when changed is null then '{}'::jsonb else (
+      select jsonb_build_object('order',coalesce(jsonb_agg(id),'[]'::jsonb),
+        'versions',coalesce(jsonb_agg(version),'[]'::jsonb))
+      from (
+        select id,version from filtered order by date desc nulls last,(mine and partner) desc,
+          latest desc nulls last,created_at desc,id
+      ) ordered
+    ) end
   );
 end
 $$;

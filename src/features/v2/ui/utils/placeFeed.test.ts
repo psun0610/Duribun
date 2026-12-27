@@ -30,7 +30,7 @@ afterEach(()=>{
 })
 
 it('uses changedIds only on a live baseline, falls back on a gap and never retries a denied read',async()=>{
-    const changed = {ok:true,items:[{...entry,myRated:false,live:undefined}],total:1,order:[entry.id],
+    const changed = {ok:true,items:[{...entry,myRated:false,live:undefined}],total:1,order:[entry.id],versions:[1],
         counts:{visited:1,candidate:0,legacy:0},regions:['서울'],hasMore:false}
     const fetcher = vi.fn()
     for (const result of [first,changed,{...changed,items:[]},first,{ok:false,error:'locked'},first]) {
@@ -56,6 +56,35 @@ it('uses changedIds only on a live baseline, falls back on a gap and never retri
     await read(restored)
     expect(fetcher.mock.calls.map(([,options])=>JSON.parse(options.body).changedIds))
         .toEqual([undefined,['test'],['test'],undefined,['test'],undefined])
+})
+
+it('reloads the entire authorized list if only B arrives after a missed review or photo removal on A',async()=>{
+    const a = {...entry,id:'a',partnerRated:true,partnerRating:4,thumbnail:'previous-photo'}
+    const b = {...entry,id:'b'}
+    const updatedB = {...b,version:3}
+    const hiddenA = {...entry,id:'a',version:2}
+    const fetcher = vi.fn()
+        .mockResolvedValueOnce(response({ok:true,items:[a,b],total:2},{ok:true}))
+        .mockResolvedValueOnce(response({ok:true,items:[updatedB],order:['b','a'],versions:[3,2],
+            total:2,counts:{visited:2,candidate:0,legacy:0},regions:['서울'],hasMore:false},{ok:true}))
+        .mockResolvedValueOnce(response({ok:true,items:[updatedB,hiddenA],total:2},{ok:true}))
+    vi.stubGlobal('fetch',fetcher)
+    const lookup = sessionLookup(vi.fn().mockResolvedValue({ok:true,status:'active',coupleId:'pair',self:{id:'u'}}))
+    await lookup.run('state')
+    const signal = new AbortController().signal
+    const firstRead = lookup.list('visited',signal)
+    const initial = await firstRead.next()
+    await firstRead.return(undefined)
+    if (initial.done) throw Error('missing baseline')
+    const onGap = vi.fn()
+    const feed = lookup.list('visited',signal,{base:initial.value,ids:['b'],onGap})
+    const recovered = await feed.next()
+    await feed.return(undefined)
+    if (recovered.done) throw Error('missing recovery')
+    expect(recovered.value.items).toEqual([updatedB,hiddenA])
+    expect(onGap).toHaveBeenCalledTimes(1)
+    expect(fetcher.mock.calls.map(([,options])=>JSON.parse(options.body).changedIds))
+        .toEqual([undefined,['b'],undefined])
 })
 
 it('reads a split snapshot immediately, then updates only matching location fields',async()=>{

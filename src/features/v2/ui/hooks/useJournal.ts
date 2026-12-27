@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Api, Session } from '../types/ui.types'
 import type { Action, Input, Result } from '../../types'
 import { sendChange } from '../utils/journal.utils'
-import { watchJournal, invalidate } from '../utils/watchJournal'
+import { watchJournal, invalidate, invalidateLocal, awaitingLocal } from '../utils/watchJournal'
 import { readSnapshot } from '../utils/snapshot'
 import { keepNewerGrowth, readWardrobe, reconcileGrowth } from '../utils/wardrobeSync'
 import { useJournalPush } from './useJournalPush'
@@ -21,6 +21,10 @@ export const useJournal = (api: Api) => {
     const deliveries=useRef<ReturnType<typeof journalDelivery>|undefined>(undefined)
     const [state, setState] = useState<Result>()
     const [revision, setRevision] = useState(0)
+    // Recovery of a missed event refreshes the open detail only. It must
+    // never invalidate the full list request already repairing that gap.
+    const [detailRecovery,setDetailRecovery] = useState(0)
+    const recoverDetail = useCallback(()=>setDetailRecovery(value=>value+1),[])
     const [updates, setUpdates] = useState({visited:0,candidate:0,all:0,details:new Map<string,number>()})
     const [busy, setBusy] = useState(false)
     const [restored, setRestored] = useState(false)
@@ -179,7 +183,7 @@ export const useJournal = (api: Api) => {
             const change = response.ok && api.list && localChange(action, response, input)
             if (change) {
                 const epoch = batching.current ? -1 : commits.version()
-                setUpdates(current => invalidate(current, [change], epoch))
+                setUpdates(current => invalidateLocal(current, change, epoch))
                 if (['visit','register','review','updatePlace'].includes(action)) await readState(false,true)
                 return response
             }
@@ -194,15 +198,17 @@ export const useJournal = (api: Api) => {
         }
     }
     const push = useJournalPush(api.push, state, revision, updates)
-    return { state, push, commits, refresh, busy, revision, updates, api, save, check, restored, acknowledge: () => setRestored(false) }
+    return { state, push, commits, refresh, busy, revision, updates, api, save, check, restored,
+        detailRecovery, recoverDetail, acknowledge: () => setRestored(false) }
 }
 
 export const useQuery = (session: Session, action: Action, input: Input) => {
     const { api, revision, check, commits } = session
     const version = session.updates?.details.get(String(input.id)) ?? session.updates?.all
+    const local = session.updates?.local
     const key = JSON.stringify(input)
     const view='detail:'+String(input.id)
-    const [data, setData] = useState<{ key:string; result:Result; revision:number;epoch:number }>()
+    const [data, setData] = useState<{ key:string; result:Result; revision:number;epoch:number;version?:number }>()
     useEffect(()=>commits?.mount(view),[commits,view])
     useEffect(()=>{
         if (data?.key===key && (data.result.ok || data.result.error==='not_found')) commits?.rendered(view,data.epoch)
@@ -211,12 +217,13 @@ export const useQuery = (session: Session, action: Action, input: Input) => {
         let alive = true
         const epoch=commits?.version()??0
         readSnapshot(()=>api.run(action, JSON.parse(key)),()=>alive).then(result => {
-            if (alive && result) setData({key, result: check(result), revision,epoch})
+            if (alive && result) setData({key, result: check(result), revision,epoch,version})
         })
         return () => { alive = false }
-    }, [api, action, check, key, revision, version,commits])
+    }, [api, action, check, key, revision, version,commits,session.detailRecovery])
     return {
         result: data?.key === key ? data.result : undefined,
-        pending: data?.key !== key || data?.revision !== revision,
+        pending: data?.key !== key || data?.revision !== revision ||
+            (!!local && local.id === input.id && awaitingLocal(data?.version,local.stamp)),
     }
 }

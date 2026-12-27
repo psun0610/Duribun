@@ -72,7 +72,10 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                     const merged = mergeDelta(kind,delta,result)
                     if (!merged) break
                     snapshot = merged
-                } else if (delta && (result.items?.length !== result.total || result.hasMore !== false)) break
+                } else if (delta) {
+                    if (result.items?.length !== result.total || result.hasMore !== false) break
+                    delta.onGap?.()
+                }
                 Object.assign(snapshot,{[owner]:start})
                 first = false
             }
@@ -86,6 +89,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
             yield snapshot
         }
         if (first && delta && !active.aborted) {
+            delta.onGap?.()
             yield* list(kind,signal)
             return
         }

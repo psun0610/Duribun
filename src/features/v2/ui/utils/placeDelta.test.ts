@@ -10,6 +10,7 @@ const b = row('b')
 const base = {ok:true,items:[a,b]}
 const delta = {ids:['a','c'],base}
 const fresh: Result = {ok:true,items:[row('c'),row('a')],order:['c','b','a'],total:3,
+    versions:[1,1,1],
     counts:{visited:3,candidate:0,legacy:0},regions:['서울'],hasMore:false}
 
 it('applies authorized rows in DB order, removing fields that disappeared even at the same version',()=>{
@@ -17,12 +18,14 @@ it('applies authorized rows in DB order, removing fields that disappeared even a
     expect(next?.items).toEqual([row('c'),b,row('a')])
     expect(next?.items?.[1]).toBe(b)
     expect(next?.regions).toEqual(fresh.regions)
-    expect(mergeDelta('visited',delta,{...fresh,items:[],order:['b'],total:1,
+    expect(mergeDelta('visited',delta,{...fresh,items:[],order:['b'],versions:[1],total:1,
         counts:{...fresh.counts!,visited:1}})?.items).toEqual([b])
 })
 
 it('requires a full read on unexpected rows, missing changed items, invalid metadata or wrong scope',()=>{
     for (const error of [{items:[row('c')]},{order:['b','b','c']},{order:['d','a','c']},
+        {versions:undefined},{versions:[1,1]},{versions:[1,1,1,1]},{versions:[2,1,1]},
+        {versions:[1,2,1]},{versions:[1,NaN,1]},{versions:[1,1,2]},
         {total:2},{items:[a,b,row('c')]},{hasMore:true},{ok:false},{counts:undefined}]) {
         expect(mergeDelta('visited',delta,{...fresh,...error})).toBeUndefined()
     }

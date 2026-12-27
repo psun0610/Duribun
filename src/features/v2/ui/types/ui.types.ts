@@ -22,9 +22,11 @@ export interface Entry {
     id?: string
     write?: boolean
 }
-export type PlaceDelta = { ids: string[]; base: Result }
+export type PlaceDelta = { ids: string[]; base: Result; onGap?: () => void }
 export type ChangeSet = { from: number; ids: string[]; epoch: number }
 export interface Session {
+    detailRecovery?: number
+    recoverDetail?: () => void
     push?: ReturnType<typeof import('../hooks/useJournalPush').useJournalPush>
     commits?: ReturnType<typeof import('../utils/journalCommit').journalCommit>
     api: Api
@@ -32,6 +34,7 @@ export interface Session {
     busy: boolean
     revision: number
     updates?: { visited:number; candidate:number; all:number; details:Map<string,number>
+        local?: { visited?:number; candidate?:number; id:string; stamp:number }
         patches?: Partial<Record<Purpose,ChangeSet>> }
     refresh: () => void
     save: (action: Action | 'upload', input: Input, file?: File) => Promise<Result>

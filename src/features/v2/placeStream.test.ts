@@ -189,18 +189,19 @@ it('resolves just the newest recorded candidate on the initial request', async (
 })
 
 it('delivers only changed records in current order and prioritizes their newest lookup', async () => {
-    const records = Array.from({length:200}, (_,i) => place(i))
+    const records = Array.from({length:200}, (_,i) => ({...place(i),version:i+1}))
     const order = records.map(p => p.id)
+    const versions = records.map(p => p.version)
     const changedIds = [order[199],crypto.randomUUID(),order[0]]
     const counts = {visited:200,candidate:12,legacy:0}
     call.mockResolvedValueOnce(active).mockResolvedValueOnce({
-        ...page([records[0],records[199]]), total:200, order, counts, regions:['서울'],
+        ...page([records[0],records[199]]), total:200, order, versions, counts, regions:['서울'],
     })
     fetcher.mockResolvedValue(Response.json({documents:[]}))
     const result = await lines(request({changedIds, known:[order[199]]}))
     expect(call).toHaveBeenCalledWith('list',{kind:'visited',filter:'all',offset:0,snapshot:true,changedIds})
     const [data,patch,end] = result
-    expect(data).toMatchObject({total:200,order,counts,regions:['서울'],hasMore:false})
+    expect(data).toMatchObject({total:200,order,versions,counts,regions:['서울'],hasMore:false})
     expect(data.items?.map(p => p.id)).toEqual([order[0],order[199]])
     expect(data.items?.[0].live).toBe('loading')
     expect(data.items?.[1]).not.toHaveProperty('live')
@@ -213,29 +214,35 @@ it('delivers only changed records in current order and prioritizes their newest 
 it('supports removed records and keeps location-only reads free of order and card metadata', async () => {
     const placeA = place(0)
     const order = [placeA.id]
-    call.mockResolvedValueOnce(active).mockResolvedValueOnce({...page([]),order,total:1})
+    const versions = [placeA.version]
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({...page([]),order,versions,total:1})
     expect(await lines(request({changedIds:[crypto.randomUUID()]}))).toEqual([
-        {...page([]),order,total:1},{ok:true},
+        {...page([]),order,versions,total:1},{ok:true},
     ])
-    call.mockResolvedValueOnce(active).mockResolvedValueOnce({...page([placeA]),order})
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce({...page([placeA]),order,versions})
     fetcher.mockResolvedValue(Response.json({documents:[]}))
     const output = await lines(request({ids:order}))
     expect(call).toHaveBeenCalledWith('list',{kind:'visited',filter:'all',offset:0,snapshot:true,changedIds:order})
     expect(output[0].items?.map(p => p.id)).toEqual(order)
-    expect(JSON.stringify(output)).not.toMatch(/order|total|liveQuery|private-|providerId/)
+    expect(JSON.stringify(output)).not.toMatch(/order|versions|total|liveQuery|private-|providerId/)
     expect(fetcher).toHaveBeenCalledTimes(1)
 })
 
 it('uses a complete snapshot on older DBs or invalid subsets and never retries access denial', async () => {
-    const rows = Array.from({length:21}, () => ({id:crypto.randomUUID(),kind:'visited'}))
+    const rows = Array.from({length:21}, (_,i) => ({id:crypto.randomUUID(),kind:'visited',version:i+1}))
     const order = rows.map(p => p.id)
     const changedIds = [order[0]]
     call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(rows.slice(0,20),21))
         .mockResolvedValueOnce(page(rows.slice(20),21,20))
     expect(await lines(request({changedIds}))).toEqual([page(rows),{ok:true}])
-    const correct = {...page([rows[0]]),order,total:21}
+    const versions = rows.map(p => p.version)
+    const correct = {...page([rows[0]]),order,versions,total:21}
     for (const invalid of [
         {...correct,order:[order[1],...order.slice(1)]},
+        {...correct,versions:undefined}, {...correct,versions:versions.slice(1)},
+        {...correct,versions:[2,...versions.slice(1)]},
+        {...correct,versions:[1,0,...versions.slice(2)]},
+        {...correct,versions:[1,1.5,...versions.slice(2)]},
         {...correct,items:[]}, {...correct,items:[rows[0],rows[1]]},
         {...correct,items:[{...rows[0],kind:'candidate'}]}, {ok:false,error:'invalid'},
     ]) {

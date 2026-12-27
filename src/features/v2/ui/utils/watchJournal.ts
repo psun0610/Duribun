@@ -3,6 +3,20 @@ import type { ChangeKind, JournalEvent, subscribeJournal } from './journalBroadc
 
 type Updates = NonNullable<Session['updates']>
 
+// A successful local mutation must be visible before using the next version
+// or photo set. Remote invalidations can replace the read, but cannot unlock it.
+export function invalidateLocal(current:Updates, event:JournalEvent & {id:string}, epoch:number):Updates {
+    const next = invalidate(current,[event],epoch)
+    next.local = {
+        id:event.id, stamp:Math.max(next.visited,next.candidate),
+        visited:next.visited !== current.visited ? next.visited : current.local?.visited,
+        candidate:next.candidate !== current.candidate ? next.candidate : current.local?.candidate,
+    }
+    return next
+}
+
+export const awaitingLocal = (rendered?:number, required?:number) => (rendered ?? 0) < (required ?? 0)
+
 export function invalidate(current:Updates, events:JournalEvent[], epoch = 0):Updates {
     const details = new Map(current.details)
     const next = {...current,details}

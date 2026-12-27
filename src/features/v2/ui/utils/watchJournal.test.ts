@@ -1,8 +1,23 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { invalidate, watchJournal } from './watchJournal'
+import { awaitingLocal, invalidate, invalidateLocal, watchJournal } from './watchJournal'
 import type { JournalEvent } from './journalBroadcast'
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+
+it('waits through successive uploads until the last local write is visible, never for background reads alone',()=>{
+    const empty = {visited:0,candidate:0,all:0,details:new Map<string,number>()}
+    const first = invalidateLocal(empty,{kind:'places',id:'a'},0)
+    const second = invalidateLocal(first,{kind:'places',id:'a'},0)
+    const later = invalidate(second,[{kind:'reviews',id:'a'}])
+    expect(later.local?.id).toBe('a')
+    expect(awaitingLocal(first.all,later.local?.stamp)).toBe(true)
+    expect(awaitingLocal(first.visited,later.local?.visited)).toBe(true)
+    expect(awaitingLocal(second.all,later.local?.stamp)).toBe(false)
+    expect(awaitingLocal(later.details.get('a'),later.local?.stamp)).toBe(false)
+    expect(awaitingLocal(second.candidate,later.local?.candidate)).toBe(false)
+    const remote = invalidate(empty,[{kind:'reviews',id:'a'}])
+    expect(awaitingLocal(0,remote.local?.stamp)).toBe(false)
+})
 
 it('routes a review to visited and its own detail, a pick to candidates and a visit to both',()=>{
     const empty = {visited:0,candidate:0,all:0,details:new Map<string,number>()}

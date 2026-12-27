@@ -28,13 +28,20 @@ function priority(items: Place[]) {
 const parallel = 3
 
 function validChanges(data: Result, kind: Kind, requested: string[]) {
-    const {order,items,total,hasMore} = data
+    const {order,versions,items,total,hasMore} = data
     if (!data.ok || !Array.isArray(order) || !Array.isArray(items) || hasMore !== false ||
+        !Array.isArray(versions) || versions.length !== total ||
+        !versions.every(v => Number.isSafeInteger(v) && v >= 1) ||
         order.length !== total || !order.every(isId) || new Set(order).size !== total) return false
     const ids = new Set(requested)
-    const expected = order.filter(id => ids.has(id))
-    return items.length === expected.length && items.every((p,i) =>
-        p?.id === expected[i] && p.kind === kind && (kind !== 'candidate' || p.mine || p.partner))
+    let index = 0
+    for (const [i,id] of order.entries()) {
+        if (!ids.has(id)) continue
+        const p = items[index++]
+        if (p?.id !== id || p.version !== versions[i] || p.kind !== kind ||
+            (kind === 'candidate' && !p.mine && !p.partner)) return false
+    }
+    return index === items.length
 }
 
 async function snapshot(db: Session, scope: PlaceRequest, signal: AbortSignal): Promise<Result> {
@@ -46,18 +53,18 @@ async function snapshot(db: Session, scope: PlaceRequest, signal: AbortSignal): 
     let first = await read(0, changed)
     if (changed?.length) {
         if (validChanges(first, kind, changed)) {
-            const {order,items,total,counts,regions} = first
-            return {ok:true, order, items, total, counts, regions, hasMore:false}
+            const {order,versions,items,total,counts,regions} = first
+            return {ok:true, order, versions, items, total, counts, regions, hasMore:false}
         }
         // A pre-migration DB ignores changedIds and already returned page 1.
         // Never patch from a partial or inconsistent order, or retry a denial.
-        if (first.error === 'invalid' || (first.ok && first.order !== undefined)) {
+        if (first.error === 'invalid' || (first.ok && (first.order !== undefined || first.versions !== undefined))) {
             signal.throwIfAborted()
             first = await read(0)
         }
     }
     if (!first.ok) return failure(first.error)
-    if (first.order !== undefined) return failure('conflict')
+    if (first.order !== undefined || first.versions !== undefined) return failure('conflict')
     const {total, counts, regions} = first
     if (total == null || !Number.isSafeInteger(total) || total < 0) return failure()
     const rows = first.items?.length ?? 0

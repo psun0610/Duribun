@@ -6,9 +6,10 @@ import { readSnapshot } from '../utils/snapshot'
 import { loadPlaces } from '../utils/places.utils'
 import { mergeLocations } from '../utils/placeFeed'
 import { nextDelta } from '../utils/placeDelta'
+import { awaitingLocal } from '../utils/watchJournal'
 import { unavailable } from '../utils/journal.utils'
 
-export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kind, enabled = true):PlaceList => {
+export const usePlaces = ({api,revision,check,updates,commits,recoverDetail}:Session, kind:Kind, enabled = true):PlaceList => {
     const version = kind === 'legacy' ? updates?.all : updates?.[kind]
     const patch = kind === 'legacy' ? undefined : updates?.patches?.[kind]
     const [data,setData] = useState<{revision:number;version?:number;result:Result;epoch:number;interrupted?:boolean}>()
@@ -26,6 +27,7 @@ export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kin
         const cancelled = () => controller.signal.aborted
         const epoch=commits?.version()??0
         const delta = automatic ? nextDelta(previous.current,patch,revision,epoch) : undefined
+        if (delta) delta.onGap = recoverDetail
         let stream:AsyncGenerator<Result> | undefined
         const result = await readSnapshot(async ()=>{
             if (!api.list) return loadPlaces(api,kind,cancelled)
@@ -47,7 +49,7 @@ export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kin
                     if (cancelled()) return
                     if (!patch.ok) {
                         if (patch.error === 'unavailable' || patch.error === 'rate_limit') break
-                        setData({revision,result:check(patch),epoch})
+                        setData({revision,version,result:check(patch),epoch})
                         return
                     }
                     snapshot = mergeLocations(snapshot,patch.items ?? [])
@@ -58,11 +60,11 @@ export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kin
             }
             if (cancelled() || document.hidden || !snapshot.items?.some(p=>p.live==='loading')) return
             const items = snapshot.items.map(p=>p.live==='loading' ? {...p,live:'missing' as const} : p)
-            setData({revision,result:{...snapshot,items},epoch,interrupted:true})
+            setData({revision,version,result:{...snapshot,items},epoch,interrupted:true})
         }
         if (stream) void enrich(stream)
         return result.items
-    },[api,check,revision,kind,commits,patch,version])
+    },[api,check,revision,kind,commits,patch,version,recoverDetail])
     const reload = useCallback(()=>load(false),[load])
     useEffect(() => {
         if (!enabled) return
@@ -75,6 +77,8 @@ export const usePlaces = ({api,revision,check,updates,commits}:Session, kind:Kin
             request.current?.abort()
         }
     }, [load,enabled])
-    return {result:data?.result, places:data?.result.items ?? [], pending:data?.revision !== revision,
+    const pending = data?.revision !== revision ||
+        (kind !== 'legacy' && awaitingLocal(data?.version,updates?.local?.[kind]))
+    return {result:data?.result, places:data?.result.items ?? [], pending,
         interrupted:data?.interrupted, reload}
 }
