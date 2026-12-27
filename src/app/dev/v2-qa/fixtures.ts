@@ -184,9 +184,11 @@ export const fixtures = (screen:string,first=false):Api => {
     if (screen.startsWith('push')) pair = {ready:true,guide:'done',startedOn:'2025-12-10',revision:3,
         pet:{name:'두리',species:'cat',mine:false,accepted:false}}
     let attempts = 0
+    const migrate = screen === 'push-migrate'
     let notifications: PushState = {
-        enabled:false, kinds:[1,2,3], permission:screen==='push-blocked' ? 'denied' : screen==='push-granted' ? 'granted' : 'default',
-        subscribed:false, unread:[
+        android:migrate ? {canPair:true, bound:false, userId:'qa'} : undefined,
+        enabled:migrate, kinds:[1,2,3], permission:screen==='push-blocked' ? 'denied' : migrate || screen==='push-granted' ? 'granted' : 'default',
+        subscribed:migrate, unread:[
             {id:'a',kind:1,target:'24'},
             {id:'b',kind:2,target:'1'},
             {id:'c',kind:3,target:'4'},
@@ -205,10 +207,11 @@ export const fixtures = (screen:string,first=false):Api => {
                 }
                 return notifications
             },
-            savePushSettings:async (enabled,kinds) => {
+            savePushSettings:async (enabled,kinds,_state,transfer) => {
                 await new Promise(resolve=>setTimeout(resolve,250))
                 if (screen==='push-denied' && !attempts++) return notifications
                 if (screen==='push-error') throw new Error('fixture')
+                if (transfer && notifications.android) notifications.android.bound = true
                 notifications={...notifications,enabled,kinds,subscribed:enabled,permission:'granted'}
                 return notifications
             },
