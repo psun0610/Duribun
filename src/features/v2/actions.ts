@@ -91,11 +91,18 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
                 return failure('invalid')
             }
         }
-        if (action === 'setCover') {
-            const { requestId, id, photoId, version } = input
-            if (!isId(id) || !isId(photoId) || typeof version !== 'number' ||
+        if (action === 'setCover' || action === 'orderPhotos') {
+            const { requestId, id, photoId, photoIds, version } = input
+            if (!isId(id) || typeof version !== 'number' ||
                 !Number.isInteger(version) || version < 1 || version > 2147483647) return failure('invalid')
-            input = { requestId, id, photoId, version }
+            if (action === 'setCover') {
+                if (!isId(photoId)) return failure('invalid')
+                input = { requestId, id, photoId, version }
+            } else {
+                if (!Array.isArray(photoIds) || !photoIds.length || !photoIds.every(isId) ||
+                    new Set(photoIds).size !== photoIds.length) return failure('invalid')
+                input = { requestId, id, photoIds, version }
+            }
         }
         const db = await gateway()
         if (!db) return failure('unauthorized')

@@ -1,7 +1,7 @@
 export const actions = [
     'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
     'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
-    'deleteReview', 'deletePhoto', 'setCover', 'profile', 'updatePlace',
+    'deleteReview', 'deletePhoto', 'setCover', 'orderPhotos', 'profile', 'updatePlace',
     'pairSettings', 'guide', 'proposePet', 'acceptPet', 'equip', 'snack',
 ] as const
 
@@ -23,6 +23,7 @@ export type Photo = {
     id: string
     path: string
     mine: boolean
+    cover?: boolean
     category?: PhotoCategory
     shareIncluded?: boolean
 }

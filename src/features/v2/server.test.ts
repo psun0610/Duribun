@@ -111,6 +111,22 @@ it('requires a versioned place and photo for a cover and ignores client-supplied
     expect(call.mock.calls).toEqual([['setCover', input]])
 })
 
+it('validates a photo permutation and sends only IDs and version, never ownership or visibility', async () => {
+    const a = crypto.randomUUID(), b = crypto.randomUUID()
+    const input = { requestId: crypto.randomUUID(), id: crypto.randomUUID(), photoIds: [b, a], version: 2 }
+    for (const patch of [
+        {requestId:undefined}, {id:'bad'}, {version:0}, {version:'2'}, {version:1.5}, {version:2147483648},
+        ...[null, [], a, [a,a], [null,b], ['path',b], [{id:a},b]].map(photoIds => ({photoIds})),
+    ]) expect((await runV2('orderPhotos',{...input,...patch})).error).toBe('invalid')
+    session.mockReturnValueOnce(false)
+    expect((await runV2('orderPhotos',input)).error).toBe('unauthorized')
+    expect(call).not.toHaveBeenCalled()
+    const saved = {ok:true,id:input.id,kind:'visited'}
+    call.mockResolvedValueOnce({ok:false,error:'unavailable'}).mockResolvedValueOnce({ok:true,result:saved})
+    expect(await runV2('orderPhotos',{...input,cover:true,mine:true,shareIncluded:true})).toEqual(saved)
+    expect(call.mock.calls).toEqual([['orderPhotos',input],['receipt',{requestId:input.requestId}]])
+})
+
 it('recovers a saved cover from its receipt without issuing a second write', async () => {
     const input = { requestId: crypto.randomUUID(), id: crypto.randomUUID(), photoId: crypto.randomUUID(), version: 1 }
     const saved = { ok: true, id: input.id }
