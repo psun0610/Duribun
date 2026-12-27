@@ -11,7 +11,8 @@ const origin = new URL('http://127.0.0.1:' + port).origin
 const viewport = {width:708, height:1261}
 const rows = Array.from({length:103}, (_,i) => ({
     id:String(i), kind:'visited', version:1, live:'loading', name:'장소', address:'미상', region:'미상',
-    category:'restaurant', date:'2026-01-01', recordedAt:'2026-01-01T00:00:00Z',
+    // This test compares each virtual position to its original zero-based ID.
+    category:'restaurant', date:'2026-01-01', recordedAt:new Date(Date.UTC(2026,0,1,1,0,-i)).toISOString(),
     average:i < 2 ? 5 - i / 2 : i === 22 ? 4 : 3, myRating:4, partnerRating:4,
     myRated:true, partnerRated:true, thumbnail:'perf-' + i,
 }))

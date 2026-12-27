@@ -80,7 +80,8 @@ try {
         assert.ok(await zoom()>beforeTap+.2)
         await verify('map')
     }
-    await button('전국으로 돌아가기').first().tap()
+    if(await button('전국으로 돌아가기').isVisible()) await button('전국으로 돌아가기').tap()
+    await button('지역 선택, 전국').waitFor()
     await page.waitForTimeout(1200)
     if(session){
         await gesture('pinch',195,640)

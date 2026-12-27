@@ -26,7 +26,7 @@ try {
     const results = []
     for (const area of ['전국','서울']) {
         if (area==='서울') {
-            await page.getByRole('button',{name:'서울',exact:true}).click()
+            await page.getByRole('button',{name:'서울 지역 확대',exact:true}).click()
             await page.getByRole('button',{name:'서울 3곳 확대'}).waitFor()
         } else await page.locator('[data-atlas=region]').first().waitFor()
         // Start gestures on an interactive marker rather than the bare canvas.
@@ -119,7 +119,7 @@ try {
             await send('touchEnd',[])
             await page.waitForFunction(m=>!m.isMoving(),map)
             await page.waitForTimeout(180)
-            const selected=(await page.getByRole('button',{name:'전국으로 돌아가기'}).textContent()).trim()
+            const selected=(await page.getByRole('button',{name:/^지역 선택, /}).textContent()).trim()
             if(area==='전국') assert.equal(selected,'전국')
             assert.equal(await page.getByRole('button',{name:selected,exact:true}).getAttribute('aria-pressed'),'true')
             assert.equal(await page.locator('[data-atlas=region]').count()>0,selected==='전국')

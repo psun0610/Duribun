@@ -35,10 +35,9 @@ const verify=async(browser,touch)=>{
         return {x:x+bounds.x,y:y+bounds.y}
     },point)
     const select=async name=>{
-        await page.waitForFunction(name=>document.querySelector('button[aria-label="전국으로 돌아가기"]')
-            ?.textContent.trim()===name,name,{timeout:5000})
+        await button('지역 선택, '+name).waitFor({timeout:5000})
         await page.waitForFunction(m=>m.loaded()&&!m.isMoving(),map)
-        assert.equal(await button(name).getAttribute('aria-pressed'),'true')
+        assert.equal((await button('지역 선택, '+name).textContent()).trim(),name)
         await page.locator('h2').filter({hasText:name==='전국'?'전국 발자국':'화면 안의 장소'}).waitFor()
         const states=await map.evaluate(m=>{
             const source='duribun-areas'
@@ -58,7 +57,8 @@ const verify=async(browser,touch)=>{
     }
     await select('전국')
     for (const [city,province,edge,lat] of crossings) {
-        await press(button(province))
+        await press(button('지역 선택, 전국'))
+        await press(page.getByRole('dialog',{name:'지역 선택'}).getByRole('button',{name:new RegExp('^'+province)}))
         await select(province)
         for (const sign of [-1,1]) {
             const from=sign===1?city:province,to=sign===1?province:city

@@ -64,7 +64,9 @@ async function verify(width,blocked=false){
     const selected=async (theme,tab)=>{
         const nav=tab==='지도'||tab==='마이'
         if(theme!=='black' && !(theme==='pink' && nav)) return
-        const control=button(tab)
+        if(!nav) await button('지역 선택, '+tab).click()
+        const control=nav ? button(tab) : page.getByRole('dialog',{name:'지역 선택'}).locator('button[aria-pressed=true]')
+        if(!nav) assert.ok((await control.textContent()).startsWith(tab))
         const style=await control.evaluate(async node=>{
             // Desktop tabs can still be transitioning when the map finishes first.
             await new Promise(resolve=>requestAnimationFrame(resolve))
@@ -73,6 +75,10 @@ async function verify(width,blocked=false){
             const css=getComputedStyle(node),svg=node.querySelector('svg')
             return [css.backgroundColor,css.color,...svg?[getComputedStyle(svg).stroke,getComputedStyle(svg).fill]:[]]
         })
+        if(!nav) {
+            await page.keyboard.press('Escape')
+            await page.getByRole('dialog',{name:'지역 선택'}).waitFor({state:'hidden'})
+        }
         const white=rgb('#ffffff')
         if (theme==='pink') {
             assert.equal(style[2],rgb(THEMES.pink.accent))
@@ -103,7 +109,7 @@ async function verify(width,blocked=false){
     const map=await canvas.evaluateHandle(mapRef)
     const position=()=>map.evaluate(m=>[m.getZoom(),...m.getCenter().toArray()])
     const daegu=async theme=>{
-        await button('대구').click()
+        await button('대구 지역 확대').click()
         await page.waitForFunction(m=>m.loaded() && !m.isMoving() &&
             m.getFeatureState({source:'duribun-areas',id:'대구'}).selected,map)
         await canvas.scrollIntoViewIfNeeded()
@@ -133,7 +139,7 @@ async function verify(width,blocked=false){
         await page.waitForFunction(({m,steps})=>m.loaded() && !m.isMoving() &&
             m.getSource('duribun-areas') && m.getFeatureState({source:'duribun-areas',id:'서울'}).shade===steps[3] &&
             m.getFeatureState({source:'duribun-areas',id:'경북'}).shade===steps[1], {m:map,steps})
-        const legend=page.locator('[aria-label="방문 장소 수"] i')
+        const legend=button('지도 안내').locator('i')
         await legend.first().waitFor()
         assert.deepEqual(await legend.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor)),steps.map(rgb))
     }
@@ -183,7 +189,9 @@ async function verify(width,blocked=false){
         await selected(theme,'지도')
         await selected(theme,'전국')
         await neutral('region labels',page.locator('[data-atlas=region] span'))
+        await button('3개 지역 보기').click()
         await neutral('region counts',page.locator('button[aria-label$="곳 보기"] > span'))
+        await button('장소별 보기').click()
         await neutral('zoom in',button('지도 확대').locator('svg'))
         await neutral('zoom out',button('지도 축소').locator('svg'))
         if (!blocked) await daegu(theme)

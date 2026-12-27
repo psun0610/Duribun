@@ -55,8 +55,7 @@ const checkMouse=async browser=>{
             const delta=Math.hypot(down.x-before.x,down.y-before.y)
             console.log('mouse',width,reducedMotion,'anchor shift',delta)
             assert.ok(delta<.5,'Pressed region moved away from the mouse')
-            await page.locator('[aria-label="지역 이동"] button[aria-pressed=true]')
-                .filter({hasText:/^대구$/}).waitFor({timeout:5000})
+            await button('지역 선택, 대구').waitFor({timeout:5000})
             await button('전국으로 돌아가기').click()
         }
     }
@@ -79,9 +78,8 @@ try {
     const labels=page.locator('[data-atlas=region]')
     const groups=page.locator('[data-atlas=group]')
     const checked=async name=>{
-        await page.waitForFunction(name=>[...document.querySelectorAll('button[aria-pressed=true]')]
-            .some(node=>node.textContent.trim()===name),name,{timeout:5000})
-        assert.equal((await button('전국으로 돌아가기').textContent()).trim(),name)
+        await button('지역 선택, '+name).waitFor({timeout:5000})
+        assert.equal((await button('지역 선택, '+name).textContent()).trim(),name)
         await page.locator('h2').filter({hasText:name==='전국'?'전국 발자국':'화면 안의 장소'}).waitFor()
     }
     await canvas.locator('canvas').waitFor()
@@ -102,13 +100,21 @@ try {
         if(mode==='far') assert.ok(stats.minimum<Math.min(stats.initial,stats.final)-.05)
         return stats.final
     }
-    const nationwide=()=>button('전국으로 돌아가기').tap()
+    const choose=async name=>{
+        await page.getByRole('button',{name:/^지역 선택, /}).tap()
+        const dialog=page.getByRole('dialog',{name:'지역 선택'})
+        await dialog.getByRole('button',{name:new RegExp('^'+name)}).tap()
+        await dialog.waitFor({state:'hidden'})
+    }
+    const nationwide=async()=>await button('전국으로 돌아가기').isVisible()
+        ? button('전국으로 돌아가기').tap() : choose('전국')
     const overview=async()=>{
         await checked('전국')
         await labels.first().waitFor()
         await settled()
         assert.equal(await groups.count(),0)
         assert.equal(await page.locator('button[data-region][data-lng]').count(),0)
+        if(await button('3개 지역 보기').isVisible()) await button('3개 지역 보기').tap()
         for(const [region,n] of [['서울',12],['경북',3],['대구',9]]) await button(region+' '+n+'곳 보기').waitFor()
     }
     await overview()
@@ -120,18 +126,23 @@ try {
         await settled()
         await canvas.scrollIntoViewIfNeeded()
         const layout=await page.evaluate(()=>{
-            const tabs=[...document.querySelectorAll('button[aria-pressed]')].map(node=>node.textContent.trim())
             const names=[...document.querySelectorAll('[data-atlas=region]')]
             const blocked=names.filter(node=>{
                 const r=node.getBoundingClientRect()
                 return !node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
             }).map(node=>node.textContent)
-            return {tabs,labels:names.map(node=>node.textContent.trim()),blocked,
+            return {labels:names.map(node=>node.textContent.trim()),blocked,
                 overflow:document.documentElement.scrollWidth-innerWidth}
         })
         console.log('width',width,'labels',layout.labels.length,'blocked',layout.blocked)
         await capture('overview-'+width)
-        assert.deepEqual(regions.filter(name=>!layout.tabs.includes(name)),[])
+        await button('지역 선택, 전국').tap()
+        const dialog=page.getByRole('dialog',{name:'지역 선택'})
+        await dialog.waitFor()
+        const options=await dialog.locator('button[aria-pressed]').evaluateAll(nodes=>nodes.map(n=>n.firstChild.textContent))
+        assert.deepEqual(regions.filter(name=>!options.includes(name)),[])
+        await page.keyboard.press('Escape')
+        await dialog.waitFor({state:'hidden'})
         assert.deepEqual(layout.labels.sort(),[...regions].sort())
         assert.deepEqual(layout.blocked,[])
         assert.ok(layout.overflow<=1)
@@ -139,7 +150,7 @@ try {
             await page.emulateMedia({reducedMotion:'reduce'})
             const zooms={}
             for(const region of regions) {
-                await button(region).tap()
+                await choose(region)
                 await checked(region)
                 zooms[region]=+(await map.evaluate(m=>m.getZoom())).toFixed(3)
             }
@@ -150,7 +161,7 @@ try {
             await page.emulateMedia({reducedMotion:'no-preference'})
         }
     }
-    const daegu=await move('대구',()=>button('대구').tap())
+    const daegu=await move('대구',()=>choose('대구'))
     assert.ok(daegu<11.65,'Region shortcut skipped directly to the place')
     const neighbors=async()=>{
         await button('대구 9곳 확대').waitFor()
@@ -160,7 +171,7 @@ try {
     }
     await neighbors()
     await capture('daegu')
-    await move('서울',()=>button('서울').tap(),'far')
+    await move('서울',()=>choose('서울'),'far')
     await move('전국',nationwide)
     await overview()
 
@@ -247,7 +258,7 @@ try {
     assert.ok(Math.abs(await map.evaluate(m=>m.getZoom())-mid.zoom)<.01)
     assert.equal(await labels.count(),0)
     await capture('daejeon-regional')
-    const visible=await page.locator('article strong').count()
+    const visible=await page.locator('article:visible strong').count()
     const total=await groups.evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+Number(node.textContent),0))
     console.log('Daejeon regional',visible,total)
     assert.equal(total,visible)
@@ -261,7 +272,7 @@ try {
     await move('대구',()=>button('대구 9곳 보기').tap(),'reduced')
     await neighbors()
     await move('전국',nationwide,'reduced')
-    await move('대구',()=>button('대구').tap(),'reduced')
+    await move('대구',()=>choose('대구'),'reduced')
     await button('대구 9곳 확대').tap()
     await settled()
     assert.ok(await map.evaluate(m=>m.getZoom())>daegu+.2)
