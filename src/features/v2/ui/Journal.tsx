@@ -13,6 +13,7 @@ import { isLocated, latestVisit, visitsByDate } from './utils/map.utils'
 import { latestRecord } from './utils/places.utils'
 import { growthMoment, type Progress } from './utils/growth.utils'
 import { useJournal } from './hooks/useJournal'
+import { useIdleRelease } from './hooks/useIdleRelease'
 import { useNavigation } from './hooks/useNavigation'
 import { usePlaces } from './hooks/usePlaces'
 import { usePushEntry } from './hooks/usePushEntry'
@@ -130,6 +131,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const {busy,state} = session
     const progress = state.growth
     const celebration = seen && progress ? growthMoment(seen,progress) : ''
+    useIdleRelease(tab==='home' && !wardrobe && !ranking && !journey && !sheet && !target &&
+        !search && !due && !notice && !error && !busy && !snackFrom && !celebration &&
+        category==='restaurant' && !!visits.result?.ok && !visits.pending && !waitingForMap)
     // Seed from the authorized snapshot. Keep the old baseline until every sheet
     // above the journal closes, including the optional review after a visit.
     useEffect(() => {

@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser'
+import { releaseHint } from './idleRelease'
 
 export type ChangeKind = 'state' | 'places' | 'reviews' | 'picks'
 export type JournalEvent =
@@ -129,6 +130,8 @@ export function subscribeJournal(
                 }
                 const revision=readRevision(payload)
                 if (revision!==undefined) onEvent({kind:'applied',revision})
+            }).on('broadcast', {event:'release'}, () => {
+                if (channel===next && typeof window!=='undefined') window.dispatchEvent(new Event(releaseHint))
             }).subscribe(status => {
                 if (channel !== next) return
                 if (status !== 'SUBSCRIBED') return retry()

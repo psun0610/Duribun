@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
+const release = process.env.NEXT_DEPLOYMENT_ID || process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA
 const nextConfig: NextConfig = {
+    ...(release ? {deploymentId:release} : {}),
+    env: {NEXT_PUBLIC_DURIBUN_RELEASE:release ?? ''},
     devIndicators: false,
     async headers() {
         // Only public artwork. Never cache authenticated photos, service
