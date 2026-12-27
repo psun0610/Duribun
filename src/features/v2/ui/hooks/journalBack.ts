@@ -78,6 +78,14 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
     let frame = 0
     let afterClose:(()=>void) | undefined
     const depth = () => Number(history.state?.journalDialog || 0)
+    // A reload may retain the old entry without its in-memory editor.
+    // Reconcile in place. Traversing here can skip out of the app on remount.
+    const initialDepth = layers()
+    const initialIndex = window.navigation?.currentEntry?.index
+    if (depth() > initialDepth) {
+        history.replaceState({...history.state,journalRestoredFrom:depth(),journalDialog:initialDepth},'')
+    }
+    let restoredFrom = Number(history.state?.journalRestoredFrom || 0)
     function track() {
         if (moving) return
         const count = layers()
@@ -119,6 +127,16 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
         })
     }
     const back = (event:PopStateEvent) => {
+        // Only after a real Back, skip stale editor entries behind a restored
+        // sheet. A sheet opened since the reload keeps its own ordinary Back.
+        const index = window.navigation?.currentEntry?.index
+        if (restoredFrom && initialDepth && depth() >= initialDepth && depth() < restoredFrom &&
+            (index !== undefined && initialIndex !== undefined ? index < initialIndex :
+                !history.state?.journalRestoredFrom && layers() <= initialDepth)) {
+            restoredFrom = 0
+            history.go(initialDepth - 1 - depth())
+            return
+        }
         if (moving) {
             moving = false
             const next = afterClose
