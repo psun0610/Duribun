@@ -1,9 +1,11 @@
 import { usePushSeen } from './hooks/usePushSeen'
 import { Check } from 'lucide-react'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
+import { ReviewTransfer } from './hooks/useReviewTransfer'
+import { retainedPhotos } from './utils/saveReviewDraft'
 import { initialRubrics, updateRubric, writerCategory, writerRequirements, writerRubric } from './utils/writer.utils'
 import type { Place, Tag } from '../types'
-import type { Session } from './types/ui.types'
+import type { PendingPhoto, Session } from './types/ui.types'
 import { copy, categories, categoryKeys } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { meanScore } from './utils/ratings'
@@ -19,23 +21,46 @@ import w from './Writer.module.scss'
 
 interface Props { place:Place; tags:Tag[]; session:Session; close:()=>void; pending:boolean; fromDetail?:boolean }
 
-export const Writer = ({place, tags, session, close, pending, fromDetail}:Props) => {
+export const Writer = (props:Props) => {
+    const queue = useContext(ReviewTransfer)
+    if (queue?.transfer) {
+        const {job,error} = queue.transfer
+        return <Modal steps={props.fromDetail?2:1} back close={props.close}
+            title={error?'저장하지 못한 후기가 있어요':'후기 저장 중'}>
+            <p role="status">{job.place.name}</p>
+            {error && <button className={styles.primary} onClick={queue.edit}>이어서 수정</button>}
+        </Modal>
+    }
+    return <Editor {...props}/>
+}
+
+const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
     const seen = usePushSeen<HTMLDivElement>(session.push, !place.myRated && place.partnerRated ? 2 : 0, place.id)
-    const [original,setOriginal] = useState(place)
+    const queue = useContext(ReviewTransfer)
+    const resume = queue?.resume?.place.id === place.id ? queue.resume : undefined
+    const [files,setFiles] = useState<PendingPhoto[]>(()=>resume?.pending.filter(item=>!resume.uploaded?.has(item.id)) ?? [])
+    const [original,setOriginal] = useState(resume?.place ?? place)
     const my = original.myReview
-    const [choice,setChoice] = useState(place.category)
-    const [drafts,setDrafts] = useState(()=>initialRubrics(place))
+    const [choice,setChoice] = useState(resume?.form.choice ?? place.category)
+    const [drafts,setDrafts] = useState(()=>resume?.form.drafts ?? initialRubrics(place))
     const {canChoose, category} = writerCategory(place,choice)
     const rubric = writerRubric(category,drafts,tags)
     const metrics = rubric?.metrics ?? []
     const selected = rubric?.selected ?? []
     const changed = original.autoCategory && place.partnerRated && !canChoose && category!==choice && choice!=='pending'
-    const [comment,setComment] = useState(my?.comment ?? '')
-    const [consents,setConsents] = useState<Record<string,boolean>>({})
+    const [comment,setComment] = useState(resume?.form.comment ?? my?.comment ?? '')
+    const [consents,setConsents] = useState<Record<string,boolean>>(()=>{
+        const values = {...resume?.form.consents}
+        for (const item of resume?.pending ?? []) {
+            const saved = resume?.uploaded?.get(item.id)
+            if (saved) values[saved]=item.included
+        }
+        return values
+    })
     const [error,setError] = useState<{category:Place['category'];text:string}>()
     const [uploading,setUploading] = useState(false)
     const [selectionError,setSelectionError] = useState('')
-    const [dirty,setDirty] = useState(false)
+    const [dirty,setDirty] = useState(!!resume)
     const sharingChanged = consentChanged(original.photos,place.photos)
     const conflict = sharingChanged || JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
     const canDismiss = () => !dirty || window.confirm(copy.discard)
@@ -43,17 +68,35 @@ export const Writer = ({place, tags, session, close, pending, fromDetail}:Props)
     const rating = meanScore(metrics.map(m=>m.score))
     const photos = (place.photos??[]).filter(p=>p.mine)
     const locked = session.busy || pending || uploading
-    const canSave = !todo.length && !locked && !conflict && !selectionError
+    const canSave = !todo.length && !locked && !conflict && !selectionError && !queue?.transfer
+    const finish = () => {
+        if (resume) queue?.clearResume()
+        close()
+    }
     const submit = async () => {
         if(!rubric || !canSave) return
         setError(undefined)
         const photoCategories = Object.fromEntries(photos.map(p=>[p.id,p.category??'private']))
-        const response = await session.save('review', {id:place.id, version:place.version, rating,
-            metrics, tagIds:selected, comment:comment.trim(),photoCategories,photoConsents:photoConsents(photos,consents)})
-        if (response.ok) close()
+        const input = {id:place.id, version:place.version, rating,
+            metrics, tagIds:selected, comment:comment.trim(),photoCategories,photoConsents:photoConsents(photos,consents)}
+        if (queue && (files.length || photos.length || resume)) {
+            const retained = resume && retainedPhotos(resume,photos)
+            const pinned = (record:Place)=>record.photos?.find(p=>p.cover)?.id
+            const newCover = files.some(p=>p.cover)
+            const changedCover = pinned(original)!==pinned(place) &&
+                (newCover || retained?.some(p=>p.cover))
+            const keep = changedCover && !window.confirm('대표 사진이 바뀌었어요. 이번에 선택한 사진으로 바꿀까요?')
+            queue.start({place,input,
+                pending:keep ? files.map(p=>({...p,cover:false})) : files,
+                retained:newCover || keep ? retained?.map(p=>({...p,cover:false})) : retained,
+                form:{comment,choice,drafts,consents}})
+            return
+        }
+        const response = await session.save('review',input)
+        if (response.ok) finish()
         else setError({category,text:message(response)})
     }
-    return <Modal steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={close} canDismiss={canDismiss}>
+    return <Modal steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
         <div ref={seen} className={s.identity}>
             <Art category={category}/>
             <div><strong>{place.name}</strong><small>{!canChoose && categories[category]+'\u2002'}{place.region}</small></div>
@@ -96,8 +139,8 @@ export const Writer = ({place, tags, session, close, pending, fromDetail}:Props)
                 </div>
             </section>
             <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>
-            <Photos place={place} session={session} uploading={uploading || pending} setUploading={setUploading}
-                review={{draft:consents, selectionError, setSelectionError, apply:changes=>{
+            <Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
+                review={{pending:files,setPending:items=>{setDirty(true);setFiles(items)},draft:consents, selectionError, setSelectionError, apply:changes=>{
                     setDirty(true)
                     setConsents(previous=>({...previous,...changes}))
                 }}}/>

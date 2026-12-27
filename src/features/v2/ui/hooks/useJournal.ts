@@ -33,7 +33,8 @@ export const useJournal = (api: Api) => {
     const [updates, setUpdates] = useState({visited:0,candidate:0,all:0,details:new Map<string,number>()})
     const [operation, setOperation] = useState<Action | 'upload'>()
     const busy = operation !== undefined
-    const savingForm = busy && FORM_ACTIONS.has(operation)
+    const [backgroundSave,setBackgroundSave] = useState(false)
+    const savingForm = busy && !backgroundSave && FORM_ACTIONS.has(operation)
     const [restored, setRestored] = useState(false)
     const lockedCouple = useRef<string | undefined>(undefined)
     const saving = useRef(false)
@@ -176,9 +177,10 @@ export const useJournal = (api: Api) => {
         }
         return result
     }, [refresh])
-    const save: Session['save'] = async (action, input, file) => {
+    const save: Session['save'] = async (action, input, file, background = false) => {
         if (saving.current) return { ok: false, error: 'busy' }
         saving.current = true
+        setBackgroundSave(background)
         setOperation(action)
         try {
             const key = JSON.stringify([action, input, file?.name, file?.size, file?.lastModified])
@@ -201,12 +203,12 @@ export const useJournal = (api: Api) => {
             if (change) {
                 const epoch = batching.current ? -1 : commits.version()
                 setUpdates(current => invalidateLocal(current, change, epoch))
-                if (['visit','register','review','updatePlace'].includes(action)) await readState(false,true)
+                if (['visit','register','review','updatePlace'].includes(action)) await readState(background,true)
                 return response
             }
             if (response.ok || missingCover || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
                 if (pending) await readState(false,true)
-                else if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await refresh()
+                else if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await readState(background)
                 else setRevision(count => count + 1)
             }
             return check(response)

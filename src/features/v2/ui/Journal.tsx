@@ -25,6 +25,8 @@ import { PushReviews, ReviewBell } from './PushReviews'
 import pushStyles from './Push.module.scss'
 import { Modal } from './Modal'
 import { SaveProgress } from './SaveProgress'
+import { ReviewTransfer, useReviewTransfer } from './hooks/useReviewTransfer'
+import { PhotoDatePrompt } from './PhotoDatePrompt'
 import { Access } from './Access'
 import type { Journey } from './PairJourney'
 import { Collection, Legacy, ListState } from './Collection'
@@ -126,6 +128,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         return route.add ? 'add' : undefined
     })
     const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write,fromPush:!!batch} : undefined)
+    const queue = useReviewTransfer(session,()=>{setTarget(undefined);setSheet(undefined)},id=>setTarget({id,write:true}))
+    const {transfer,suggestion} = queue
     const [seen,setSeen] = useState<Progress | undefined>(session.state.growth)
     const [resetIndex,setResetIndex] = useState(0)
     const [focusId,setFocusId] = useState<string>()
@@ -158,7 +162,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const {busy,state} = session
     const progress = state.growth
     const celebration = seen && progress ? growthMoment(seen,progress) : ''
-    useIdleRelease(tab==='home' && !wardrobe && !ranking && !journey && !sheet && !target &&
+    useIdleRelease(tab==='home' && !transfer && !queue.resume && !suggestion && !wardrobe && !ranking && !journey && !sheet && !target &&
         !search && !due && !notice && !error && !busy && !snackFrom && !celebration &&
         category==='restaurant' && !!visits.result?.ok && !visits.pending && !waitingForMap)
     // Seed from the authorized snapshot. Keep the old baseline until every sheet
@@ -220,11 +224,25 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             setJourney(undefined)
         }}/>
     </main>
-    return <>
+    return <ReviewTransfer.Provider value={queue}>
     {wardrobe && (room ? <CareRoom session={session} back={()=>history.back()} openWardrobe={openWardrobe}/>
         : <WardrobePage session={session} back={() => history.back()}/>)}
     <main className={styles.app} hidden={wardrobe} data-journal-home={tab === 'home' || undefined}>
         {exitHint && <div role="status" className={styles.exitHint}>한 번 더 누르면 앱이 종료돼요</div>}
+        {transfer && !transfer.error && <span className={styles.sr} role="status">{transfer.job.place.name} 후기 저장 중</span>}
+        {transfer?.error && !target && !sheet && <aside className={styles.saveFailed} role="alert">
+            <strong>{transfer.job.place.name} 후기를 저장하지 못했어요</strong>
+            <span>{transfer.error}</span>
+            {!!transfer.job.uploaded?.size && <span>사진 {transfer.job.uploaded.size}장은 이미 추가됐어요.</span>}
+            <div>
+                <button type="button" disabled={busy} onClick={queue.edit}>이어서 수정</button>
+                {!transfer.conflict && <button type="button" className={styles.primary} disabled={busy}
+                    onClick={()=>queue.start(transfer.job)}>다시 저장</button>}
+            </div>
+        </aside>}
+        {suggestion && !target && !sheet && !wardrobe && !busy && !celebration &&
+            <PhotoDatePrompt session={session} place={suggestion.place} date={suggestion.date}
+                pending={false} close={queue.clearSuggestion}/>}
         {ranking && <Ranking session={session} data={visits} detail={setTarget} initialCategory={category}/>}
         <div hidden={ranking}>
         <header className={styles.title}>
@@ -285,6 +303,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
+        <Suspense fallback={<Modal title={sheet==='book'?'두리의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
+            <Skeleton variant="notebook"/></Modal>}>
         <Notebook wardrobe={() => { close(); openRoom() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
@@ -296,6 +316,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 onClick={() => setAddChoice(purpose)}>{copy[purpose]}</button>)}
         </Modal>}
         {registration &&
+            <Suspense fallback={<Modal steps={sheet==='add'?2:1} title="장소 찾기"
+                close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></Modal>}>
             <Register session={session} initial={registration} steps={sheet === 'add' ? 2 : 1}
                 close={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
                 if (record.kind === 'visited') saved(record.id)
@@ -303,8 +325,6 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             }}/></Suspense>}
         {sheet === 'legacy' && <Modal title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
-        <Suspense fallback={<Modal title={sheet==='book'?'두리의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
-            <Skeleton variant="notebook"/></Modal>}>
         </Modal>}
         {target && <Suspense fallback={<Modal title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
             <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></Modal>}>
@@ -312,10 +332,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             close={() => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/></Suspense>}
-        {!wardrobe && !ranking && !snackFrom && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
+        {!wardrobe && !ranking && !snackFrom && !transfer && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
-    </>
+    </ReviewTransfer.Provider>
 }
-            <Suspense fallback={<Modal steps={sheet==='add'?2:1} title="장소 찾기"
-                close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></Modal>}>

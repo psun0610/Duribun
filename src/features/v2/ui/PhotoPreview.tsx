@@ -12,22 +12,23 @@ interface Props {
     initial:number
     photos:PhotoDraft[]
     editing:boolean
+    initialCover?:string
+    reopen?:boolean
     notice:string
     close:()=>void
-    confirm:(items:PhotoDraft[],cover?:string,reordered?:boolean)=>Promise<{saved:number; error?:string}>
+    confirm:(items:PhotoDraft[],cover?:string)=>Promise<{saved:number; error?:string}>
 }
 
-export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props) => {
+export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initialCover,reopen}:Props) => {
     const [items,setItems] = useState(photos)
     const [index,setIndex] = useState(initial)
-    const [cover,setCover] = useState<string>()
+    const [cover,setCover] = useState(initialCover)
     const [error,setError] = useState(notice)
     const [saving,setSaving] = useState(false)
     const [done,setDone] = useState(false)
     const [removed,setRemoved] = useState<{item:PhotoDraft;index:number}>()
     const inFlight = useRef(false)
     const track = useRef<HTMLDivElement>(null)
-    const reordered=useRef(false)
     const jump = useRef<number|null>(initial)
     const {ref,dismiss,handle} = useModalDismiss(close,saving)
     const current = items[index]
@@ -52,7 +53,6 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
         if(editing||saving) return
         const next=movePhoto(items,from,to)
         if(next===items) return
-        reordered.current=true
         const position=next.findIndex(photo=>photo.id===current.id)
         jump.current=position
         setIndex(position)
@@ -85,7 +85,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
         setSaving(true)
         clearFeedback()
         setError('')
-        const result=await confirm(items,cover,reordered.current)
+        const result=await confirm(items,cover)
         if (!result.error) {
             setDone(true)
             setSaving(false)
@@ -155,7 +155,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm}:Props
                 </div>
                 {error && <p role="alert">{error}</p>}
                 <button className={s.submit} type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
-                    {saving ? <span aria-label="사진 처리 중" role="status"/> : editing?'수정 완료':items.length+'장 추가'}
+                    {editing || reopen?'수정 완료':items.length+'장 추가'}
                 </button>
             </div>
         </div>

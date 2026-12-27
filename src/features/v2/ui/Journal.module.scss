@@ -136,6 +136,20 @@ $width: 520px;
 .quiet { background:white; padding:38px 0; min-height:100svh; max-width:27rem; margin:auto; }
 .avatar { border-radius:50%; object-fit:cover; }
 .notice { color:$ink; font-weight:700; }
+.photoSaving {
+    display:grid; place-items:center; width:100%; height:100%; aspect-ratio:1;
+    background:var(--muted);
+    >span { width:22px; height:22px; border:3px solid var(--border); border-top-color:var(--primary); }
+}
+.saveFailed {
+    position:fixed; z-index:1000; left:50%; transform:translateX(-50%); width:min(92vw,460px);
+    bottom:calc(86px + env(safe-area-inset-bottom)); padding:16px; border:1px solid var(--border);
+    background:var(--card); border-radius:16px; display:grid; gap:6px;
+    box-shadow:0 4px 18px #0002; overflow-wrap:anywhere;
+    >span { font-size:.875rem; }
+    >div { display:flex; gap:8px; margin-top:6px; }
+    button { flex:1; min-height:44px; }
+}
 .exitHint {
     position:fixed; z-index:1000; left:50%; transform:translateX(-50%);
     bottom:calc(88px + env(safe-area-inset-bottom)); pointer-events:none;

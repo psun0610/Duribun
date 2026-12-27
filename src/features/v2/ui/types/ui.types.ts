@@ -13,6 +13,7 @@ export interface Api {
     photo?: (path:string, thumb?:boolean) => string
 }
 export type Tab = 'home' | 'wish' | 'map' | 'me'
+export type PendingPhoto = {id:string;file:File;included:boolean;cover:boolean;capturedOn?:string}
 export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
     push?: import('./push.types').PushDestination
@@ -38,7 +39,7 @@ export interface Session {
         local?: { visited?:number; candidate?:number; id:string; stamp:number }
         patches?: Partial<Record<Purpose,ChangeSet>> }
     refresh: () => void
-    save: (action: Action | 'upload', input: Input, file?: File) => Promise<Result>
+    save: (action: Action | 'upload', input: Input, file?: File, background?:boolean) => Promise<Result>
     check: (result: Result) => Result
 }
 export interface Picked {

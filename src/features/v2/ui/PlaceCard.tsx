@@ -1,6 +1,8 @@
 import { PUSH_COPY } from './const/push.const'
 import pushStyles from './Push.module.scss'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
+import { Spinner } from '@/components/ui/Spinner'
+import { ReviewTransfer } from './hooks/useReviewTransfer'
 import { ChevronRight, Clock3, Heart, Mail } from 'lucide-react'
 
 import { photoUrl } from '../types'
@@ -18,8 +20,12 @@ interface Props extends PlaceCardProps {
     detail: (target:Target) => void
 }
 
-export const PlacePhoto = ({place:{thumbnail,category,live},session,large,priority}:PlaceCardProps & {large?:boolean;priority?:boolean}) => {
+export const PlacePhoto = ({place:{id,thumbnail,category,live},session,large,priority}:PlaceCardProps & {large?:boolean;priority?:boolean}) => {
     const [broken,setBroken] = useState('')
+    const transfer = useContext(ReviewTransfer)?.transfer
+    if (transfer?.job.place.id===id && !transfer.error) {
+        return <span className={styles.photoSaving} aria-label="후기 저장 중" role="status"><Spinner/></span>
+    }
     const size = large ? 640 : 220
     if (!thumbnail || broken === thumbnail) return live === 'loading' ? <Skeleton variant="image"/> : <Art category={category}/>
     return <SkeletonImage src={(session.api.photo ?? photoUrl)(thumbnail,!large)} unoptimized width={size} height={size}

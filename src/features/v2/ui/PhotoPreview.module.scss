@@ -105,7 +105,6 @@
     display:flex;align-items:center;justify-content:center;width:100%;min-height:51px;border-radius:$radius-control;margin-top:18px;
     color:white;background:var(--primary);font-size:17px;font-weight:800;text-shadow:0 1px 2px #83234577;
     &:disabled {opacity:.85;}
-    >span {display:block;width:65px;height:14px;border-radius:6px;background:#ffffff70;min-height:0;padding:0;}
 }
 @media(max-width:366px) {
     .tools {padding-inline:14px;}

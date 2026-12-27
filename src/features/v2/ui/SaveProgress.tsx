@@ -5,7 +5,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import styles from './Journal.module.scss'
 import s from './SaveProgress.module.scss'
 
-export const SaveProgress = () => {
+export const SaveProgress = ({message = '저장 중'}:{message?:string}) => {
     const ref = useRef<HTMLDialogElement>(null)
     const label = useId()
 
@@ -31,14 +31,14 @@ export const SaveProgress = () => {
         }
     }, [])
 
-    return createPortal(<dialog ref={ref} className={s.overlay} aria-labelledby={label}
+    return createPortal(<dialog ref={ref} className={s.overlay} aria-labelledby={label} data-back-steps="0"
         onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}
         onKeyDown={event => event.stopPropagation()} onTouchStart={event => event.stopPropagation()}
         onTouchEnd={event => event.stopPropagation()}
         onCancel={event => {event.preventDefault(); event.stopPropagation()}}>
         <span role="status" data-save-spinner className={s.indicator}>
             <Spinner/>
-            <span id={label} className={styles.sr}>저장 중</span>
+            <span id={label} className={styles.sr}>{message}</span>
         </span>
     </dialog>, document.body)
 }

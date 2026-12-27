@@ -105,6 +105,10 @@
     }
 
 }
+.localCover {
+    position:absolute;top:7px;left:7px;border-radius:6px;background:#08080bce;color:white;
+    padding:3px 6px;font-size:12px;line-height:1.3;font-weight:700;
+}
 .scope {position:absolute;left:7px;bottom:7px;background:#08080bce;color:white;
     width:24px;height:24px;border-radius:8px;display:grid;place-items:center;}
 .gallery.gallery {

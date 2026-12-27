@@ -1,15 +1,14 @@
 import { useState, useRef, useEffect, type ChangeEvent } from 'react'
 import { LockKeyhole, UsersRound, X } from 'lucide-react'
 import { photoUrl, type Place } from '../types'
-import type { Session } from './types/ui.types'
+import type { PendingPhoto, Session } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { preparePhoto } from './utils/photo.utils'
 import { readCaptureDate } from './utils/photoDate.utils'
-import { uploadBatch } from './utils/uploadCover'
-import { PhotoDatePrompt } from './PhotoDatePrompt'
 import { SkeletonImage } from './SkeletonImage'
 import { PhotoPreview } from './PhotoPreview'
+import { SaveProgress } from './SaveProgress'
 import { type PhotoDraft, visibilityLabel, photoConsents } from './utils/photoVisibility.utils'
 import { Gallery } from './Gallery'
 import { Skeleton } from './Skeleton'
@@ -21,6 +20,8 @@ interface Props {
     session:Session
     place:Place
     review?:{
+        pending:PendingPhoto[]
+        setPending:(items:PendingPhoto[])=>void
         draft:Record<string,boolean>
         apply:(changes:Record<string,boolean>)=>void
         selectionError:string
@@ -30,25 +31,37 @@ interface Props {
     setUploading:(value:boolean)=>void
 }
 
+// Object URLs belong to this view. Restored drafts provide Files, never stale URLs.
+const PendingThumbnail = ({file,index}:{file:File;index:number}) => {
+    const [src,setSrc]=useState('')
+    useEffect(()=>{
+        const url=URL.createObjectURL(file)
+        const frame=requestAnimationFrame(()=>setSrc(url))
+        return ()=>{
+            cancelAnimationFrame(frame)
+            URL.revokeObjectURL(url)
+        }
+    },[file])
+    return src ? <SkeletonImage src={src} width={120} height={120} unoptimized alt={'새 사진 '+(index+1)}/> :
+        <Skeleton variant="image"/>
+}
+
 export const Photos = ({session, place, review, uploading, setUploading}: Props) => {
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
-    const [coverIssue,setCoverIssue] = useState<{photoId:string;message:string}>()
-    const [unsorted,setUnsorted]=useState<{ids:string[];cover?:string}>()
-    const batch=useRef<ReturnType<typeof uploadBatch>|undefined>(undefined)
-    const [suggestion,setSuggestion] = useState<{date:string;original:string|null}>()
-    const earliest=useRef<string|undefined>(undefined)
+    const pending=review?.pending ?? []
     const photos = place.photos?.filter(photo => photo.mine) ?? []
     const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
     const locked = session.busy || uploading
-    const remaining = 10-photos.length
+    const total = photos.length+pending.length
+    const remaining = 10-total
 
     const included = photoConsents(photos,review?.draft)
     const working = useRef(false)
     const field=useRef<HTMLElement>(null)
     const urls=useRef(new Set<string>())
-    const [preview,setPreview]=useState<{items:PhotoDraft[];initial:number;editing:boolean;notice:string}>()
+    const [preview,setPreview]=useState<{items:PhotoDraft[];initial:number;editing:boolean;notice:string;reopen?:boolean;cover?:string}>()
     const focusOnReturn=useRef(false)
     useEffect(()=>{
         const local=urls.current
@@ -56,7 +69,6 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
     },[])
 
     const handleClose = () => {
-        batch.current=undefined
         urls.current.forEach(url=>URL.revokeObjectURL(url))
         urls.current.clear()
         setPreview(undefined)
@@ -75,43 +87,18 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
             included:included[photo.id]}))
         setPreview({items,initial:index,editing:true,notice:''})
     }
-    const chooseCover = async (photoId:string,version:number) => {
-        try {
-            const result=await session.save('setCover',{id:place.id,photoId,version})
-            if (result.ok) return setCoverIssue(undefined)
-            if (result.error==='not_found') {
-                setCoverIssue(undefined)
-                return setError('대표로 선택한 사진을 찾을 수 없어요.')
-            }
-            setCoverIssue({photoId,message:result.error==='conflict'
-                ? '장소 정보가 바뀌어 대표 사진을 변경하지 않았어요.'
-                : '사진은 추가했지만 대표 사진을 설정하지 못했어요.'})
-        } catch {
-            setCoverIssue({photoId,message:'사진은 추가했어요. 대표 사진 설정을 다시 확인해 주세요.'})
-        }
+    const previewFile = (file:File) => {
+        const url=URL.createObjectURL(file)
+        urls.current.add(url)
+        return url
     }
-    const retryCover = async () => {
-        if (working.current || locked || !coverIssue || !photos.some(p=>p.id===coverIssue.photoId)) return
-        working.current=true
-        setUploading(true)
-        try { await chooseCover(coverIssue.photoId,place.version) }
-        finally { working.current=false;setUploading(false) }
+    const editPending = (initial:number) => {
+        if (locked || working.current || preview) return
+        setPreview({initial,editing:false,notice:'',reopen:true,cover:pending.find(p=>p.cover)?.id,
+            items:pending.map(item=>({...item,src:previewFile(item.file)}))})
     }
-    const saveOrder=async(ids:string[],version:number,cover?:string)=>{
-        const result=await session.save('orderPhotos',{id:place.id,photoIds:ids,version}).catch(()=>({ok:false}))
-        if(!result.ok) return setUnsorted({ids,cover})
-        setUnsorted(undefined)
-        if(cover) await chooseCover(cover,version+1)
-    }
-    const retryOrder=async()=>{
-        if(!unsorted || working.current || locked) return
-        working.current=true
-        setUploading(true)
-        try{await saveOrder(unsorted.ids,place.version,unsorted.cover)}
-        finally{working.current=false;setUploading(false)}
-    }
-    const handleConfirm = async (items:PhotoDraft[],cover?:string,reordered?:boolean) => {
-        let saved=0
+    const handleConfirm = async (items:PhotoDraft[],cover?:string) => {
+        const saved=0
         if (!review || locked || working.current) return {saved,error:'잠시 후 다시 시도해 주세요.'}
         if (preview?.editing) {
             const changes = items.filter((item,index) => item.included !== preview.items[index].included)
@@ -120,39 +107,17 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
             if (changes.length) review.apply(Object.fromEntries(changes.map(item => [item.id,item.included])))
             return {saved:items.length}
         }
-        if (items.length>remaining) return {saved,error:'사진은 10장까지 추가할 수 있어요.'}
-        working.current=true
-        setUploading(true)
-        try {
-            for(const item of items){
-                if(!item.file || !field.current) return {saved,error:'사진을 다시 골라 주세요.'}
-                const response=await session.save('upload',{id:place.id,capturedOn:item.capturedOn},item.file)
-                if(!response.ok) return {saved,error:message(response)}
-                saved++
-                batch.current?.added(item.id,response.photoId)
-                const day = item.capturedOn
-                if(day && (!earliest.current || day<earliest.current)) {
-                    earliest.current=day
-                    if(place.kind==='visited' && (!place.date || day<place.date))
-                        setSuggestion({date:day,original:place.date})
-                }
-                focusOnReturn.current=true
-                if (response.photoId) review.apply({[response.photoId]:item.included})
-                else if(item.included) setError('추가된 사진의 공유 범위를 다시 확인해 주세요.')
-            }
-            if (reordered && field.current) {
-                const order=batch.current?.order()
-                if(order) await saveOrder(order.photoIds,order.version,cover?batch.current?.selection(cover)?.photoId:undefined)
-                else setError('사진은 추가했어요. 장소 상세에서 순서를 확인해 주세요.')
-            } else if (cover && field.current) {
-                const choice=batch.current?.selection(cover)
-                if (choice) await chooseCover(choice.photoId,choice.version)
-                else setError('사진은 추가했어요. 장소 상세에서 대표 사진을 선택해 주세요.')
-            }
-            return {saved}
-        } catch {
-            return {saved,error:'연결 상태를 확인해 주세요.'}
-        } finally {working.current=false;setUploading(false)}
+        const retained=preview?.reopen ? [] : pending
+        if (photos.length+retained.length+items.length>10) return {saved,error:'사진은 10장까지 추가할 수 있어요.'}
+        const additions:PendingPhoto[]=[]
+        for (const {id,file,capturedOn,included} of items) {
+            if (!file) return {saved,error:'사진을 다시 골라 주세요.'}
+            additions.push({id,file,capturedOn,included,cover:cover===id})
+        }
+        // A later batch can replace the cover, or keep an earlier choice.
+        review.setPending([...(cover ? retained.map(item=>({...item,cover:false})) : retained),...additions])
+        focusOnReturn.current=true
+        return {saved:items.length}
     }
 
     const handleSelection = async (event:ChangeEvent<HTMLInputElement>) => {
@@ -160,9 +125,6 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         event.currentTarget.value = ''
         if (!files.length || locked || working.current || preview) return
         if (!review && files.length>remaining) return setError('사진을 '+remaining+'장까지 골라 주세요.')
-        if (review) batch.current=uploadBatch(place.version,place.photos)
-        earliest.current=undefined
-        setSuggestion(undefined)
         working.current=true
         setError('')
         review?.setSelectionError('')
@@ -184,10 +146,9 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                 }
                 count++
                 const capturedOn = await readCaptureDate(source)
+                if (!field.current) return
                 if(review){
-                    const src=URL.createObjectURL(result.file)
-                    urls.current.add(src)
-                    items.push({id:src,src,file:result.file,capturedOn,included:false})
+                    items.push({id:crypto.randomUUID(),src:previewFile(result.file),file:result.file,capturedOn,included:false})
                 } else {
                     const response=await session.save('upload',{id:place.id,capturedOn},result.file)
                     if(!response.ok) {
@@ -213,14 +174,13 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         setError('')
         const response = await session.save('deletePhoto', { id:place.id, photoId:current.id })
         if (response.ok) {
-            if (coverIssue?.photoId===current.id) setCoverIssue(undefined)
             setId(undefined)
         }
         else setError(message(response))
     }
 
     return <section ref={field} className={s.photoField}>
-        <h3 aria-live="polite">{review ? copy.placePhoto : '사진'} <small>{photos.length} / 10장</small></h3>
+        <h3 aria-live="polite">{review ? copy.placePhoto : '사진'} <small>{total} / 10장</small></h3>
         <div className={s.uploads} aria-busy={uploading}>
             {photos.map((item,index)=><div key={item.id}>
                 <button type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>handlePreview(index)}>
@@ -230,6 +190,17 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                     </span>}
                 </button>
                 <button type="button" aria-label={'내 사진 '+(index+1)+' 삭제'} disabled={locked} onClick={()=>remove(item)}><X size={16} aria-hidden/></button>
+            </div>)}
+            {review && pending.map((item,index)=><div key={item.id}>
+                <button type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>editPending(index)}>
+                    <PendingThumbnail file={item.file} index={index}/>
+                    <span className={s.scope} aria-label={visibilityLabel(item.included)} role="img">
+                        {item.included?<UsersRound size={14}/>:<LockKeyhole size={13}/>}
+                    </span>
+                    {item.cover && <span className={s.localCover}>대표</span>}
+                </button>
+                <button type="button" aria-label={'새 사진 '+(index+1)+' 삭제'} disabled={locked}
+                    onClick={()=>review.setPending(pending.filter(p=>p.id!==item.id))}><X size={16} aria-hidden/></button>
             </div>)}
             {remaining>0 && <label className={styles.upload}>
                 {uploading ? <Skeleton variant="image"/> : <span className={s.addPhoto} aria-hidden="true">
@@ -256,26 +227,13 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
         {review?.selectionError && <>
             <p role="alert">{review.selectionError}</p>
             <button type="button" disabled={locked} onClick={()=>review.setSelectionError('')}>
-                {photos.length ? copy.cancelPhoto : copy.skipPhoto}
+                {total ? copy.cancelPhoto : copy.skipPhoto}
             </button>
         </>}
         {error && <p role="alert">{error}</p>}
-        {unsorted && !preview && <div>
-            <p role="alert">사진은 추가했지만 순서를 저장하지 못했어요.</p>
-            {unsorted.ids.length===place.photos?.length && unsorted.ids.every(id=>place.photos?.some(p=>p.id===id))
-                ? <button type="button" className={styles.primary} onClick={retryOrder} disabled={locked}>사진 순서 다시 저장</button>
-                : <p>장소 상세에서 사진 순서를 다시 확인해 주세요.</p>}
-        </div>}
-        {coverIssue && !preview && <div>
-            <p role="alert">{coverIssue.message}</p>
-            <button type="button" className={styles.primary} onClick={retryCover}
-                disabled={locked || !photos.some(p=>p.id===coverIssue.photoId)}>대표 사진 다시 설정</button>
-        </div>}
-        {preview && <PhotoPreview photos={preview.items} initial={preview.initial} editing={preview.editing} notice={preview.notice}
+        {preview && <PhotoPreview initialCover={preview.cover} reopen={preview.reopen} photos={preview.items} initial={preview.initial} editing={preview.editing} notice={preview.notice}
             close={handleClose} confirm={handleConfirm}/>}
-        {place.kind==='visited' && suggestion && suggestion.original===place.date && !preview &&
-            <PhotoDatePrompt session={session} date={suggestion.date}
-            place={place} pending={uploading} close={()=>setSuggestion(undefined)}/>}
+        {uploading && <SaveProgress message="사진 처리 중"/>}
         {current && <Gallery photos={photos} initial={photos.indexOf(current)} url={imageUrl} close={()=>setId(undefined)}/>}
     </section>
 }

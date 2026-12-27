@@ -236,6 +236,7 @@ export const fixtures = (screen:string,first=false):Api => {
             (path.length===36?'#'+path:''),
         logout: async () => { window.location.assign('/dev/v2-qa?screen=empty') },
         upload: async data => {
+            if (switches.has('slowUpload')) await new Promise(resolve=>setTimeout(resolve,650))
             const item=places.find(p=>p.id===data.get('id'))
             if(!item)return {ok:false,error:'unavailable'}
             if(switches.has('uploadFail') && ++uploadCount===2) return {ok:false,error:'unavailable'}
