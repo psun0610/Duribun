@@ -10,11 +10,13 @@ import { detachPush, getPushState, markPushRead, openPush, savePushSettings, vie
 import { Journal } from './Journal'
 import type { Entry } from './types/ui.types'
 import type { Result } from '../types'
-import { firstState } from './utils/firstState'
+import { firstState, type FirstVisits } from './utils/firstState'
 
-export const ProductionJournal = ({firstState: first, ...initialRoute}: Entry & {firstState?:Promise<Result | null>}) => {
-    const initial = useMemo(() => firstState(runV2, first), [first])
-    const lookup = useMemo(() => sessionLookup(initial.run), [initial])
+type Props = Entry & {firstState?:Promise<Result | null>; firstVisits?:Promise<FirstVisits | null>}
+
+export const ProductionJournal = ({firstState: first, firstVisits, ...initialRoute}: Props) => {
+    const initial = useMemo(() => firstState(runV2, first, firstVisits), [first,firstVisits])
+    const lookup = useMemo(() => sessionLookup(initial.run,initial.takeVisits), [initial])
     const api = useMemo(() => ({
         run: lookup.run, list: lookup.list, demand: lookup.demand,
         search: searchV2, locate: locateV2, upload: uploadV2,

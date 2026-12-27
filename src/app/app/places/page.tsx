@@ -1,12 +1,11 @@
 import { headers } from 'next/headers'
-import { initialJournal } from '@/features/v2/initialJournal'
+import { homeDocument, initialJournal } from '@/features/v2/initialJournal'
 import { ProductionJournal } from '@/features/v2/ui/ProductionJournal'
 
-const Page = async () => {
-    const request = await headers()
-    const start = request.get('sec-fetch-mode') === 'navigate' && !request.has('rsc') &&
-        !request.has('next-router-prefetch') && !request.has('next-action')
-    return <ProductionJournal firstState={start ? initialJournal() : undefined} />
+const Page = async ({searchParams}: PageProps<'/app/places'>) => {
+    const [request,query] = await Promise.all([headers(), searchParams])
+    const start = homeDocument(request) && !query.push ? initialJournal() : undefined
+    return <ProductionJournal firstState={start?.state} firstVisits={start?.visits} />
 }
 
 export default Page

@@ -44,13 +44,14 @@ function validChanges(data: Result, kind: Kind, requested: string[]) {
     return index === items.length
 }
 
-async function snapshot(db: Session, scope: PlaceRequest, signal: AbortSignal): Promise<Result> {
+async function snapshot(db: Session, scope: PlaceRequest, signal: AbortSignal, singlePage = false): Promise<Result> {
     const {kind} = scope
     const changed = scope.changedIds ?? scope.ids
     const read = (offset: number, changedIds?: string[]) => db.call('list', {
         kind, filter:'all', offset, snapshot:true, ...(changedIds?.length ? {changedIds} : {}),
     })
     let first = await read(0, changed)
+    if (singlePage && first.hasMore) return failure()
     if (changed?.length) {
         if (validChanges(first, kind, changed)) {
             const {order,versions,items,total,counts,regions} = first
@@ -109,6 +110,22 @@ async function checkScope(db: Session, scope: PlaceRequest) {
     if (state.status !== 'active' || state.self?.id !== db.uid || state.coupleId !== scope.coupleId) {
         return failure('forbidden')
     }
+}
+
+// The server document may carry one complete DB page. Resolve external
+// locations only when the visible journal actually consumes the page.
+export async function initialVisits(db: Session, coupleId:string) {
+    const scope:PlaceRequest = {kind:'visited', userId:db.uid, coupleId, known:[]}
+    const started = Date.now()
+    const result = await snapshot(db,scope,new AbortController().signal,true)
+    if (!result.ok || !result.items || result.counts?.visited !== result.items.length) return null
+    if (await checkScope(db,scope)) return null
+    const leaders = priority(result.items)
+    prepareLookups(result.items,new Set(),new Set())
+    const ids = result.items.filter(p=>p.live==='loading' && leaders.has(p.id)).map(p=>p.id)
+    // Duration only. The invocation timestamp links this to the document request.
+    if (process.env.NODE_ENV==='production') console.info('journal-home-v1 readyMs='+ (Date.now()-started))
+    return {userId:db.uid,coupleId,snapshot:result,priority:ids}
 }
 
 export async function* placeStream(db: Session, scope: PlaceRequest, signal: AbortSignal): AsyncGenerator<PlaceLine> {
