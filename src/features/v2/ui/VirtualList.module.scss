@@ -1,0 +1,7 @@
+.list {
+    list-style:none;
+    margin:0;
+    padding:0;
+    >li { display:flow-root; min-width:0; }
+}
+.spacer { grid-column:1/-1; overflow-anchor:none; }
