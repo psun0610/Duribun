@@ -7,6 +7,7 @@ export const poses = {none:'기본',wave:'손 인사',special:'하트 포즈'} a
 export const costs = {
     none:0, cherry:0, wave:120, clover:180, sticker:240, special:300, tiara:360,
     pudding:0, crown:0, whiskers:0, rice:0,
+    backpack:0, camera:0, trailPack:0, filmCamera:0, starPack:0, peachCamera:0, sunglasses:0,
 } satisfies Record<Ornament | Pose,number>
 
 const TREAT_GOALS = {

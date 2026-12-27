@@ -470,7 +470,7 @@ export function Near({species,ribbon}:Props) {
     }
 }
 
-export function Side({species,ribbon,walking}:Props) {
+export function Side({species,ribbon,walking,eyewear}:Props & {eyewear?:ReactNode}) {
     switch (species) {
         case 'cat': {
             const tail=<>
@@ -499,7 +499,7 @@ export function Side({species,ribbon,walking}:Props) {
             </g>
             <path d="M66 71L48 68M66 77L49 81" strokeWidth="2.8" stroke="#53362c" fill="none"/>
         </>
-            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={head} ribbon={ribbon}/>
+            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={eyewear ? <>{head}{eyewear}</> : head} ribbon={ribbon}/>
             return <>{tail}<path d="M97 115Q112 106 116 121L110 132H97Z"/>
             <g data-step="1">
             <g transform="translate(114 126) rotate(26)">
@@ -543,7 +543,7 @@ export function Side({species,ribbon,walking}:Props) {
             <path d="M0-1V1M-6 2Q-4 6 0 1Q3 5 5 2" strokeWidth="2.8" stroke="#53362c" fill="none"/>
             </g>
         </>
-            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={head} ribbon={ribbon}/>
+            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={eyewear ? <>{head}{eyewear}</> : head} ribbon={ribbon}/>
             return <>{tail}<path d="M97 115Q112 106 116 121L110 132H97Z"/>
             <g data-step="1">
             <g transform="translate(114 126) rotate(26)">
@@ -583,7 +583,7 @@ export function Side({species,ribbon,walking}:Props) {
             <path d="M-7-1Q-4 5 0-1Q4 4 7-1" strokeWidth="2.8" stroke="#53362c" fill="none"/>
             </g>
         </>
-            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={head} ribbon={ribbon}/>
+            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={eyewear ? <>{head}{eyewear}</> : head} ribbon={ribbon}/>
             return <>{tail}<path d="M97 115Q112 106 116 121L110 132H97Z"/>
             <g data-step="1">
             <g transform="translate(114 126) rotate(26)">
@@ -626,7 +626,7 @@ export function Side({species,ribbon,walking}:Props) {
             <path d="M0-1V1M-6 2Q-4 6 0 1Q3 5 5 2" strokeWidth="2.8" stroke="#53362c" fill="none"/>
             </g>
         </>
-            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={head} ribbon={ribbon}/>
+            if (walking) return <OnPaws species={species} tail={tail} chest={chest} head={eyewear ? <>{head}{eyewear}</> : head} ribbon={ribbon}/>
             return <>{tail}<path d="M97 115Q112 106 116 121L110 132H97Z"/>
             <g data-step="1">
             <g transform="translate(114 126) rotate(26)">
@@ -700,14 +700,14 @@ export function Back({species,item}:Props) {
             <g transform="translate(160 0) scale(-1 1)">{item}</g>
             </g>
             <g>
-            <ellipse cx="45" cy="93" rx="11" ry="13"/>
-            <ellipse cx="115" cy="93" rx="11" ry="13"/>
-            <path d="M44 103C47 87 56 81 80 81Q111 81 116 104C131 140 93 139 80 135C67 140 29 139 44 103Z"/>
-            <path d="M43 117Q54 134 80 129Q106 134 117 117Q114 140 80 133Q46 140 43 117" fill="#f4d6bd" stroke="none"/>
+            <ellipse cx="45" cy="102" rx="10" ry="12"/>
+            <ellipse cx="115" cy="102" rx="10" ry="12"/>
+            <path d="M49 96Q80 105 111 96C128 129 112 136 80 136C48 136 32 129 49 96Z"/>
+            <path d="M44 117C52 133 108 133 116 117C113 140 47 140 44 117Z" fill="#f4d6bd" stroke="none"/>
             <g>
-            <path d="M78 111C94 128 136 124 134 95C132 81 116 83 118 96Q120 113 86 99Q72 96 78 111Z"/>
-            <path d="M119 97Q125 102 132 98L132 105Q126 108 117 103Z" fill="#eeb479" stroke="none"/>
-            <path d="M112 106Q116 111 121 116L115 119Q107 114 106 107Z" fill="#eeb479" stroke="none"/>
+            <path d="M78 126C96 138 135 135 135 111C135 99 120 99 120 111Q119 124 87 114C78 111 72 120 78 126Z"/>
+            <path d="M121 111Q127 116 133 112L132 118Q126 121 119 116Z" fill="#eeb479" stroke="none"/>
+            <path d="M110 119Q112 125 118 128L111 130Q105 126 104 120Z" fill="#eeb479" stroke="none"/>
             </g>
             </g>
         </>
@@ -725,13 +725,13 @@ export function Back({species,item}:Props) {
             <g transform="translate(160 0) scale(-1 1)">{item}</g>
             </g>
             <g>
-            <ellipse cx="45" cy="93" rx="11" ry="13"/>
-            <ellipse cx="115" cy="93" rx="11" ry="13"/>
-            <path d="M44 103C47 87 56 81 80 81Q111 81 116 104C131 140 93 139 80 135C67 140 29 139 44 103Z"/>
-            <path d="M43 117Q54 134 80 129Q106 134 117 117Q114 140 80 133Q46 140 43 117" fill="#f4d6bd" stroke="none"/>
+            <ellipse cx="45" cy="102" rx="10" ry="12"/>
+            <ellipse cx="115" cy="102" rx="10" ry="12"/>
+            <path d="M49 96Q80 105 111 96C128 129 112 136 80 136C48 136 32 129 49 96Z"/>
+            <path d="M44 117C52 133 108 133 116 117C113 140 47 140 44 117Z" fill="#f4d6bd" stroke="none"/>
             <g>
-            <path d="M76 112Q98 127 111 102Q116 91 109 86Q100 80 98 91Q96 101 81 98Q70 99 76 112Z" fill="#eeb479"/>
-            <path d="M98 93Q104 97 111 96Q113 84 104 86Q99 86 98 93" fill="#fffaf1" stroke="none"/>
+            <path d="M77 126Q97 138 113 120C124 105 108 97 103 108Q99 119 85 114Q72 111 77 126Z" fill="#eeb479"/>
+            <path d="M104 110Q110 117 116 114Q119 105 111 105Q106 105 104 110" fill="#fffaf1" stroke="none"/>
             </g>
             </g>
         </>
@@ -748,12 +748,12 @@ export function Back({species,item}:Props) {
             <g transform="translate(160 0) scale(-1 1)">{item}</g>
             </g>
             <g>
-            <ellipse cx="45" cy="93" rx="11" ry="13"/>
-            <ellipse cx="115" cy="93" rx="11" ry="13"/>
-            <path d="M44 103C47 87 56 81 80 81Q111 81 116 104C131 140 93 139 80 135C67 140 29 139 44 103Z"/>
-            <path d="M43 117Q54 134 80 129Q106 134 117 117Q114 140 80 133Q46 140 43 117" fill="#f4d6bd" stroke="none"/>
+            <ellipse cx="45" cy="102" rx="10" ry="12"/>
+            <ellipse cx="115" cy="102" rx="10" ry="12"/>
+            <path d="M49 96Q80 105 111 96C128 129 112 136 80 136C48 136 32 129 49 96Z"/>
+            <path d="M44 117C52 133 108 133 116 117C113 140 47 140 44 117Z" fill="#f4d6bd" stroke="none"/>
             <g>
-            <ellipse cx="80" cy="107" rx="10" ry="9" fill="#fffaf1"/>
+            <ellipse cx="80" cy="121" rx="9" ry="8" fill="#fffaf1"/>
             </g>
             </g>
         </>
@@ -771,12 +771,12 @@ export function Back({species,item}:Props) {
             <g transform="translate(160 0) scale(-1 1)">{item}</g>
             </g>
             <g>
-            <ellipse cx="45" cy="93" rx="11" ry="13"/>
-            <ellipse cx="115" cy="93" rx="11" ry="13"/>
-            <path d="M44 103C47 87 56 81 80 81Q111 81 116 104C131 140 93 139 80 135C67 140 29 139 44 103Z"/>
-            <path d="M43 117Q54 134 80 129Q106 134 117 117Q114 140 80 133Q46 140 43 117" fill="#f4d6bd" stroke="none"/>
+            <ellipse cx="45" cy="102" rx="10" ry="12"/>
+            <ellipse cx="115" cy="102" rx="10" ry="12"/>
+            <path d="M49 96Q80 105 111 96C128 129 112 136 80 136C48 136 32 129 49 96Z"/>
+            <path d="M44 117C52 133 108 133 116 117C113 140 47 140 44 117Z" fill="#f4d6bd" stroke="none"/>
             <g>
-            <ellipse cx="80" cy="105" rx="13" ry="12" fill="#eeb479"/>
+            <ellipse cx="80" cy="121" rx="11" ry="10" fill="#eeb479"/>
             </g>
             </g>
         </>

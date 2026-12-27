@@ -16,4 +16,8 @@ it('keeps the actual unlock thresholds and separate first visit condition',()=>{
     }
     expect(required('cherry',{xp:360,cherry:false})).toBe('첫 방문')
     expect(required('cherry',{xp:0,cherry:true})).toBe('')
+    expect(nextReward({xp:0,cherry:false})).toContain('체리 핀')
+    for (const item of ['backpack','camera','trailPack','filmCamera','starPack','peachCamera','sunglasses'] as const) {
+        expect(required(item,{xp:0,cherry:false})).toBe('')
+    }
 })

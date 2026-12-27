@@ -15,6 +15,13 @@ export const animals = {
 
 export const ornaments = {
     none: {label:'없음'},
+    backpack: {label:'데이지 백팩', anchor:'travel'},
+    camera: {label:'꿀빛 카메라', anchor:'travel'},
+    trailPack: {label:'오솔길 배낭', anchor:'travel'},
+    filmCamera: {label:'필름 카메라', anchor:'travel'},
+    starPack: {label:'별사탕 백팩', anchor:'travel'},
+    peachCamera: {label:'복숭아 카메라', anchor:'travel'},
+    sunglasses: {label:'선글라스', anchor:'travel'},
     cherry: {label:'체리 핀', anchor:'pin'},
     pudding: {label:'푸딩 모자', anchor:'top'},
     crown: {label:'종이 왕관', anchor:'top'},

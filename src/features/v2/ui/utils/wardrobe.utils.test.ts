@@ -33,14 +33,28 @@ const room:Growth = {
     care:{actor:0,date:1,kind:'cookie',day:{cookie:null,milk:false,special:[false,false],events:[]}},
 }
 
+const travel=['backpack','camera','trailPack','filmCamera','starPack','peachCamera','sunglasses'] as const
+
+it('includes all seven travel accessories in the closet and recommendations without XP, visits or a claim',()=>{
+    const first:Growth={...room,item:'none',pose:'none',xp:0,cherry:false,milkDays:0,visitsForRice:0}
+    expect(collection('내 소품',first)).toEqual(travel)
+    expect(collection('추천',first)).toEqual([...travel,'pudding','crown'])
+    for (const item of travel) {
+        expect(unclaimed(item,first)).toBeUndefined()
+        expect(unlockLabel(item,first,true)).toBe('')
+        expect(collection('무료 보상',first)).not.toContain(item)
+        expect(currentOutfit({...first,item})).toEqual({...currentOutfit(first),item})
+    }
+})
+
 it('keeps shop previews separate from receiving a gift and equipping it',()=>{
-    expect(collection('추천',room)).toEqual(['pudding','crown'])
-    expect(collection('내 소품',room)).toEqual(['cherry','clover'])
+    expect(collection('추천',room)).toEqual([...travel,'pudding','crown'])
+    expect(collection('내 소품',room)).toEqual([...travel,'cherry','clover'])
     expect(unclaimed('pudding',room)).toBe('pudding')
     const received={...room,gifts:['pudding'],revision:11}
     expect(unclaimed('pudding',received)).toBeUndefined()
     expect(unclaimed('crown',received)).toBe('crown')
-    expect(collection('내 소품',received)).toEqual(['cherry','clover','pudding'])
+    expect(collection('내 소품',received)).toEqual([...travel,'cherry','clover','pudding'])
     expect(currentOutfit(received)).toEqual(currentOutfit(room))
 })
 
@@ -50,8 +64,8 @@ it('checks milk days and distinct restaurants independently of shared XP',()=>{
     expect(unlockLabel('whiskers',room,true)).toContain('2/3일')
     expect(unlockLabel('rice',{...room,xp:400})).toBeTruthy()
     expect(unlockLabel('whiskers',{...room,xp:400})).toBeTruthy()
-    expect(collection('내 소품',{...room,milkDays:3})).toEqual(['cherry','clover','whiskers'])
-    expect(collection('내 소품',{...room,visitsForRice:2})).toEqual(['cherry','clover','rice'])
+    expect(collection('내 소품',{...room,milkDays:3})).toEqual([...travel,'cherry','clover','whiskers'])
+    expect(collection('내 소품',{...room,visitsForRice:2})).toEqual([...travel,'cherry','clover','rice'])
 })
 
 it('only invalidates an outfit preview on clothing edits',()=>{

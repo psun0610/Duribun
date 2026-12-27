@@ -16,7 +16,7 @@
         }
         .back > g:last-child { animation:rx-sway 425ms ease-in-out infinite; }
         .back:not([data-species=mochi]) > g:last-child > g {
-            transform-origin:80px 106px;animation:rx-wag 425ms ease-in-out infinite;
+            transform-origin:80px 120px;animation:rx-wag 425ms ease-in-out infinite;
         }
         .lines { transform-origin:80px 106px;animation:rx-pulse 212ms ease-in-out infinite both; }
     }
@@ -73,7 +73,7 @@
  25%{transform:translate(-3px,2px) rotate(-4deg)}
  75%{transform:translate(3px,2px) rotate(4deg)}
 }
-@keyframes rx-wag{0%,100%{transform:rotate(9deg)}35%{transform:rotate(-29deg)}82%{transform:rotate(19deg)}}
+@keyframes rx-wag{0%,100%{transform:rotate(9deg)}35%{transform:rotate(-19deg)}82%{transform:rotate(13deg)}}
 @keyframes rx-pulse{0%,100%{opacity:0;transform:scale(.91)}53%{opacity:1;transform:scale(1.06)}}
 @keyframes rx-spin{
  0%,100%{transform:none}

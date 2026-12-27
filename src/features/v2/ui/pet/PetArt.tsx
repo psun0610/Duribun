@@ -3,6 +3,7 @@ import type { PetSpecies as Species } from '../../types'
 import { animals, ornaments, stageFor, type Ornament, type Pose } from './const/pet.const'
 import { SnackBite, type SnackOrigin } from './Biscuit'
 import { Stride } from './Stride'
+import { isCamera, travelIcons, TravelGear } from './TravelGear'
 import styles from './PetArt.module.scss'
 
 export type { Species }
@@ -187,6 +188,7 @@ const faces: Record<Species,(stage:number, blush:string)=>ReactNode> = {
 }
 
 const items = {
+    ...travelIcons,
     cherry: <>
         <path d="M-10 5Q-9-8 2-16Q11-9 10 2" fill="none" strokeWidth="3.6"/>
         <path d="M1-15Q8-22 19-16Q12-6 1-15Z" fill="#99d579"/>
@@ -242,12 +244,13 @@ const items = {
 const shared = {strokeLinecap:'round', strokeLinejoin:'round', fill:'#fff1d8', stroke:'#53362c'} as const
 
 export const OrnamentIcon = ({item}:{item:Ornament}) => item === 'none' ? null :
-    <svg {...shared} viewBox={ornaments[item].anchor === 'top' ? '-27 -39 54 54' : '-27 -27 54 54'}
+    <svg {...shared} viewBox={ornaments[item].anchor === 'travel' ? '-42 -42 84 84' : ornaments[item].anchor === 'top' ? '-27 -39 54 54' : '-27 -27 54 54'}
         strokeWidth="3" aria-hidden="true">{items[item]}</svg>
 
 export const accessory = (species:Species, item:Ornament) => {
     if (item === 'none') return null
     const anchor = ornaments[item].anchor
+    if (anchor === 'travel') return null
     const [x,y,angle] = animals[species][anchor]
     const size = anchor === 'pin' ? .86 : .91
     return <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`} strokeWidth="3">{items[item]}</g>
@@ -275,8 +278,8 @@ export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=f
     const stage = stageFor(count)
     const size = [.76,.84,.92,1][stage-1] ?? .76
     const blush = ['#ffb3a7','#ffada1','#ffa49a','#ff948e'][stage-1]
-    const ribbon = stageRibbon(stage)
-    const bow = stage >= 3 && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">{ribbon}</g>
+    const ribbon = !isCamera(item) && stageRibbon(stage)
+    const bow = ribbon && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">{ribbon}</g>
     const marks = <>
             {pose==='wave' && <path d="M132 66l9-11m-3 17 13-3" fill="none" strokeWidth="4"/>}
             {!snackFrom && pose==='special' && <g fill="#ff819e" strokeWidth="3">
@@ -289,11 +292,13 @@ export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=f
         <g className={jump ? styles.jump : undefined}>
             <g transform={`translate(80 145) scale(${size}) translate(-80 -145)`}>
             <g className={styles.figure}>
-            {walker ? <Stride species={species} stage={stage} blush={blush} bow={bow} ribbon={ribbon} marks={marks}
+            {walker ? <Stride species={species} stage={stage} blush={blush} bow={bow} ribbon={ribbon} marks={marks} ornament={item}
                 item={accessory(species,item)} top={item!=='none' && ornaments[item].anchor==='top'}/> : <>
+                <TravelGear species={species} item={item} view="front" behind/>
                 {faces[species](stage,blush)}
                 {bow}
                 {accessory(species,item)}
+                <TravelGear species={species} item={item} view="front"/>
                 {marks}
             </>}
             {snackFrom && <SnackBite species={species} from={snackFrom}/>}

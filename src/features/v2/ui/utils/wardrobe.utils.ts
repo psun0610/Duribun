@@ -1,4 +1,4 @@
-import { ACCESSORIES, GIFTS, TREAT_ACCESSORIES, rewardLabels } from '../const/wardrobe.const'
+import { ACCESSORIES, GIFTS, TRAVEL_ACCESSORIES, TREAT_ACCESSORIES, rewardLabels } from '../const/wardrobe.const'
 import { accessoryHint, required, type Growth } from '../pet/const/rewards.const'
 import type { Ornament, Pose } from '../pet/const/pet.const'
 import type { Draft, Section } from '../types/wardrobe.types'
@@ -19,8 +19,8 @@ export function unlockLabel(id:Ornament|Pose, growth:Growth, detail=false) {
     const condition=required(id,growth)
     if (!condition) return ''
     if (id==='whiskers' || id==='rice') return detail ? accessoryHint(id,growth) : condition
-    if (id==='none' || id==='pudding' || id==='crown') return ''
-    const label=rewardLabels[id]
+    const labels:Partial<Record<Ornament|Pose,string>>=rewardLabels
+    const label=labels[id] ?? condition
     return detail && label.endsWith('다음') ? label+' 성장 보상' : label
 }
 
@@ -30,8 +30,11 @@ export const collection = (section:Section, growth:Growth) => {
         ? ACCESSORIES : [...ACCESSORIES,...TREAT_ACCESSORIES]
     if (section === '무료 보상') return accessories.filter(id=>id!=='pudding' && id!=='crown')
     const owned = accessories.filter(id=>!required(id,growth) && !unclaimed(id,growth))
+    // The room API supports travel gear from day one, without a gift claim.
+    if (growth.care && growth.gifts) {
+        return section === '내 소품' ? [...TRAVEL_ACCESSORIES,...owned] : [...TRAVEL_ACCESSORIES,...GIFTS]
+    }
     if (section === '내 소품') return owned
-    if (growth.care && growth.gifts) return [...GIFTS]
     const future = ACCESSORIES.filter(id=>required(id,growth))
     return [...future.slice(0,1), ...owned.reverse(), ...future.slice(1)]
 }

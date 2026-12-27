@@ -96,7 +96,10 @@ export type PairState = {
 }
 export const petReactions = ['heart', 'wiggle', 'spin'] as const
 export type PetReaction = typeof petReactions[number]
-export const roomItems = ['pudding', 'crown', 'whiskers', 'rice'] as const
+export const roomItems = [
+    'pudding', 'crown', 'whiskers', 'rice',
+    'backpack', 'camera', 'trailPack', 'filmCamera', 'starPack', 'peachCamera', 'sunglasses',
+] as const
 export const careActions = ['cookie', 'milk', 'pet', 'sleep', 'wake', 'play', 'catch', 'gift'] as const
 export type Care = {
     actor: 0 | 1

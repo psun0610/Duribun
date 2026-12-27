@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react'
 import type { PetReaction as Reaction, PetSpecies } from '../../types'
 import { accessory, PetArt, stageRibbon } from './PetArt'
 import { Back, Near, Side } from './TurnArt'
+import { isCamera, TravelGear } from './TravelGear'
 import { ornaments, stageFor } from './const/pet.const'
 import s from './PetReaction.module.scss'
 
@@ -46,15 +47,19 @@ type Props = Pick<ComponentProps<typeof PetArt>,'species'|'count'|'item'|'pose'>
 function Turning({species,count,item='none',view}:Omit<Props,'reaction'> & {view:View}) {
     const stage=stageFor(count)
     const top=item!=='none' && ornaments[item].anchor==='top'
-    const props={species,stage,item:accessory(species,item),ribbon:stageRibbon(stage),blush:''}
+    const props={species,stage,item:accessory(species,item),ribbon:!isCamera(item) && stageRibbon(stage),blush:''}
     const side=view==='left' || view==='right'
     const mirrored=view==='left' || view==='away'
     const dx=top ? (side?6:3) : (side?-35:view==='near'?7:-16)
     const size=[.76,.84,.92,1][stage-1] ?? .76
     return <g transform={`translate(80 145) scale(${size}) translate(-80 -145)`}>
-        {view==='back' ? <g className={s.back} data-species={species}><Back {...props}/></g> :
+        {view==='back' ? <>
+            <g className={s.back} data-species={species}><Back {...props}/></g>
+            <TravelGear species={species} item={item} view="back"/>
+        </> :
             <g transform={mirrored ? 'translate(160 0) scale(-1 1)' : undefined}>
                 {side ? <Side {...props}/> : <Near {...props}/>}
+                <TravelGear species={species} item={item} view={side?'side':'near'}/>
                 {(top || view!=='right') && <g transform={`translate(${dx} ${top?0:3})`}>{props.item}</g>}
             </g>}
     </g>

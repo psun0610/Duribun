@@ -7,6 +7,7 @@ import { convertPhoto, safePath } from './image'
 import { photoRequestId } from './photoRequest'
 import { maxPhotoBytes, partBytes } from './types'
 import { locateV2, runV2, searchV2, uploadPart } from './actions'
+import { journalCaller } from './gateway'
 import { uploadV2 } from './upload'
 import { kakaoHit, isVerified } from './kakao'
 
@@ -33,6 +34,17 @@ const image = () => sharp({
     create: { width: 800, height: 400, channels: 3, background: 'pink' },
 })
 
+const travelItems = ['backpack', 'camera', 'trailPack', 'filmCamera', 'starPack', 'peachCamera', 'sunglasses'] as const
+
+it.each(travelItems)('restores %s from a shared wardrobe snapshot', async item => {
+    const read = journalCaller({ rpc } as unknown as Parameters<typeof journalCaller>[0])
+    rpc.mockResolvedValueOnce({
+        data: { ok: true, growth: { item: 'none', roomItem: item, xp: 0, gifts: [], reaction: 'spin' } },
+        error: null,
+    })
+    expect((await read('state')).growth).toEqual({ item, xp: 0, gifts: [], reaction: 'spin' })
+})
+
 it('routes pair writes through authenticated, idempotent RPCs', async () => {
     const coupleId = crypto.randomUUID()
     const changes = [
@@ -44,6 +56,9 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
         ['equip', { coupleId, revision: 0, item: 'none', pose: 'none' }],
         ['equip', { coupleId, revision: 1, item: 'none', pose: 'none', reaction: 'wiggle' }],
         ['equip', { coupleId, revision: 2, outfitVersion: 0, item: 'whiskers', pose: 'wave', reaction: 'heart' }],
+        ...travelItems.map(item => ['equip', {
+            coupleId, revision: 3, outfitVersion: 1, item, pose: 'none', reaction: 'spin',
+        }] as const),
         ['snack', { coupleId, revision: 3, date: 20000, kind: 'cookie' }],
         ['snack', { coupleId, revision: 4, date: 20000, kind: 'milk' }],
         ['snack', { coupleId, revision: 5, date: 20000, kind: 'gift', item: 'pudding' }],
@@ -70,6 +85,7 @@ it('forwards only supported room activities and never accepts ad grants or suppl
     for (const patch of [
         { date: undefined }, { date: 'today' }, { date: -1 }, { kind: undefined }, { kind: 'special' },
         { kind: 'gift', item: 'tiara' }, { kind: 'play', roundId: 'x' },
+        ...travelItems.map(item => ({ kind: 'gift', item })),
         { kind: 'catch', combo: 5 }, { kind: 'catch', combo: 4, roundId: crypto.randomUUID() },
     ]) expect((await runV2('snack', { ...input, ...patch })).error).toBe('invalid')
     expect(call).not.toHaveBeenCalled()
