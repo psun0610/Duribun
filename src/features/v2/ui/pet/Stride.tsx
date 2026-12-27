@@ -17,7 +17,11 @@ interface Props {
 
 export function Stride(props:Props) {
     const group=useRef<SVGGElement>(null)
-    useEffect(()=>group.current ? bindSoftMotion(group.current,props.species) : undefined,[props.species])
+    useEffect(()=>{
+        const art=group.current
+        // During a rally the ball and the paws advance on the same animation clock.
+        if (art && !art.closest('[data-game=true]')) return bindSoftMotion(art,props.species)
+    },[props.species])
     const {top,bow,marks,item,species}=props
     const [dx,dy]=walkingHead[species]
     return <g ref={group}>
