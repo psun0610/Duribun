@@ -71,12 +71,12 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
                     return <li key={place.id} value={rank}>
                         <button className={isWinner ? styles.winner : styles.row}
                             onClick={() => detail({ id: place.id })} aria-label={label}>
-                            {!isWinner && <span className={styles.rank}>
-                                {isTied && <small>{copy.shared}</small>}{rank}
-                            </span>}
                             <span className={styles.photo}>
                                 <PlacePhoto place={place} session={session} large={isWinner}/>
-                                {isWinner && <span className={styles.prize}><Trophy size={20} aria-hidden/>{copy.first}</span>}
+                                {isWinner ? <span className={styles.prize}><Trophy size={20} aria-hidden/>{copy.first}</span>
+                                    : <span className={styles.rank}>
+                                        {isTied && <small>{copy.shared}</small>}{rank}
+                                    </span>}
                                 {isUnread && !isWinner && <span className={push.reviewDot + ' ' + styles.dot} aria-hidden/>}
                             </span>
                             <span className={styles.name}>
