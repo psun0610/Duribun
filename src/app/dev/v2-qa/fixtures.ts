@@ -3,6 +3,7 @@ import type { Api } from '@/features/v2/ui/types/ui.types'
 import type { Growth, Hit, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
 import { REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
 import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
+import { sessionLookup } from '@/features/v2/ui/utils/sessionLookup'
 
 const names = ['소담','연남 책방','노을 정원','동백 식당','산책로','고요 베이커리','온기','오후의 숲','작은 미술관']
 const searchHit: Hit = {
@@ -53,6 +54,15 @@ export const fixtures = (screen:string,first=false):Api => {
     let pair:PairState | undefined = first
         ? {ready:false,startedOn:null,guide:'new',revision:0,pet:null} : undefined
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
+    if (screen === 'perf' || screen === 'perf-feed') {
+        places = Array.from({length:400}, (_,i) => ({
+            ...sample(i < 200 ? 0 : 24,'home'), id:String(i), name:'테스트 장소 '+(i+1),
+            category: (['restaurant','cafe','activity'] as const)[i%3],
+            date:i < 200 ? dayInKorea(Date.now()-86400000*i) : null,
+            latitude:37.5516 + i*.0001,longitude:126.914 + i*.0002,
+            photos:[{id:String(i),path:'perf-'+i,mine:true}],
+        }))
+    }
     if (screen==='mixed-dates') places[1].date=null
     if (screen==='recent-review' || screen==='recent-pick') {
         places=screen==='recent-pick' ? [] : places.slice(0,3).map(place=>({...place,date:null}))
@@ -160,7 +170,7 @@ export const fixtures = (screen:string,first=false):Api => {
             },
             viewAnniversary:async () => {},
         } : undefined,
-        photo: path => 'data:image/svg+xml,' + encodeURIComponent(path==='peer' ?
+        photo: path => screen.startsWith('perf') ? '/push-icon.png?photo='+path : 'data:image/svg+xml,' + encodeURIComponent(path==='peer' ?
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
             '<path fill="#d1ecf1" d="M0 0h300v300H0z"/><circle cx="91" cy="110" r="39" fill="#fffde0"/>' +
             '<path fill="#74a899" d="M0 190L160 86l140 97v117H0z"/><path fill="#427878" d="M0 125l300 86v89H0z"/>' +
@@ -346,6 +356,11 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             return {ok:true}
         },
+    }
+    // verify-place-load intercepts the feed. The fake identity cannot read production rows.
+    if (screen === 'perf-feed') {
+        const lookup = sessionLookup(api.run)
+        return {...api,run:lookup.run,list:lookup.list,demand:lookup.demand}
     }
     return api
 }
