@@ -1,9 +1,9 @@
 import type { RankingBy, RankingPeriod } from '../types/ranking.types'
 
-export const RANKING_BY = [
+export const rankingOptions = (partner: string) => [
     ['average', '둘의 평균', '둘의 평균'],
     ['mine', '내 순위', '내 점수'],
-    ['partner', '상대 순위', '상대 점수'],
+    ['partner', `${partner} 순위`, `${partner} 점수`],
 ] as const satisfies readonly [RankingBy, string, string][]
 
 export const RANKING_PERIODS = {

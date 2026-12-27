@@ -63,6 +63,12 @@ $selected: rgb(37 39 42);
 .page[style*="--drag"] :is(.categories,.window) button:active { opacity:1; transform:none; }
 .filters,.people { display:flex; align-items:center; gap:7px; }
 .filters { justify-content:space-between; flex-wrap:wrap; padding:10px 0 11px; }
+.people {
+    min-width:0; flex:1;
+    button:not(:last-child) { flex:none; }
+    button:last-child { display:flex; gap:.25em; }
+    bdi { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+}
 .people button, .period .trigger {
     position:relative; isolation:isolate; font-size:.875rem; white-space:nowrap;
     padding-inline:13px; font-weight:610; letter-spacing:-.034em;

@@ -8,7 +8,7 @@ import { RankingPeriodMenu } from './RankingPeriodMenu'
 import { Skeleton } from './Skeleton'
 import type { RankingBy, RankingPeriod, RankingProps } from './types/ranking.types'
 import { categories, categoryKeys } from './const/journal.const'
-import { RANKING_BY, RANKING_COPY as copy, RANKING_PERIODS } from './const/ranking.const'
+import { rankingOptions, RANKING_COPY as copy, RANKING_PERIODS } from './const/ranking.const'
 import { rankPlaces } from './utils/ranking.utils'
 import { useCategorySwipe } from './hooks/useCategorySwipe'
 import { useRankingDay } from './hooks/useRankingDay'
@@ -27,7 +27,9 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
     const { index, handlers, handleTabKey } = useCategorySwipe(category, setCategory, page)
     const panels = useMemo(() => categoryKeys.map(key => rankPlaces(places, key, period, by, today)),
         [places, period, by, today])
-    const scoreLabel = RANKING_BY.find(([key]) => key === by)?.[2]
+    const partner = session.state.partner?.displayName?.trim() || '상대'
+    const options = rankingOptions(partner)
+    const scoreLabel = options.find(([key]) => key === by)?.[2]
 
     useLayoutEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
     useLayoutEffect(() => { window.scrollTo(0, 0) }, [category, period, by])
@@ -47,8 +49,10 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
             </div>
             <div className={styles.filters}>
                 <div className={styles.people} role="group" aria-label={copy.by}>
-                    {RANKING_BY.map(([key, label]) => <button key={key} aria-pressed={by === key}
-                        onClick={() => setBy(key)}>{label}</button>)}
+                    {options.map(([key, label]) => <button key={key} aria-pressed={by === key}
+                        aria-label={label} onClick={() => setBy(key)}>
+                        {key === 'partner' ? <><bdi>{partner}</bdi> 순위</> : label}
+                    </button>)}
                 </div>
                 <RankingPeriodMenu value={period} onChange={setPeriod}/>
             </div>
