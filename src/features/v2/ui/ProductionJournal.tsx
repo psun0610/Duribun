@@ -9,9 +9,12 @@ import { uploadV2 } from '../upload'
 import { detachPush, getPushState, markPushRead, openPush, savePushSettings, viewAnniversary } from '../pushClient'
 import { Journal } from './Journal'
 import type { Entry } from './types/ui.types'
+import type { Result } from '../types'
+import { firstState } from './utils/firstState'
 
-export const ProductionJournal = (initialRoute: Entry) => {
-    const lookup = useMemo(() => sessionLookup(runV2), [])
+export const ProductionJournal = ({firstState: first, ...initialRoute}: Entry & {firstState?:Promise<Result | null>}) => {
+    const initial = useMemo(() => firstState(runV2, first), [first])
+    const lookup = useMemo(() => sessionLookup(initial.run), [initial])
     const api = useMemo(() => ({
         run: lookup.run, list: lookup.list, demand: lookup.demand,
         search: searchV2, locate: locateV2, upload: uploadV2,
@@ -20,14 +23,15 @@ export const ProductionJournal = (initialRoute: Entry) => {
         subscribe: subscribeJournal,
     }), [lookup])
     useEffect(() => {
-        const clear = () => { if (document.hidden) lookup.clear() }
+        const discard = () => { initial.discard(); lookup.clear() }
+        const clear = () => { if (document.hidden) discard() }
         document.addEventListener('visibilitychange', clear)
-        window.addEventListener('pagehide', lookup.clear)
+        window.addEventListener('pagehide', discard)
         return () => {
             document.removeEventListener('visibilitychange', clear)
-            window.removeEventListener('pagehide', lookup.clear)
+            window.removeEventListener('pagehide', discard)
             lookup.clear()
         }
-    }, [lookup])
+    }, [lookup, initial])
     return <Journal api={api} initialRoute={initialRoute} />
 }
