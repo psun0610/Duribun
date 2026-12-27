@@ -13,8 +13,9 @@ begin
     or to_regclass('duribun.care_events') is not null then
     raise exception 'Unexpected growth contract';
   end if;
-end $guard$;
-
+-- Keep the lock, existing venue seed and new receipt trigger in one SQL
+-- statement even when the migration client executes statements separately.
+set local lock_timeout='4s';
 lock table public.couple_places in share row exclusive mode;
 alter table duribun.growth_book
   add column care_halves integer not null default 0 check (care_halves>=0),
@@ -212,3 +213,4 @@ begin
 end $$;
 revoke all on function duribun.growth_state(uuid,timestamptz),duribun.change_growth(uuid,text,jsonb,timestamptz)
   from public,anon,authenticated,service_role;
+end $guard$;
