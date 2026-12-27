@@ -43,7 +43,7 @@ try {
     await home.waitFor()
     await page.waitForTimeout(400)
     assert.equal(fetched.length,initial)
-    await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight))
+    await page.keyboard.press('End')
     await page.locator('button[aria-label^="방문지 199,"]').waitFor()
     const bottom=fetched.length
     assert.ok(bottom<40)

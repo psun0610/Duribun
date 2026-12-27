@@ -7,6 +7,41 @@ export const locationDemand = () => {
     const whole = new Set<Kind>()
     const listeners = new Set<() => void>()
     const changed = () => listeners.forEach(notify => notify())
+    let passiveJump = false
+    let settleAt = 0
+    // Focusing a document or restoring a virtual list can move many screens
+    // without the reader navigating there. Keep the visible records, but wait
+    // for actual browsing before starting a new batch of provider requests.
+    const connect = () => {
+        const events = new AbortController()
+        const options = {capture:true,passive:true,signal:events.signal}
+        let previous = window.scrollY
+        let intentUntil = 0
+        passiveJump = false
+        settleAt = 0
+        const interact = (event:Event) => {
+            if (event instanceof KeyboardEvent && !['ArrowDown','ArrowUp','PageDown','PageUp','Tab','Home','End',' '].includes(event.key)) return
+            if (event.type==='focusin' && (event.target===document.body || event.target===document.documentElement)) return
+            intentUntil = Date.now()+1500
+            if (passiveJump) {
+                passiveJump = false
+                changed()
+            }
+        }
+        for (const name of ['wheel','pointerdown','touchstart','keydown','focusin','popstate','hashchange']) {
+            window.addEventListener(name,interact,options)
+        }
+        window.addEventListener('scroll',()=>{
+            const y = window.scrollY
+            const now = Date.now()
+            if (y <= window.innerHeight || now < intentUntil) passiveJump = false
+            else if (Math.abs(y-previous)>window.innerHeight) passiveJump = true
+            previous = y
+            settleAt = now+220
+            changed()
+        },{passive:true,signal:events.signal})
+        return () => events.abort()
+    }
     const watch = (place:Place) => {
         if (place.live !== 'loading') return
         return (element:HTMLElement | null) => {
@@ -51,20 +86,26 @@ export const locationDemand = () => {
                 timer = setTimeout(()=>{
                     timer = undefined
                     if (document.hidden) return
+                    if (!whole.has(kind) && !priority.length) {
+                        if (passiveJump && kind==='visited') return
+                        if (Date.now()<settleAt) { schedule(); return }
+                    }
                     // The most recent visit may be off-screen but still anchors the map.
                     const ids = new Set(priority.filter(id=>pending.has(id)))
-                    for (const id of targets.values()) if (pending.has(id)) ids.add(id)
+                    if (kind!=='visited' || !passiveJump) {
+                        for (const id of targets.values()) if (pending.has(id)) ids.add(id)
+                    }
                     if (whole.has(kind)) for (const id of pending) {
                         if (ids.size >= 20) break
                         ids.add(id)
                     }
                     if (ids.size) finish([...ids].slice(0,20))
-                },80)
+                },priority.length || whole.has(kind) ? 80 : Math.max(80,settleAt-Date.now()))
             }
             if (signal.aborted) return stop()
             signal.addEventListener('abort',stop,{once:true})
             listeners.add(schedule)
             schedule()
         })
-    return {watch,expand,next}
+    return {watch,expand,next,connect}
 }

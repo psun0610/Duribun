@@ -115,6 +115,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [search,setSearch] = useState(false)
     const [due,setDue] = useState(false)
     const home = mounted.includes('home')
+    useEffect(()=>session.api.demand?.connect(),[session.api.demand])
     const atlasVisible = tab === 'map' && !wardrobe && !journey
     useEffect(()=>atlasVisible ? session.api.demand?.expand('visited') : undefined,[atlasVisible,session.api])
     const visits = usePlaces(session,'visited', !journey && (home || mounted.includes('map') ||
