@@ -94,7 +94,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         {edit.version!==place.version&&<button onClick={()=>begin(pinOpen)}>최신 기록 다시 확인하기</button>}
         <button className={styles.primary} disabled={waiting || edit.version!==place.version ||
             ((visited||visiting)&&(date===''||!!date&&date>dayInKorea()))}
-            onClick={()=>process(visiting?'visit':'updatePlace')}>{busy?<Skeleton variant="action" label={copy.busy}/>:visiting?'방문 저장하기':'변경 저장하기'}</button>
+            onClick={()=>process(visiting?'visit':'updatePlace')}>{visiting?'방문 저장하기':'변경 저장하기'}</button>
         {visited && (canUndo || place.myReview) && <div className={s.danger}>
             {canUndo && <button disabled={waiting} onClick={()=>setUndo(true)}>방문 취소</button>}
             {place.myReview && <button disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</button>}

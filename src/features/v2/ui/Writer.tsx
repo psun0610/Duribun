@@ -1,6 +1,5 @@
 import { usePushSeen } from './hooks/usePushSeen'
 import { Check } from 'lucide-react'
-import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useState } from 'react'
 import { initialRubrics, updateRubric, writerCategory, writerRequirements, writerRubric } from './utils/writer.utils'
 import type { Place, Tag } from '../types'
@@ -47,6 +46,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
     const canSave = !todo.length && !locked && !conflict && !selectionError
     const submit = async () => {
         if(!rubric || !canSave) return
+        setError(undefined)
         const photoCategories = Object.fromEntries(photos.map(p=>[p.id,p.category??'private']))
         const response = await session.save('review', {id:place.id, version:place.version, rating,
             metrics, tagIds:selected, comment:comment.trim(),photoCategories,photoConsents:photoConsents(photos,consents)})
@@ -121,7 +121,7 @@ export const Writer = ({place, tags, session, close, pending}:Props) => {
                     el?.scrollIntoView({block:'center'})
                 }}>{label}</button>)}</div>}
                 <button disabled={!canSave} className={styles.primary} onClick={submit}>
-                    {session.busy ? <Skeleton variant="action" label={copy.busy}/> : place.myRated ? '변경 저장하기' : '저장하고 함께 보기'}
+                    {place.myRated ? '변경 저장하기' : '저장하고 함께 보기'}
                 </button>
             </footer>
         </>}

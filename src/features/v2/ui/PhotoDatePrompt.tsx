@@ -5,7 +5,6 @@ import type { Session } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { formatDay, message, unavailable } from './utils/journal.utils'
 import { Modal } from './Modal'
-import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
 
@@ -31,7 +30,7 @@ export const PhotoDatePrompt = ({date,place,session,pending,close}:Props) => {
         <p><CalendarDays aria-hidden size={22}/>{formatDay(date)}에 방문하셨나요?</p>
         {error && <p role="alert">{error}</p>}
         <button type="button" className={styles.primary} disabled={busy} onClick={confirm}>
-            {session.busy ? <Skeleton variant="action" label={copy.busy}/> : copy.usePhotoDate}
+            {copy.usePhotoDate}
         </button>
         <button type="button" disabled={session.busy} className={s.keepDate} onClick={close}>{copy.keepDateUnknown}</button>
     </Modal>

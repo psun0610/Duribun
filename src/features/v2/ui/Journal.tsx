@@ -22,6 +22,7 @@ import { PUSH_COPY } from './const/push.const'
 import { PushReviews, ReviewBell } from './PushReviews'
 import pushStyles from './Push.module.scss'
 import { Modal } from './Modal'
+import { SaveProgress } from './SaveProgress'
 import { Access } from './Access'
 import type { Journey } from './PairJourney'
 import { Collection, Legacy, ListState } from './Collection'
@@ -45,8 +46,15 @@ const Detail = dynamic(() => import('./Detail').then(m => m.Detail), {loading})
 
 interface Props { api: Api; initialRoute?: Entry }
 
-export const Journal = ({api, initialRoute = {}}: Props) => {
-    const journal = useJournal(api)
+export const Journal = (props: Props) => {
+    const journal = useJournal(props.api)
+    return <>
+        <JournalContent {...props} journal={journal}/>
+        {journal.savingForm && <SaveProgress/>}
+    </>
+}
+
+const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: ReturnType<typeof useJournal>}) => {
     const {state, refresh} = journal
     const entry = usePushEntry(api.push, state?.ok && state.coupleId
         ? state.coupleId + ':' + state.self?.id : undefined)

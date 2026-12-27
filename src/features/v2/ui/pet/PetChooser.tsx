@@ -109,7 +109,7 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
                 placeholder="이름을 지어 주세요" aria-describedby="petWarning" aria-invalid={!!error && invalid}
                 onChange={event=>{setName(event.target.value);setError('')}}/>}
             <div role="alert" id="petWarning">{error}</div>
-            <button type="submit" className={styles.primary} disabled={busy}>{saving ? '저장 중…' : primary}</button>
+            <button type="submit" className={styles.primary} disabled={busy}>{primary}</button>
             {(editing || !accepted) && <button type="button" className={styles.secondary}
                 disabled={busy} onClick={pet ? toggle : onContinue}>
                 {!pet ? '나중에 정하기' : editing ? '제안으로 돌아가기' : '다른 두리 제안하기'}

@@ -34,8 +34,10 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
         if (!result.ok) setError(message(result))
     }
     const edit = async (data: FormData) => {
+        if (busy) return
         const displayName = String(data.get('displayName')).trim()
         if (!displayName) return setError('닉네임을 입력해 주세요.')
+        setError('')
         const result = await save('profile', {displayName, avatar:data.get('avatar')})
         if (result.ok) close()
         else setError(message(result))
@@ -155,7 +157,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                     {state.providerAvatar && <option value="provider">로그인한 계정 사진으로 바꾸기</option>}
                 </select></label>
                 {error && <p role="alert">{error}</p>}
-                <button className={styles.primary} disabled={busy}>{busy ? <Skeleton variant="action" label={copy.busy}/> : '저장하기'}</button>
+                <button className={styles.primary} disabled={busy}>저장하기</button>
             </form>
         </Modal>}
         {sheet === 'disconnect' && <Modal title={copy.disconnect} close={close} busy={busy}>

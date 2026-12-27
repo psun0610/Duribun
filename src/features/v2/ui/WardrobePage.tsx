@@ -119,7 +119,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                         {claiming ? '받는 중…' : '무료로 받기'}
                     </button> :
                     <button type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
-                        {busy ? '저장 중…' : '우리 두리에 적용'}
+                        우리 두리에 적용
                     </button>)}
             </div>
         </div>

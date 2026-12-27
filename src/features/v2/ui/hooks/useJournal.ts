@@ -7,12 +7,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Api, Session } from '../types/ui.types'
 import type { Action, Input, Result } from '../../types'
-import { sendChange } from '../utils/journal.utils'
+import { sendChange, unavailable } from '../utils/journal.utils'
 import { watchJournal, invalidate, invalidateLocal, awaitingLocal } from '../utils/watchJournal'
 import { readSnapshot } from '../utils/snapshot'
 import { keepNewerGrowth, readWardrobe, reconcileGrowth } from '../utils/wardrobeSync'
 import { useJournalPush } from './useJournalPush'
 import { localChange } from '../utils/placeDelta'
+
+// Register spans the duplicate check. CoverAction excludes automatic upload covers.
+const FORM_ACTIONS = new Set<Action | 'upload'>([
+    'review', 'visit', 'updatePlace', 'profile', 'pairSettings', 'equip', 'proposePet', 'acceptPet',
+])
 
 export const useJournal = (api: Api) => {
     const [commits]=useState(journalCommit)
@@ -26,7 +31,9 @@ export const useJournal = (api: Api) => {
     const [detailRecovery,setDetailRecovery] = useState(0)
     const recoverDetail = useCallback(()=>setDetailRecovery(value=>value+1),[])
     const [updates, setUpdates] = useState({visited:0,candidate:0,all:0,details:new Map<string,number>()})
-    const [busy, setBusy] = useState(false)
+    const [operation, setOperation] = useState<Action | 'upload'>()
+    const busy = operation !== undefined
+    const savingForm = busy && FORM_ACTIONS.has(operation)
     const [restored, setRestored] = useState(false)
     const lockedCouple = useRef<string | undefined>(undefined)
     const saving = useRef(false)
@@ -172,7 +179,7 @@ export const useJournal = (api: Api) => {
     const save: Session['save'] = async (action, input, file) => {
         if (saving.current) return { ok: false, error: 'busy' }
         saving.current = true
-        setBusy(true)
+        setOperation(action)
         try {
             const key = JSON.stringify([action, input, file?.name, file?.size, file?.lastModified])
             const old = uncertain.current.get(key)
@@ -203,13 +210,16 @@ export const useJournal = (api: Api) => {
                 else setRevision(count => count + 1)
             }
             return check(response)
+        } catch (error) {
+            if (FORM_ACTIONS.has(action)) return unavailable()
+            throw error
         } finally {
             saving.current = false
-            setBusy(false)
+            setOperation(undefined)
         }
     }
     const push = useJournalPush(api.push, state, revision, updates)
-    return { state, push, commits, refresh, busy, revision, updates, api, save, check, restored,
+    return { state, push, commits, refresh, busy, savingForm, revision, updates, api, save, check, restored,
         detailRecovery, recoverDetail, acknowledge: () => setRestored(false) }
 }
 

@@ -6,6 +6,7 @@ import type { Purpose, Saved, Session, Target } from './types/ui.types'
 import { copy, categoryKeys, categories } from './const/journal.const'
 import { dayInKorea, message, unavailable } from './utils/journal.utils'
 import { Modal } from './Modal'
+import { SaveProgress } from './SaveProgress'
 import { VisitDate } from './VisitDate'
 import { LocationPreview } from './LocationPreview'
 import { hasPin } from './utils/map.utils'
@@ -34,7 +35,8 @@ const locationError = (result: Result) => {
 
 export const Register = ({session, initial, close, detail, saved}:Props) => {
     const [purpose, setPurpose] = useState(initial)
-    const [loading, setLoading] = useState(false)
+    const [submitting, setSubmitting] = useState(false)
+    const inFlight = useRef(false)
     const [selection, setSelection] = useState<{hit: Hit; query: string} | null>()
     const hit = selection?.hit
     const hint = hit && suggestedCategory(hit)
@@ -52,7 +54,7 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     const sequence = useRef(0)
     const { api, busy, save, check } = session
     const visiting = purpose === 'visited'
-    const locked = busy || loading
+    const locked = busy || submitting
     const displayAddress = hit ? hit.roadAddress || hit.address : address.trim()
     const location = hit && hasPin(hit) ? hit : point
     const validPlace = selection ? Boolean(selection.query) : Boolean(name.trim() && address.trim() && point)
@@ -82,20 +84,15 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
     }
     const choose = (item?: Hit | null, query = '') => {
         invalidate()
-        setLoading(false)
         setSelection(item ? {hit:item, query:query.trim()} : item)
         setName('')
         setAddress('')
         setManualCategory(undefined)
     }
     const existing = (match: Match) => detail({id:match.id, visit:visiting && match.kind !== 'visited'})
-    const submit = async () => {
-        if (locked || locating || !validPlace || !category || !validDate) return
-        setError('')
+    const savePlace = async () => {
         if (!selection && !matches) {
-            setLoading(true)
             const result = check(await api.run('match', {name:name.trim(), address:address.trim()}).catch(unavailable))
-            setLoading(false)
             if (!result.ok) return setError(message(result))
             if (result.matches?.length) return setMatches(result.matches)
         }
@@ -119,6 +116,20 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
             invalidate()
             setLookupError(result)
         } else setError(message(result))
+    }
+    const submit = async () => {
+        if (inFlight.current || locked || locating || !validPlace || !category || !validDate) return
+        inFlight.current = true
+        setSubmitting(true)
+        setError('')
+        try {
+            await savePlace()
+        } catch {
+            setError(message(unavailable()))
+        } finally {
+            inFlight.current = false
+            setSubmitting(false)
+        }
     }
 
     if (selection === undefined) return <PlaceSearch session={session} purpose={purpose} setPurpose={setPurpose}
@@ -168,10 +179,11 @@ export const Register = ({session, initial, close, detail, saved}:Props) => {
                 </article>}
                 {error && <p role="alert">{error}</p>}
                 <button className={styles.primary} disabled={locked || !validPlace || !category || !validDate}>
-                    {locked ? <Skeleton variant="action" label={busy ? copy.busy : '비슷한 장소 확인 중'}/> : matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
+                    {matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
                 </button>
                 {!selection && <button type="button" onClick={() => choose()}>검색으로 돌아가기</button>}
             </fieldset>
         </form>
+        {submitting && <SaveProgress/>}
     </Modal>
 }
