@@ -42,9 +42,16 @@ export const useRoomBall = (walk:Walk,care:DailyCare,record:RecordCare) => {
         const field=node.parentElement!,bounds=field.getBoundingClientRect()
         freeze()
         event.currentTarget.setPointerCapture(event.pointerId)
-        const handle=event.currentTarget===node
-        finger.current={id:event.pointerId,offset:handle?event.clientX-bounds.left-node.offsetLeft:0}
-        goal.current=handle?node.offsetLeft:event.clientX-bounds.left
+        // The transparent edge of the pet's square can cover the landing ring.
+        // Prefer the visible target there, preserving the grip offset for drags.
+        const spot=landing.current?.getBoundingClientRect()
+        const x=event.clientX-bounds.left
+        const hit=spot && event.clientX>=spot.left && event.clientX<=spot.right &&
+            event.clientY>=spot.top && event.clientY<=spot.bottom
+        const destination=hit ? spot.left+spot.width/2-bounds.left :
+            event.currentTarget===node ? node.offsetLeft : x
+        finger.current={id:event.pointerId,offset:x-destination}
+        goal.current=destination
     }
     const drag=(event:PointerEvent<HTMLButtonElement>)=>{
         const activeFinger=finger.current

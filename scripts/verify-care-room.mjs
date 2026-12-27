@@ -132,6 +132,8 @@ const checkMotion=async species=>{
     await tick(90)
     assert.equal(step.feet.length,species==='mochi'?0:4)
     if (step.feet.length) assert.notDeepEqual(step.feet,(await motionState(page)).feet)
+    // Force a short rebound at the right wall in this disposable fixture.
+    if (species==='cat') await page.evaluate(()=>{Math.random=()=>.57})
     await tick(1140)
     let before,impact
     for(let i=0;i<18;i++) {
@@ -153,6 +155,10 @@ const checkMotion=async species=>{
     assert.ok(Math.abs((await motionState(page)).floor-ready.floor)<2)
     if (species==='cat') {
         for(let n=2;n<=5;n++) {
+            if (n===3) assert.ok(await target.evaluate(el=>{
+                const r=el.getBoundingClientRect()
+                return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('[data-rally]')
+            }),'landing circle overlaps the pet hit area')
             await tap(page,target)
             for(let i=0;i<18 && Number((await motionState(page)).combo)<n;i++) await tick(100)
             assert.equal((await motionState(page)).combo,String(n))
