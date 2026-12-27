@@ -17,6 +17,7 @@ export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
     push?: import('./push.types').PushDestination
     wardrobe?: boolean
+    room?: boolean
     tab?: Tab
     add?: boolean
     id?: string

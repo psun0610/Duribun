@@ -14,6 +14,8 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
     const [stamp,setStamp] = useState<Category>()
     const close = () => open()
     const xp = session.state.growth?.xp ?? 0
+    const pet=session.state.pair?.pet
+    const name=pet?.accepted?pet.name:'두리'
     const current = STAGES.filter(([n]) => n <= xp).at(-1)
     if (sheet === 'settings') return <Modal title="홈 지도 설정" close={close}>
         <small>이 기기에만 적용돼요.</small>
@@ -50,7 +52,7 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
                 </button>
             })}
         </div>
-        <button className={styles.dark} onClick={wardrobe}>성장 보기</button>
+        <button className={styles.dark} onClick={wardrobe} aria-label={name+' 돌보기'}>{name}</button>
         <button onClick={() => onMap()}>전국 지도 보기</button>
     </Modal>
 }

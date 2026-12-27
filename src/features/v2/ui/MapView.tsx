@@ -65,12 +65,14 @@ const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,
 
 const HomeMap = (props:MapViewProps) => {
     const {session,onOpen,onPin,onGrowth,walking,snackFrom,onFed}=props
+    const pet=session.state.pair?.pet
+    const name=pet?.accepted?pet.name:'두리'
     const {map,counts,target:latest,focus,pins,group,selectGroup,closeGroup}=useVisitMap(props)
     const {country,region}=map.position
     const label=props.recentRecord?'최근 기록':'최근 방문'
     const [chosen,setChosen]=useState<string>()
     const stops=map.pins.filter(marker=>marker.places.length===1)
-    const hasWalk=walking && !!map.markerHost && stops.length>0
+    const hasWalk=walking && !session.state.growth?.asleep && !!map.markerHost && stops.length>0
     const showStamp=hasWalk && !map.pins.some(m=>m.x<86 && m.y>(map.viewport?.height ?? 0)-86)
     const gestureHelp=useId()
     const {mascot,note,call,petting}=useWalk(stops,map.viewport?.height ?? 0,hasWalk,!!snackFrom,session.state.growth?.reaction)
@@ -133,8 +135,12 @@ const HomeMap = (props:MapViewProps) => {
         <div className={s.meta}>
             {current && <Stop compact place={current} session={session} onOpen={onOpen}/>}
             <div className={s.mapActions}>
-                <button type="button" className={s.growth} onClick={onGrowth} aria-label="성장 보기">
-                    {session.state.growth ? <>성장<GrowthGauge compact xp={session.state.growth.xp}/></> : '성장 보기'}
+                <button type="button" className={s.growth} data-room-trigger
+                    onClick={event=>{event.currentTarget.focus({preventScroll:true});onGrowth()}}
+                    aria-label={name+' 돌보기'}>
+                    <span className={s.petName}>{name}</span>
+                    <ChevronRight size={12} className={s.enterRoom} aria-hidden="true"/>
+                    {session.state.growth && <GrowthGauge compact xp={session.state.growth.xp}/>}
                 </button>
                 <GrowthSnack session={session} onFed={onFed}/>
                 <span className={s.snackStatus} role="status">{snackFrom?'간식 주기 완료':''}</span>

@@ -13,39 +13,46 @@ export const useNavigation = (initial:Tab) => {
     })
     const [mounted,setMounted] = useState<Tab[]>([tab])
     const [wardrobe,setWardrobe] = useState(() => !!history.state?.journalWardrobe)
+    const [room,setRoom] = useState(() => !!history.state?.journalRoom)
     const [ranking,setRanking] = useState(() => !!history.state?.journalRanking)
     const [category,setCategory] = useState<Category>(() =>
         categoryKeys.find(key => key === history.state?.journalCategory) ?? 'restaurant')
     const inRanking = useRef(ranking)
     const inWardrobe = useRef(wardrobe)
     const opener = useRef<HTMLElement | null>(null)
+    const trigger = useRef('')
     const returning = useRef(false)
     const positions = useRef({home:0,wish:0,map:0,me:0})
     const previous = useRef(tab)
     const openRanking = () => {
+        trigger.current = ''
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
         positions.current[tab] = window.scrollY
         history.pushState({journalRanking:true,journalTab:tab,journalCategory:category},'')
         inRanking.current = true
         setRanking(true)
     }
-    const openWardrobe = () => {
+    const openSpace = (toRoom:boolean) => {
         const fromSheet = !!history.state?.journalDialog
-        opener.current = fromSheet
-            ? document.querySelector<HTMLElement>('header button[aria-label="두리의 수첩"]')
-            : document.activeElement instanceof HTMLElement ? document.activeElement : null
-        positions.current[tab] = window.scrollY
-        const url = new URL('/app/wardrobe',location.origin)
+        if (!inWardrobe.current) {
+            trigger.current = fromSheet ? 'button[aria-label="두리의 수첩"]'
+                : toRoom ? '[data-room-trigger]' : '[data-closet-trigger]'
+            opener.current = document.querySelector<HTMLElement>(trigger.current)
+            positions.current[tab] = window.scrollY
+        }
+        const url = new URL(toRoom?'/app/room':'/app/wardrobe',location.origin)
         if (process.env.NODE_ENV === 'development' && location.pathname === '/dev/v2-qa') {
             url.pathname = location.pathname
             url.search = location.search
-            url.searchParams.set('wardrobe','1')
+            url.searchParams.delete(toRoom?'wardrobe':'room')
+            url.searchParams.set(toRoom?'room':'wardrobe','1')
         }
-        const entry = {journalWardrobe:true,journalTab:tab}
+        const entry = {journalWardrobe:true,journalRoom:toRoom,journalTab:tab}
         // The notebook already owns an entry. Replace it so Back skips the sheet.
         if (fromSheet) history.replaceState(entry,'',url)
         else history.pushState(entry,'',url)
         inWardrobe.current = true
+        setRoom(toRoom)
         setWardrobe(true)
     }
     const navigate = (next:Tab) => {
@@ -72,9 +79,19 @@ export const useNavigation = (initial:Tab) => {
         window.scrollTo(0,wardrobe || ranking ? 0 : positions.current[tab])
         if (!wardrobe && !ranking && returning.current) {
             returning.current = false
-            opener.current?.focus({preventScroll:true})
+            // WebKit can reset focus after popstate. Keep any new user focus.
+            const restore = () => {
+                const el = opener.current?.isConnected ? opener.current :
+                    trigger.current ? document.querySelector<HTMLElement>(trigger.current) : null
+                el?.focus({preventScroll:true})
+            }
+            restore()
+            const frame = requestAnimationFrame(() => {
+                if (document.activeElement === document.body && !activeDialog()) restore()
+            })
+            return () => cancelAnimationFrame(frame)
         }
-    },[tab,wardrobe,ranking])
+    },[tab,wardrobe,room,ranking])
     useEffect(() => {
         const restore = history.scrollRestoration
         history.scrollRestoration = 'manual'
@@ -95,13 +112,17 @@ export const useNavigation = (initial:Tab) => {
         }
         const back = (event:PopStateEvent) => {
             if (event.state?.journalWardrobe) {
+                if (closing) closing=false
+                else activeDialog()?.dispatchEvent(new Event('cancel',{cancelable:true}))
                 inWardrobe.current = true
+                setRoom(!!event.state.journalRoom)
                 setWardrobe(true)
                 return
             }
             if (inWardrobe.current) {
                 inWardrobe.current = false
                 returning.current = true
+                setRoom(false)
                 setWardrobe(false)
             }
             if (closing) {
@@ -132,5 +153,6 @@ export const useNavigation = (initial:Tab) => {
             history.scrollRestoration = restore
         }
     },[initial])
-    return {tab,mounted,showTab,wardrobe,openWardrobe,ranking,openRanking,category,setCategory}
+    return {tab,mounted,showTab,wardrobe,room,openRoom:()=>openSpace(true),openWardrobe:()=>openSpace(false),
+        ranking,openRanking,category,setCategory}
 }

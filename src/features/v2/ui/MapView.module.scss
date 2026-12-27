@@ -105,6 +105,8 @@ $border: rgba(41,61,49,.11);
 .meta .growth,.focus button {
     font-size:.8125rem; color:$quiet; border:0; min-height:44px; padding:0 3px; font-weight:700; background:none;
 }
+.petName { max-width:6.8em; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+.growth .enterRoom {position:absolute; right:-1px; top:calc(50% - 11px); color:$quiet;}
 .meta .growth {
     color:#363b3d; position:relative; isolation:isolate; flex:none; white-space:nowrap;
     font-weight:610; flex-direction:column; gap:5px; min-width:54px; padding:0 11px; line-height:normal;

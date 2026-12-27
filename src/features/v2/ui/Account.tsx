@@ -72,7 +72,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 </small>}
                 <ChevronRight aria-hidden/>
             </button>
-            <button onClick={wardrobe}>
+            <button data-closet-trigger onClick={event=>{event.currentTarget.focus({preventScroll:true});wardrobe()}}>
                 <Shirt aria-hidden/><span>두리의 옷장</span>
                 {state.growth && <small>
                     <span>{pet?.accepted ? pet.name : '두리'}</span>

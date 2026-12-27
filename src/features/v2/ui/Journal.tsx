@@ -35,6 +35,7 @@ const loading = () => <Skeleton variant="list"/>
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading})
 const PairStatus = dynamic(() => import('./PairJourney').then(m => m.PairStatus), {loading})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading})
+const CareRoom = dynamic(() => import('./CareRoom').then(m => m.CareRoom),{loading})
 const Account = dynamic(() => import('./Account').then(m => m.Account), {loading})
 const Notebook = dynamic(() => import('./Notebook').then(m => m.Notebook), {loading})
 const Ranking = dynamic(() => import('./Ranking').then(m => m.Ranking), {loading})
@@ -59,15 +60,28 @@ export const Journal = ({api, initialRoute = {}}: Props) => {
                 <button onClick={entry.dismiss}>홈으로</button>
             </section>
         </main>
-        if (initialRoute.wardrobe) return <WardrobePage session={{...journal,state}} back={() => {
-            if (history.state?.journalWardrobe) return history.back()
-            if (process.env.NODE_ENV === 'development' && location.pathname === '/dev/v2-qa') {
-                const url = new URL(location.href)
-                url.searchParams.delete('wardrobe')
-                return location.replace(url)
+        if (initialRoute.wardrobe || initialRoute.room) {
+            const back = () => {
+                if (history.state?.journalWardrobe) return history.back()
+                if (process.env.NODE_ENV === 'development' && location.pathname === '/dev/v2-qa') {
+                    const url = new URL(location.href)
+                    if (url.searchParams.has('wardrobe') && url.searchParams.has('room')) return history.back()
+                    url.searchParams.delete(initialRoute.room?'room':'wardrobe')
+                    return location.replace(url)
+                }
+                if (initialRoute.wardrobe && location.search==='?from=room' &&
+                    document.referrer===location.origin+'/app/room') return history.back()
+                location.replace('/app/places')
             }
-            location.replace('/app/places')
-        }}/>
+            if (initialRoute.wardrobe) return <WardrobePage session={{...journal,state}} back={back}/>
+            return <CareRoom session={{...journal,state}} back={back} openWardrobe={()=>{
+                const url = new URL(location.href)
+                if (process.env.NODE_ENV==='development' && location.pathname==='/dev/v2-qa') {
+                    url.searchParams.set('wardrobe','1')
+                    location.assign(url)
+                } else location.assign('/app/wardrobe?from=room')
+            }}/>
+        }
         return <Workspace key={state.coupleId + ':' + state.self?.id}
             session={{...journal, state}} route={entry.route ?? initialRoute}/>
     }
@@ -92,7 +106,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         if (batch) return undefined
         if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
-    const {tab,mounted,showTab,wardrobe,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home')
+    const {tab,mounted,showTab,wardrobe,room,openRoom,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home')
     const [sheet,setSheet] = useState<Sheet | undefined>(() => {
         if (batch?.kind === 6) return 'couple'
         if (batch && [2, 3].includes(batch.kind) && batch.targets.length > 1) return 'pushReviews'
@@ -171,7 +185,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const map: MapViewProps = {
         session,places:visits.places,walking,onMap,snackFrom,onFed:setSnackFrom,
         onOpen:id => setTarget({id}),onVisit:id => setTarget({id,visit:true}),
-        onPin:id => setTarget({id,pin:true}),onGrowth:openWardrobe,
+        onPin:id => setTarget({id,pin:true}),onGrowth:openRoom,
         onAdd:() => setSheet('visited'),
     }
     const addChoices = ['visited','candidate'] as const
@@ -191,7 +205,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         }}/>
     </main>
     return <>
-    {wardrobe && <WardrobePage session={session} back={() => history.back()}/>}
+    {wardrobe && (room ? <CareRoom session={session} back={()=>history.back()} openWardrobe={openWardrobe}/>
+        : <WardrobePage session={session} back={() => history.back()}/>)}
     <main className={styles.app} hidden={wardrobe} data-journal-home={tab === 'home' || undefined}>
         {ranking && <Ranking session={session} data={visits} detail={setTarget} initialCategory={category}/>}
         <div hidden={ranking}>
@@ -252,7 +267,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
-        <Notebook wardrobe={() => { close(); openWardrobe() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
+        <Notebook wardrobe={() => { close(); openRoom() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
