@@ -12,6 +12,7 @@ import { verifyJournalDelivery } from './journalDelivery.mjs'
 import { verifyReviewComment } from './review-comment.mjs'
 import { verifyPlaceCover } from './place-cover.mjs'
 import { verifyPhotoOrder } from './photo-order.mjs'
+import { verifyPhotoDate } from './photo-date.mjs'
 import { verifyCare } from './daily-care.mjs'
 import { verifyTravelItems } from './travel-items.mjs'
 
@@ -185,6 +186,9 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file==='20270119000000_photo_order.sql') {
     await verifyPhotoOrder(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
+  }
+  if(file==='20270120000000_photo_date.sql') {
+    await verifyPhotoDate(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   if(file==='20270117000000_daily_care.sql') {
     await verifyCare(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings})

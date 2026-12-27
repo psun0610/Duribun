@@ -24,6 +24,7 @@ export type Photo = {
     path: string
     mine: boolean
     cover?: boolean
+    capturedOn?: string | null
     category?: PhotoCategory
     shareIncluded?: boolean
 }

@@ -279,6 +279,33 @@ it('serves an existing v2 thumbnail in one Storage request', async () => {
     expect(download.mock.calls).toEqual([[path]])
 })
 
+it('sends only a valid capture day with the final link of a chunked, re-encoded upload', async () => {
+    const data = new FormData()
+    const requestId = photoRequestId(), id = crypto.randomUUID()
+    const path = 'v2/' + actor + '/' + requestId + '.webp'
+    const jpeg = await image().jpeg().withMetadata({orientation:6}).toBuffer()
+    const first = new File([new Uint8Array(jpeg),new Uint8Array(partBytes - jpeg.length)],'first')
+    data.set('id',id)
+    data.set('requestId',requestId)
+    data.set('file',new File([first,'x'],'camera.jpg'))
+    data.set('gps','ignored')
+    for (const value of ['0000-01-01','9999-12-31','2023-02-29','2020-01-01T12:00:00Z','2024-2-9','']) {
+        data.set('capturedOn',value)
+        expect((await uploadV2(data)).error).toBe('invalid_photo')
+    }
+    expect(call).not.toHaveBeenCalled()
+    expect(upload).not.toHaveBeenCalled()
+    data.set('capturedOn','2024-02-29')
+    call.mockResolvedValue({ok:true})
+    upload.mockResolvedValue({error:null})
+    download.mockResolvedValue({data:first,error:null})
+    expect(await uploadV2(data)).toEqual({ok:true})
+    expect(call.mock.calls.filter(([action]) => action === 'stagePhoto')).toEqual(
+        Array(2).fill(['stagePhoto',{id,path,requestId,parts:1}]))
+    expect(call).toHaveBeenLastCalledWith('addPhoto',{id,path,requestId,capturedOn:'2024-02-29'})
+    expect((await sharp(upload.mock.calls[1][1]).metadata()).exif).toBeUndefined()
+})
+
 async function stagedPhoto() {
     const data = new FormData()
     const requestId = photoRequestId()

@@ -7,12 +7,14 @@ export async function uploadV2(data: FormData): Promise<Result> {
         return { ok: false, error: 'invalid_photo' }
     }
     const parts = Math.ceil(file.size / partBytes)
+    const capturedOn = data.get('capturedOn')
     try {
         for (let part = 0; part < parts; part++) {
             const body = new FormData()
             body.set('file', file.slice(part * partBytes, (part + 1) * partBytes))
             body.set('id', String(data.get('id')))
             body.set('requestId', String(data.get('requestId')))
+            if (capturedOn !== null) body.set('capturedOn', capturedOn)
             const result = await uploadPart(body, part, parts)
             if (!result.ok || part === parts - 1) return result
         }

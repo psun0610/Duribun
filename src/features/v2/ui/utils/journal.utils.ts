@@ -18,7 +18,9 @@ export const reviewStatus = (place: Pick<Place, 'myRated' | 'partnerRated'>) => 
 
 export const actionData = (input: Input, file?: File) => {
     const data = new FormData()
-    Object.entries(input).forEach(([key, val]) => data.set(key, String(val)))
+    Object.entries(input).forEach(([key, val]) => {
+        if (val != null) data.set(key, String(val))
+    })
     if (file) data.set('file', file)
     return data
 }

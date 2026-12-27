@@ -47,6 +47,12 @@ export async function savePart(data: FormData, part: number, parts: number): Pro
     const id = data.get('id')
     const requestId = data.get('requestId')
     const file = data.get('file')
+    const capturedOn = data.get('capturedOn')
+    if (capturedOn !== null && (typeof capturedOn !== 'string' ||
+        !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(capturedOn) ||
+        capturedOn > new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10) ||
+        !Number.isFinite(Date.parse(capturedOn)) ||
+        !new Date(capturedOn).toISOString().startsWith(capturedOn))) return failure('invalid_photo')
     if (!isId(id) || !isId(requestId) ||
         !Number.isInteger(parts) || parts < 1 || parts > Math.ceil(maxPhotoBytes / partBytes) ||
         !Number.isInteger(part) || part < 0 || part >= parts ||
@@ -94,6 +100,6 @@ export async function savePart(data: FormData, part: number, parts: number): Pro
     }
     // A previous attempt can have stored the object before the link failed.
     // addPhoto checks the staged path and storage.objects in one transaction.
-    const result = await db.call('addPhoto', { id, path, requestId })
+    const result = await db.call('addPhoto', { id, path, requestId, ...(capturedOn && { capturedOn }) })
     return error && result.error === 'missing_file' ? failure() : result
 }
