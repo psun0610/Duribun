@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { ChevronRight, Heart } from 'lucide-react'
 
 import { PlacePhoto } from './PlaceCard'
+import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import type { PodiumProps } from './types/podium.types'
 import { categories, categoryKeys } from './const/journal.const'
 import { podium } from './utils/podium.utils'
@@ -28,15 +29,18 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
                     {!rows.length && <p>아직 둘이 쓴 후기가 없어요.</p>}
                     {rows.map(({place,rank,tied,extra,score}) => {
                         const label = (tied ? '공동 ' : '')+rank+'위'
-                        const name = place.name+(extra ? ' 외 '+extra+'곳' : '')
+                        const loading = place.live === 'loading'
+                        const name = (loading ? PLACE_LOADING : place.name)+(extra ? ' 외 '+extra+'곳' : '')
                         return <button key={place.id} className={styles.card} ref={i===index ? session.api.demand?.watch(place) : undefined}
+                            aria-busy={loading || undefined}
                             aria-label={[label,name,'둘의 평균 '+score.toFixed(1)+'점',extra ? '전체 보기' : ''].filter(Boolean).join(', ')}
                             onClick={() => extra ? open() : detail({id:place.id})}>
                             <span className={styles.photo}>
                                 <PlacePhoto session={session} place={place} priority={i===index && rank===1}/>
                                 <b data-tied={tied}>{tied ? label : rank}</b>
                             </span>
-                            <span className={styles.name}><b>{place.name}</b>{extra > 0 && <span>외 {extra}곳</span>}</span>
+                            <span className={styles.name}><b>{loading ? <PlaceSkeleton field="name"/> : place.name}</b>
+                                {extra > 0 && <span>외 {extra}곳</span>}</span>
                             <strong><Heart aria-hidden size={13} fill="currentColor"/>{score.toFixed(1)}</strong>
                         </button>
                     })}

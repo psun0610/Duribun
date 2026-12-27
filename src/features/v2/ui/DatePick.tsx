@@ -13,7 +13,7 @@ import { ListState } from './Collection'
 import { Modal } from './Modal'
 import { PlacePhoto } from './PlaceCard'
 import { VirtualList } from './VirtualList'
-import { Skeleton } from './Skeleton'
+import { PLACE_LOADING, PlaceSkeleton, Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
@@ -39,10 +39,13 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
     const disabled = pending || session.busy || drawing
     const pool = drawPool(places)
     const winner = pool.find(p => p.id === draw?.id)
+    const drawingPlace = winner?.live === 'loading'
+    const removing = confirm?.live === 'loading' ? places.find(p => p.id === confirm.id) : confirm
     const items = places.filter(p => (segment === 'all' || picks(p) === segment ||
         (segment === 'new' && session.push?.fresh.candidates.has(p.id) && p.partner && !p.mine)) &&
         (!region || region === p.region) && (!category || category === p.category))
     const place = items.find(p => p.id === active) ?? items[0]
+    const loading = place?.live === 'loading'
     const direct = segment === 'new' || (segment === 'both' && batch?.kind === 1 && batch.targets.length > 1)
     const reset = () => { setSegment('all'); setRegion(''); setCategory('') }
     const select = (id:string) => {
@@ -112,7 +115,8 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
                 </>}
             </section>}
             {place && !direct && <>
-                <article ref={deck} className={styles.deck} tabIndex={-1} aria-label={place.name}
+                <article ref={deck} className={styles.deck} tabIndex={-1} aria-label={loading ? PLACE_LOADING : place.name}
+                    aria-busy={loading || undefined}
                     onPointerDown={e => {
                         if ((e.target as Element).closest('button')) return
                         start.current = e.clientX
@@ -129,8 +133,8 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
                         <span>
                             {place.mine ? place.partner ? '둘 다 픽한 곳' : '내가 픽한 곳' : partner + '가 픽한 곳'}
                         </span>
-                        <h2>{place.name}</h2>
-                        <p>{place.memo || [shortRegion(place),categories[place.category]].join('\u2002')}</p>
+                        <h2>{loading ? <PlaceSkeleton field="name"/> : place.name}</h2>
+                        <p>{place.memo || (loading ? <PlaceSkeleton field="region"/> : [shortRegion(place),categories[place.category]].join('\u2002'))}</p>
                     </div>
                     <div className={styles.pickActions}>
                         <button aria-label="후보 자세히 보기" onClick={() => detail({id:place.id})}><Ellipsis size={20}/></button>
@@ -159,12 +163,16 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
             {pending && !result && <Skeleton variant="list" label="후보 불러오는 중"/>}
             <VirtualList items={items} estimate={70}>
                 {p => <button ref={session.api.demand?.watch(p)} key={p.id} className={styles.mini} aria-pressed={direct ? undefined : p.id === place?.id}
+                    aria-busy={p.live === 'loading' || undefined} aria-label={p.live === 'loading' ? PLACE_LOADING : undefined}
                     onClick={() => direct || session.push?.fresh.picks.has(p.id) ? detail({id:p.id}) : select(p.id)}>
                     <span className={styles.thumbnail}>
                         <PlacePhoto session={session} place={p}/>
                         {!direct && p.id===place?.id && <Check className={styles.activePick} size={21} strokeWidth={3} aria-hidden/>}
                     </span>
-                    <span className={styles.summary}><b>{p.name}</b><small>{shortRegion(p)}&ensp;{categories[p.category]}</small></span>
+                    <span className={styles.summary}>
+                        <b>{p.live === 'loading' ? <PlaceSkeleton field="name"/> : p.name}</b>
+                        <small>{p.live === 'loading' ? <PlaceSkeleton field="region"/> : <>{shortRegion(p)}&ensp;{categories[p.category]}</>}</small>
+                    </span>
                     {segment !== 'new' && (session.push?.fresh.picks.has(p.id)
                         ? <small className={pushStyles.activity} data-new="true">
                             <span className={pushStyles.badge} role="img" aria-label={PUSH_COPY.newActivity}/>
@@ -180,7 +188,7 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
             {resolving && <p role="status">지역과 분류를 확인하고 있어요.</p>}
             <label>지역<select value={region} onChange={e => setRegion(e.target.value)}>
                 <option value="">전체 지역</option>
-                {[...new Set(places.map(p => p.region))].map(r => r && <option key={r}>{r}</option>)}
+                {[...new Set(places.filter(p => p.live !== 'loading').map(p => p.region))].map(r => r && <option key={r}>{r}</option>)}
             </select></label>
             <label>분류<select value={category} onChange={e => setCategory(e.target.value)}>
                 <option value="">모든 분류</option>
@@ -192,10 +200,10 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
             </div>
         </Modal>}
         {confirm && <Modal title="후보에서 뺄까요?" busy={session.busy} close={() => setConfirm(undefined)}>
-            <p>마지막 픽을 취소하면 ‘{confirm.name}’이 둘의 후보에서 삭제돼요.</p>
+            <p>마지막 픽을 취소하면 ‘{removing?.live === 'loading' ? <PlaceSkeleton field="name"/> : removing?.name ?? '이 장소'}’이 둘의 후보에서 삭제돼요.</p>
             {error && <p role="alert">{error}</p>}
             <button disabled={session.busy} onClick={() => setConfirm(undefined)}>그대로 두기</button>
-            <button disabled={session.busy} className={styles.dark} onClick={() => toggle(confirm,true)}>후보에서 빼기</button>
+            <button disabled={session.busy || removing?.live === 'loading'} className={styles.dark} onClick={() => toggle(confirm,true)}>후보에서 빼기</button>
         </Modal>}
         {draw && <Modal title="데이트 뽑기" close={() => setDraw(undefined)}>
             <ListState session={session} data={data}/>
@@ -209,8 +217,9 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
                     <PlacePhoto session={session} place={winner} large/>
                     <span className={styles.badge}><Heart size={15}/>{labels[picks(winner)]}</span>
                 </div>
-                <div className={styles.winnerText} aria-live="polite">
-                    <h3>{winner.name}</h3><small>{winner.region}&ensp;{categories[winner.category]}</small>
+                <div className={styles.winnerText} aria-live="polite" aria-busy={drawingPlace || undefined}>
+                    <h3 aria-label={drawingPlace ? PLACE_LOADING : undefined}>{drawingPlace ? <PlaceSkeleton field="name"/> : winner.name}</h3>
+                    <small>{drawingPlace ? <PlaceSkeleton field="region"/> : <>{winner.region}&ensp;{categories[winner.category]}</>}</small>
                     {winner.memo && <p>{winner.memo}</p>}
                 </div>
                 <div className={styles.row}>

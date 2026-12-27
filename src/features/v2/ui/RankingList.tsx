@@ -1,6 +1,7 @@
 import { Heart, Trophy } from 'lucide-react'
 
 import { PlacePhoto } from './PlaceCard'
+import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import { VirtualList } from './VirtualList'
 import type { RankingListProps } from './types/ranking.types'
 import { RANKING_COPY as copy } from './const/ranking.const'
@@ -21,10 +22,11 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
                 const isUnread = session.push?.fresh.reviews.has(place.id)
                 const rankLabel = (isTied ? copy.shared + ' ' : '') + rank + '위'
                 const date = visitDate(place.date, today)
-                const label = [rankLabel, place.name, place.region, date, scoreLabel + ' ' + score.toFixed(1) + '점',
+                const loading = place.live === 'loading'
+                const label = [rankLabel, ...(loading ? [PLACE_LOADING] : [place.name, place.region, date]), scoreLabel + ' ' + score.toFixed(1) + '점',
                     isUnread && copy.unread].filter(Boolean).join(', ')
                 return <button className={isWinner ? styles.winner : styles.row}
-                    ref={session.api.demand?.watch(place)}
+                    ref={session.api.demand?.watch(place)} aria-busy={loading || undefined}
                     onClick={() => detail({ id: place.id })} aria-label={label}>
                     <span className={styles.photo}>
                         <PlacePhoto place={place} session={session} large={isWinner}/>
@@ -35,8 +37,8 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
                         {isUnread && !isWinner && <span className={push.reviewDot + ' ' + styles.dot} aria-hidden/>}
                     </span>
                     <span className={styles.name}>
-                        <b>{place.name}</b>
-                        <small>{place.region && <>{place.region}　</>}{date}</small>
+                        <b>{loading ? <PlaceSkeleton field="name"/> : place.name}</b>
+                        <small>{loading ? <PlaceSkeleton field="meta"/> : <>{place.region && <>{place.region}　</>}{date}</>}</small>
                     </span>
                     <strong><Heart size={15} fill="currentColor" aria-hidden/><span>{score.toFixed(1)}</span></strong>
                 </button>

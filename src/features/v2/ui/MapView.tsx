@@ -1,12 +1,12 @@
 'use client'
 
-import Image from 'next/image'
 import { useId, useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, LocateFixed, Map as AtlasIcon, MapPin, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { photoUrl, type Place } from '../types'
-import { Art } from './Art'
+import type { Place } from '../types'
+import { PlacePhoto } from './PlaceCard'
+import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
 import { GrowthSnack } from './GrowthSnack'
@@ -34,14 +34,6 @@ import orderUI from './FootprintSort.module.scss'
 export { Duri } from './Duri'
 export { PinPicker } from './PinPicker'
 
-const Thumb = ({place,session}:PlaceCardProps) => {
-    const [broken,setBroken] = useState('')
-    const path=place.thumbnail
-    if (!path || path===broken) return <Art category={place.category}/>
-    return <Image src={(session.api.photo ?? photoUrl)(path,true)} alt="" width={96} height={96}
-        unoptimized onError={()=>setBroken(path)}/>
-}
-
 const PhotoPins = ({markers,session,current,select}: {
     markers:Marker[]; session:MapViewProps['session']; current?:string; select:(marker:Marker)=>void
 }) => {
@@ -52,19 +44,22 @@ const PhotoPins = ({markers,session,current,select}: {
             data-lng={place.longitude} data-lat={place.latitude}
             style={{translate:marker.x+'px '+marker.y+'px'}}
             aria-label={place.name+' 상세 보기'}>
-            <Thumb session={session} place={place}/>
+            <PlacePhoto session={session} place={place}/>
         </button>
     })
 }
 
-const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,'onOpen'> & {compact?:boolean}) =>
-    <button type="button" className={s.stop} onClick={()=>onOpen(place.id)}>
-        {!compact && <Thumb session={session} place={place}/>}
-        <span><strong>{place.name}</strong><small>
-            {place.kind==='candidate'?'데이트 픽':visitDate(place.date,dayInKorea())}
+const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,'onOpen'> & {compact?:boolean}) => {
+    const loading=place.live==='loading'
+    return <button type="button" className={s.stop} onClick={()=>onOpen(place.id)}
+        aria-busy={loading || undefined} aria-label={loading ? PLACE_LOADING : undefined}>
+        {!compact && <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>}
+        <span><strong>{loading ? <PlaceSkeleton field="name"/> : place.name}</strong><small>
+            {loading ? <PlaceSkeleton field="date"/> : place.kind==='candidate'?'데이트 픽':visitDate(place.date,dayInKorea())}
         </small></span>
         <ChevronRight size={15}/>
     </button>
+}
 
 const HomeMap = (props:MapViewProps) => {
     const {session,onOpen,onPin,onGrowth,walking,snackFrom,onFed}=props
@@ -159,25 +154,28 @@ const HomeMap = (props:MapViewProps) => {
 }
 
 const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProps,'onOpen'|'onPin'>) => {
+    const loading=place.live==='loading'
     const both=place.myRated && place.partnerRated
     const rating=both?place.average:place.myRated?place.myRating:null
     const {self,partner}=session.state
     return <article className={s.row}>
-        <button type="button" onClick={()=>onOpen(place.id)}>
-            <Thumb session={session} place={place}/>
+        <button type="button" onClick={()=>onOpen(place.id)} aria-busy={loading || undefined}
+            aria-label={loading ? PLACE_LOADING : undefined}>
+            <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>
             <span>
-                <strong><span className={s.placeName}>{place.name}</span>
+                <strong><span className={s.placeName}>{loading ? <PlaceSkeleton field="name"/> : place.name}</span>
                     {rating!=null && <b>{!both && '내 별점 '}<Heart size={15} aria-hidden/>{rating.toFixed(1)}</b>}
                 </strong>
-                <small>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
-                    &ensp;{visitDate(place.date,dayInKorea())}</small>
+                <small>{loading ? <PlaceSkeleton field="meta"/> :
+                    <>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
+                        &ensp;{visitDate(place.date,dayInKorea())}</>}</small>
                 {place.myRated && (place.preview || place.myReview?.comment) && <span className={s.snippet}><b>{self?.displayName ?? '나'}</b> {place.preview || place.myReview?.comment}</span>}
                 {both && (place.partnerPreview || place.partnerReview?.comment) && <span className={s.snippet}><b>{partner?.displayName ?? '상대'}</b> {place.partnerPreview || place.partnerReview?.comment}</span>}
                 {!both && <small>{reviewStatus(place)}</small>}
             </span>
             <ChevronRight size={14}/>
         </button>
-        {place.live!=='loading' && !isLocated(place) && <button type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
+        {!loading && !isLocated(place) && <button type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
             <MapPin size={15}/>위치 미확인&ensp;{place.live?'상세 보기':'위치 지정'}
         </button>}
     </article>

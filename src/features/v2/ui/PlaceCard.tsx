@@ -8,6 +8,7 @@ import type { PlaceCardProps, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
 import { dayInKorea, message, formatDay } from './utils/journal.utils'
 import { shortRegion, visitDate } from './utils/places.utils'
+import { PLACE_LOADING, PlaceSkeleton, Skeleton } from './Skeleton'
 import { SkeletonImage } from './SkeletonImage'
 import { Art } from './Art'
 import styles from './Journal.module.scss'
@@ -17,25 +18,29 @@ interface Props extends PlaceCardProps {
     detail: (target:Target) => void
 }
 
-export const PlacePhoto = ({place:{thumbnail,category},session,large,priority}:PlaceCardProps & {large?:boolean;priority?:boolean}) => {
+export const PlacePhoto = ({place:{thumbnail,category,live},session,large,priority}:PlaceCardProps & {large?:boolean;priority?:boolean}) => {
     const [broken,setBroken] = useState('')
     const size = large ? 640 : 220
-    if (!thumbnail || broken === thumbnail) return <Art category={category}/>
+    if (!thumbnail || broken === thumbnail) return live === 'loading' ? <Skeleton variant="image"/> : <Art category={category}/>
     return <SkeletonImage src={(session.api.photo ?? photoUrl)(thumbnail,!large)} unoptimized width={size} height={size}
-        alt="" draggable={false} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}
+        hold={live === 'loading'} alt="" draggable={false} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}
         onError={() => setBroken(thumbnail)}/>
 }
 
 export const LegacyCard = ({session,place,detail}:Props) => {
     const [error,setError] = useState('')
+    const loading = place.live === 'loading'
     const save = async () => {
         const result = await session.save('interest',{id:place.id,value:true})
         if (!result.ok) setError(message(result))
     }
     return <article className={styles.candidate} ref={session.api.demand?.watch(place)}>
-        <div className={styles.placeHeading}>
-            <Art category={place.category}/>
-            <div><h2>{place.name}</h2><small>{categories[place.category]}&ensp;{place.address}</small></div>
+        <div className={styles.placeHeading} aria-busy={loading || undefined}>
+            {loading ? <span className={styles.legacyPhoto}><Skeleton variant="image"/></span> : <Art category={place.category}/>}
+            <div>
+                <h2 aria-label={loading ? PLACE_LOADING : undefined}>{loading ? <PlaceSkeleton field="name"/> : place.name}</h2>
+                <small>{loading ? <PlaceSkeleton field="region"/> : <>{categories[place.category]}&ensp;{place.address}</>}</small>
+            </div>
         </div>
         <div className={styles.row}>
             <button disabled={session.busy} onClick={save}>데이트 픽에 두기</button>
@@ -47,6 +52,7 @@ export const LegacyCard = ({session,place,detail}:Props) => {
 
 export const PlaceCard = ({session,place,list,detail}:Props) => {
     const {id,name,myRated,partnerRated,average} = place
+    const loading = place.live === 'loading'
     const activity = !myRated && partnerRated ? '내 차례' : ''
     const fresh = activity && session.push?.fresh.turns.has(id)
     const unreadReview = myRated && partnerRated && session.push?.fresh.reviews.has(id)
@@ -59,7 +65,8 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
     const scored = myRated && partnerRated && average != null
     return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
         ref={session.api.demand?.watch(place)}
-        aria-label={[name,place.region,formatDay(place.date),unreadLabel,status].filter(Boolean).join(', ')}>
+        aria-busy={loading || undefined}
+        aria-label={[...(loading ? [PLACE_LOADING] : [name,place.region,formatDay(place.date)]),unreadLabel,status].filter(Boolean).join(', ')}>
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>
             {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
@@ -69,8 +76,9 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
             </span>}
         </span>
         <span className={styles.summary}>
-            <b>{name}</b>
-            <small>{list ? place.region?.replace(/^서울(?:특별시)? /,'') : shortRegion(place)}　{visitDate(place.date,dayInKorea())}</small>
+            <b>{loading ? <PlaceSkeleton field="name"/> : name}</b>
+            <small>{loading ? <PlaceSkeleton field="meta"/> :
+                <>{list ? place.region?.replace(/^서울(?:특별시)? /,'') : shortRegion(place)}　{visitDate(place.date,dayInKorea())}</>}</small>
             {list ? !activity && !scored && <small>{status}</small> : label}
         </span>
         {list && scored && <strong className={styles.visitScore}><Heart size={15} aria-hidden fill="currentColor"/>{average.toFixed(1)}</strong>}

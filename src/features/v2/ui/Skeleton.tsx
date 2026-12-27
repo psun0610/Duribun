@@ -17,6 +17,12 @@ const Album = () => <span className={layout.album}>
     <Tile/><Tile/><Tile/><Tile/><Tile/><Tile/>
 </span>
 
+export const PLACE_LOADING = '장소 불러오는 중'
+
+export const PlaceSkeleton = ({field}:{field:'name'|'region'|'date'|'meta'}) =>
+    field === 'meta' ? <><PlaceSkeleton field="region"/>&ensp;<PlaceSkeleton field="date"/></> :
+        <i className={s.field} aria-hidden="true" data-skeleton={'place-' + field}/>
+
 const MapPanel = () => <span className={maps.home}>
     <span className={maps.cover}><i className={s.map}/></span>
     <span className={s.mapStop}><Row/></span>

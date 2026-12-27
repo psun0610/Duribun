@@ -376,6 +376,7 @@ $width: 520px;
 .placeHeading,.identity { display:flex; align-items:center; gap:12px; }
 .placeHeading {
     [data-art] { width:46px; border-radius:15px; }
+    .legacyPhoto { position:relative; flex:none; width:46px; height:46px; border-radius:15px; }
     >div { flex:1; min-width:0; }
     h2 { font-size:1.05rem; }
     strong { color:$ink; font-size:.8rem; }

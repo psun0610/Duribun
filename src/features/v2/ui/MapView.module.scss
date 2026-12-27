@@ -115,15 +115,19 @@ $border: rgba(41,61,49,.11);
     }
     &:has(>*)::before { inset:2px 0; }
 }
+.thumb {
+    position:relative; display:block; flex:none; width:68px; height:68px; border-radius:14px;
+    img,svg[data-art] {display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit;}
+}
 button.stop {
     flex:1; min-width:0; justify-content:flex-start; text-align:left; border-radius:12px; padding:0;
-    img,svg[data-art] {width:41px; height:41px; border-radius:11px; object-fit:cover;}
-    >span {min-width:0; display:grid; gap:2px;}
+    .thumb {width:41px; height:41px; border-radius:11px;}
+    >span:not(.thumb) {min-width:0; display:grid; gap:2px;}
     strong,small {white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     strong {font-size:15px; color:$ink;}
     small {font-size:12.5px; font-weight:500; color:$quiet;}
 }
-.focus .stop {width:100%; >span {flex:1;}}
+.focus .stop {width:100%; >span:not(.thumb) {flex:1;}}
 .failure {
     display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:.8125rem; color:$ink;
     button {border:0; background:none; text-decoration:underline; padding:0; color:$pine;}
@@ -177,8 +181,7 @@ button.stop {
     >button {border:none; border-radius:0; background:transparent;}
     >button:first-child {
         width:100%; justify-content:start; padding:13px 0; font-size:.79rem; text-align:left; font-weight:500; color:$ink;
-        img,svg[data-art] {flex:none; width:68px; height:68px; object-fit:cover; border-radius:14px;}
-        >span {flex:1; display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:3px;}
+        >span:not(.thumb) {flex:1; display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:3px;}
         >svg:not([data-art]) {flex:none;}
         .snippet,.placeName {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
         .snippet {font-size:.845rem; line-height:1.42;}
