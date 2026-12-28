@@ -1,3 +1,4 @@
+import { suppliedBirthday } from './birthday'
 import type {
     ProfileAppMetadata,
     ProfileInitialValues,
@@ -77,8 +78,8 @@ export const getProfileInitialValues = ({
         userEmail,
         userMetadata,
     })
-    const email =
-        kakaoAccountEmail || profile?.email || ''
+    const social = ['google','kakao','naver','custom:naver'].includes(appMetadata.provider ?? '')
+    const email = profile?.email || kakaoAccountEmail || (social ? userEmail?.trim() : '') || ''
     const displayName =
         profile?.display_name ||
         getMetadataText(userMetadata, [
@@ -96,6 +97,7 @@ export const getProfileInitialValues = ({
         email,
         displayName,
         avatarUrl: avatarUrl?.startsWith('https://') ? avatarUrl : '',
-        isEmailDisabled: Boolean(kakaoAccountEmail),
+        birthDate: social && !profile ? suppliedBirthday(userMetadata) : '',
+        isEmailDisabled: false,
     }
 }

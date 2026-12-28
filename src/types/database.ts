@@ -420,6 +420,15 @@ export type Database = {
             };
         };
         Functions: {
+            pair_books: { Args:{p_actor:string; p_space:string; p_op:string; p_data:Json}; Returns:Json };
+            complete_pair_profile: {
+                Args: {p_name:string; p_email:string; p_avatar:string|null; p_birth:string};
+                Returns: boolean;
+            };
+            pair_memory: {
+                Args: {p_space:string; p_op:string; p_target?:string; p_key?:string};
+                Returns: Json;
+            };
             push_native: {
                 Args: { p_action: string; p_input: Json };
                 Returns: Json;

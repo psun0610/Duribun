@@ -19,6 +19,11 @@ export const journalCaller = (client: Awaited<ReturnType<typeof createServerSupa
             return failure()
         }
         const result = data as Result
+        const birthdays = result.pair?.birthDays
+        if (birthdays && result.status==='active' && result.self && result.partner) {
+            result.self.birthMonthDay=birthdays.self
+            result.partner.birthMonthDay=birthdays.partner
+        }
         // The database keeps the original item field safe for earlier servers.
         if (result.growth && 'roomItem' in result.growth) {
             const { roomItem, ...growth } = result.growth

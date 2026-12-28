@@ -81,6 +81,8 @@ try {
         await name.fill('가'.repeat(21))
         assert.ok(await button('다음').isDisabled())
         await name.fill('둘이')
+        assert.ok(await button('다음').isDisabled())
+        await page.getByLabel('생년월일',{exact:true}).fill('2000-02-29')
         assert.ok(await button('다음').isEnabled())
         await open('/couple/qa?screen=onboarding')
         await inspect('connect','둘만의 지도를 만들어요')

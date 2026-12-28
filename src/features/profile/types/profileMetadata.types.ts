@@ -4,6 +4,7 @@ export interface ProfileInitialValues {
     email: string
     displayName: string
     avatarUrl: string
+    birthDate?: string
     isEmailDisabled: boolean
 }
 

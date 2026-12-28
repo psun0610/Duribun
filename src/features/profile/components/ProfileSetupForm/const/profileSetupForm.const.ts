@@ -1,5 +1,6 @@
 export const PROFILE_COPY = {
     title: '내 프로필',
+    birthDate: '생년월일을 오늘까지의 날짜로 입력해 주세요.',
     choose: '이 사진을 쓸까요?',
     failedPreview: '사진을 불러오지 못했어요. 기본 사진으로 시작해 주세요.',
     default: '기본 사진으로 시작하기',

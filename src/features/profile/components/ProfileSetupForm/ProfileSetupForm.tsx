@@ -7,6 +7,7 @@ import { Camera, LockKeyhole, UserRound } from 'lucide-react'
 
 import { SetupFrame } from '@/features/auth/components/SetupFrame'
 import { usePrivateScreen } from '@/features/auth/usePrivateScreen'
+import { todayKST, validBirthday } from '@/features/profile/utils/birthday'
 import { saveProfile } from '@/features/profile/actions'
 import type { ProfileSetupFormProps } from './types/profileSetupForm.types'
 import { PROFILE_COPY as copy } from './const/profileSetupForm.const'
@@ -16,6 +17,7 @@ import styles from './ProfileSetupForm.module.scss'
 export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps) => {
     usePrivateScreen()
     const [email, setEmail] = useState(initialValues.email)
+    const [birthDate,setBirthDate] = useState(initialValues.birthDate ?? '')
     const [name, setName] = useState(initialValues.displayName)
     const [preview, setPreview] = useState(false)
     const [selected, setSelected] = useState(false)
@@ -88,11 +90,19 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                             </>}
                         </div>
                     </div>
+                    <div className={shared.field}>
+                        <label htmlFor="birth-date">생년월일</label>
+                        <input className={shared.control} id="birth-date" type="date" autoComplete="bday" name="birthDate"
+                            required min="1900-01-01" max={todayKST()} value={birthDate} readOnly={pending}
+                            aria-invalid={state.error==='birthDate'} aria-describedby={state.error==='birthDate'?'problem':'birthday-privacy'}
+                            onChange={event=>setBirthDate(event.target.value)}/>
+                        <small id="birthday-privacy">상대에게는 생일의 월과 일만 보여요.</small>
+                    </div>
                     {problem && <p role="alert" id="problem">{copy[problem]}</p>}
                 </div>
                 <div className={shared.footer}>
                     {state.error === 'session' ? <a className={shared.submit} href="/profile/setup">{copy.retry}</a> :
-                        <button className={shared.submit} disabled={pending || !length || tooLong || !email.trim()}>
+                        <button className={shared.submit} disabled={pending || !length || tooLong || !email.trim() || !validBirthday(birthDate)}>
                             {pending ? <Skeleton variant="action" label={copy.pending}/> : copy.next}
                         </button>}
                 </div>

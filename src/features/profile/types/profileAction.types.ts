@@ -1,3 +1,3 @@
 export interface ProfileFormState {
-    error?: 'name' | 'email' | 'failed' | 'session'
+    error?: 'name' | 'email' | 'birthDate' | 'failed' | 'session'
 }
