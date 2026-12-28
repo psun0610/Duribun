@@ -8,6 +8,7 @@ import type { Place } from '../types'
 import { PlacePhoto } from './PlaceCard'
 import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import { GrowthGauge } from './GrowthGauge'
+import { PetArt } from './pet/PetArt'
 import { Companion } from './Companion'
 import { GrowthSnack } from './GrowthSnack'
 import { MapFailure, MapSurface } from './MapSurface'
@@ -64,7 +65,8 @@ const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,
 const HomeMap = (props:MapViewProps) => {
     const {session,onOpen,onPin,onGrowth,walking,snackFrom,onFed}=props
     const pet=session.state.pair?.pet
-    const name=pet?.accepted?pet.name:'두리'
+    const other=session.state.growth?.partner
+    const name=session.state.growth?.pet?.name ?? (pet?.accepted?pet.name:'두리')
     const {map,counts,target:latest,focus,pins,group,selectGroup,closeGroup}=useVisitMap(props)
     const {country,region}=map.position
     const label=props.recentRecord?'최근 기록':'최근 방문'
@@ -93,6 +95,9 @@ const HomeMap = (props:MapViewProps) => {
                         data-eating={snackFrom?true:undefined} aria-disabled={!!snackFrom}
                         aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
+                        {other && <span className={s.follow} aria-hidden>
+                            <PetArt species={other.pet.species} item={other.item} count={other.xp} pose={other.pose} walker/>
+                        </span>}
                         <Companion state={session.state} snackFrom={snackFrom} petting={petting} walker/>
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>

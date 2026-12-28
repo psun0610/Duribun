@@ -19,7 +19,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
         item,pose,reaction,current,changed,conflict,locked,choose,reset,save}=useWardrobe({session,growth})
     const {events,play,playing,stop}=useWardrobeTouch(reaction)
     const pet=session.state.pair?.pet
-    const species=pet?.accepted ? pet.species : 'hamster'
+    const species=growth.pet?.species ?? (pet?.accepted ? pet.species : 'hamster')
     const art={species,count:growth.xp,item,pose}
     const rack={item,growth,busy:busy||conflict,select:(next:typeof item)=>{stop();choose({item:next})}}
     const panel=useRef<HTMLDivElement>(null)
@@ -43,7 +43,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
         <div className={s.layout}>
             <section className={s.stage} aria-label="두리 모습" data-map={map} data-playing={!!playing}>
                 <span className={s.badge} aria-live="polite">
-                    {!pet?.accepted && '예시 두리 '}
+                    {!growth.pet && !pet?.accepted && '예시 두리 '}
                     {changed ? '미리보기' : item==='none' && pose==='none' ? '기본 모습' : '착용 중'}
                     {item!=='none' && ' '+ornaments[item].label}
                 </span>
@@ -130,7 +130,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
 export const WardrobePage = ({session,back}:WardrobePageProps) => {
     const title=useRef<HTMLHeadingElement>(null)
     const {growth,pair}=session.state
-    const name=pair?.pet?.accepted ? pair.pet.name : '두리'
+    const name=growth?.pet?.name ?? (pair?.pet?.accepted ? pair.pet.name : '두리')
     useLayoutEffect(()=>{title.current?.focus({preventScroll:true})},[])
     return <main className={s.page} aria-labelledby="wardrobe-title">
         <h1 id="wardrobe-title" tabIndex={-1} ref={title}>{name}의 옷장</h1>

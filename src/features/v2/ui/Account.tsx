@@ -77,13 +77,13 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
             <button data-closet-trigger onClick={event=>{event.currentTarget.focus({preventScroll:true});wardrobe()}}>
                 <Shirt aria-hidden/><span>두리의 옷장</span>
                 {state.growth && <small>
-                    <span>{pet?.accepted ? pet.name : '두리'}</span>
+                    <span>{state.growth.pet?.name ?? (pet?.accepted ? pet.name : '두리')}</span>
                     <span className={account.gauge}><GrowthGauge xp={state.growth.xp}/></span>
                 </small>}
                 <ChevronRight aria-hidden/>
             </button>
-            {state.pair && !pet?.accepted && <button onClick={choose}>
-                <PawPrint aria-hidden/><span>두리 고르기</span>
+            {state.pair && (state.growth?.pet || !pet?.accepted) && <button onClick={choose}>
+                <PawPrint aria-hidden/><span>{state.growth?.pet?.configured ? '두리 이름과 모습' : '두리 고르기'}</span>
                 <ChevronRight aria-hidden/>
             </button>}
         </div>

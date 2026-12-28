@@ -35,8 +35,9 @@ export function FirstGuide({session, onFinish, onBack}: GuideProps) {
     const title = useRef<HTMLHeadingElement>(null)
     const {self, partner, pair} = session.state
     const names = [self?.displayName || '나', partner?.displayName || '상대']
-    const pet = pair?.pet?.accepted && <span className={g.pet} aria-hidden>
-        <PetArt species={pair.pet.species} count={session.state.growth?.xp ?? 0} item={session.state.growth?.item} pose={session.state.growth?.pose}/>
+    const species = session.state.growth?.pet?.species ?? (pair?.pet?.accepted ? pair.pet.species : null)
+    const pet = species && <span className={g.pet} aria-hidden>
+        <PetArt species={species} count={session.state.growth?.xp ?? 0} item={session.state.growth?.item} pose={session.state.growth?.pose}/>
     </span>
 
     useEffect(() => {

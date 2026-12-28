@@ -44,7 +44,7 @@ export function PairJourney({session,step,change,finish}:Props) {
             (step === 'pet' || step === 'welcome') ?
                 <PetChooser session={session} onContinue={() => change('guide')} onSkip={skip}/> :
                 <FirstGuide session={session} onFinish={complete}
-                    onBack={step === 'guide' && !state.pair?.pet?.accepted ? () => change('pet') : undefined}/>}
+                    onBack={step === 'guide' && !(state.growth?.pet?.configured ?? state.pair?.pet?.accepted) ? () => change('pet') : undefined}/>}
     </>
 }
 
@@ -83,7 +83,10 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
                 <time dateTime={startedOn}>{formatDay(startedOn)}부터</time>
             </>}
         </div>
-        {pet?.accepted ? <div className={styles.ourPet}>
+        {session.state.growth?.pet ? <button className={styles.ourPet} onClick={choose}>
+            <span aria-hidden><Companion state={session.state}/></span>내가 키우는 두리<b>{session.state.growth.pet.name}</b>
+            <Pencil size={16} aria-label="수정"/>
+        </button> : pet?.accepted ? <div className={styles.ourPet}>
             <span aria-hidden><Companion state={session.state}/></span>두리 이름<b>{pet.name}</b>
         </div> : pet && <button onClick={choose}>두리 고르기</button>}
         {pair && <button onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden/>커플 정보 수정</button>}

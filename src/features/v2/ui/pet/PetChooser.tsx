@@ -20,6 +20,8 @@ interface Props {
 export const PetChooser = (props: Props) => {
     const {coupleId,pair} = props.session.state
     if (!coupleId || !pair) return null
+    const growth=props.session.state.growth
+    if (growth?.pet) return <OwnerChooser key={coupleId} {...props} growth={growth} pet={growth.pet}/>
     // 새 제안이 도착하면 이전 제안을 수락하거나 덮어쓰지 않도록 화면도 함께 바꾼다.
     const proposal = pair.pet ? pair.revision : 'draft'
     return <Chooser key={coupleId+':'+proposal} {...props} coupleId={coupleId} pair={pair}/>
@@ -116,5 +118,68 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
             </button>}
         </form>
         {preview && <PetPreview mode={preview} species={species} item={item} change={setItem} close={()=>setPreview(undefined)}/>}
+    </div>
+}
+
+function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
+    growth:import('../../types').Growth; pet:import('../../types').RaisedPet
+}) {
+    const [kind,setKind]=useState(pet.species)
+    const [name,setName]=useState(pet.name)
+    const [preview,setPreview]=useState(false)
+    const [error,setError]=useState('')
+    const [pending,setPending]=useState(false)
+    const [version,setVersion]=useState(growth.outfitVersion)
+    const sending=useRef(false)
+    const busy=session.busy || pending
+    const stale=version!==growth.outfitVersion
+    const invalid=!name.trim() || [...name.trim()].length>10
+    const save=async()=>{
+        if (invalid || stale || busy || sending.current) return
+        sending.current=true
+        setPending(true)
+        setError('')
+        try {
+            const result=await session.save('equip',{
+                coupleId:session.state.coupleId,revision:growth.revision,outfitVersion:version,
+                item:growth.item,pose:growth.pose,reaction:growth.reaction,pet:{species:kind,name:name.trim()},
+            })
+            if (result.ok) onContinue()
+            else {
+                if(result.error==='conflict')session.refresh()
+                setError('두리를 저장하지 못했어요. 다시 확인해 주세요.')
+            }
+        } catch {setError('연결을 확인하고 다시 시도해 주세요.')}
+        finally {sending.current=false;setPending(false)}
+    }
+    return <div className={styles.screen}>
+        {onSkip ? <GuideHeader step={2} back={onBack} skip={onSkip} busy={busy}/> :
+            onBack && <button className={styles.back} disabled={busy} type="button" onClick={onBack}>
+                <ChevronLeft size={20}/>이전
+            </button>}
+        <h1>{pet.configured?'두리 이름과 모습':'내가 키울 두리를 골라요'}</h1>
+        <p>{session.state.partner?.displayName}님을 닮은 두리를 골라 주세요.</p>
+        <div className={styles.garden}>
+            <div role="img" aria-label={animals[kind].label}><PetArt key={kind} species={kind} item={growth.item} count={growth.xp} jump/></div>
+            <span aria-hidden><Heart/><Heart/></span>
+            <button type="button" onClick={()=>setPreview(true)}>성장 미리보기</button>
+        </div>
+        <div role="group" aria-label="두리 선택" className={styles.picker}>
+            {(Object.keys(animals) as Species[]).map(id=>
+                <button type="button" disabled={busy} key={id} aria-pressed={kind===id} onClick={()=>setKind(id)}>
+                    <span><PetArt species={id} count={0} motion={false}/>{kind===id && <Check strokeWidth={3.5} aria-hidden/>}</span>
+                    {animals[id].label}
+                </button>)}
+        </div>
+        <form onSubmit={event=>{event.preventDefault();void save()}}>
+            <div className={styles.naming}><label htmlFor="petName">두리 이름</label></div>
+            <input id="petName" autoComplete="off" value={name} disabled={busy} maxLength={20}
+                aria-describedby="petWarning" aria-invalid={invalid} onChange={e=>setName(e.target.value)}/>
+            <div role="alert" id="petWarning">{invalid?'이름을 1~10자로 입력해 주세요.':stale?'다른 화면에서 두리가 바뀌었어요.':error}</div>
+            {stale && <button type="button" onClick={()=>{setVersion(growth.outfitVersion);setName(pet.name);setKind(pet.species);setError('')}}>최신 모습 불러오기</button>}
+            <button type="submit" className={styles.primary} disabled={busy||invalid||stale}>{pet.configured?'저장하기':'함께 시작하기'}</button>
+            {onSkip && <button type="button" className={styles.secondary} disabled={busy} onClick={onContinue}>나중에 정하기</button>}
+        </form>
+        {preview && <PetPreview mode="growth" species={kind} item={growth.item} change={()=>{}} close={()=>setPreview(false)}/>}
     </div>
 }

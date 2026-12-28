@@ -107,7 +107,7 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
         const observer = new ResizeObserver(align)
         observer.observe(art)
         return () => observer.disconnect()
-    }, [idle, state.pair?.pet?.accepted, state.pair?.pet?.species, state.growth?.item, state.growth?.pose, state.growth?.xp])
+    }, [idle, state.growth?.pet?.species, state.pair?.pet?.accepted, state.pair?.pet?.species, state.growth?.item, state.growth?.pose, state.growth?.xp])
     const waiting = loading || (term.length >= 2 && !result && !error)
     const appending = loading && !!result?.hits?.length
     useEffect(() => {
