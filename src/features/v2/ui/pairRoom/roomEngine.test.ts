@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest'
 
-import {Together,H,W,toy} from './roomEngine'
+import {Together,H,W,toy,tapPet} from './roomEngine'
 import {elect,isCommand,isFrame} from './roomChannel'
 
 vi.mock('@/lib/supabase/browser',()=>({createBrowserSupabaseClient:vi.fn()}))
@@ -46,6 +46,24 @@ describe('pair room shared stage',()=>{
         advance(s,2750);expect(s.river).toBe(true)
         const only=new Together()
         only.act(0,{type:'invite'});advance(only,2700);expect(only.river).toBe(true)
+    })
+    it.each([0,1])('only tapping the partner starts a greeting together for seat %i',seat=>{
+        const s=new Together()
+        s.both=true
+        s.river=true
+        const peer=s.pets[1-seat]
+        s.act(seat,{type:'walk',x:peer.x,y:peer.y})
+        advance(s,1400)
+        expect(s.pets[seat].x).toBe(peer.x)
+        expect(s.bond).toBeUndefined()
+        s.act(seat,{type:tapPet(seat,seat)})
+        advance(s,100)
+        expect(s.pets[seat].motion).toBe('happy')
+        expect(peer.motion).toBe('idle')
+        expect(s.bond).toBeUndefined()
+        s.act(seat,{type:tapPet(seat,1-seat)})
+        advance(s,750)
+        expect(s.snapshot().bond).toMatch(/hug|kiss/)
     })
     it('cancels stale invitation and hands on exit; no repeated contact',()=>{
         const s=new Together()

@@ -49,8 +49,11 @@ for(const engine of selected){
             await shot(width)
         }
         await view()
-        const first=page.locator('.twinBuddy').first()
+        const first=page.locator('.twinBuddy[data-mine=true]')
         await first.tap()
+        await first.locator('[data-buddy=happy]').waitFor()
+        assert.equal(await page.locator('[data-meet]').count(),0)
+        await page.locator('.twinBuddy[data-mine=false]').tap()
         await page.locator('[data-meet]').first().waitFor()
         await page.waitForTimeout(2250)
         const b=await first.boundingBox()

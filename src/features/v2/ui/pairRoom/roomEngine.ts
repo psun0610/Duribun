@@ -7,6 +7,7 @@ export const W=390, H=844, SIZE=90
 export type Dot={x:number,y:number}
 export type Input=Dot & {t:number}
 export type Action='ball'|'cookie'|'floor'|'rub'
+export const tapPet=(seat:number,target:number)=>seat===target?'wave':'hug'
 type Hand={action:'rub'|'ball'; until:number}
 type Meal='cookie'|'milk'|'special'
 type Actor=Dot & {face:'left'|'right', motion:BuddyMotion, goal?:Dot, resume:number, jump:number, until:number, beat:number}
@@ -180,7 +181,7 @@ export class Together {
    }
    if(c.type==='finish'){this.watching=false;return}
    this.watching=false
-   if(c.type==='wave'){this.happy(i);return}
+   if(c.type==='wave'){this.interrupt();this.happy(i);return}
    if(c.type==='walk'){this.lead(i,c);return}
    if(c.type==='hug'){this.greet();return}
    if(c.type==='feed'){

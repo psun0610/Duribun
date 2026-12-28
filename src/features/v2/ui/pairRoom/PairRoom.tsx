@@ -24,7 +24,7 @@ import {Buddy} from './Buddy'
 import {DoorScene} from './DoorScene'
 import {RoomArt} from './RoomArt'
 import {RiverArt} from './RiverArt'
-import {type Dot,type Snapshot,W,H,tray} from './roomEngine'
+import {type Dot,type Snapshot,W,H,tray,tapPet} from './roomEngine'
 import {useScene} from './useScene'
 import {participant,useRoomInput} from './useRoomInput'
 import style from './PairRoom.module.scss'
@@ -93,9 +93,10 @@ function Pets({pets,people,names,frame,seat,act,food,locked}:{
         {frame.target!==null&&<i className="twinLanding" style={at({x:frame.target,y:.64*H})}/>}
         {frame.pets.map((p,i)=><button key={i} type="button" className="twinBuddy" data-use="rub" data-pet={i}
             data-meet={frame.bond??undefined} data-watching={frame.watching&&p.motion==='idle'?(p.x<W/2?'left':'right'):undefined}
-            aria-label={names[i]+' 안기 또는 뽀뽀, 길게 눌러 쓰다듬기'}
+            data-mine={i===seat}
+            aria-label={names[i]+(i===seat?' 인사':' 안기 또는 뽀뽀')+', 길게 눌러 쓰다듬기'}
             disabled={locked||participant(frame,i)||!!frame.snacks[i]}
-            onClick={e=>{if(e.detail===0)act({type:'hug'})}}
+            onClick={e=>{if(e.detail===0)act({type:tapPet(seat,i)})}}
             style={{...at(p),zIndex:frame.holder===i?7:p.y>frame.pets[1-i].y?6:5}}>
             <span className="twinBody" style={{transform:'translateY('+(-p.jump/90*100)+'%)'}}>
                 <Pet {...pets[i]} motion={p.motion} face={p.face}/>

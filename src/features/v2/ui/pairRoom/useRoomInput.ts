@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState,type PointerEvent,type KeyboardEvent} from 'react'
-import {W,H,toy,dist,type Action,type Command,type Input,type Snapshot,type Dot} from './roomEngine'
+import {W,H,toy,dist,tapPet,type Action,type Command,type Input,type Snapshot,type Dot} from './roomEngine'
 import type {Meal} from '../types/careRoom.types'
 
 interface Controls {
@@ -113,7 +113,7 @@ export function useRoomInput({s,seat,locked,blocked,act,food,feed,wake,report,wi
         const p=point(e)
         clear()
         if(g.kind==='rub'){
-            if(g.held)act({type:'release',index:g.pet});else act({type:'hug'})
+            if(g.held)act({type:'release',index:g.pet});else act({type:tapPet(seat,g.pet)})
         }else if(g.kind==='ball'){
             const prior=g.samples.find(q=>q.t>=p.t-125)??g.start
             const dt=Math.max(36,p.t-prior.t)/1000

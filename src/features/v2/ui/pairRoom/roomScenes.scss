@@ -11,7 +11,11 @@
         .twinFloor[data-night=true] {background:#2f3550}
         .twinFloor[data-night=true] .twinScene :is(.twinBuddy,.walkDoor,.frontTable,.wallPrint,.bookDesk,.twinThing) {filter:brightness(.72)}
         .twinScene .twinBuddy {border-radius:46%;width:23%}
-        .twinScene .twinBuddy:after{width:122%!important;height:122%!important}
+        .twinScene .twinBuddy{pointer-events:none}
+        .twinScene .twinBuddy[data-use]:after{
+            width:78%;height:78%;top:56%;border-radius:50%;
+        }
+        .twinScene[data-player=false]:not(:has(.doorScene)) .twinBuddy:enabled:after{pointer-events:auto}
         .twinScene button[data-use]:disabled{opacity:1}
         .twinScene .twinBuddy[data-watching] [data-view]{display:none!important}
         .twinScene .twinBuddy[data-watching] [data-view=back]{display:inline!important}
