@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
+import { watchDocumentExit } from './utils/documentExit'
 import { sessionLookup } from './utils/sessionLookup'
 import { subscribeJournal } from './utils/journalBroadcast'
 import { signOut } from '@/features/auth/actions'
@@ -15,6 +16,7 @@ import { firstState, type FirstVisits } from './utils/firstState'
 type Props = Entry & {firstState?:Promise<Result | null>; firstVisits?:Promise<FirstVisits | null>}
 
 export const ProductionJournal = ({firstState: first, firstVisits, ...initialRoute}: Props) => {
+    useLayoutEffect(watchDocumentExit, [])
     const initial = useMemo(() => firstState(runV2, first, firstVisits), [first,firstVisits])
     const lookup = useMemo(() => sessionLookup(initial.run,initial.takeVisits), [initial])
     const api = useMemo(() => ({

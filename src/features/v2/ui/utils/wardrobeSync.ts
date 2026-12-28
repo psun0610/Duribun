@@ -1,9 +1,12 @@
 import type { Growth, Result } from '../../types'
+import { documentExit } from './documentExit'
 
 type Snapshot = {coupleId:string;userId:string;growth:Growth}
 
 // This read must not queue behind a slow Next server action.
 export async function readWardrobe():Promise<Snapshot|'expired'|undefined> {
+    const exit = documentExit()
+    if (exit && !await exit) return
     const controller=new AbortController()
     const timeout=setTimeout(()=>controller.abort(),8000)
     try {

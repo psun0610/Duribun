@@ -1,4 +1,5 @@
 import type { Action, Input, Result } from '../../types'
+import { documentExit } from './documentExit'
 
 type Request = (action:Action, input?:Input, known?:string[]) => Promise<Result>
 export type FirstVisits = {userId:string; coupleId:string; snapshot:Result; priority:string[]}
@@ -31,6 +32,11 @@ export function firstState(request:Request, first?:Promise<Result | null>, visit
                     return snapshot
                 }
             }
+        }
+        const exit = documentExit()
+        if (exit && (action==='state' || action==='list' || action==='detail')) {
+            const read = epoch
+            if (!await exit || read!==epoch) return {ok:false,error:'unavailable'} as const
         }
         return request(action, input, known)
     }

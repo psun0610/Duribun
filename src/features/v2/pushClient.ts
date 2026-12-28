@@ -2,6 +2,7 @@
 
 import { androidInstallation, androidPermission, markAndroidGranted } from '@/lib/androidPush'
 import { ALL_PUSH_KINDS } from './ui/const/push.const'
+import { documentExit } from './ui/utils/documentExit'
 
 export type PushItem = { id: string; kind: number; target: string | null; revision?: number | null }
 export type PushState = {
@@ -76,6 +77,8 @@ const clear = async (sub: PushSubscription | null) => {
 
 export async function getPushState(): Promise<PushState> {
     const sub = await current().catch(() => null)
+    const exit = documentExit()
+    if (exit && !await exit) throw new DOMException('Page left','AbortError')
     const installation = androidInstallation()
     const data = await request<State>('state', {
         ...(installation && {installation}),

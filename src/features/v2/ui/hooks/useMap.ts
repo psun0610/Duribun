@@ -9,6 +9,7 @@ import { atCamera } from '../utils/atlasCamera'
 import { drawPattern, mapStyle } from '../utils/mapStyle.utils'
 import { visitMarkers } from '../utils/visitMarkers'
 import { useAtlas } from './useAtlas'
+import { documentExit } from '../utils/documentExit'
 
 type Anchor = {element: HTMLElement; point: Point}
 
@@ -159,6 +160,8 @@ export const useMap = (scene:MapScene) => {
         }
         const start = async () => {
             isStarted = true
+            const exit = documentExit()
+            if (exit && (!await exit || isClosed)) return
             timeout = setTimeout(fail,14000)
             try {
                 const deadline=performance.now()+INITIAL_FOCUS_GRACE_MS
@@ -177,6 +180,8 @@ export const useMap = (scene:MapScene) => {
                         releaseFocus.current=release
                     })
                 }
+                const leaving = documentExit()
+                if (leaving && !await leaving) return
                 if (isClosed) return
                 if (!element.clientWidth || !element.clientHeight) {
                     clearTimeout(timeout)

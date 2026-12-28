@@ -1,10 +1,13 @@
 import type { Kind, Place, Result } from '../../types'
 import { unavailable } from './journal.utils'
+import { documentExit } from './documentExit'
 
 // Network frames can split both NDJSON lines and multibyte Korean characters.
 // A clean EOF without the final acknowledgement is still an interrupted read.
 export async function* placeFeed(kind:Kind, userId:string, coupleId:string, known:string[], signal:AbortSignal,
     ids?:string[], changedIds?:string[]) {
+    const exit = documentExit()
+    if (exit && (!await exit || signal.aborted)) return
     const response = await fetch('/api/journal/places', {
         method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store', signal,
         body:JSON.stringify({kind,userId,coupleId,known,ids,changedIds}),
