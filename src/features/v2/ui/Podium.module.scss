@@ -24,7 +24,7 @@
 .heading {
     width:100%; min-height:var(--section-title-height); justify-content:space-between;
     background:none; padding:0;
-    b { font-size:var(--type-heading); font-weight:var(--weight-strong); letter-spacing:var(--tracking-heading); line-height:var(--section-title-line); }
+    b { @include section-title; }
     span { display:flex; align-items:center; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-medium); letter-spacing:var(--tracking-heading); color:var(--muted-foreground); }
 }
 .tabs {
@@ -73,7 +73,6 @@
     >span { flex:none; }
 }
 @media(max-width:365px) {
-    .heading b { font-size:var(--type-subtitle); }
     .heading span,.tabs button { font-size:var(--type-caption); }
     .tabs button span { padding-inline:var(--space-12); }
     .panel { gap:var(--space-8); }

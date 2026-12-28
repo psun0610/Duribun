@@ -73,7 +73,7 @@ try {
     }
     const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const alignments = new Map()
-    const widths = [320,360,412,768,1024,1440,1920,390]
+    const widths = [320,360,365,366,412,768,1024,1440,1920,390]
     const check = async type => {
         const home = type === 'home'
         const section = page.locator('[data-footprints=' + type + ']')
@@ -104,9 +104,10 @@ try {
                 const spacing = [first.top - h.bottom]
                 if (el.dataset.footprints === 'home' || innerWidth < 720) spacing.push(h.top - above)
                 const r = el.querySelector('button[aria-haspopup=dialog] svg').getBoundingClientRect()
-                return {spacing,delta:Math.abs(h.y + h.height/2 - r.y - r.height/2),x:r.right,
+                return {font:getComputedStyle(title).fontSize,spacing,delta:Math.abs(h.y + h.height/2 - r.y - r.height/2),x:r.right,
                     overflow:Math.max(document.documentElement.scrollWidth - innerWidth,el.scrollWidth - el.clientWidth)}
             })
+            assert.equal(metrics.font,width<=365?'17px':'19px',type+width)
             assert.ok(metrics.spacing.every(px=>Math.abs(px-18)<=1) && metrics.delta < 4 && metrics.overflow <= 1, type + width + JSON.stringify(metrics))
             if (home) alignments.set(width,metrics.x)
             else if (width < 720) assert.ok(Math.abs(alignments.get(width) - metrics.x) < 1, 'sort x at ' + width)

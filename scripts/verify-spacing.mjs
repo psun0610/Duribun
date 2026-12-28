@@ -14,7 +14,7 @@ try {
     await home.locator('button[class*="listItem"]').first().waitFor()
     await page.locator('section[aria-label="최근 방문"] button').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
-    for (const width of [320, 360, 390, 400, 414, 719, 720, 768, 871, 1024, 1440, 1920]) {
+    for (const width of [320, 360, 365, 366, 390, 400, 414, 719, 720, 768, 871, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 950 })
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
         const check = await home.evaluate(records => {
@@ -33,6 +33,10 @@ try {
             const heading = box(records.querySelector('h1'))
             const photo = box(records.querySelector('button[class*="listItem"] > span'))
             return {
+                fonts: [rank.querySelector('b'), records.querySelector('h1')].map(node=>{
+                    const style = getComputedStyle(node)
+                    return [style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing, style.color]
+                }),
                 overflow: document.documentElement.scrollWidth - innerWidth,
                 touchHeight: Math.min(box(rank.firstElementChild).height, box(rank.querySelector('[aria-pressed=true]')).height,
                     box(records.firstElementChild).height),
@@ -52,13 +56,15 @@ try {
         const context = JSON.stringify({ width, ...check })
         assert.ok(check.touchHeight >= 44 && check.overflow <= 1 && Math.abs(check.start) <= 1, context)
         assert.ok(check.controls.length >= 2 && check.controls.every(([w,h])=>w>=44 && h>=44),context)
+        assert.deepEqual(check.fonts[0],check.fonts[1],context)
+        assert.deepEqual(check.fonts[0].slice(0,3),[width<=365?'17px':'19px','800','24px'],context)
         const targets = [8, 8, 18, 18, 18, 18, 18]
         check.gaps.forEach((actual, i) => {
             if (i === 2 && width >= 720) return // Two columns have no divider above the ranking.
             assert.ok(Math.abs(actual - targets[i]) <= 1, context)
         })
     }
-    console.log((safari ? 'WebKit' : 'Edge') + ' 홈 간격 12개 너비 통과')
+    console.log((safari ? 'WebKit' : 'Edge') + ' 홈 간격 14개 너비 통과')
 } finally {
     await browser.close()
 }
