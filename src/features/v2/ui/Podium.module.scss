@@ -28,7 +28,7 @@
     span { display:flex; align-items:center; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-medium); letter-spacing:var(--tracking-heading); color:var(--muted-foreground); }
 }
 .tabs {
-    display:flex; gap:var(--space-8); margin:0 0 calc(var(--heading-gap) - var(--heading-clearance));
+    display:flex; gap:var(--space-8); margin:var(--heading-clearance) 0 calc(var(--section-title-space) - var(--heading-clearance));
     button {
         background:none; padding:0; min-height:var(--section-title-height); font-size:var(--type-label); color:var(--text-secondary); font-weight:var(--weight-semibold);
         span { display:flex; align-items:center; min-height:calc(var(--section-title-height) - 2 * var(--heading-clearance)); border-radius:24px; padding:0 var(--space-16); background:var(--muted); }

@@ -80,14 +80,11 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
                 aria-pressed={due} onClick={()=>setDue(!due)}>
                 <span>내 차례 <b>{dueCount}</b></span>
             </button>}
-            <FootprintSort scope="전체 발자국" order={order} setOrder={setOrder}>
-                <div className={orderUI.mode} role="group" aria-label="보기 방식">
-                    <button type="button" aria-pressed={list} onClick={()=>view(true)}>
-                        <List size={18} aria-hidden/>목록 보기</button>
-                    <button type="button" aria-pressed={!list} onClick={()=>view(false)}>
-                        <LayoutGrid size={17} aria-hidden/>사진 보기</button>
-                </div>
-            </FootprintSort>
+            <button type="button" className={orderUI.mode} onClick={()=>view(!list)}
+                aria-label={list ? '사진 보기' : '목록 보기'}>
+                {list ? <LayoutGrid size={19} aria-hidden/> : <List size={20} aria-hidden/>}
+            </button>
+            <FootprintSort scope="전체 발자국" order={order} setOrder={setOrder}/>
         </div>
         {search && <div className={styles.row}>
             <input id="visit-search" type="search" aria-label="방문 기록 검색" placeholder="장소 이름, 동네, 분류"

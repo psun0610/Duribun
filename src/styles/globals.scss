@@ -44,6 +44,7 @@
     --section-title-height: 44px;
     --section-title-line: 24px;
     --heading-inset: var(--space-8);
+    --section-title-space: calc(var(--heading-inset) + (var(--section-title-height) - var(--section-title-line)) / 2);
     --heading-clearance: var(--space-4);
     --heading-gap: var(--space-12);
     --row-gap: var(--space-12);

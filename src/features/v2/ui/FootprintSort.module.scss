@@ -1,7 +1,7 @@
 @use '../../../styles/variables' as *;
 
 .heading {
-    display:flex; align-items:center; gap:var(--control-gap); margin:0 0 var(--heading-clearance); min-height:var(--section-title-height);
+    display:flex; align-items:center; gap:var(--control-gap); margin:0 0 var(--heading-inset); min-height:var(--section-title-height);
     container-type:inline-size; flex-wrap:wrap;
     scroll-margin-top:calc(68px + env(safe-area-inset-top));
     @media(min-width:871px) {scroll-margin-top:86px;}
@@ -11,7 +11,7 @@
         line-height:var(--section-title-line); font-weight:var(--weight-strong); margin:0;
         small {line-height:1.25; font-size:var(--type-label); color:$color-muted; font-weight:var(--weight-medium); letter-spacing:-.015em;}
     }
-    button.segment,button.trigger {
+    button.segment,button.trigger,button.mode {
         border:0; background:transparent; color:$color-text;
         min-height:var(--touch-target); min-width:var(--touch-target); padding:0; white-space:nowrap;
         border-radius:12px; letter-spacing:var(--tracking-body);
@@ -24,28 +24,38 @@
         &[aria-pressed=true] span::before {content:'✓ ';}
     }
     button.trigger {
-        margin-left:auto; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);
+        margin-left:auto; padding-inline:var(--feedback-inset); gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);
         svg {color:$color-muted;}
+        &:active {background:$color-muted-surface;}
     }
     >small {margin-left:auto; color:$color-muted; font-size:var(--type-label);}
 }
 @container (max-width:335px) {
-    .heading h1,.heading h2 {font-size:var(--type-subtitle); gap:var(--space-4);}
+    .heading h1,.heading h2 {gap:var(--space-4);}
     .heading button.segment span {padding:var(--space-6) var(--space-6);}
     .heading button.trigger {font-size:var(--type-caption);}
 }
+@container (max-width:327px) {
+    .heading button.trigger span {display:none;}
+}
 @container (max-width:298px) {
     .heading button.trigger svg {width:14px;}
-    .heading h1,.heading h2 {font-size:var(--type-control);}
+    .heading h1,.heading h2 {font-size:var(--type-subtitle);}
     .heading button.trigger {font-size:var(--type-badge);}
     .heading button.segment span {padding:var(--space-6);}
 }
-.sheet .mode {
-    background:$color-muted-surface; display:flex; gap:var(--space-2); padding:var(--space-4); border-radius:14px;
-    button[aria-pressed] {flex:1; white-space:nowrap; background:none; border:0; min-height:var(--touch-target); border-radius:11px;
-        color:$color-muted; font-size:var(--type-label); padding:0 var(--feedback-inset);
-        &[aria-pressed=true] {color:$color-text; background:$color-surface; box-shadow:0 1px 4px #0001;}
-    }
+.heading button.mode {
+    margin-left:auto; width:var(--touch-target); color:$color-muted;
+    + button.trigger {margin-left:0;}
+    &:active {background:$color-muted-surface;}
+}
+@container (max-width:379px) {
+    .heading button.trigger[data-default=false] span {display:none;}
+}
+@container (max-width:335px) {
+
+    .heading button.mode {margin-right:calc(-1 * var(--control-gap));}
+    .heading button.segment:has(~ button.mode) {margin-left:calc(-1 * var(--space-4));}
 }
 .sheet .options {
     display:grid; gap:var(--space-4);
