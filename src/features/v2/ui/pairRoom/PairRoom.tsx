@@ -40,6 +40,7 @@ const Room=memo(RoomArt)
 const River=memo(RiverArt)
 const Decoration=memo(Events)
 const Letter=memo(SkyLetter)
+const HOME_WALK_MS=1480
 const asleepKst=()=>{const h=(new Date().getUTCHours()+9)%24;return h>=19||h<6}
 function useNight(){
     const [night,set]=useState(false)
@@ -125,6 +126,8 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     const seat=growth.seat??0
     const [layer,open]=useState<Layer>()
     const [outside,goOutside]=useState(false)
+    const [homeward,headHome]=useState(false)
+    const outing=useRef<HTMLDialogElement>(null)
     const [sunset,dusk]=useState(false)
     const [books,reading]=useState(false)
     const [sketch,draw]=useState(false)
@@ -133,7 +136,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     const night=useNight()
     const {notice,record}=useRoomCare({session,growth,care})
     const {food,label}=careDate(care.date)
-    const paused=!!(suspended||books||layer)
+    const paused=!!(suspended||books||layer||homeward)
     const pending=useRef('')
     const round=useRef<{id:string;started:number;ready:Promise<boolean>;claimed:boolean}|null>(null)
     const title=useRef<HTMLHeadingElement>(null)
@@ -203,9 +206,30 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     const watch=useCallback((show:boolean)=>nowAct.current({type:show?'watch':'finish'}),[])
     useLayoutEffect(()=>{
         alive.current=true
-        title.current?.focus({preventScroll:true})
         return ()=>{alive.current=false}
     },[])
+    useLayoutEffect(()=>{
+        // A picnic occupies one level of the same Back stack as the wardrobe and books.
+        const dialog=outing.current
+        dialog?.showModal()
+        title.current?.focus({preventScroll:true})
+        return ()=>dialog?.close()
+    },[outside])
+    useEffect(()=>{
+        if(!homeward)return
+        const motion=matchMedia('(prefers-reduced-motion: reduce)')
+        const arrive=()=>{
+            dusk(false)
+            goOutside(false)
+            headHome(false)
+        }
+        const timer=window.setTimeout(arrive,motion.matches?0:HOME_WALK_MS)
+        motion.addEventListener('change',arrive)
+        return ()=>{
+            clearTimeout(timer)
+            motion.removeEventListener('change',arrive)
+        }
+    },[homeward])
     useEffect(()=>{
         if(!paused&&special){
             const id=requestAnimationFrame(()=>{
@@ -236,10 +260,12 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     }
     const leave=()=>{
         if(!outside)return back()
-        draw(false);dusk(false);goOutside(false)
+        if(paused||sketch)return
+        pending.current=''
+        headHome(true)
     }
     const callout=problem||notice||(input.miss?'두리에게 조금 더 가까이 주세요.':'')
-    return <PairBooks session={session} stale={stale} notify={notify} onPanel={reading}>
+    const scene=(
         <main className={style.root+' pairRoom'} aria-labelledby="pair-heading" data-outside={outside}>
             <div className={'twinFloor'+(sunset?' sunset':'')} data-night={s.resting} data-combo={s.combo}
                 role="group" aria-label={name+'의 놀이 공간'} {...input.events} onContextMenu={e=>e.preventDefault()}>
@@ -249,7 +275,13 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                             onLight={()=>{if(!blocked)void record(s.resting?'wake':'sleep')}} onCloset={wardrobe}/>}
                     <Decoration outdoor={outside} night={night} busy={busy||sketch}/>
                     {!outside&&<Details i={0} disabled={busy} trip={{open:!!s.trip&&s.trip.phase!=='returning',accept}} go={walk} night={night}/>}
-                    <Pets {...{pets,people,names,seat,act,food}} frame={s} locked={walking||paused}/>
+                    {homeward?<div aria-hidden className="doorScene" data-phase="homeward">
+                        {s.pets.map((p,i)=><div key={i} className="doorPet" style={{
+                            ...at(p),animationDuration:HOME_WALK_MS+'ms',zIndex:p.y>s.pets[1-i].y?2:1,
+                        }}>
+                            <Pet {...pets[i]} motion="walk" face="left"/>
+                        </div>)}
+                    </div>:<Pets {...{pets,people,names,seat,act,food}} frame={s} locked={walking||paused}/>}
                     {care.kind&&!s.snacks[seat]&&<button data-use="cookie" type="button" className="twinCookie twinThing"
                         aria-label={care.kind==='cookie'?'쿠키 주기':'우유 주기'} disabled={!canOffer}
                         onClick={async e=>{if(!e.detail&&care.kind&&await record(care.kind)&&alive.current){
@@ -272,7 +304,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                     </div>
                 </div>
                 <header className="roomTop">
-                    <button type="button" aria-label={outside?'방으로 돌아가기':'뒤로 가기'} onClick={leave} disabled={sketch}>
+                    <button type="button" aria-label={outside?'방으로 돌아가기':'뒤로 가기'} onClick={leave} disabled={sketch||homeward}>
                         {outside?<House/>:<ChevronLeft/>}
                     </button>
                     <h1 ref={title} id="pair-heading" tabIndex={-1}>{name}</h1>
@@ -295,6 +327,10 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                 </footer>
             </div>
         </main>
+    )
+    return <PairBooks session={session} stale={stale} notify={notify} onPanel={reading}>
+        {outside?<dialog className="pairOuting" ref={outing} aria-label="산책" data-closing={homeward||undefined}
+            onCancel={e=>{e.preventDefault();leave()}}>{scene}</dialog>:scene}
         {layer==='history'&&<Modal title="돌봄 기록" className={shelf.dialog} close={()=>open(undefined)}>
             <History care={care} trial={trial} names={[self?.displayName??'나',partner?.displayName??'상대']}/>
         </Modal>}
