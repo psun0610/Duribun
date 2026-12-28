@@ -87,9 +87,10 @@ export type Hit = {
     roadAddress: string
     token: string
 }
-type Partner = { displayName: string; avatarUrl: string | null }
+type Partner = { birthMonthDay?: string | null; displayName: string; avatarUrl: string | null }
 export type PetSpecies = 'dog' | 'cat' | 'hamster' | 'bear' | 'mochi'
 export type PairState = {
+    birthDays?: {self:string|null; partner:string|null}
     ready: boolean
     startedOn: string | null
     guide: 'new' | 'done' | 'skipped'
@@ -110,11 +111,17 @@ export type Care = {
     day: {
         cookie: 0 | 1 | null
         milk: boolean
+        shared?: {cookie:boolean; catch:boolean}
         special: boolean[]
         events: { actor: 0 | 1; kind: string }[]
     }
 }
+export type RaisedPet = { species: PetSpecies; name: string; configured: boolean }
 export type Growth = {
+    seat?: 0 | 1
+    sharedXp?: number
+    pet?: RaisedPet
+    partner?: { pet:RaisedPet; xp:number; item: Growth['item']; pose:Growth['pose']; reaction: PetReaction }
     xp: number
     cherry: boolean
     item: 'none' | 'cherry' | 'clover' | 'sticker' | 'tiara' | typeof roomItems[number]

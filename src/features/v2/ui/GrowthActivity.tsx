@@ -19,9 +19,9 @@ const RewardRules = ({hasTrial}:Pick<GrowthActivityProps,'hasTrial'>) => {
             <dt>후기</dt>
             <dd>같은 방문 기록에 둘 다 후기를 남기면 완료돼요.</dd>
             <dt>간식</dt>
-            <dd>쿠키는 둘 중 한 명이 주면 돼요. 다른 사람은 우유를 줄 수 있어요. {hasTrial ? TRIAL_SNACK_COPY.rules : '특별 간식은 준비 중이에요.'}</dd>
+            <dd>각자 하루 한 번 쿠키를 줄 수 있어요. 두 마리 모두 먹으면 우유도 줄 수 있어요. {hasTrial ? TRIAL_SNACK_COPY.rules : '특별 간식은 준비 중이에요.'}</dd>
             <dt>공놀이</dt>
-            <dd>둘 중 한 명이 공을 다섯 번 연속으로 받으면 완료돼요.</dd>
+            <dd>방이나 야외에서 10콤보를 달성하면 참여한 두리마다 하루 한 번 보상을 받아요.</dd>
             <dt>보너스</dt>
             <dd>매주 방문하면 연속 보너스를, 한 주 이상 쉬고 돌아오면 복귀 보너스를 받아요. 이번 주에 다녀온 날짜를 입력해 주세요.</dd>
         </dl>
@@ -36,9 +36,9 @@ export const GrowthActivity = ({growth,hasTrial}:GrowthActivityProps) => {
         {label:'둘 다 후기 남기기', Icon:MessagesSquare, done:weekly.reviewed},
     ]
     const daily = care ? [
-        {label:'쿠키 주기', Icon:Cookie, done:care.day.cookie!==null},
+        {label:'쿠키 주기', Icon:Cookie, done:!!care.day.shared?.cookie || care.day.events.some(event=>event.kind==='cookie' && event.actor===care.actor)},
         ...(hasTrial ? [] : [{label:'특별 간식 주기', Icon:IceCreamBowl, done:care.day.special[care.actor] ?? false}]),
-        {label:'공놀이 5콤보', Icon:Volleyball, done:care.day.events.some(event=>event.kind==='catch')},
+        {label:'공놀이 10콤보', Icon:Volleyball, done:!!care.day.shared?.catch || care.day.events.some(event=>event.kind==='catch' && event.actor===care.actor)},
     ] : []
     const rows = (list:typeof tasks) => list.map(({label,Icon,done})=><li key={label}>
         <Icon size={19} aria-hidden/>

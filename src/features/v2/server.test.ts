@@ -63,7 +63,7 @@ it('routes pair writes through authenticated, idempotent RPCs', async () => {
         ['snack', { coupleId, revision: 4, date: 20000, kind: 'milk' }],
         ['snack', { coupleId, revision: 5, date: 20000, kind: 'gift', item: 'pudding' }],
         ['snack', { coupleId, revision: 6, date: 20000, kind: 'play', roundId: crypto.randomUUID() }],
-        ['snack', { coupleId, revision: 7, date: 20000, kind: 'catch', roundId: crypto.randomUUID(), combo: 5 }],
+        ['snack', { coupleId, revision: 7, date: 20000, kind: 'catch', roundId: crypto.randomUUID(), combo: 10 }],
     ] as const
     for (const [action, fields] of changes) {
         const requestId = crypto.randomUUID()
@@ -86,7 +86,7 @@ it('forwards only supported room activities and never accepts ad grants or suppl
         { date: undefined }, { date: 'today' }, { date: -1 }, { kind: undefined }, { kind: 'special' },
         { kind: 'gift', item: 'tiara' }, { kind: 'play', roundId: 'x' },
         ...travelItems.map(item => ({ kind: 'gift', item })),
-        { kind: 'catch', combo: 5 }, { kind: 'catch', combo: 4, roundId: crypto.randomUUID() },
+        { kind: 'catch', combo: 5 }, { kind: 'catch', combo: 9, roundId: crypto.randomUUID() },
     ]) expect((await runV2('snack', { ...input, ...patch })).error).toBe('invalid')
     expect(call).not.toHaveBeenCalled()
     call.mockResolvedValueOnce({ ok: true, revision: 1 })

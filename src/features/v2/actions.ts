@@ -17,6 +17,12 @@ function growthInput(action: 'equip' | 'snack', input: Input): Input | undefined
     if (!isId(coupleId) || !version(revision)) return
     const fields: Input = { requestId, coupleId, revision }
     if (action === 'equip') {
+        if (input.pet !== undefined) {
+            const pet = input.pet as {name?:unknown; species?:unknown} | null
+            if (!pet || typeof pet.name !== 'string' || !pet.name.trim() || [...pet.name.trim()].length > 10 ||
+                typeof pet.species !== 'string' || !['dog','cat','hamster','bear','mochi'].includes(pet.species)) return
+            fields.pet = {name:pet.name.trim(), species:pet.species}
+        }
         if (typeof item !== 'string' || typeof pose !== 'string' ||
             !['none', 'cherry', 'clover', 'sticker', 'tiara', ...roomItems].includes(item) ||
             !['none', 'wave', 'special'].includes(pose)) return
@@ -39,7 +45,7 @@ function growthInput(action: 'equip' | 'snack', input: Input): Input | undefined
         if (!isId(roundId)) return
         fields.roundId = roundId
         if (kind === 'catch') {
-            if (typeof combo !== 'number' || !Number.isInteger(combo) || combo < 5 || combo > 10000) return
+            if (typeof combo !== 'number' || !Number.isInteger(combo) || combo < 10 || combo > 10000) return
             fields.combo = combo
         }
     }
