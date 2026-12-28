@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest'
 
-import {Together,H,W,toy,tapPet} from './roomEngine'
+import {Together,H,W,toy,tapPet,reachesTen} from './roomEngine'
 import {elect,isCommand,isFrame} from './roomChannel'
 
 vi.mock('@/lib/supabase/browser',()=>({createBrowserSupabaseClient:vi.fn()}))
@@ -91,6 +91,30 @@ describe('pair room shared stage',()=>{
         expect(s.snapshot().snacks[0]?.kind).toBe('cookie')
         advance(s,2700)
         expect(s.snapshot().snacks).toEqual([null,null])
+    })
+    it.each([false,true])('celebrates once per shared rally, outside = %s',outside=>{
+        const s=new Together()
+        s.river=outside
+        s.both=true
+        s.act(0,toss)
+        advance(s,100)
+        s.act(1,{type:'join',round})
+        let celebrated=''
+        const hits:number[]=[]
+        for(let n=0;n<1200&&s.combo<12;n++){
+            if(s.target!=null)s.act(0,{type:'aim',x:s.target})
+            s.tick(s.prev+16)
+            const frame=s.snapshot()
+            if(frame.ball&&reachesTen(frame,celebrated)){
+                hits.push(frame.combo)
+                celebrated=frame.ball.round
+            }
+        }
+        expect(s.combo).toEqual(12)
+        expect(hits).toEqual([10])
+        s.act(0,{type:'leave',round})
+        s.act(1,{...toss,round:second})
+        expect(reachesTen({...s.snapshot(),combo:10},celebrated)).toBe(true)
     })
     it('one ball under simultaneous tosses, shared heading, exit and continuous play',()=>{
         const s=new Together()

@@ -305,3 +305,5 @@ export class Together {
 
 
 export type Snapshot=ReturnType<Together['snapshot']>
+export const reachesTen=(frame:Pick<Snapshot,'ball'|'combo'>,celebrated:string)=>
+    frame.combo===10&&!!frame.ball&&frame.ball.round!==celebrated

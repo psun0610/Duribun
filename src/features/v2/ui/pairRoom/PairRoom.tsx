@@ -24,7 +24,7 @@ import {Buddy} from './Buddy'
 import {DoorScene} from './DoorScene'
 import {RoomArt} from './RoomArt'
 import {RiverArt} from './RiverArt'
-import {type Dot,type Snapshot,W,H,tray,tapPet} from './roomEngine'
+import {type Dot,type Snapshot,W,H,tray,tapPet,reachesTen} from './roomEngine'
 import {useScene} from './useScene'
 import {participant,useRoomInput} from './useRoomInput'
 import style from './PairRoom.module.scss'
@@ -41,6 +41,11 @@ const River=memo(RiverArt)
 const Decoration=memo(Events)
 const Letter=memo(SkyLetter)
 const HOME_WALK_MS=1480
+const Confetti=memo(function Confetti(){
+    return <div aria-hidden className="twinConfetti">
+        {Array.from({length:28},(_,i)=><i key={i}/>)}
+    </div>
+})
 const asleepKst=()=>{const h=(new Date().getUTCHours()+9)%24;return h>=19||h<6}
 function useNight(){
     const [night,set]=useState(false)
@@ -151,7 +156,19 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
         pending.current=''
     },[care.date])
     const [problem,tell]=useState('')
+    const celebrated=useRef('')
+    const [burst,celebrate]=useState('')
+    useEffect(()=>{
+        if(!burst)return
+        const timer=setTimeout(()=>celebrate(''),1250)
+        return ()=>clearTimeout(timer)
+    },[burst])
     const onFrame=(f:Snapshot)=>{
+        // Both screens celebrate the same rally. Participation and daily XP are checked separately.
+        if(f.ball&&reachesTen(f,celebrated.current)){
+            celebrated.current=f.ball.round
+            celebrate(f.ball.round)
+        }
         if(!f.ball||!participant(f,seat)||f.ball.round!==pending.current)return
         if(f.ball.owner!==seat&&!f.ball.eligible)return
         const id=f.ball.round
@@ -300,6 +317,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                             onClick={()=>{if(s.ball){pending.current=s.ball.round;act({type:'join',round:s.ball.round})}}}>
                             <UsersRound/>같이 하기</button>}
                     <div className="twinNote" role="status">
+                        {burst&&burst===s.ball?.round&&<Confetti key={burst}/>}
                         {callout?<span>{callout}</span>:s.combo>0?<span className="twinCombo" key={s.combo}><strong>{s.combo} COMBO</strong></span>:null}
                     </div>
                 </div>
