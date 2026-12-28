@@ -1,5 +1,6 @@
 import { describe,expect,it,vi } from 'vitest'
-import { elect } from './roomChannel'
+import {createBrowserSupabaseClient} from '@/lib/supabase/browser'
+import { elect,roomChannel } from './roomChannel'
 
 vi.mock('@/lib/supabase/browser',()=>({createBrowserSupabaseClient:vi.fn()}))
 const left={device:'11300000-1111-4111-8111-111111111111',seat:0,scene:0,entered:125,stableSeat:true}
@@ -23,5 +24,51 @@ describe('room return after opening the diary',()=>{
         const old={...right,stableSeat:undefined}
         expect(elect([old,left],left).host).toBe(false)
         expect(elect([old,left],old).host).toBe(true)
+    })
+})
+
+describe('reloading a partner while closing a frame',()=>{
+    const newer={...left,entered:200,device:'44000000-4411-4111-8111-111111111111'}
+    it('requires an opposite seat in the same room before changing a target',()=>{
+        expect(elect([right,left,newer],right,newer.device).peer).toBe(newer.device)
+        expect(elect([right,left,{...newer,scene:1}],right,newer.device).peer).toBe(left.device)
+        expect(elect([right,left,{...newer,seat:1}],right,newer.device).peer).toBe(left.device)
+    })
+    it.each([false,true])('only repeats a pending invite, once, cancelled=%s',async cancelled=>{
+        let roster=[left]
+        let presence=()=>{}
+        let message: (event:unknown)=>void=()=>{}
+        const sent:{kind:string;to:string;body?:{type:string}}[]=[]
+        const channel={
+            presenceState:()=>({roster}),
+            on:(type:string,_:unknown,fn:()=>void)=>{
+                if(type==='presence')presence=fn
+                else message=fn
+                return channel
+            },
+            subscribe:(fn:(s:string)=>void)=>fn('SUBSCRIBED'),
+            track:async(device:typeof left)=>{roster=[device,...roster];presence();return 'ok'},
+            send:async({payload}:{payload:typeof sent[number]})=>{sent.push(payload)},
+        }
+        vi.mocked(createBrowserSupabaseClient).mockReturnValue({
+            auth:{getSession:async()=>({data:{session:{user:{id:'me'}}}})},
+            realtime:{setAuth:async()=>{}},channel:()=>channel,removeChannel:async()=>'ok'
+        } as unknown as ReturnType<typeof createBrowserSupabaseClient>)
+        const cb={stale:vi.fn(),link:vi.fn(),frame:vi.fn(),command:vi.fn(),sync:vi.fn()}
+        const ch=roomChannel('room','me',1,cb)
+        try {
+            ch.scene(0)
+            await vi.waitFor(()=>expect(sent[0]?.to).toBe(left.device))
+            const say=(seq:number)=>message({payload:{kind:'sync',from:newer.device,to:roster[0].device,scene:0,seq}})
+            say(1)
+            ch.command({type:'invite'})
+            if(cancelled)ch.command({type:'cancel'})
+            expect(sent.some(p=>p.to===newer.device)).toBe(false)
+            roster.push(newer)
+            presence();presence();say(2)
+            expect(cb.link).toHaveBeenLastCalledWith({host:false,duplicate:false,peer:newer.device})
+            expect(sent.filter(p=>p.to===newer.device&&p.kind==='command').map(p=>p.body?.type))
+                .toEqual(cancelled?[]:['invite'])
+        } finally {ch.close()}
     })
 })

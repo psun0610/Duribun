@@ -132,7 +132,8 @@ export function useScene(options:Scene){
         if(peer&&!leader)socket.current?.sync()
         input.current=c=>command(seat,c)
         onAction.current=c=>{if(peer&&leader)command(1-seat,c)}
-        onSync.current=()=>{if(leader)send()}
+        // Answering a peer between input and paint must not consume local dirty state.
+        onSync.current=()=>{if(leader&&peer)socket.current?.frame(sim.snapshot(),sim.river)}
         const exit=()=>{
             if(!departed&&!outside){
                 departed=true

@@ -46,11 +46,13 @@ export function isFrame(s:unknown):s is Snapshot{
 }
 
 // A device in a different scene can invalidate a book, never take control of the room.
-export const elect=(all:Device[],me:Device):Link=>{
+export const elect=(all:Device[],me:Device,confirmed=''):Link=>{
     const online=all.filter(p=>p.scene===me.scene&&uuid(p.device)&&seat(p.seat)&&Number.isSafeInteger(p.entered))
         .sort((a,b)=>a.entered-b.entered||(a.device<b.device?-1:1))
     const duplicate=online.find(p=>p.seat===me.seat)?.device!==me.device
-    const peer=online.find(p=>p.seat!==me.seat)
+    // During a reload either roster can still contain the outgoing socket. Only
+    // consider a directed handshake if Presence confirms that peer in this scene.
+    const peer=online.find(p=>p.seat!==me.seat&&p.device===confirmed&&p.stableSeat)??online.find(p=>p.seat!==me.seat)
     // Re-entering after a book or wardrobe can merge leave + join into a
     // single presence diff. Arrival times in the two rosters can then differ.
     // A seat is assigned once by the server. Only compare arrival times for
@@ -68,11 +70,18 @@ export const roomChannel=(coupleId:string,selfId:string,seat:number,cb:Callbacks
     let seq=0, seen=0, delay=700, online=false, closed=false
     const me:Device={seat,scene:-1,device:crypto.randomUUID(),entered:Date.now(),stableSeat:true}
     let link:Link={host:true,peer:'',duplicate:false}
+    let confirmed=''
+    let invite:{peer:string;until:number}|undefined
     const setLink=(next:Link)=>{
         if(next.peer===link.peer&&next.host===link.host&&next.duplicate===link.duplicate)return
         link=next;seen=0
         cb.link(next)
         if(next.peer)send('sync')
+        if(next.peer && invite && invite.peer!==next.peer){
+            const pending=invite
+            invite=undefined
+            if(!next.host && performance.now()<pending.until)send('command',{type:'invite'})
+        }
     }
     const send=(kind:'books'|'sync'|'command'|'frame',body?:unknown,outside?:boolean)=>{
         if(!online||!socket||closed||(!link.peer&&kind!=='books'))return
@@ -81,6 +90,8 @@ export const roomChannel=(coupleId:string,selfId:string,seat:number,cb:Callbacks
     }
     const leave=()=>{
         online=false
+        confirmed=''
+        invite=undefined
         const prior=socket
         socket=undefined
         if(!prior)return
@@ -115,20 +126,29 @@ export const roomChannel=(coupleId:string,selfId:string,seat:number,cb:Callbacks
             me.entered=Date.now()
             const channel=client.channel(topic,{config:{private:true,presence:{key:me.device}}})
             socket=channel
-            channel.on('presence',{event:'sync'},()=>{
+            const reconcile=()=>{
                 if(channel!==socket||me.scene<0)return
                 const roster=Object.values(channel.presenceState<Device>()).flat()
-                if(roster.some(p=>p.device===me.device&&p.scene===me.scene))setLink(elect(roster,me))
-            }).on('broadcast',{event:'room'},({payload:p})=>{
+                if(roster.some(p=>p.device===me.device&&p.scene===me.scene))setLink(elect(roster,me,confirmed))
+            }
+            channel.on('presence',{event:'sync'},reconcile).on('broadcast',{event:'room'},({payload:p})=>{
                 if(channel!==socket||!rec(p))return
                 if(p.kind==='books'){cb.stale();return}
-                if(!link.peer||p.scene!==me.scene||p.to!==me.device||p.from!==link.peer||typeof p.seq!=='number'
-                    ||!Number.isSafeInteger(p.seq)||p.seq<=seen)return
+                if(me.scene<0||p.scene!==me.scene||p.to!==me.device||!uuid(p.from)||typeof p.seq!=='number'
+                    ||!Number.isSafeInteger(p.seq)||p.seq<=0)return
+                if(p.kind==='sync'&&p.from!==link.peer){
+                    confirmed=p.from
+                    reconcile()
+                }
+                if(!link.peer||p.from!==link.peer||p.seq<=seen)return
                 seen=p.seq
                 if(link.host){
                     if(p.kind==='sync')cb.sync()
                     if(p.kind==='command'&&isCommand(p.body))cb.command(p.body)
-                }else if(p.kind==='frame'&&isFrame(p.body))cb.frame(p.body,p.outside===true)
+                }else if(p.kind==='frame'&&isFrame(p.body)){
+                    if(p.body.trip)invite=undefined
+                    cb.frame(p.body,p.outside===true)
+                }
             }).subscribe(status=>{
                 if(socket!==channel)return
                 if(status!=='SUBSCRIBED')return retry()
@@ -141,10 +161,18 @@ export const roomChannel=(coupleId:string,selfId:string,seat:number,cb:Callbacks
     return {
         scene:(scene:number)=>{
             if(scene===me.scene)return
+            confirmed=''
+            invite=undefined
             setLink({host:true,peer:'',duplicate:false})
             me.scene=scene;track()
         },
-        command:(c:Command)=>send('command',c),
+        command:(c:Command)=>{
+            // Only a still-unconfirmed invitation can cross one device handover.
+            // Never replay touch, care, ball or reward actions.
+            if(c.type==='invite'&&link.peer)invite={peer:link.peer,until:performance.now()+3000}
+            else if(c.type==='cancel')invite=undefined
+            send('command',c)
+        },
         frame:(s:Snapshot,outside:boolean)=>send('frame',s,outside),
         notify:()=>send('books'),
         sync:()=>send('sync'),
