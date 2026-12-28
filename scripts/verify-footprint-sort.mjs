@@ -52,11 +52,13 @@ try {
         const url = new URL(route.request().url())
         if (url.origin !== origin) return route.abort()
         if (url.pathname.startsWith('/api/tiles/')) return route.fulfill({status:204})
-        if (!url.pathname.match(/^\/_next\/static\/chunks\/src_.*\.js$/)) return route.continue()
+        const webpack = url.pathname === '/_next/static/chunks/app/dev/v2-qa/page.js'
+        if (!webpack && !url.pathname.match(/^\/_next\/static\/chunks\/src_.*\.js$/)) return route.continue()
         const response = await route.fetch()
         const body = await response.text()
         const fixture = /if \(screen === ['"]mixed-dates['"]\) places\[1\]\.date = null;/
-        return route.fulfill({response,body:body.replace(fixture, '$&' + data)})
+        const snippet = webpack ? JSON.stringify(data).slice(1,-1) : data
+        return route.fulfill({response,body:body.replace(fixture, match => match + snippet)})
     })
     const button = name => page.getByRole('button',{name,exact:true})
     const sheet = page.getByRole('dialog')
@@ -73,7 +75,7 @@ try {
     }
     const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const alignments = new Map()
-    const widths = [320,360,365,366,412,768,1024,1440,1920,390]
+    const widths = [320,360,365,366,412,719,720,768,1024,1440,1920,390]
     const check = async type => {
         const home = type === 'home'
         const section = page.locator('[data-footprints=' + type + ']')
@@ -100,15 +102,19 @@ try {
                 const title = el.querySelector('h1,h2')
                 const h = title.getBoundingClientRect()
                 const first = title.parentElement.nextElementSibling.querySelector('button').getBoundingClientRect()
-                const above = el.dataset.footprints === 'map' ? el.previousElementSibling.getBoundingClientRect().bottom : el.getBoundingClientRect().top
-                const spacing = [first.top - h.bottom]
-                if (el.dataset.footprints === 'home' || innerWidth < 720) spacing.push(h.top - above)
+                const map = el.dataset.footprints === 'map' && el.previousElementSibling.getBoundingClientRect()
+                const spacing = {
+                    below:first.top - h.bottom,
+                    before:!map ? h.top - el.getBoundingClientRect().top
+                        : innerWidth < 720 ? h.top - map.bottom : el.getBoundingClientRect().left - map.right,
+                }
                 const r = el.querySelector('button[aria-haspopup=dialog] svg').getBoundingClientRect()
                 return {font:getComputedStyle(title).fontSize,spacing,delta:Math.abs(h.y + h.height/2 - r.y - r.height/2),x:r.right,
                     overflow:Math.max(document.documentElement.scrollWidth - innerWidth,el.scrollWidth - el.clientWidth)}
             })
             assert.equal(metrics.font,width<=365?'17px':'19px',type+width)
-            assert.ok(metrics.spacing.every(px=>Math.abs(px-18)<=1) && metrics.delta < 4 && metrics.overflow <= 1, type + width + JSON.stringify(metrics))
+            assert.ok(Math.abs(metrics.spacing.before - (home ? 18 : 24)) <= 1 &&
+                Math.abs(metrics.spacing.below - 18) <= 1 && metrics.delta < 4 && metrics.overflow <= 1, type + width + JSON.stringify(metrics))
             if (home) alignments.set(width,metrics.x)
             else if (width < 720) assert.ok(Math.abs(alignments.get(width) - metrics.x) < 1, 'sort x at ' + width)
         }

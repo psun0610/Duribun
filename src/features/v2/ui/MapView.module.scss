@@ -132,7 +132,12 @@ button.stop {
     display:flex; gap:var(--space-8); flex-wrap:wrap; align-items:center; font-size:var(--type-caption); color:$ink;
     button {border:0; background:none; text-decoration:underline; padding:0; color:$pine;}
 }
-.atlas {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--heading-inset);}
+.atlas {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    // The 44px title row already contributes 10px above the text.
+    gap:calc(var(--space-24) - (var(--section-title-height) - var(--section-title-line)) / 2);
+}
 .filters button,.regions button,.editor>button {
     border-radius:14px; min-height:36px; border:1px solid transparent; padding:var(--space-6) var(--space-8); color:$ink; background:$shade;
     font-size:var(--type-caption); font-weight:var(--weight-semibold);
