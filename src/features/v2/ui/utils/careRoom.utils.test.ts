@@ -15,10 +15,18 @@ describe('room care',()=>{
         const day:DailyCare['day']={cookie:1,milk:true,special:[false,false],events:[
             {actor:1,kind:'play'},{actor:0,kind:'play'},{actor:1,kind:'play'},{actor:0,kind:'milk'},
         ]}
-        expect(dailyLogs(day)).toEqual([day.events[0],day.events[1],day.events[3]])
+        expect(dailyLogs({day,actor:0})).toEqual([day.events[1],day.events[3]])
+        expect(dailyLogs({day,actor:1})).toEqual([day.events[0]])
         expect(earnedCombo(day)).toBe(false)
         day.events.push({actor:1,kind:'catch'})
         expect(earnedCombo(day)).toBe(true)
+        expect(dailyLogs({day,actor:0})).toEqual([day.events[1],day.events[3]])
+    })
+
+    it('shows an empty care history when only the partner acted',()=>{
+        const day:DailyCare['day']={cookie:1,milk:false,special:[false,false],events:[{actor:1,kind:'cookie'}]}
+        expect(dailyLogs({day,actor:0})).toEqual([])
+        expect(dailyLogs({day,actor:1})).toEqual(day.events)
     })
 
     it('accepts a drop on the pet and rejects empty corners, a miss or a hidden pet',()=>{

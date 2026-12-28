@@ -13,9 +13,9 @@ import { useTrialSnack } from './hooks/useTrialSnack'
 import s from './TreatShelf.module.scss'
 
 export const History = ({care,names,trial}:Pick<TreatShelfProps,'care'|'names'|'trial'>) => {
-    const {day,date}=care
+    const {date}=care
     const {index,food,title,label}=careDate(date)
-    const logs=dailyLogs(day)
+    const logs=dailyLogs(care)
     return <div className={s.history}>
         <h3>{title}</h3>
         {!logs.length && <p>오늘은 아직 돌봄 기록이 없어요.</p>}
@@ -32,8 +32,6 @@ export const History = ({care,names,trial}:Pick<TreatShelfProps,'care'|'names'|'
                 <strong>{names[actor]}</strong><span>{text}</span>
             </div>
         })}
-        {!day.milk && <p>{care.kind==='milk' ? '이제 우유를 줄 수 있어요.' :
-            '쿠키는 각자 하루 한 번 줄 수 있어요. 두 번째로 쿠키를 주면 우유도 줄 수 있어요.'}</p>}
         <section className={s.week}>
             <h3>이번 주 특별 간식 <span>{trial ? copy.test : '준비 중'}</span></h3>
             <ol>{WEEKLY_TREATS.map(([weekday,id,foodName],i)=>

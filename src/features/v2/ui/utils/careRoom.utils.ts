@@ -9,8 +9,9 @@ export const careDate = (dayNumber: number) => {
     return { index, food, label, title: (date.getUTCMonth()+1)+'월 '+date.getUTCDate()+'일 '+weekday+'요일' }
 }
 
-export const dailyLogs = (day: DailyCare['day']) => day.events.filter((event, index, all) =>
-    all.findIndex(e => e.actor === event.actor && e.kind === event.kind) === index)
+export const dailyLogs = ({day, actor}: Pick<DailyCare, 'day' | 'actor'>) => day.events
+    .filter(event => event.actor === actor)
+    .filter((event, index, all) => all.findIndex(e => e.kind === event.kind) === index)
 
 export const earnedCombo = (day: DailyCare['day']) => day.events.some(event => event.kind === 'catch')
 
