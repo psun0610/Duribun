@@ -3,7 +3,7 @@ import {createBrowserSupabaseClient} from '@/lib/supabase/browser'
 import type {Command, Snapshot} from './roomEngine'
 
 type Link={host:boolean;peer:string;duplicate:boolean}
-type Device={device:string;seat:number;scene:number;entered:number}
+type Device={device:string;seat:number;scene:number;entered:number;stableSeat?:boolean}
 type Callbacks={
     stale:()=>void
     link:(link:Link)=>void
@@ -51,7 +51,12 @@ export const elect=(all:Device[],me:Device):Link=>{
         .sort((a,b)=>a.entered-b.entered||(a.device<b.device?-1:1))
     const duplicate=online.find(p=>p.seat===me.seat)?.device!==me.device
     const peer=online.find(p=>p.seat!==me.seat)
-    return {host:!peer||duplicate||online[0].device===me.device,peer:duplicate?'':peer?.device??'',duplicate}
+    // Re-entering after a book or wardrobe can merge leave + join into a
+    // single presence diff. Arrival times in the two rosters can then differ.
+    // A seat is assigned once by the server. Only compare arrival times for
+    // multiple devices of the same person or a peer on the previous protocol.
+    const leader=me.stableSeat && peer?.stableSeat ? me.seat===0 : online[0]?.device===me.device
+    return {host:!peer||duplicate||leader,peer:duplicate?'':peer?.device??'',duplicate}
 }
 
 const leaving=new Map<string,Promise<void>>()
@@ -61,7 +66,7 @@ export const roomChannel=(coupleId:string,selfId:string,seat:number,cb:Callbacks
     let socket:RealtimeChannel|undefined
     let timer:ReturnType<typeof setTimeout>|undefined
     let seq=0, seen=0, delay=700, online=false, closed=false
-    const me:Device={seat,scene:-1,device:crypto.randomUUID(),entered:Date.now()}
+    const me:Device={seat,scene:-1,device:crypto.randomUUID(),entered:Date.now(),stableSeat:true}
     let link:Link={host:true,peer:'',duplicate:false}
     const setLink=(next:Link)=>{
         if(next.peer===link.peer&&next.host===link.host&&next.duplicate===link.duplicate)return
@@ -137,7 +142,7 @@ export const roomChannel=(coupleId:string,selfId:string,seat:number,cb:Callbacks
         scene:(scene:number)=>{
             if(scene===me.scene)return
             setLink({host:true,peer:'',duplicate:false})
-            me.scene=scene;me.entered=Date.now();track()
+            me.scene=scene;track()
         },
         command:(c:Command)=>send('command',c),
         frame:(s:Snapshot,outside:boolean)=>send('frame',s,outside),
