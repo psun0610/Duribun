@@ -1,0 +1,72 @@
+.paws,.crumb {opacity:0;}
+.art { display:block; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.figure { transform-box:view-box; transform-origin:50% 90%; }
+.art .pleased {display:none}
+.art[data-buddy="sleep"] .pleased {transform:scaleY(-1)}
+.art:is([data-buddy="sleep"],[data-buddy="happy"],[data-buddy="eat"],[data-buddy="rub"]) .eye {display:none}
+.art:is([data-buddy="sleep"],[data-buddy="happy"],[data-buddy="eat"],[data-buddy="rub"]) .pleased {display:block}
+.art[data-species="mochi"] [data-view="near"] [data-step] {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .eye {transform-box:fill-box; transform-origin:center;animation:blink 4.45s ease-in-out infinite}
+  .art[data-face="left"] .eye {animation-delay:-1.81s}
+  .art[data-buddy="idle"] .figure {animation:breathe 3.35s ease-in-out infinite}
+  .art[data-buddy="idle"][data-pose="wave"] .wave {transform-box:fill-box;transform-origin:20% 84%;animation:hello 3.3s ease-in-out infinite}
+  .art[data-buddy="idle"][data-pose="special"] .figure {animation:dance 3.2s ease-in-out infinite}
+  .art[data-buddy="idle"] [data-blush] {animation:cheeks 3.35s ease-in-out infinite}
+  .art[data-buddy="idle"][data-face="left"] .figure {animation-delay:-1.25s}
+  .art[data-buddy="happy"] .figure {animation:happy .88s ease-in-out infinite}
+  .art[data-buddy="happy"] .wave {transform-box:fill-box; transform-origin:20% 84%;animation:wave .52s ease-in-out infinite}
+  .art[data-buddy="rub"] .figure {animation:nuzzle .72s ease-in-out infinite}
+  .art[data-buddy="jump"] .figure {animation:jump .52s ease-in-out both}
+  .art[data-buddy="sleep"] .figure {animation:resting 2.2s ease-in-out alternate infinite}
+  .art[data-buddy="eat"] .figure {animation:nibble 2.32s ease-in-out both}
+}
+@keyframes hello {0%,10%,34%,100%{transform:rotate(0)}16%,28%{transform:rotate(20deg)}22%{transform:rotate(-5deg)}}
+@keyframes dance {0%,32%,100%{transform:none}8%{transform:rotate(-7deg) translateY(-4%)}16%{transform:translateY(-1%)}24%{transform:rotate(7deg) translateY(-4%)}}
+@keyframes blink {0%,64%,68%,100% {transform:scaleY(1)} 66% {transform:scaleY(.1)}}
+@keyframes breathe {50% {transform:scale(1.01,.984)}}
+@keyframes cheeks {50% {translate:0 1.25px}}
+@keyframes happy {0%,100% {transform:none} 25% {transform:rotate(-7deg) translateY(-4%)} 50% {transform:translateY(-1%)} 75% {transform:rotate(7deg) translateY(-4%)}}
+@keyframes nuzzle {0%,100% {transform:scale(1.03,.96)} 25% {transform:rotate(-8deg) translateY(-3%)} 50% {transform:scale(1.04,.94)} 75% {transform:rotate(7deg) translateY(-3%)}}
+@keyframes wave {50% {transform:rotate(22deg)}}
+@keyframes jump {0%,100% {transform:none} 16% {transform:scale(1.04,.92)} 48% {transform:translateY(-11%) scale(.97,1.035)} 76% {transform:scale(1.04,.94)}}
+@keyframes resting {from {transform:scale(1.02,.90)} to {transform:scale(1,.96) rotate(1.4deg)}}
+@keyframes nibble {
+  0%,100% {transform:none;}
+  14% {transform:translateY(-4px) rotate(-6deg);}
+  22%,39%,56% {transform:translateY(-4px);}
+  30%,47%,64% {transform:translateY(3px) rotate(3deg);}
+  72% {transform:translateY(1px);}
+  82% {transform:translateY(-12px) rotate(-7deg);}
+  91% {transform:rotate(2deg);}
+}
+.love {transform-origin:121px 34px;}
+@media (prefers-reduced-motion:no-preference) {
+    .cookie {animation:bites 1.15s ease-in-out .51s both;}
+    .paws {animation:hold 1.44s ease .32s both;}
+    .crumb {animation:crumb .39s ease-out .65s 3;}
+    .love {animation:love .86s ease-out 1.44s both;}
+}
+@keyframes bites {
+    0%,9% {transform:scale(1);}
+    17%,39% {transform:translateY(-3px) rotate(15deg) scale(.76);}
+    49%,71% {transform:translateY(-5px) rotate(-14deg) scale(.46);}
+    84%,100% {transform:translateY(-10px) scale(0);}
+}
+@keyframes hold {
+    0%,100% {opacity:0; transform:translateY(14px);}
+    14%,25% {opacity:1; transform:none;}
+    39%,56% {opacity:1; transform:translateY(-3px) scaleX(.8);}
+    68%,83% {opacity:1; transform:translateY(-6px) scaleX(.56);}
+}
+@keyframes crumb {
+    0% {opacity:0;}
+    20% {opacity:1; transform:translate(6px,-3px);}
+    100% {opacity:0; transform:translate(20px,23px);}
+}
+@keyframes love {
+    0% {opacity:0; transform:translateY(8px) scale(.45);}
+    32% {opacity:1; transform:scale(1.15);}
+    60% {opacity:1; transform:translateY(-6px);}
+    100% {opacity:0; transform:translateY(-22px) scale(.86);}
+}

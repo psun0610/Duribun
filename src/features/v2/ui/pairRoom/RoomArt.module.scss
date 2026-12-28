@@ -1,0 +1,57 @@
+.room {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  background:#ffe5bd;
+  pointer-events:none;
+  isolation:isolate;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.roomArt {
+  position:absolute;
+  left:11%;
+  top:2.2%;
+  width:78%;
+  height:78%;
+  overflow:visible;
+  pointer-events:none;
+}
+.room button {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  pointer-events:auto;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  border:none;
+  background:transparent;
+  padding:0;
+  min-width:44px;
+  min-height:44px;
+  cursor:pointer;
+  border-radius:18px;
+  transform:translate(-50%, -50%);
+}
+.room button:focus-visible {outline:3px solid #854926;outline-offset:2px}
+.room button svg {display:block;width:100%;overflow:visible;pointer-events:none}
+.room .lamp {left:30%;top:12.8%;width:12%;aspect-ratio:86 / 72}
+.lamp::before {content:'';position:absolute;bottom:89%;height:35vh;width:3px;background:#b7805c;z-index:-1}
+.room .ball {top:73%;left:78%;width:13%;aspect-ratio:1}
+.ball::before {content:'';position:absolute;inset:83% 0 -2% 6%;border-radius:50%;background:#70472b36;z-index:-1}
+.room .table {position:absolute;transform:translate(-50%,-50%);pointer-events:none;top:76.5%;left:20%;width:31%;aspect-ratio:220/132}
+.room button .cookie {position:absolute;width:34%;top:-13%;left:33%;transform:rotate(-12deg) scaleY(.91)}
+.room .closet {left:84.4%;top:40.75%;width:22%;height:9%}
+.room .closet svg {width:53%;filter:drop-shadow(0 2px 0 #7541253b)}
+.room[data-night=true] {background:#2f3550}
+.room[data-night=true] :is(.wall,.furniture,.land) {filter:brightness(.57) saturate(.65);opacity:.77}
+.room[data-night=true] :is(.ball,.table,.closet) {filter:brightness(.82)}
+.room[data-playing=true] button {pointer-events:none}
+@media (prefers-reduced-motion:no-preference) {
+  .wall,.furniture,.land,.room,.room button {transition:filter .46s ease,opacity .46s ease,background .46s ease}
+  .clouds {animation:drift 21s ease-in-out alternate infinite}
+  .room button svg {transition:scale .17s ease}
+  .room button:active svg {scale:.91}
+  .room .lamp:active svg {transform-origin:50% 10%;rotate:6deg}
+}
+@keyframes drift {from{transform:translateX(-9px)}to{transform:translateX(17px)}}
