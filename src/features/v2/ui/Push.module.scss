@@ -51,7 +51,7 @@
     legend { padding:0; font-size:var(--type-caption); font-weight:var(--weight-bold); color:$color-muted; }
     .foot {
         display:flex; align-items:flex-start; gap:var(--button-icon-gap);
-        padding-top:var(--section-inset); margin-top:var(--section-inset);
+        padding-top:var(--section-inset); margin-top:0;
         border-top:1px solid $color-line; font-size:var(--type-caption);
         svg { flex:none; margin-top:var(--space-2); }
     }

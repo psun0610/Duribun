@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 
 const base = 'http://127.0.0.1:' + (process.env.PORT || 3385) + '/dev/v2-qa?screen='
-const widths = [320, 390, 768, 1440]
+const widths = [320, 360, 390, 768, 1440]
 
 async function measure(page, width, target) {
     await page.setViewportSize({ width, height: 844 })
@@ -40,6 +40,23 @@ async function checkMenu(page) {
             await page.mouse.move(0, 0)
             await page.mouse.up()
         }
+    }
+}
+
+async function checkNotificationSpacing(page) {
+    await page.goto(base + 'push-migrate')
+    await page.getByText('마이', { exact:true }).first().click()
+    await page.getByText('알림', { exact:true }).click()
+    const last = page.getByRole('switch', { name:'기념일 알리기' })
+    for (const width of widths) {
+        await measure(page, width, last)
+        const gaps = await last.evaluate(button => {
+            const box = node => node.getBoundingClientRect()
+            const foot = button.closest('fieldset').nextElementSibling
+            return [button.previousElementSibling, button].map(row =>
+                box(row === button ? foot : button).top - box(row.querySelector('small')).bottom)
+        })
+        assert.ok(gaps.every(gap => Math.abs(gap - 12) <= 1), JSON.stringify({ width, gaps }))
     }
 }
 
@@ -90,7 +107,7 @@ for (const engine of [chromium, webkit]) {
     try {
         const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
         await page.route('**/api/tiles/**', route => route.fulfill({ status: 204 }))
-        for (const check of [checkMenu, checkReviews, checkWardrobe]) {
+        for (const check of [checkMenu, checkNotificationSpacing, checkReviews, checkWardrobe]) {
             await check(page)
             console.log('PASS', engine.name(), check.name, widths)
         }
