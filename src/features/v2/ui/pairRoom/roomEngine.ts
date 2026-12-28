@@ -41,7 +41,7 @@ export class Together {
  hands:(Hand|null)[]=[null,null]
  prints=[point(),point()]
  snacks:(Snack|null)[]=[null,null]
- ball:{owner:number,flight:ReturnType<typeof launch>,time:number,count:number,joined:boolean,round:string}|null=null
+ ball:{owner:number,flight:ReturnType<typeof launch>,time:number,count:number,joined:boolean,eligible:boolean,round:string}|null=null
  ballAt={...toy,angle:0}
  target:number|null=null
  combo=0
@@ -61,6 +61,7 @@ export class Together {
  join(i:number){
    if(!this.ball||this.target===null||this.locked(i)||this.hands[i])return
    this.resetMood(i)
+   if(!this.ball.joined)this.ball.eligible=this.combo<10
    this.ball.joined=true
    this.ball.flight.join(this.pets[i].x,this.pets[i].y)
  }
@@ -203,7 +204,7 @@ export class Together {
      this.interrupt();this.release(i);this.resetMood(i)
      const a=this.pets[i]
      const flight=launch({...c,w:W,h:H,size:SIZE,petX:a.x,petY:a.y})
-     this.ball={owner:i,time:this.clock,flight,count:0,joined:false,round:c.round}
+     this.ball={owner:i,time:this.clock,flight,count:0,joined:false,eligible:false,round:c.round}
    }
  }
  snapshot(){
@@ -211,7 +212,7 @@ export class Together {
      pets:this.pets.map(({x,y,jump,face,motion,beat})=>({x,y,jump,face,motion,beat})),
      bond:this.contact?this.bond??null:null,heart:this.heart,twoHands:this.twoHands,
      prints:this.prints.map(p=>({...p})), ballAt:{...this.ballAt}, target:this.target,
-     ball:this.ball?{owner:this.ball.owner,round:this.ball.round,joined:this.ball.joined}:null,
+     ball:this.ball?{owner:this.ball.owner,round:this.ball.round,joined:this.ball.joined,eligible:this.ball.eligible}:null,
      holder:this.holder, combo:this.combo, watching:this.watching,trip:this.trip,resting:this.resting,
      snacks:this.snacks.map(s=>s?{start:s.start,time:this.clock-s.time,kind:s.kind}:null)
    }

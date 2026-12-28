@@ -52,7 +52,7 @@ export function MemoryHint({session,places,active,target,show}:Props){
     if (!ready || !space) return null
     const open=async(which:'story'|'bookmarks')=>{
         const epoch=last.current
-        const result=await lookup(space,which==='story'?'open':'peek',target,story?.key)
+        const result=await lookup(space,which==='story'?'open':'peek',target ?? story?.id,story?.key)
         if (epoch?.signal.aborted || epoch!==last.current) return
         if (!result || (which==='story' && !result.story)){
             setValue(result)

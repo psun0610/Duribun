@@ -91,6 +91,11 @@ describe('pair room shared stage',()=>{
             if(s.combo!==hits){expect(s.combo).toBe(++hits);expect(isFrame(s.snapshot())).toBe(true)}
         }
         expect(hits).toBe(11)
+        expect(s.snapshot().ball?.eligible).toBe(true)
+        s.act(0,{type:'leave',round})
+        s.act(0,{type:'join',round})
+        expect(s.snapshot().ball?.joined).toBe(true)
+        expect(s.snapshot().ball?.eligible).toBe(false)
         s.disconnect(0);expect(s.ball?.joined).toBe(false)
         s.disconnect(1);expect(s.ball).toBe(null)
         expect(s.combo).toBe(0)

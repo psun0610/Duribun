@@ -138,23 +138,30 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     const [trialButton]=useState(()=>({current:null as HTMLButtonElement|null}))
     const paid=care.day.shared?.catch||care.day.events.some(e=>e.actor===care.actor&&e.kind==='catch')
     const alive=useRef(false)
-    const caught=useRef(false)
+    const caught=useRef<number|null>(null)
+    const today=useRef(care.date)
+    useLayoutEffect(()=>{
+        today.current=care.date
+        round.current=null
+        pending.current=''
+    },[care.date])
     const [problem,tell]=useState('')
     const onFrame=(f:Snapshot)=>{
         if(!f.ball||!participant(f,seat)||f.ball.round!==pending.current)return
+        if(f.ball.owner!==seat&&!f.ball.eligible)return
         const id=f.ball.round
         if(round.current?.id!==id){
             round.current={id,started:performance.now(),ready:record('play',{roundId:id}),claimed:false}
         }
         const entry=round.current
-        if(f.combo<10||paid||caught.current||entry.claimed)return
+        if(f.combo<10||paid||caught.current===care.date||entry.claimed)return
         entry.claimed=true
         void (async()=>{
             if(!await entry.ready)return
             const wait=2300-(performance.now()-entry.started)
             if(wait>0)await new Promise<void>(done=>setTimeout(done,wait))
-            if(!alive.current||caught.current)return
-            if(await record('catch',{roundId:id,combo:10})&&alive.current){caught.current=true;gleam(true)}
+            if(!alive.current||caught.current===care.date||today.current!==care.date)return
+            if(await record('catch',{roundId:id,combo:10})&&alive.current){caught.current=care.date;gleam(true)}
         })()
     }
     const {frame:s,act,linked,stale,notify,duplicate}=useScene({
@@ -300,5 +307,5 @@ export function PairRoom({session,...props}:Props){
     if(!growth?.care)return <main><p role="alert">돌봄 기록을 불러오지 못했어요.</p>
         <button type="button" onClick={session.refresh}>다시 불러오기</button>
         <button type="button" onClick={props.back}>뒤로 가기</button></main>
-    return <PlaySpace key={self?.id+'-'+coupleId+'-'+growth.care.date} session={session} {...props} growth={growth} care={growth.care}/>
+    return <PlaySpace key={self?.id+'-'+coupleId} session={session} {...props} growth={growth} care={growth.care}/>
 }

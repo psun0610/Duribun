@@ -40,7 +40,7 @@ export function isFrame(s:unknown):s is Snapshot{
         &&(s.bond===null||includes(s.bond,['hug','kiss']))&&number(s.heart)
         &&(s.holder===-1||seat(s.holder))&&point(s.ballAt)&&rec(s.ballAt)&&number(s.ballAt.angle,10000000)
         &&(s.target===null||number(s.target,900))&&number(s.combo)&&Number.isInteger(s.combo)
-        &&(b===null||rec(b)&&uuid(b.round)&&seat(b.owner)&&typeof b.joined==='boolean')
+        &&(b===null||rec(b)&&uuid(b.round)&&seat(b.owner)&&typeof b.joined==='boolean'&&typeof b.eligible==='boolean')
         &&(trip===null||rec(trip)&&seat(trip.first)&&pair(trip.from)&&trip.from.every(point)
           &&number(trip.duration,2000)&&includes(trip.phase,['approach','calling','waiting','joining','passing','returning']))
 }

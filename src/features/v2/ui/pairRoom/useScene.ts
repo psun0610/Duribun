@@ -130,8 +130,9 @@ export function useScene(options:Scene){
         }
         remote.current=(s,out)=>{
             if(leader||!peer)return
-            if(out){
-                if(latest.trip?.phase==='passing'||latest.trip?.phase==='joining')exit()
+            // Only a transition frame changes scenes. Both picnic clients still share movement.
+            if(out!==outside){
+                if(out&&(latest.trip?.phase==='passing'||latest.trip?.phase==='joining'))exit()
                 return
             }
             const now=performance.now()
