@@ -84,6 +84,32 @@ async function checkReviews(page) {
 async function checkWardrobe(page) {
     await page.goto(base + 'xp200-cat&wardrobe=1')
     const poses = page.getByRole('group', { name: '포즈' })
+    const preview = page.getByRole('region', { name: '두리 모습' })
+    const reactions = page.getByRole('group', { name: '쓰다듬기 반응' })
+    await reactions.waitFor()
+    assert.equal(await page.getByText('적용 중', { exact:true }).count(), 0)
+    for (const width of [320, 360, 390, 768]) {
+        await page.setViewportSize({ width, height:640 })
+        const gaps = await preview.evaluate(stage => {
+            const panel = stage.nextElementSibling
+            const measureGap = () => panel.getBoundingClientRect().top - stage.getBoundingClientRect().bottom
+            panel.scrollTop = 0
+            const before = measureGap()
+            panel.scrollTop = panel.scrollHeight
+            const result = [before, measureGap(), panel.scrollTop > 0]
+            panel.scrollTop = 0
+            return result
+        })
+        const expected = width < 375 ? 12 : 16
+        assert.deepEqual(gaps, [expected, expected, true], 'fixed preview gap at ' + width)
+    }
+    const saved = reactions.locator('button[aria-pressed=true]')
+    const previous = await saved.innerText()
+    await reactions.getByText('뒤돌아 씰룩').click()
+    await reactions.getByText('미리보기').waitFor()
+    assert.equal(await reactions.locator('button[aria-description]').innerText(), previous)
+    await page.getByRole('button', { name:'원래대로' }).click()
+    assert.equal(await saved.innerText(), previous)
     for (const width of widths) {
         await measure(page, width, poses)
         assert.ok(await poses.evaluate(group => [...group.children].every(el => {

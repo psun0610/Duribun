@@ -19,6 +19,7 @@ export const ShopRack = ({section,item,growth,select,busy}:RackProps) => {
                 const available=unclaimed(id,growth)
                 const active=growth.item===id
                 return <button type="button" key={id} disabled={busy} aria-pressed={item===id}
+                    aria-description={active && id==='none' ? '현재 저장된 선택' : undefined}
                     onClick={()=>select(owned && item===id?'none':id)}>
                     <span className={s.icon} data-item={id}>
                         {id==='none' ? <CircleSlash aria-hidden/> : <OrnamentIcon item={id}/>}
@@ -27,7 +28,7 @@ export const ShopRack = ({section,item,growth,select,busy}:RackProps) => {
                     <span>{id==='none' ? '소품 해제' : ornaments[id].label}</span>
                     {available ? <small className={s.gift}>무료</small> :
                         locked ? <small><LockKeyhole size={12} aria-hidden/>{locked}</small> :
-                        active ? <small>{id==='none' ? '적용 중' : '착용 중'}</small> :
+                        active ? id!=='none' && <small>착용 중</small> :
                         !owned && <small>보유</small>}
                 </button>
             })}

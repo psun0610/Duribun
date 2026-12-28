@@ -95,12 +95,13 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                         <div className={s.rack+' '+s.reactions} role="group" aria-label="쓰다듬기 반응">
                             {petReactions.map(id=>
                                 <button key={id} type="button" disabled={busy||conflict} aria-pressed={reaction===id}
+                                    aria-description={current.reaction===id ? '현재 저장된 선택' : undefined}
                                     onClick={()=>{choose({reaction:id});play(id)}}>
                                     <span className={s.icon}><ReactionIcon species={species} reaction={id}/>
                                         {current.reaction===id && <Check size={18} className={s.check} aria-hidden/>}
                                     </span>
                                     {reactionNames[id]}
-                                    <small>{current.reaction===id ? '적용 중' : reaction===id ? '미리보기' : ''}</small>
+                                    {current.reaction!==id && reaction===id && <small>미리보기</small>}
                                 </button>)}
                         </div>
                     </section>
