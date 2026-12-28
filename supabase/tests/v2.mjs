@@ -74,7 +74,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     }
     // Simulate a failed cutover and retry in the same isolated database.
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     assert.equal((await sql("select count(*)::int n from duribun.photos")).n,11)
     await db.exec('rollback')
   }
@@ -86,7 +86,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await sql("insert into couple_places(id,couple_id,place_id,created_by,kind) values($1,$2,$3,$4,'visited')",[oldVisit,legacySpace,place,E])
     await sql("insert into reviews(couple_place_id,author_id,rating,one_line_review) values($1,$2,3.5,'old')",[oldVisit,E])
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     assert.equal((await sql("select count(*)::int n from duribun.photos")).n,11)
     await db.exec('rollback')
     assert.equal((await sql("select count(*)::int n from reviews")).n,3)
@@ -97,7 +97,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await fails('visit',{id:uuid()},'not_found')
     await db.exec('reset role')
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     assert.equal((await sql('select count(live_query)::int n from couple_places')).n,0)
     await db.exec('rollback')
     assert.equal((await sql("select to_regprocedure('duribun.change_place_core(text,jsonb,uuid,uuid)') f")).f,null)
@@ -105,7 +105,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file.includes('auto_category')) {
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     assert.equal((await sql('select count(*)::int n from couple_places where pending_category')).n,0)
     await as(E)
     const prior=(await ok('detail',{id:oldVisit})).place
@@ -117,13 +117,13 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file.includes('journal_broadcast')) {
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     await db.exec('rollback')
     assert.equal((await sql("select to_regprocedure('duribun.broadcast_journal()') f")).f,null)
   }
   if(file.includes('pair_onboarding')) {
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     await db.exec('rollback')
     assert.equal((await sql("select to_regclass('duribun.pair_settings') f")).f,null)
     await as(E)
@@ -132,19 +132,19 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   }
   if(file.includes('photo_consent')) {
     await db.exec('begin')
-    await db.exec(readFileSync(new URL(file,base),'utf8'))
+    await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
     await db.exec('rollback')
     assert.equal(await sql("select 1 from information_schema.columns where table_schema='duribun' and table_name='photos' and column_name='share_included'"),undefined)
   }
   if(file==='20270102000000_growth.sql') {
-    await verifyGrowth(readFileSync(new URL(file,base),'utf8'),
+    await verifyGrowth(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),
       {db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   if(file==='20270103000000_pet_reaction.sql') {
-    await verifyReactions(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
+    await verifyReactions(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails})
   }
   if(file==='20270104010000_optional_review_photos.sql') {
-    const migration=readFileSync(new URL(file,base),'utf8')
+    const migration=readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n')
     await as(E)
     const {place,tags}=await ok('detail',{id:oldVisit})
     const edit={id:oldVisit,version:place.version,metrics:ratings(5),comment:'edited',tagIds:[tags[0].id]}
@@ -167,37 +167,41 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await db.exec('reset role')
   }
   if(file==='20270108000000_restaurant_mood.sql') {
-    await verifyRestaurantMood(readFileSync(new URL(file,base),'utf8'),{db,sql,E,F,as,ok,fails})
+    await verifyRestaurantMood(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,E,F,as,ok,fails})
   }
   if(file==='20270106000000_list_recorded_at.sql') {
-    await verifyRecordedAt(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,F,as,ok,ratings})
+    await verifyRecordedAt(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,F,as,ok,ratings})
   }
   if(file==='20270104000000_wardrobe_delivery.sql') {
-    await verifyDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
+    await verifyDelivery(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails})
   }
   if(file==='20270107000000_journal_delivery.sql') {
-    await verifyJournalDelivery(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok})
+    await verifyJournalDelivery(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok})
   }
   if(file==='20270109000000_review_comment.sql') {
-    await verifyReviewComment(readFileSync(new URL(file,base),'utf8'),{db,sql,E,F,as,ok,fails,ratings})
+    await verifyReviewComment(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,E,F,as,ok,fails,ratings})
   }
   if(file==='20270110000000_place_cover.sql') {
-    await verifyPlaceCover(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
+    await verifyPlaceCover(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   if(file==='20270119000000_photo_order.sql') {
-    await verifyPhotoOrder(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
+    await verifyPhotoOrder(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   if(file==='20270120000000_photo_date.sql') {
-    await verifyPhotoDate(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
+    await verifyPhotoDate(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings,addPhoto})
   }
   if(file==='20270117000000_daily_care.sql') {
-    await verifyCare(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails,ratings})
+    await verifyCare(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings})
+  }
+  if(file==='20270201000000_pair_growth.sql') {
+    const {verifyPairGrowth} = await import('./pair-growth.mjs')
+    await verifyPairGrowth(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings})
   }
   if(file==='20270118000000_travel_items.sql') {
-    await verifyTravelItems(readFileSync(new URL(file,base),'utf8'),{db,sql,A,B,E,as,ok,fails})
+    await verifyTravelItems(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails})
   }
   if(file==='20270116000000_place_changes.sql') {
-    const migration=readFileSync(new URL(file,base),'utf8')
+    const migration=readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n')
     const definition=()=>sql(`select pg_get_functiondef(oid) body,proacl::text acl,prosecdef elevated
         from pg_proc where oid='duribun.browse(uuid,jsonb)'::regprocedure`)
     const before=await definition()
@@ -212,17 +216,25 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await db.exec('begin')
     await db.exec(migration)
     for (const restore of ['20270106000000_list_recorded_at.sql','20270115000000_place_snapshot.sql'])
-        await db.exec(readFileSync(new URL(restore,base),'utf8'))
+        await db.exec(readFileSync(new URL(restore,base),'utf8').replaceAll('\r\n','\n'))
     assert.deepEqual(await definition(),before)
     await db.exec('rollback')
   }
-  await db.exec(readFileSync(new URL(file,base),'utf8'))
+  await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
+  if(file==='20270202000000_pair_books.sql') {
+    const {verifyPairBooks} = await import('./pair-books.mjs')
+    await verifyPairBooks(db)
+  }
+  if (file==='20270204000000_pair_memory.sql') {
+    const {verifyPairMemory} = await import('./pair-memory.mjs')
+    await verifyPairMemory({db,sql,A,B,E,as,ok,ratings})
+  }
 }
 {
     await db.exec('begin')
     await as(E)
     const existing = await ok('state')
-    assert.deepEqual(existing.pair,{ready:true,guide:'skipped',startedOn:null,revision:0,pet:null})
+    assert.deepEqual(existing.pair,{ready:true,guide:'skipped',startedOn:null,revision:0,pet:null,birthDays:{self:null,partner:null}})
     await ok('pairSettings',{coupleId:legacySpace,revision:0,name:'',startedOn:'2024-02-29'})
     assert.equal((await ok('state')).name,'old')
     await as(A)
@@ -237,7 +249,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await ok('join',{code})
     const first=await ok('state')
     assert.equal(first.name,'')
-    assert.deepEqual(first.pair,{ready:false,guide:'new',startedOn:null,revision:0,pet:null})
+    assert.deepEqual(first.pair,{ready:false,guide:'new',startedOn:null,revision:0,pet:null,birthDays:{self:null,partner:null}})
     const initial={coupleId,revision:0}
     await fails('pairSettings',{...initial,coupleId:legacySpace},'forbidden')
     await fails('pairSettings',{revision:0},'forbidden')
@@ -258,7 +270,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     assert.equal((await ok('state')).pair.guide,'done')
     await as(B)
     assert.equal((await ok('state')).name,'our')
-    assert.deepEqual((await ok('state')).pair,{ready:true,guide:'new',startedOn:today,revision:2,pet:null})
+    assert.deepEqual((await ok('state')).pair,{ready:true,guide:'new',startedOn:today,revision:2,pet:null,birthDays:{self:null,partner:null}})
     const offer={coupleId,revision:2,name:'두리',species:'cat',requestId:uuid()}
     await fails('acceptPet',offer,'conflict')
     await fails('proposePet',{...offer,name:' '.repeat(8)},'invalid')
