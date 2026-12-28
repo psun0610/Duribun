@@ -5,8 +5,8 @@
     border: 1px solid $color-line;
     border-radius: $radius-pill;
     display: inline-flex;
-    font-size: 0.71875rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-micro);
+    font-weight: var(--weight-bold);
     gap: var(--space-4);
     line-height: 1;
     min-height: 1.5rem;

@@ -7,43 +7,43 @@
     @media(min-width:871px) {scroll-margin-top:86px;}
     h1,h2 {
         display:inline-flex; align-items:baseline; gap:var(--space-4);
-        color:$color-text; letter-spacing:-.045em; font-size:1.19rem;
-        line-height:var(--section-title-line); font-weight:760; margin:0;
-        small {line-height:1.25; font-size:.9rem; color:$color-muted; font-weight:540; letter-spacing:-.015em;}
+        color:$color-text; letter-spacing:var(--tracking-heading); font-size:var(--type-heading);
+        line-height:var(--section-title-line); font-weight:var(--weight-strong); margin:0;
+        small {line-height:1.25; font-size:var(--type-label); color:$color-muted; font-weight:var(--weight-medium); letter-spacing:-.015em;}
     }
     button.segment,button.trigger {
         border:0; background:transparent; color:$color-text;
-        min-height:44px; min-width:44px; padding:0; white-space:nowrap;
-        border-radius:12px; letter-spacing:-.025em;
+        min-height:var(--touch-target); min-width:var(--touch-target); padding:0; white-space:nowrap;
+        border-radius:12px; letter-spacing:var(--tracking-body);
     }
     button.segment {
-        font-size:.8rem; font-weight:600;
+        font-size:var(--type-caption); font-weight:var(--weight-semibold);
         span {background:$color-muted-surface; border-radius:10px; padding:var(--space-6) var(--space-8);}
-        b {font-variant-numeric:tabular-nums; font-weight:650; margin-left:var(--space-2);}
+        b {font-variant-numeric:tabular-nums; font-weight:var(--weight-semibold); margin-left:var(--space-2);}
         &[aria-pressed=true] span {background:var(--tab-bg);color:var(--tab-fg);}
         &[aria-pressed=true] span::before {content:'✓ ';}
     }
     button.trigger {
-        margin-left:auto; gap:var(--button-icon-gap); font-size:.875rem; font-weight:600;
+        margin-left:auto; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);
         svg {color:$color-muted;}
     }
-    >small {margin-left:auto; color:$color-muted; font-size:.85rem;}
+    >small {margin-left:auto; color:$color-muted; font-size:var(--type-label);}
 }
 @container (max-width:335px) {
-    .heading h1,.heading h2 {font-size:1.08rem; gap:var(--space-4);}
+    .heading h1,.heading h2 {font-size:var(--type-subtitle); gap:var(--space-4);}
     .heading button.segment span {padding:var(--space-6) var(--space-6);}
-    .heading button.trigger {font-size:.815rem;}
+    .heading button.trigger {font-size:var(--type-caption);}
 }
 @container (max-width:298px) {
     .heading button.trigger svg {width:14px;}
-    .heading h1,.heading h2 {font-size:1rem;}
-    .heading button.trigger {font-size:.78rem;}
+    .heading h1,.heading h2 {font-size:var(--type-control);}
+    .heading button.trigger {font-size:var(--type-badge);}
     .heading button.segment span {padding:var(--space-6);}
 }
 .sheet .mode {
     background:$color-muted-surface; display:flex; gap:var(--space-2); padding:var(--space-4); border-radius:14px;
-    button[aria-pressed] {flex:1; white-space:nowrap; background:none; border:0; min-height:44px; border-radius:11px;
-        color:$color-muted; font-size:.9rem; padding:0 var(--space-4);
+    button[aria-pressed] {flex:1; white-space:nowrap; background:none; border:0; min-height:var(--touch-target); border-radius:11px;
+        color:$color-muted; font-size:var(--type-label); padding:0 var(--feedback-inset);
         &[aria-pressed=true] {color:$color-text; background:$color-surface; box-shadow:0 1px 4px #0001;}
     }
 }
@@ -52,8 +52,8 @@
     button[aria-pressed] {
         display:flex; justify-content:space-between; align-items:center; padding:0 var(--space-16);
         text-align:left; min-height:54px; color:$color-text; background:transparent;
-        border:0; border-radius:14px; font-size:1rem; font-weight:540; letter-spacing:-.025em;
-        &[aria-pressed=true] {background:var(--tab-bg); color:var(--tab-fg); font-weight:700;}
+        border:0; border-radius:14px; font-size:var(--type-control); font-weight:var(--weight-medium); letter-spacing:var(--tracking-body);
+        &[aria-pressed=true] {background:var(--tab-bg); color:var(--tab-fg); font-weight:var(--weight-bold);}
         svg { color:var(--tab-icon); }
         &:active:not([aria-pressed=true]) {background:$color-muted-surface;}
     }

@@ -26,9 +26,9 @@
 
         h1 {
             color: $color-text;
-            font-size: 1.0625rem;
-            font-weight: $weight-bold;
-            letter-spacing: -0.02em;
+            font-size: var(--type-subtitle);
+            font-weight: var(--weight-bold);
+            letter-spacing: var(--tracking-body);
             line-height: 1.25;
             margin: 0;
         }
@@ -77,8 +77,8 @@
 
     .placeCount {
         color: $color-muted-light;
-        font-size: 0.75rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-medium);
     }
 
     .viewToggle {
@@ -168,15 +168,15 @@
     }
 
     .placesEmptyTitle {
-        font-size: 1.25rem;
-        font-weight: $weight-black;
-        letter-spacing: -0.02em;
+        font-size: var(--type-heading);
+        font-weight: var(--weight-strong);
+        letter-spacing: var(--tracking-body);
         margin: var(--space-28) 0 0;
     }
 
     .placesEmptyDescription {
         color: $color-muted;
-        font-size: 0.875rem;
+        font-size: var(--type-label);
         line-height: 1.75;
         margin: var(--space-12) 0 0;
         white-space: pre-line;
@@ -189,8 +189,8 @@
         box-shadow: $shadow-lifted;
         color: $color-surface;
         display: inline-flex;
-        font-size: 0.96875rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-body);
+        font-weight: var(--weight-bold);
         gap: var(--button-icon-gap);
         height: $height-button;
         justify-content: center;
@@ -298,8 +298,8 @@
 
     .cardMenu {
         color: $color-text;
-        font-size: 0.7rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-bold);
         right: 0.4rem;
         top: 0.4rem;
     }
@@ -341,8 +341,8 @@
         border-radius: $radius-pill;
         color: $color-muted;
         display: inline-flex;
-        font-size: 0.7rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-bold);
         gap: var(--caption-gap);
         line-height: 1;
         min-height: 1.5rem;
@@ -412,8 +412,8 @@
         h3,
         strong {
             color: $color-text;
-            font-size: 0.9375rem;
-            font-weight: $weight-bold;
+            font-size: var(--type-body);
+            font-weight: var(--weight-bold);
             margin: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -422,8 +422,8 @@
 
         p {
             color: $color-muted;
-            font-size: 0.8rem;
-            font-weight: 500;
+            font-size: var(--type-caption);
+            font-weight: var(--weight-medium);
             margin: var(--space-2) 0 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -446,8 +446,8 @@
 
     .registeredMeta {
         color: $color-muted;
-        font-size: 0.8rem;
-        font-weight: 500;
+        font-size: var(--type-caption);
+        font-weight: var(--weight-medium);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -487,8 +487,8 @@
         cursor: pointer;
         display: grid;
         font: inherit;
-        font-size: 0.625rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-medium);
         gap: var(--button-icon-gap);
         justify-items: center;
         min-width: 3rem;
@@ -503,7 +503,7 @@
 
     .navItemActive {
         color: $color-primary;
-        font-weight: $weight-bold;
+        font-weight: var(--weight-bold);
     }
 
     .centerAction {
@@ -567,9 +567,9 @@
         -webkit-line-clamp: 2;
         display: -webkit-box;
         flex: 1 1 auto;
-        font-size: 0.75rem;
-        font-weight: $weight-bold;
-        letter-spacing: -0.02em;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-body);
         line-height: 1.35;
         min-width: 0;
         overflow: hidden;
@@ -583,8 +583,8 @@
     color: $color-primary-deep;
     display: inline-flex;
     flex-shrink: 0;
-    font-size: 0.65625rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-micro);
+    font-weight: var(--weight-bold);
     gap: var(--space-2);
     padding-top: var(--space-2);
 
@@ -609,8 +609,8 @@
     color: $color-muted;
     display: inline-flex;
     flex-shrink: 0;
-    font-size: 0.59375rem;
-    font-weight: $weight-medium;
+    font-size: var(--type-micro);
+    font-weight: var(--weight-medium);
     height: 1.0625rem;
     padding: 0 var(--space-6);
     white-space: nowrap;
@@ -618,15 +618,15 @@
 
 .registeredListCard {
     .cardTitleRow strong {
-        font-size: 0.875rem;
+        font-size: var(--type-label);
     }
 
     .cardRating {
-        font-size: 0.71875rem;
+        font-size: var(--type-micro);
     }
 
     .cardTag {
-        font-size: 0.65625rem;
+        font-size: var(--type-micro);
         height: 1.1875rem;
         padding: 0 var(--space-6);
     }

@@ -33,8 +33,8 @@
     border-radius: $radius-pill;
     color: $color-primary-foreground;
     display: inline-flex;
-    font-size: 1rem;
-    font-weight: $weight-black;
+    font-size: var(--type-control);
+    font-weight: var(--weight-strong);
     height: 3.25rem;
     justify-content: center;
     width: 3.25rem;
@@ -47,8 +47,8 @@
 
     strong {
         color: $color-text;
-        font-size: 0.98rem;
-        font-weight: 800;
+        font-size: var(--type-control);
+        font-weight: var(--weight-strong);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -56,8 +56,8 @@
 
     span {
         color: $color-muted;
-        font-size: 0.75rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-bold);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -85,15 +85,15 @@
     text-align: left;
 
     span {
-        font-size: 0.85rem;
-        font-weight: 700;
+        font-size: var(--type-label);
+        font-weight: var(--weight-bold);
         min-width: 0;
     }
 
     strong {
         color: $color-muted;
-        font-size: 0.75rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-bold);
     }
 
     > svg {
@@ -124,14 +124,14 @@
 
     h2 {
         color: $color-text;
-        font-size: 0.92rem;
-        font-weight: 800;
+        font-size: var(--type-body);
+        font-weight: var(--weight-strong);
     }
 
     p {
         color: $color-muted;
-        font-size: 0.75rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-medium);
         line-height: 1.5;
     }
 }
@@ -155,8 +155,8 @@
     text-align: center;
 
     strong {
-        font-size: 0.86rem;
-        font-weight: $weight-black;
+        font-size: var(--type-label);
+        font-weight: var(--weight-strong);
     }
 
     ul {
@@ -171,8 +171,8 @@
 
     li {
         color: $color-muted;
-        font-size: 0.66rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-bold);
         line-height: 1.25;
 
         &::before {

@@ -3,7 +3,7 @@
 .comment {
     box-sizing:border-box;
     line-height:1.5;
-    background:#f5f7f6;
+    background:var(--muted);
     min-height:calc(3em + 2 * var(--space-10) + 4px);
     resize:none;
     overflow:hidden;
@@ -16,5 +16,5 @@
     gap: $space-label;
 
     > [role=group] { margin: 0; }
-    button { min-height: 44px; padding: var(--chip-padding); }
+    button { min-height: var(--touch-target); padding: var(--chip-padding); }
 }

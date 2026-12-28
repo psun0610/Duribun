@@ -6,9 +6,9 @@
     width:min(100%,490px);
     padding:env(safe-area-inset-top) var(--gutter) max(var(--space-20),env(safe-area-inset-bottom));
     min-height:100svh;
-    color:#222926;
-    font-size:1rem;
-    letter-spacing:-.025em;
+    color:var(--foreground);
+    font-size:var(--type-control);
+    letter-spacing:var(--tracking-body);
     word-break:keep-all;
     overflow-wrap:anywhere;
     display:flex;
@@ -16,8 +16,8 @@
     gap:var(--space-16);
     text-align:center;
     & button:not(:disabled) { cursor:pointer; }
-    & h1 { margin:0; font-size:clamp(1.38rem,7vw,1.75rem); font-weight:800; letter-spacing:-.05em; line-height:1.32; outline:none; }
-    & p { color:#606963; line-height:1.55; margin:var(--space-8) 0 0; }
+    & h1 { margin:0; font-size:var(--type-intro); font-weight:var(--weight-strong); letter-spacing:-.05em; line-height:1.32; outline:none; }
+    & p { color:var(--muted-foreground); line-height:var(--leading-reading); margin:var(--space-8) 0 0; }
     & p strong { color:var(--choice-text); }
 }
 
@@ -26,8 +26,8 @@
     display:grid;
     grid-template-columns:1fr auto 1fr;
     align-items:center;
-    & strong, & button { display:flex; gap:var(--button-icon-gap); align-items:center; justify-self:start; color:#22473c; font-weight:800; }
-    & button { padding:0; background:transparent; border:none; min-height:44px; font-size:.935rem; color:#535d57; }
+    & strong, & button { display:flex; gap:var(--button-icon-gap); align-items:center; justify-self:start; color:var(--pine); font-weight:var(--weight-strong); }
+    & button { padding:0; background:transparent; border:none; min-height:var(--touch-target); font-size:var(--type-body); color:var(--text-secondary); }
     & button:last-child { justify-self:end; }
     & span { display:flex; gap:var(--space-4); }
     & i { width:7px; height:7px; border-radius:8px; background:#e0e4e2; }
@@ -36,8 +36,8 @@
 button.primary, button.secondary {
     @include buttons.action;
 }
-button.primary { background:var(--primary); color:white; }
+button.primary { background:var(--primary); color:var(--primary-foreground); }
 button.secondary { @include buttons.secondary; }
-button.primary:disabled { background:#ecefee; color:#737e77; }
-button.text { width:100%; min-height:44px; color:#606963; text-decoration:underline; background:none; font-size:.95rem; }
+button.primary:disabled { background:#ecefee; color:var(--muted-foreground); }
+button.text { width:100%; min-height:var(--touch-target); color:var(--muted-foreground); text-decoration:underline; background:none; font-size:var(--type-body); }
 .page button:focus-visible, .page input:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }

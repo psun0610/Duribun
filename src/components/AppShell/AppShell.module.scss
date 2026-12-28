@@ -13,6 +13,6 @@
         touch-action: pan-x pan-y;
 
         // Small photo classification controls can trigger iOS focus zoom.
-        dialog select { font-size: max(1rem, 16px); }
+        dialog select { font-size: var(--type-field); }
     }
 }

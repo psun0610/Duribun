@@ -108,16 +108,16 @@
 
 .title {
     color: $color-text;
-    font-size: 1.25rem;
-    font-weight: $weight-black;
-    letter-spacing: -0.03em;
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-heading);
     line-height: 1.25;
     margin: 0;
 }
 
 .subtitle {
     color: $color-muted;
-    font-size: 0.78125rem;
+    font-size: var(--type-badge);
     margin: 0;
 }
 
@@ -128,8 +128,8 @@
     color: $color-primary-foreground;
     display: inline-flex;
     flex-shrink: 0;
-    font-size: 0.84375rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-bold);
     gap: var(--space-4);
     height: 2rem;
     padding: 0 var(--space-12);
@@ -148,17 +148,17 @@
 
     h3 {
         color: $color-text;
-        font-size: 0.9375rem;
-        font-weight: $weight-bold;
-        letter-spacing: -0.02em;
+        font-size: var(--type-body);
+        font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-body);
         margin: 0;
     }
 }
 
 .statusMessage {
     color: $color-primary-deep;
-    font-size: 0.9375rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-body);
+    font-weight: var(--weight-bold);
     margin: 0;
 }
 
@@ -212,13 +212,13 @@
 
     small {
         color: $color-muted;
-        font-size: 0.75rem;
+        font-size: var(--type-badge);
     }
 
     strong {
         color: $color-text;
-        font-size: 0.78125rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-bold);
     }
 }
 
@@ -253,14 +253,14 @@
 
     strong {
         color: $color-text;
-        font-size: 0.875rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-label);
+        font-weight: var(--weight-bold);
     }
 
     small {
         color: $color-muted;
-        font-size: 0.71875rem;
-        line-height: 1.45;
+        font-size: var(--type-micro);
+        line-height: var(--leading-body);
     }
 }
 
@@ -272,8 +272,8 @@
     cursor: pointer;
     flex-shrink: 0;
     font-family: inherit;
-    font-size: 0.78125rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-bold);
     height: 2.125rem;
     padding: 0 var(--space-12);
 
@@ -303,9 +303,9 @@
 
 .reviewLabel {
     color: $color-text;
-    font-size: 0.9375rem;
-    font-weight: $weight-bold;
-    letter-spacing: -0.02em;
+    font-size: var(--type-body);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-body);
     margin: 0;
 }
 
@@ -315,15 +315,15 @@
     border-radius: $radius-pill;
     color: $color-primary-deep;
     display: inline-flex;
-    font-size: 0.75rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-bold);
     height: 1.625rem;
     padding: 0 var(--space-10);
 }
 
 .oneLineReview {
     color: $color-text;
-    font-size: 0.90625rem;
+    font-size: var(--type-label);
     line-height: 1.7;
     margin: 0;
 }
@@ -338,10 +338,10 @@
     align-items: center;
     background: $color-muted-surface;
     border-radius: $radius-pill;
-    color: #525252;
+    color: var(--text-secondary);
     display: inline-flex;
-    font-size: 0.78125rem;
-    font-weight: $weight-medium;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-medium);
     height: 1.875rem;
     padding: 0 var(--space-12);
 }
@@ -351,7 +351,7 @@
     color: $color-muted;
     display: flex;
     flex-wrap: wrap;
-    font-size: 0.71875rem;
+    font-size: var(--type-micro);
     gap: var(--space-4) var(--space-12);
 }
 
@@ -362,7 +362,7 @@
 
     strong {
         color: $color-text;
-        font-weight: $weight-bold;
+        font-weight: var(--weight-bold);
     }
 }
 
@@ -383,8 +383,8 @@
     background: $color-muted-surface;
     border-radius: $radius-block;
     color: $color-muted;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--type-label);
+    font-weight: var(--weight-medium);
     margin: 0;
     padding: var(--section-inset);
 }

@@ -14,8 +14,8 @@ button:is(.region,.group,.district,.province)[data-atlas] {
     color:#484b50;
     background:transparent;
     white-space:nowrap;
-    font-size:12px;
-    font-weight:650;
+    font-size:var(--type-badge);
+    font-weight:var(--weight-semibold);
     letter-spacing:-.5px;
     line-height:18px;
     text-shadow:0 0 3px white,1px 0 1px white,-1px 0 1px white,0 1px 1px white,0 -1px 1px white;
@@ -29,13 +29,13 @@ button:is(.region,.group,.district,.province)[data-atlas] {
         background:#ffffffef;
         box-shadow:0 1px 4px #59203512;
         border-radius:6px;
-        font-weight:780;
+        font-weight:var(--weight-strong);
         text-shadow:none;
     }
     &.province {
         color:#2c3035;
-        font-size:15px;
-        font-weight:800;
+        font-size:var(--type-body);
+        font-weight:var(--weight-strong);
         text-shadow:0 0 6px white,0 1px 3px white,0 -1px 3px white,2px 0 2px white,-2px 0 2px white;
     }
     &.group {
@@ -48,9 +48,9 @@ button:is(.region,.group,.district,.province)[data-atlas] {
         border-radius:24px;
         border:2px solid white;
         box-shadow:0 2px 6px #1f302026;
-        font-size:14px;
-        font-weight:720;
+        font-size:var(--type-label);
+        font-weight:var(--weight-bold);
         text-shadow:0 1px 2px #0003;
-        &[data-compact=true] { min-width:33px; height:33px; font-size:13px; }
+        &[data-compact=true] { min-width:33px; height:33px; font-size:var(--type-caption); }
     }
 }

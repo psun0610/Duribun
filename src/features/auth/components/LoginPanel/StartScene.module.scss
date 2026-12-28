@@ -43,7 +43,7 @@
         height: 100%;
         object-fit: cover;
         border-radius: 50%;
-        border: 3px solid white;
+        border: 3px solid var(--surface);
     }
     &::before {
         content: '';
@@ -51,7 +51,7 @@
         bottom: -5px;
         left: 50%;
         transform: translate(-50%) rotate(45deg);
-        background: white;
+        background: var(--surface);
         width: 17px;
         height: 17px;
         z-index: -1;

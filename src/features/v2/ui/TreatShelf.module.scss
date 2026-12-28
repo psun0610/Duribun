@@ -1,7 +1,7 @@
 .shelf{display:contents;color:var(--cocoa)}
 .snack{display:grid;flex:none;aspect-ratio:1;width:38px;pointer-events:none;svg{width:100%;height:100%}}
 .shelf .historyButton{
- position:absolute;bottom:var(--base);right:4.5%;font-size:.89rem;background:var(--cream);color:var(--cocoa);
+ position:absolute;bottom:var(--base);right:4.5%;font-size:var(--type-label);background:var(--cream);color:var(--cocoa);
  padding:0 var(--space-12);box-shadow:var(--lift);border:1px solid #fff9ec;white-space:nowrap;
  svg{color:#936347}
 }
@@ -10,11 +10,11 @@
  >svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 0 #9f663815)}
  button{pointer-events:auto;position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:35%;min-width:46px;aspect-ratio:1;
    .snack{display:block;width:95%;height:auto;filter:drop-shadow(0 3px 1px #68401944) drop-shadow(1px 0 0 #fff8cf)}
-   small{display:flex;align-items:center;justify-content:center;gap:var(--space-2);font-size:clamp(.67rem,3.2vw,.77rem);white-space:nowrap;
+   small{display:flex;align-items:center;justify-content:center;gap:var(--space-2);font-size:var(--type-nav);white-space:nowrap;
     pointer-events:none;position:absolute;bottom:-19%;left:50%;transform:translateX(-50%);color:#553623;background:#fffced;
     padding:var(--space-2) var(--space-6);border-radius:12px;box-shadow:0 1px 3px #57382a44}
  }
- .bonus small{background:var(--cocoa);color:white}
+ .bonus small{background:var(--cocoa);color:var(--primary-foreground)}
  &:has(.bonus) .free{left:30%;width:31%}
  .free+.bonus{left:70%;width:31%}
  .free:has(small)+.bonus small{left:62%}
@@ -30,7 +30,7 @@
 }
 :global([data-night=true]) .table>svg{filter:brightness(.79) saturate(.8)}
 .notice:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:26%;z-index:5;pointer-events:none;
- width:max-content;max-width:94%;padding:var(--space-10) var(--space-16);background:#523623ee;color:white;border-radius:30px;font-size:.88rem;font-weight:625;text-align:center}
+ width:max-content;max-width:94%;padding:var(--space-10) var(--space-16);background:#523623ee;color:var(--primary-foreground);border-radius:30px;font-size:var(--type-label);font-weight:var(--weight-semibold);text-align:center}
 @media(max-height:660px){.table{top:70%;width:min(44%,24dvh)}}
 @media(max-height:550px){.shelf .historyButton{position:fixed;right:max(12px,env(safe-area-inset-right))}.table{left:7%;top:62%;width:33dvh}}
 @media(max-height:450px){.table{left:-13%;width:34dvh;top:60%}}
@@ -43,38 +43,38 @@
 @keyframes wiggle{0%,16%,100%{rotate:0deg;translate:0 0}6%{rotate:-8deg;translate:0 -4px}11%{rotate:4deg;translate:0 -2px}}
 @keyframes twinkle{0%,18%{opacity:.2;scale:.65}45%,100%{opacity:1;scale:1}}
 .week {
-    h3 span { font-weight:500; margin-left:var(--space-4); font-size:.8rem; }
-    border-top:1px solid #e6eae8;
+    h3 span { font-weight:var(--weight-medium); margin-left:var(--space-4); font-size:var(--type-caption); }
+    border-top:1px solid var(--line);
     margin-top:var(--space-16);
     padding-top:var(--space-16);
     ol { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); padding:0; margin:var(--space-8) 0 0; }
-    li { display:grid; justify-items:center; align-items:center; gap:var(--space-4); color:#626965; font-size:12px; padding:var(--space-6) 0; }
-    li[aria-current] { background:var(--choice); color:var(--choice-ink); font-weight:730; border-radius:12px; }
+    li { display:grid; justify-items:center; align-items:center; gap:var(--space-4); color:var(--muted-foreground); font-size:var(--type-badge); padding:var(--space-6) 0; }
+    li[aria-current] { background:var(--choice); color:var(--choice-ink); font-weight:var(--weight-bold); border-radius:12px; }
     li .snack { width:min(7.5vw,29px); }
 }
 .dialog.dialog {
     text-align:left;
     word-break:keep-all;
     overflow-wrap:anywhere;
-    >header h2 { margin:0; font-size:1.18rem; letter-spacing:-.04em; }
-    >header button { min-width:44px; min-height:44px; }
+    >header h2 { margin:0; font-size:var(--type-heading); letter-spacing:var(--tracking-heading); }
+    >header button { min-width:var(--touch-target); min-height:var(--touch-target); }
 }
 
 .history {
     display:grid;
-    h3 { font-size:.88rem; font-weight:650; color:#525b58; margin:0 0 var(--space-8); }
-    p { font-size:.9rem; color:#525b58; margin:var(--space-12) 0; }
+    h3 { font-size:var(--type-label); font-weight:var(--weight-semibold); color:var(--text-secondary); margin:0 0 var(--space-8); }
+    p { font-size:var(--type-label); color:var(--text-secondary); margin:var(--space-12) 0; }
     >div {
         display:grid;
         grid-template-columns:32px minmax(0,1fr) auto;
         align-items:center;
         gap:var(--space-8);
         min-height:53px;
-        font-size:.94rem;
-        & + div { border-top:1px solid #e6eae8; }
+        font-size:var(--type-body);
+        & + div { border-top:1px solid var(--line); }
         >svg { justify-self:center; }
         >strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-        >span:last-child { font-size:.88rem; color:#515956; }
+        >span:last-child { font-size:var(--type-label); color:var(--text-secondary); }
     }
     .snack { width:30px; }
 }
@@ -83,16 +83,16 @@
     display:grid;
     text-align:center;
     .snack { width:92px; margin:var(--space-2) auto var(--space-12); }
-    h3 { font-weight:800; letter-spacing:-.04em; font-size:1.19rem; }
-    p { margin:var(--space-6) auto var(--space-20); color:var(--muted-foreground); font-size:.92rem; line-height:1.55; }
-    button { min-height:48px; font-size:.95rem; }
+    h3 { font-weight:var(--weight-strong); letter-spacing:var(--tracking-heading); font-size:var(--type-heading); }
+    p { margin:var(--space-6) auto var(--space-20); color:var(--muted-foreground); font-size:var(--type-body); line-height:var(--leading-reading); }
+    button { min-height:48px; font-size:var(--type-body); }
     .start {
         width:100%;
         min-height:54px;
         border-radius:999px;
         background:var(--primary);
         color:var(--foreground);
-        font-weight:800;
+        font-weight:var(--weight-strong);
         text-shadow:none;
         :global(html[data-theme]:not([data-theme="pink"])) & {
             background:var(--accent-ink);

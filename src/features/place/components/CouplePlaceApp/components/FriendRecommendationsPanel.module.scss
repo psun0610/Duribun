@@ -37,15 +37,15 @@
 
     h2 {
         color: $color-text;
-        font-size: 1rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-control);
+        font-weight: var(--weight-bold);
     }
 
     p {
         color: $color-muted;
-        font-size: 0.75rem;
-        font-weight: 500;
-        line-height: 1.45;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-medium);
+        line-height: var(--leading-body);
     }
 }
 
@@ -66,8 +66,8 @@
     border-radius: $radius-control;
     color: $color-primary-foreground;
     display: flex;
-    font-size: 1.35rem;
-    font-weight: $weight-black;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
     justify-content: center;
     letter-spacing: 0;
     min-height: 4.2rem;
@@ -111,8 +111,8 @@
     cursor: pointer;
     display: inline-flex;
     font: inherit;
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-bold);
     gap: var(--button-icon-gap);
     min-height: 2.2rem;
     padding: var(--space-8) var(--space-12);
@@ -186,8 +186,8 @@
 
     h3 {
         color: $color-text;
-        font-size: 0.9375rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-body);
+        font-weight: var(--weight-bold);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -195,8 +195,8 @@
 
     p {
         color: $color-muted;
-        font-size: 0.75rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-medium);
         margin-top: var(--space-2);
     }
 }
@@ -210,8 +210,8 @@
         background: $color-muted-surface;
         border-radius: $radius-pill;
         color: $color-muted;
-        font-size: 0.71875rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-bold);
         padding: var(--space-4) var(--space-8);
     }
 }
@@ -231,14 +231,14 @@
 
     strong {
         color: $color-text;
-        font-size: 0.98rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-control);
+        font-weight: var(--weight-bold);
     }
 
     p {
-        font-size: 0.82rem;
-        font-weight: 500;
-        line-height: 1.45;
+        font-size: var(--type-caption);
+        font-weight: var(--weight-medium);
+        line-height: var(--leading-body);
         margin: var(--space-6) 0 0;
     }
 }

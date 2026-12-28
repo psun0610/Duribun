@@ -7,7 +7,7 @@
     > svg { position:absolute; top:11%; left:19%; transform:rotate(-14deg); color:var(--primary); }
     > div {
         position:absolute;
-        background:white;
+        background:var(--surface);
         --art-inset:2.5%;
         padding:var(--art-inset);
         width:59%;
@@ -24,7 +24,7 @@
         transform:rotate(-10deg);
     }
     & img { width:100%; height:auto; object-fit:cover; }
-    & div span { display:flex; align-items:center; gap:var(--space-4); font-size:.85rem; padding:var(--space-4); font-weight:700; }
+    & div span { display:flex; align-items:center; gap:var(--space-4); font-size:var(--type-label); padding:var(--space-4); font-weight:var(--weight-bold); }
     & div svg { color:var(--choice-mark); }
     & .pet { bottom:9%; right:4%; }
 }
@@ -35,11 +35,11 @@
     gap:var(--space-12);
     margin:var(--space-8) auto clamp(4px,3vh,30px);
     text-align:left;
-    font-weight:600;
+    font-weight:var(--weight-semibold);
     line-height:1.5;
     & svg { color:var(--choice-mark); padding:var(--space-8); box-sizing:border-box; border-radius:50%; background:var(--primary-tint); }
 }
-p.description { font-size:.93rem; }
+p.description { font-size:var(--type-body); }
 .map {
     position:relative;
     flex:1 0 218px;
@@ -49,8 +49,8 @@ p.description { font-size:.93rem; }
     margin:auto 0;
     & .pet { bottom:9%; left:10%; width:min(26%,13svh); }
 }
-.badge, .location { display:flex; align-items:center; gap:var(--space-4); font-weight:650; font-size:.86rem; }
-.badge { position:absolute; top:14px; left:14px; padding:var(--space-6) var(--space-12); border-radius:24px; background:white; }
+.badge, .location { display:flex; align-items:center; gap:var(--space-4); font-weight:var(--weight-semibold); font-size:var(--type-label); }
+.badge { position:absolute; top:14px; left:14px; padding:var(--space-6) var(--space-12); border-radius:24px; background:var(--surface); }
 .map button.pin {
     display:grid;
     justify-items:center;
@@ -58,15 +58,15 @@ p.description { font-size:.93rem; }
     border:none;
     gap:var(--space-8);
     padding:0;
-    color:white;
+    color:var(--primary-foreground);
     position:absolute;
     top:45%;
     left:60%;
     translate:-50% -50%;
     filter:drop-shadow(0 4px 7px #37332230);
-    & b { padding:var(--space-6) var(--space-12); background:#235448; border-radius:24px; font-size:.875rem; }
-    & img { object-fit:cover; border-radius:50%; border:5px solid white; }
-    &:after { content:''; border:10px solid transparent; border-top:16px solid white; --tail-join:11px; margin-top:calc(-1 * var(--tail-join)); }
+    & b { padding:var(--space-6) var(--space-12); background:var(--pine); border-radius:24px; font-size:var(--type-label); }
+    & img { object-fit:cover; border-radius:50%; border:5px solid var(--surface); }
+    &:after { content:''; border:10px solid transparent; border-top:16px solid var(--surface); --tail-join:11px; margin-top:calc(-1 * var(--tail-join)); }
 }
 .examples { text-align:left; display:grid; gap:var(--space-8); overflow-wrap:anywhere; }
 .caption {
@@ -75,15 +75,15 @@ p.description { font-size:.93rem; }
     justify-content:space-between;
     gap:var(--space-4);
     flex-wrap:wrap;
-    & strong { font-size:1.1rem; }
-    & span { color:#636c68; font-size:.82rem; }
+    & strong { font-size:var(--type-subtitle); }
+    & span { color:var(--muted-foreground); font-size:var(--type-caption); }
 }
 .row {
     display:flex;
     align-items:center;
     gap:var(--space-12);
-    font-size:.9rem;
-    & p { margin:var(--space-2) 0 0; color:#424b46; line-height:1.45; }
+    font-size:var(--type-label);
+    & p { margin:var(--space-2) 0 0; color:var(--text-secondary); line-height:var(--leading-body); }
 }
 .gallery {
     display:grid;

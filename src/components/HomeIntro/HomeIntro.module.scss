@@ -35,9 +35,9 @@
 }
 
 .brandName {
-    font-size: 1.3125rem;
-    font-weight: $weight-black;
-    letter-spacing: -0.03em;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-heading);
 }
 
 .hero {
@@ -46,9 +46,9 @@
 }
 
 .title {
-    font-size: 1.6875rem;
-    font-weight: $weight-black;
-    letter-spacing: -0.03em;
+    font-size: var(--type-hero);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-heading);
     line-height: 1.42;
     margin: 0;
     white-space: pre-line;
@@ -56,7 +56,7 @@
 
 .description {
     color: $color-muted;
-    font-size: 0.875rem;
+    font-size: var(--type-label);
     line-height: 1.7;
     margin: var(--space-12) 0 0;
     white-space: pre-line;
@@ -161,8 +161,8 @@
     bottom: 0.25rem;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     display: inline-flex;
-    font-size: 0.78125rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-bold);
     gap: var(--space-8);
     height: 2.625rem;
     left: 50%;
@@ -192,7 +192,7 @@
 
 .privacyCaption {
     color: $color-muted-light;
-    font-size: 0.75rem;
+    font-size: var(--type-badge);
     margin: var(--space-4) 0 0;
     text-align: center;
 }

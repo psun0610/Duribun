@@ -20,8 +20,8 @@
     cursor: pointer;
     display: inline-flex;
     font: inherit;
-    font-size: 0.9rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-label);
+    font-weight: var(--weight-bold);
     gap: var(--button-icon-gap);
     justify-content: center;
     min-height: 2rem;

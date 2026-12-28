@@ -8,7 +8,7 @@
     cursor: pointer;
     display: inline-flex;
     font: inherit;
-    font-weight: $weight-bold;
+    font-weight: var(--weight-bold);
     gap: var(--button-icon-gap);
     justify-content: center;
     letter-spacing: 0;
@@ -83,19 +83,19 @@
 .sm {
     min-height: $height-button-sm;
     padding: var(--space-8) var(--space-12);
-    font-size: 0.875rem;
+    font-size: var(--type-label);
 }
 
 .md {
     min-height: $height-button;
     padding: var(--button-padding);
-    font-size: 0.96875rem;
+    font-size: var(--type-body);
 }
 
 .lg {
     min-height: $height-button;
     padding: var(--button-padding);
-    font-size: 1rem;
+    font-size: var(--type-control);
 }
 
 .icon {

@@ -11,8 +11,8 @@
         width: 100%;
         background: transparent;
         text-align: left;
-        font-size: 1.06rem;
-        font-weight: 675;
+        font-size: var(--type-subtitle);
+        font-weight: var(--weight-bold);
         color: inherit;
     }
     button + button { border-top: 1px solid $color-line; }
@@ -26,8 +26,8 @@ p.notice { margin-top: $space-group; }
 .team {
     margin-top: $space-label;
     color: $color-pine;
-    font-size: 1.075rem;
-    font-weight: 670;
+    font-size: var(--type-subtitle);
+    font-weight: var(--weight-bold);
     max-width: 100%;
 }
 
@@ -43,10 +43,10 @@ p.notice { margin-top: $space-group; }
     input {
         width: 100%;
         min-width: 0;
-        font-size: clamp(1.42rem, 6.9vw, 1.94rem);
+        font-size: var(--type-intro);
         font-variant-numeric: tabular-nums;
         color: inherit;
-        font-weight: $weight-bold;
+        font-weight: var(--weight-bold);
         background: transparent;
         letter-spacing: .11em;
         border: 0;
@@ -60,9 +60,9 @@ p.notice { margin-top: $space-group; }
         align-items: center;
         flex: none;
         gap: var(--button-icon-gap);
-        min-height: 44px;
-        font-weight: $weight-bold;
-        font-size: .94rem;
+        min-height: var(--touch-target);
+        font-weight: var(--weight-bold);
+        font-size: var(--type-body);
         padding: 0;
         color: inherit;
         background: transparent;
@@ -95,8 +95,8 @@ p.notice { margin-top: $space-group; }
     height: 76px;
     background: $color-mint;
     color: $color-pine;
-    font-size: 1.56rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-display);
+    font-weight: var(--weight-bold);
     overflow: hidden;
     img { object-fit: cover; width: 100%; height: 100%; }
     div:last-child > & { background: $color-secondary-tint; color: $color-honey; }
@@ -114,7 +114,7 @@ p.notice { margin-top: $space-group; }
         padding: 0 calc((100cqw - 5 * var(--control-gap)) / 12 - .5ch);
         letter-spacing: calc((100cqw + var(--control-gap)) / 6 - 1ch);
         font-family: monospace;
-        font-size: 1.2rem;
+        font-size: var(--type-heading);
     }
     input:focus + .cells [data-caret='true'] {
         border-color: $color-pine;
@@ -132,8 +132,8 @@ p.notice { margin-top: $space-group; }
         display: grid;
         place-items: center;
         height: clamp(52px, 15.2vw, 65px);
-        font-size: 1.46rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-display);
+        font-weight: var(--weight-bold);
         border-radius: $radius-control;
         background: color-mix(in srgb, $color-selected 60%, $color-surface);
         border: var(--field-border);

@@ -14,7 +14,7 @@
         gap: var(--button-icon-gap);
         max-width: 100%;
         min-width: 0;
-        font-size: 1.25rem;
+        font-size: var(--type-heading);
         span { min-width: 0; overflow-wrap: anywhere; }
         svg { flex: none; color: var(--primary); }
     }
@@ -38,10 +38,10 @@
     h2, p {
         margin: 0 0 var(--caption-gap);
         color: $color-muted;
-        font-size: .8125rem;
+        font-size: var(--type-caption);
         letter-spacing: inherit;
     }
-    h2 { flex: none; font-weight: $weight-bold; }
+    h2 { flex: none; font-weight: var(--weight-bold); }
 
     > button {
         display: grid;
@@ -54,8 +54,8 @@
         text-align: left;
         background: transparent;
         border-radius: $radius-control;
-        font-size: .9375rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-body);
+        font-weight: var(--weight-bold);
 
         > svg {
             justify-self: center;
@@ -74,8 +74,8 @@
             gap: var(--caption-gap) var(--control-gap);
             min-width: 0;
             color: $color-muted;
-            font-size: .875rem;
-            font-weight: $weight-medium;
+            font-size: var(--type-label);
+            font-weight: var(--weight-medium);
             text-align: right;
             line-height: 1.4;
         }

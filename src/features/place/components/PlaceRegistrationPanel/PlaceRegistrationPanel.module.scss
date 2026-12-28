@@ -39,7 +39,7 @@
     input,
     select,
     label {
-        font-size: 0.75rem;
+        font-size: var(--type-badge);
     }
 }
 
@@ -82,8 +82,8 @@
 
 .title {
     color: $color-text;
-    font-size: 0.875rem;
-    font-weight: 700;
+    font-size: var(--type-label);
+    font-weight: var(--weight-bold);
     letter-spacing: 0;
     line-height: 1.25;
     margin: 0;
@@ -111,8 +111,8 @@
     cursor: pointer;
     display: inline-flex;
     font: inherit;
-    font-size: 0.84375rem;
-    font-weight: $weight-medium;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-medium);
     height: 2.25rem;
     justify-content: center;
 }
@@ -120,7 +120,7 @@
 .registrationTabActive {
     background: $color-primary;
     color: $color-primary-foreground;
-    font-weight: $weight-bold;
+    font-weight: var(--weight-bold);
 }
 
 .searchSection {
@@ -164,15 +164,15 @@
         border: 0;
         color: $color-text;
         flex: 1;
-        font-size: 0.75rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-bold);
         min-width: 0;
         padding: 0;
         width: 100%;
 
         &::placeholder {
             color: $color-muted;
-            font-weight: 500;
+            font-weight: var(--weight-medium);
         }
 
         &:focus {
@@ -203,8 +203,8 @@
 
 .emptyText {
     color: $color-muted;
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-bold);
     padding: var(--space-16) var(--space-4);
 }
 
@@ -238,15 +238,15 @@
     align-items: center;
     color: $color-muted;
     display: flex;
-    font-size: 0.75rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-badge);
+    font-weight: var(--weight-bold);
     gap: var(--space-4);
     justify-content: center;
 }
 
 .resultsLabel {
     color: $color-muted;
-    font-size: 0.78125rem;
+    font-size: var(--type-badge);
     margin: var(--space-8) 0 var(--heading-gap);
 }
 
@@ -333,15 +333,15 @@
     }
 
     strong {
-        font-size: 0.90625rem;
-        font-weight: $weight-bold;
-        letter-spacing: -0.02em;
+        font-size: var(--type-label);
+        font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-body);
     }
 
     span {
         color: $color-muted;
-        font-size: 0.71875rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-medium);
     }
 }
 
@@ -361,14 +361,14 @@
 
     strong {
         color: $color-text;
-        font-size: 0.8125rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-caption);
+        font-weight: var(--weight-bold);
     }
 
     span {
         color: $color-muted;
-        font-size: 0.71875rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-medium);
     }
 }
 
@@ -388,8 +388,8 @@
 
     h3 {
         color: $color-text;
-        font-size: 0.75rem;
-        font-weight: 700;
+        font-size: var(--type-badge);
+        font-weight: var(--weight-bold);
         margin: 0 0 var(--space-4);
     }
 }
@@ -411,8 +411,8 @@
 
     span {
         color: $color-primary;
-        font-size: 0.71875rem;
-        font-weight: 700;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-bold);
     }
 
     strong,
@@ -424,14 +424,14 @@
 
     strong {
         color: $color-text;
-        font-size: 0.875rem;
-        font-weight: 700;
+        font-size: var(--type-label);
+        font-weight: var(--weight-bold);
     }
 
     small {
         color: $color-muted;
-        font-size: 0.71875rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-micro);
+        font-weight: var(--weight-bold);
     }
 }
 

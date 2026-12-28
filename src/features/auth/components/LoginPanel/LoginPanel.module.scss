@@ -8,8 +8,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    letter-spacing: -.024em;
-    line-height: 1.45;
+    letter-spacing: var(--tracking-body);
+    line-height: var(--leading-body);
     -webkit-tap-highlight-color: transparent;
 
     :where(button, a) {
@@ -17,12 +17,12 @@
         align-items: center;
         justify-content: center;
         gap: var(--button-icon-gap);
-        min-height: 44px;
+        min-height: var(--touch-target);
         padding: 0;
         background: transparent;
         color: inherit;
         font: inherit;
-        font-weight: 650;
+        font-weight: var(--weight-semibold);
         letter-spacing: inherit;
         text-decoration: none;
         border-radius: $radius-control;
@@ -30,7 +30,7 @@
         touch-action: manipulation;
     }
     :focus-visible { outline: 3px solid $color-pine; outline-offset: 3px; }
-    [role='alert'] { color: $color-rose; margin: 0; font-size: .94rem; }
+    [role='alert'] { color: $color-rose; margin: 0; font-size: var(--type-body); }
 }
 
 .navBar {
@@ -39,8 +39,8 @@
     flex: none;
     height: 54px;
     gap: var(--brand-gap);
-    font-size: 1.47rem;
-    font-weight: 900;
+    font-size: var(--type-display);
+    font-weight: var(--weight-brand);
     letter-spacing: -.071em;
 }
 
@@ -60,8 +60,8 @@
 }
 
 .title {
-    font-size: clamp(1.5rem, 7vw, 1.94rem);
-    font-weight: 820;
+    font-size: var(--type-welcome);
+    font-weight: var(--weight-strong);
     letter-spacing: -.052em;
     line-height: 1.32;
     margin: 0;
@@ -75,17 +75,17 @@
 
 .providerButton {
     @include buttons.action;
-    font-size: 1.025rem;
-    font-weight: 660;
-    letter-spacing: -.025em;
+    font-size: var(--type-control);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-body);
     flex-wrap: wrap;
 
     strong {
         border-radius: 8px;
         padding: var(--space-2) var(--space-6);
         color: $color-pine;
-        background: white;
-        font-size: .8rem;
+        background: var(--surface);
+        font-size: var(--type-caption);
     }
     &:disabled { cursor: default; }
     &[aria-busy=true] { cursor: progress; }
@@ -111,7 +111,7 @@
     }
     .art { padding: 0; margin: auto; }
     .content { margin: auto; max-width: 380px; padding: 0; }
-    .title { font-size: 1.84rem; }
+    .title { font-size: var(--type-hero); }
     .providerList { margin-top: var(--space-48); }
 }
 

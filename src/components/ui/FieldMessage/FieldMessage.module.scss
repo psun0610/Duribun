@@ -3,8 +3,8 @@
 .message {
     border: 1px solid transparent;
     border-radius: $radius-control;
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--type-label);
+    font-weight: var(--weight-medium);
     line-height: 1.5;
     margin: 0;
     padding: var(--space-12);
@@ -26,5 +26,5 @@
     background: $color-muted-surface;
     border-color: $color-line;
     color: $color-text;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
 }

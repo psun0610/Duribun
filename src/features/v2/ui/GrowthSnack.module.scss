@@ -1,5 +1,5 @@
 button.feed {
-    flex:none; width:44px; min-height:44px; padding:0; border:0; border-radius:50%;
+    flex:none; width:44px; min-height:var(--touch-target); padding:0; border:0; border-radius:50%;
     background:radial-gradient(circle, #fff4df 16px, transparent 17px);
     @media (prefers-reduced-motion:no-preference) {
         svg {transition:transform .18s ease-out;}
@@ -11,6 +11,6 @@ button.feed {
 .feedback {
     position:absolute; z-index:1; bottom:calc(100% + 26px); left:50%; transform:translateX(-50%);
     max-width:calc(100% - 20px); width:max-content; padding:var(--space-8) var(--space-12); border-radius:14px;
-    background:#242729; color:white; font-size:.8125rem; font-weight:600;
+    background:var(--foreground); color:var(--primary-foreground); font-size:var(--type-caption); font-weight:var(--weight-semibold);
     pointer-events:none; text-align:center;
 }

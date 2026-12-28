@@ -43,3 +43,18 @@ describe('공통 간격 규칙', () => {
         expect(errors).toEqual([])
     })
 })
+
+it('화면 글자 크기와 굵기는 전역 역할 토큰을 사용한다', () => {
+    const root = readFileSync('src/styles/globals.scss', 'utf8')
+    const errors: string[] = []
+    for (const path of files.filter(file => file.endsWith('.scss'))) {
+        const body = readFileSync(join('src', path), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
+        for (const [, key, value] of body.matchAll(/\b(font-size|font-weight)\s*:\s*([^;}]+)/g)) {
+            if (!/^(?:inherit|initial|unset|var\(--(?:weight|type)-[\w-]+\))$/.test(value.trim()))
+                errors.push(path + ' ' + key + ' ' + value)
+        }
+        for (const [, key] of body.matchAll(/var\((--(?:weight|type|leading|tracking|feedback|motion)-[\w-]+)\)/g))
+            if (!root.includes(key + ':')) errors.push(path + ' ' + key)
+    }
+    expect(errors).toEqual([])
+})

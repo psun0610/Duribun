@@ -25,10 +25,10 @@
 
     h1 {
         margin: 0;
-        font-size: clamp(1.45rem,6.45vw,1.7rem);
+        font-size: var(--type-intro);
         letter-spacing: -.052em;
         line-height: 1.32;
-        font-weight: 780;
+        font-weight: var(--weight-strong);
         &:focus-visible { outline: none; }
     }
     button:disabled { cursor: progress; }
@@ -48,26 +48,26 @@
     display: grid;
     gap: $space-label;
     min-width: 0;
-    font-weight: 670;
+    font-weight: var(--weight-bold);
 
     >div { position: relative; }
     input {
         padding: var(--field-padding);
-        background: #f4f5f5;
+        background: var(--muted);
         border: var(--field-border);
         border-radius: $radius-control;
         width: 100%;
         min-width: 0;
         min-height: 52px;
         line-height: 1.4;
-        font-size: 1.025rem;
-        font-weight: 510;
+        font-size: var(--type-control);
+        font-weight: var(--weight-medium);
         letter-spacing: .01em;
         color: $color-text;
         scroll-margin-block: 48px 120px;
 
         &::placeholder { color: $color-muted; opacity: 1; }
-        &:focus-visible { outline: none; border-color: $color-pine; background: white; }
+        &:focus-visible { outline: none; border-color: $color-pine; background: var(--surface); }
         &[aria-invalid=true] { border-color: $color-rose; }
     }
     >div input { padding-right: calc(var(--space-44) + var(--space-6)); }
@@ -87,7 +87,7 @@
     padding: var(--auth-footer) 0 var(--space-24);
 
     form { display: grid; width: 100%; }
-    [role='status'] { color: $color-pine; font-size: .92rem; }
+    [role='status'] { color: $color-pine; font-size: var(--type-body); }
 }
 
 .submit.submit {
@@ -96,7 +96,7 @@
     width: 100%;
     color: $color-primary-foreground;
     background: var(--primary);
-    font-weight: 780;
+    font-weight: var(--weight-strong);
     text-shadow: 0 1px 2px rgba($color-rose,.45);
 
     &:disabled { color: $color-pine; background: $color-mint; text-shadow: none; }
@@ -106,7 +106,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: .91rem;
+    font-size: var(--type-body);
     color: $color-muted;
     gap: $space-label;
 
@@ -116,10 +116,10 @@
 }
 
 .address, .summary { max-width: 100%; margin: var(--caption-gap) 0 0; }
-.address { color: $color-pine; font-weight: 610; }
+.address { color: $color-pine; font-weight: var(--weight-semibold); }
 .address:empty { display: none; }
-.summary { font-size: .92rem; color: $color-muted; line-height: 1.55; }
-.retry.retry { color: $color-pine; font-size: .94rem; text-decoration: underline; text-underline-offset: 3px; }
+.summary { font-size: var(--type-body); color: $color-muted; line-height: var(--leading-reading); }
+.retry.retry { color: $color-pine; font-size: var(--type-body); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (min-width: 880px) {
     .header a,.header button { background: $color-muted-surface; margin: 0; }
@@ -128,7 +128,7 @@
         margin: auto;
         max-width: 380px;
         padding: 0;
-        h1 { font-size: 1.84rem; }
+        h1 { font-size: var(--type-hero); }
     }
     .fields { margin-top: var(--space-32); }
     .footer { padding-top: var(--space-44); }
@@ -141,7 +141,7 @@
 }
 
 @media (prefers-contrast: more) {
-    .submit.submit { background: $color-pine; color: white; }
+    .submit.submit { background: $color-pine; color: var(--primary-foreground); }
     .field input { border-color: $color-field-line; }
 }
 @media (prefers-reduced-motion: no-preference) {

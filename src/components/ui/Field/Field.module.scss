@@ -3,8 +3,8 @@
 .field {
     color: $color-text;
     display: grid;
-    font-size: 0.9rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-label);
+    font-weight: var(--weight-bold);
     gap: var(--space-label);
 }
 
@@ -14,8 +14,8 @@
     border-radius: $radius-control;
     color: $color-text;
     font: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--type-label);
+    font-weight: var(--weight-medium);
     letter-spacing: 0;
     min-height: 3.25rem;
     min-width: 0;
@@ -28,7 +28,7 @@
 
     &::placeholder {
         color: $color-muted;
-        font-weight: 400;
+        font-weight: var(--weight-regular);
     }
 
     &:focus {
@@ -57,7 +57,7 @@
 .helpText {
     margin: 0;
     color: $color-muted;
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-medium);
     line-height: 1.5;
 }

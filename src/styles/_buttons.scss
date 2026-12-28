@@ -18,8 +18,8 @@
     min-height: $height-field;
     border-radius: $radius-control;
     padding: var(--button-padding);
-    font-size: 1.04rem;
-    font-weight: $weight-bold;
+    font-size: var(--type-subtitle);
+    font-weight: var(--weight-bold);
     line-height: 1.35;
     text-align: center;
     > svg, > img { flex: none; }

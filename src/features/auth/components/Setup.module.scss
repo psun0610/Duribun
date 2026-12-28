@@ -16,36 +16,36 @@
 
     h1 {
         margin: var(--space-16) 0 0;
-        font-size: clamp(1.25rem, 5.8vw, 1.5rem);
-        letter-spacing: -.04em;
+        font-size: var(--type-intro);
+        letter-spacing: var(--tracking-heading);
         line-height: 1.4;
         outline: none;
     }
 
     p, small {
-        font-size: .90625rem;
+        font-size: var(--type-label);
         color: $color-muted;
         margin: 0;
         line-height: 1.6;
     }
 
-    small { text-align: left; font-size: .8125rem; }
+    small { text-align: left; font-size: var(--type-caption); }
     [role='alert'] { color: color-mix(in srgb, $color-primary-deep 68%, $color-text); }
     form { display: grid; gap: $space-group; }
     form:last-child { margin-top: auto; }
 
     label {
         text-align: left;
-        font-weight: $weight-bold;
+        font-weight: var(--weight-bold);
         display: grid;
         gap: var(--space-label);
         margin-top: 0;
-        font-size: .9375rem;
+        font-size: var(--type-body);
     }
 
     input {
-        font-size: 1rem;
-        font-weight: $weight-medium;
+        font-size: var(--type-control);
+        font-weight: var(--weight-medium);
         border: var(--field-border);
         border-radius: $radius-control;
         width: 100%;
@@ -67,8 +67,8 @@
         gap: var(--button-icon-gap);
         color: inherit;
         min-height: 2.75rem;
-        font-size: .9375rem;
-        font-weight: $weight-bold;
+        font-size: var(--type-body);
+        font-weight: var(--weight-bold);
         border-radius: $radius-control;
         text-decoration: none;
         cursor: pointer;
@@ -97,8 +97,8 @@
 
 .header { min-height: 54px; }
 .logo {
-    font-size: 1.47rem;
-    font-weight: $weight-black;
+    font-size: var(--type-display);
+    font-weight: var(--weight-strong);
     letter-spacing: -.071em;
     gap: var(--brand-gap);
 }
@@ -114,12 +114,12 @@
 
 .back, .textButton {
     background: transparent;
-    min-height: 44px;
+    min-height: var(--touch-target);
     justify-content: center;
     padding: 0 var(--space-8);
     color: $color-muted;
-    font-size: .91rem;
-    font-weight: 560;
+    font-size: var(--type-body);
+    font-weight: var(--weight-semibold);
     border-radius: $radius-control;
 }
 
@@ -139,16 +139,16 @@
     text-align: center;
     &[data-choosing='true'] { padding-top: clamp(48px, 14svh, 148px); }
     h1 {
-        font-size: clamp(1.45rem, 6.45vw, 1.7rem);
+        font-size: var(--type-intro);
         letter-spacing: -.052em;
         line-height: 1.32;
-        font-weight: 780;
+        font-weight: var(--weight-strong);
         margin: 0;
         outline: none;
     }
     p {
         color: $color-muted;
-        font-size: .91rem;
+        font-size: var(--type-body);
         margin: 0;
         text-align: center;
         line-height: 1.5;
@@ -170,17 +170,17 @@
 
 .field {
     gap: $space-label;
-    label { font-weight: 670; }
+    label { font-weight: var(--weight-bold); }
 }
 
 .fieldTop { display: flex; align-items: center; justify-content: space-between; }
-.count { font-size: .86rem; color: $color-muted; font-variant-numeric: tabular-nums; }
+.count { font-size: var(--type-label); color: $color-muted; font-variant-numeric: tabular-nums; }
 .invalid { color: $color-rose; }
 .control {
     min-height: 52px;
     width: 100%;
     min-width: 0;
-    font-size: 1.025rem;
+    font-size: var(--type-control);
     line-height: 1.4;
     background: color-mix(in srgb, $color-selected 60%, $color-surface);
     padding: var(--field-padding);
@@ -230,7 +230,7 @@
         margin: auto;
         max-width: 380px;
         padding: 0;
-        h1 { font-size: 1.84rem; }
+        h1 { font-size: var(--type-hero); }
     }
     .inputs { margin-top: var(--space-32); }
     .footer { padding-top: var(--space-44); }

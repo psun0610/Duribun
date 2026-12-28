@@ -1,4 +1,4 @@
-.current,.active {display:inline-flex; align-items:center; gap:var(--button-icon-gap); font-size:.875rem; font-weight:600;}
+.current,.active {display:inline-flex; align-items:center; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);}
 .current {color:var(--muted-foreground);}
 .dot {width:18px; height:18px; border-radius:50%; background:var(--primary); flex:none;}
 .options {
@@ -6,7 +6,7 @@
     label {
         display:flex; position:relative; align-items:center; gap:var(--row-gap); padding:var(--button-padding);
         border:1px solid var(--line-strong, #dedfe1); min-height:58px; border-radius:14px;
-        font-size:1rem; cursor:pointer; background:white;
+        font-size:var(--type-control); cursor:pointer; background:var(--surface);
         &[data-active=true] {background:var(--primary-tint);border-color:var(--choice-mark);}
         &:focus-within {outline:3px solid var(--ring);outline-offset:2px;}
     }

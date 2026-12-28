@@ -5,7 +5,7 @@
     border: 1px solid transparent;
     border-radius: $radius-pill;
     display: inline-flex;
-    font-weight: $weight-bold;
+    font-weight: var(--weight-bold);
     gap: var(--space-4);
     line-height: 1;
     max-width: 100%;
@@ -18,13 +18,13 @@
 }
 
 .sm {
-    font-size: 0.71875rem; // 11.5px
+    font-size: var(--type-micro); // 11.5px
     min-height: 1.625rem; // 26px
     padding: var(--space-4) var(--space-10);
 }
 
 .md {
-    font-size: 0.78125rem;
+    font-size: var(--type-badge);
     min-height: 1.875rem;
     padding: var(--chip-padding);
 }

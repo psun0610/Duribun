@@ -92,7 +92,7 @@
         i:nth-child(2) { width:100px; height:20px; border-radius:6px; }
     }
     .controls {
-        min-height:44px;
+        min-height:var(--touch-target);
         >i { flex:1; height:38px; border-radius:$radius-control; }
     }
     .rack {
