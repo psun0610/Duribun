@@ -6,13 +6,14 @@ const perfect:Memory={story:{type:'perfect',key:'receipt',id:'visit'}}
 
 describe('두리의 기억',()=>{
     it('첫 응답을 기다리는 동안 재조회해도 제안을 다시 소비하지 않는다',async()=>{
-        const first=Promise.withResolvers<Memory>()
-        const read=vi.fn<typeof lookup>().mockReturnValueOnce(first.promise).mockResolvedValueOnce(perfect)
+        let resolveFirst!:(value:Memory)=>void
+        const first=new Promise<Memory>(resolve=>{resolveFirst=resolve})
+        const read=vi.fn<typeof lookup>().mockReturnValueOnce(first).mockResolvedValueOnce(perfect)
         const offer=createOffer(read,'couple')
         const interrupted=offer()
         const resumed=offer()
         expect(read).toHaveBeenCalledTimes(1)
-        first.resolve(perfect)
+        resolveFirst(perfect)
         await interrupted
         expect(await resumed).toEqual(perfect)
         expect(read.mock.calls).toEqual([['couple','offer',undefined],['couple','open','visit','receipt']])
