@@ -69,7 +69,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                 </div>
             </section>
             <div className={s.panel} ref={panel}>
-                {!pet?.accepted && <p className={s.hint}>마이에서 함께 키울 두리를 골라요</p>}
+                {!growth.pet && !pet?.accepted && <p className={s.hint}>마이에서 함께 키울 두리를 골라요</p>}
                 {shop ? <>
                     <ShopRack {...rack} section="추천"/>
                     <ShopRack {...rack} section="무료 보상"/>
