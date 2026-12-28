@@ -54,7 +54,7 @@ const careAction = (growth:Growth, input:Input, roundId?:string):Growth | undefi
     } else if (kind==='sleep' || kind==='wake' || kind==='play') {
         next.asleep = kind==='sleep'
     } else if (kind==='catch') {
-        if (!roundId || roundId!==input.roundId || input.combo!==5 || day.events.some(event=>event.kind==='catch')) return
+        if (!roundId || roundId!==input.roundId || input.combo!==10 || day.events.some(event=>event.kind==='catch')) return
         next.xp += .5
     } else if (kind!=='pet') return
     return next
@@ -142,6 +142,8 @@ export const fixtures = (screen:string,first=false):Api => {
         const milk = query.get('milk')==='1'
         pair = {ready:true,guide:'done',startedOn:null,revision:1,pet:{name:'모찌',species,mine:true,accepted:true}}
         growth = {
+            seat:0,pet:{name:'모찌',species,configured:true},
+            partner:{pet:{name:'두리',species:'dog',configured:true},item:'camera',pose:'none',xp:198,reaction:'wiggle'},
             xp:190,revision:1,outfitVersion:1,cherry:true,snack:true,item:'cherry',pose:'none',asleep:false,
             weekly:{visits:1,registered:true,reviewed:false,snacked:false},recent:[],gifts:[],milkDays:2,visitsForRice:1,
             care:{date:Math.floor((Date.now()+9*3600000)/86400000),actor:0,kind:milk?'milk':'cookie',
