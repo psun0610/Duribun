@@ -1,9 +1,11 @@
 import { createPortal } from 'react-dom'
-import { useEffect, useEffectEvent } from 'react'
-import { LocateFixed, Minus, Plus } from 'lucide-react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Info, LocateFixed, Minus, Plus } from 'lucide-react'
 
 import type { MapSurfaceProps } from './types/map.types'
 import { Skeleton } from './Skeleton'
+import { Modal } from './Modal'
+import credit from './HomeCredits.module.scss'
 import { VisitMarkers } from './VisitMarkers'
 import s from './MapView.module.scss'
 
@@ -17,10 +19,58 @@ export const MapCredits = ({live=false,sourceUrl,boundaries}:{live?:boolean;sour
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
 </aside>
 
+function HomeCredits({live,ready,boundaries}:{live:boolean;ready:boolean;boundaries:boolean}) {
+    const label=useRef<HTMLElement>(null)
+    const [show,setShow]=useState(false)
+    const [compact,collapse]=useState(false)
+    useEffect(()=>{
+        const node=label.current
+        if(!ready || compact || !node || !window.IntersectionObserver)return
+        let timer:number | undefined
+        let visible=false
+        const update=()=>{
+            window.clearTimeout(timer)
+            if(visible && !document.hidden)timer=window.setTimeout(()=>collapse(true),5100)
+        }
+        const observe=new IntersectionObserver(([entry])=>{
+            visible=entry.intersectionRatio>=0.9
+            update()
+        },{threshold:0.9})
+        observe.observe(node)
+        document.addEventListener('visibilitychange',update)
+        return ()=>{
+            window.clearTimeout(timer)
+            observe.disconnect()
+            document.removeEventListener('visibilitychange',update)
+        }
+    },[ready,compact])
+    const providers=<><a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a>
+        <a href="https://openmaptiles.org" target="_blank" rel="noreferrer">© OpenMapTiles</a></>
+    const osm=<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+    return <>
+        <aside ref={label} className={s.credits+' '+credit.source} aria-label="지도 출처" data-compact={compact}>
+            {providers}
+            <span>{osm}</span>
+            <button type="button" aria-haspopup="dialog" aria-label="지도 출처 자세히 보기" onClick={()=>setShow(true)}>
+                <Info size={16} aria-hidden/>
+            </button>
+        </aside>
+        {show && <Modal title="지도 출처" close={()=>setShow(false)}>
+            <div className={credit.links}>
+                {live && <a href="https://map.kakao.com" target="_blank" rel="noreferrer">장소 위치 카카오맵</a>}
+                {boundaries && <a href="/maps/ux17/credits.txt" target="_blank" rel="noreferrer">행정 경계 SGIS / vuski 가공</a>}
+                {providers}
+                {osm}
+            </div>
+        </Modal>}
+    </>
+}
+
 export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:MapSurfaceProps) => {
     const {container,names,pins,zoom,recenter,progress} = map
     const tap=useEffectEvent((x:number,y:number)=>onTap?.({x,y}))
     const interactive=!!onTap
+    const live=preview?.live ?? pins.some(marker=>marker.places.some(place=>place.live==='found'))
     useEffect(()=>{
         const host=map.markerHost
         if (!host || !interactive) return
@@ -71,7 +121,8 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
             <button type="button" aria-label="지도 축소" onClick={()=>zoom(-1)}><Minus size={17}/></button>
             {!atlas && <button type="button" aria-label={preview?'장소로 돌아가기':'지도 위치 복귀'} onClick={recenter}><LocateFixed size={18}/></button>}
         </div>
-        <MapCredits boundaries={!!atlas} sourceUrl={preview?.sourceUrl} live={preview?.live ?? pins.some(marker=>marker.places.some(place=>place.live==='found'))}/>
+        {home && !preview ? <HomeCredits live={live} boundaries={!!atlas} ready={progress==='ready'}/> :
+            <MapCredits boundaries={!!atlas} sourceUrl={preview?.sourceUrl} live={live}/>}
     </div>
 }
 
