@@ -225,6 +225,25 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     const {verifyPairBooks} = await import('./pair-books.mjs')
     await verifyPairBooks(db)
   }
+  if(file==='20270205000000_pair_required_pet.sql'){
+    const identity = await sql("select count(*)::int n from duribun.pet_owners where space=$1 and species is not null and length(pet_name)>0",[legacySpace])
+    assert.equal(identity.n,2)
+    await db.exec('begin')
+    const joinedSpace = uuid()
+    await sql("insert into couples(id,name,invite_code,friend_code) values($1,'pair','PTR123','PTR456')",[joinedSpace])
+    await sql('insert into couple_members(couple_id,user_id) values($1,$2)',[joinedSpace,A])
+    await sql('insert into couple_members(couple_id,user_id) values($1,$2)',[joinedSpace,B])
+    assert.equal((await sql("select count(*)::int n from duribun.pet_owners where space=$1 and starter and species='hamster' and length(pet_name)>0",[joinedSpace])).n,2)
+    await db.exec('rollback')
+    await db.exec('begin')
+    await sql("update duribun.pet_owners set species='cat',pet_name='별',halves=7 where space=$1 and actor=$2",[legacySpace,E])
+    await sql("select duribun.seed_pair_pets($1)",[legacySpace])
+    assert.deepEqual(await sql("select species,pet_name,halves from duribun.pet_owners where space=$1 and actor=$2",[legacySpace,E]),{species:'cat',pet_name:'별',halves:7})
+    await as(E)
+    await assert.rejects(sql("select duribun.seed_pair_pets(null)"),{code:'42501'})
+    await db.exec('rollback')
+    console.log('PASS required pet backfill, preserved selections and grants')
+  }
   if (file==='20270204000000_pair_memory.sql') {
     const {verifyPairMemory} = await import('./pair-memory.mjs')
     await verifyPairMemory({db,sql,A,B,E,as,ok,ratings})
