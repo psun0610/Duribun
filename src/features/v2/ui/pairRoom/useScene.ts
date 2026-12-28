@@ -8,6 +8,7 @@ type Scene={
     seat:number
     active:boolean
     paused:boolean
+    leaving:boolean
     asleep:boolean
     onOutside:(value:boolean)=>void
     outside:boolean
@@ -25,7 +26,7 @@ function smooth(a:Snapshot,b:Snapshot,t:number):Snapshot{
     }
 }
 export function useScene(options:Scene){
-    const {coupleId,selfId,seat,active,outside,paused,asleep}=options
+    const {coupleId,selfId,seat,active,outside,paused,leaving,asleep}=options
     const [frame,paint]=useState(start)
     const [link,role]=useState(initialLink)
     const [stale,bump]=useState(0)
@@ -68,7 +69,17 @@ export function useScene(options:Scene){
     },[coupleId,selfId,active,hidden,seat])
     const suspended=hidden||paused
     const view=!suspended?(outside?1:0):-1
-    useEffect(()=>{socket.current?.scene(view)},[view,active,coupleId,selfId,hidden,seat])
+    useEffect(()=>{
+        const channel=socket.current
+        if(!channel)return
+        // A quick peek at a book must not spend two Presence writes or replace the
+        // device mid-throw. Pause input immediately, withdraw only for a settled panel.
+        if(view===-1&&!leaving&&!hidden){
+            const timer=setTimeout(()=>channel.scene(-1),1000)
+            return ()=>clearTimeout(timer)
+        }
+        channel.scene(view)
+    },[view,active,coupleId,selfId,hidden,seat,leaving])
 
     const engine=useRef<Together|null>(null)
     useLayoutEffect(()=>{
@@ -118,6 +129,7 @@ export function useScene(options:Scene){
                 if(c.type!=='aim'&&c.type!=='walk')force=true
             } else socket.current?.command(c)
         }
+        if(peer&&!leader)socket.current?.sync()
         input.current=c=>command(seat,c)
         onAction.current=c=>{if(peer&&leader)command(1-seat,c)}
         onSync.current=()=>{if(leader)send()}

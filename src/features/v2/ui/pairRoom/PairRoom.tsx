@@ -188,7 +188,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     }
     const {frame:s,act,linked,stale,notify}=useScene({
         coupleId:coupleId??'',selfId:self?.id??'',seat,active:!!session.api.subscribe&&status==='active',
-        paused,asleep:!!growth.asleep,onOutside:goOutside,outside,onFrame,
+        paused,leaving:homeward,asleep:!!growth.asleep,onOutside:goOutside,outside,onFrame,
     })
     const walking=!!s.trip
     const blocked=session.busy||!!s.snacks[seat]
