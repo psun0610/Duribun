@@ -73,7 +73,7 @@ try {
     }
     const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const alignments = new Map()
-    const widths = safari ? [390] : [320,360,768,1024,1440,1920,390]
+    const widths = [320,360,412,768,1024,1440,1920,390]
     const check = async type => {
         const home = type === 'home'
         const section = page.locator('[data-footprints=' + type + ']')
@@ -82,14 +82,14 @@ try {
         const ids = async () => rows.evaluateAll(nodes => nodes.map(node => Number(node.textContent.split(' ').at(-1))))
         const pick = async value => {
             await menu.tap()
-            const dialog = page.getByRole('dialog',{name:home ? '정렬 및 보기' : '정렬 기준'})
+            const dialog = page.getByRole('dialog',{name:'정렬 기준'})
             await dialog.getByRole('button',{name:value,exact:true}).tap()
-            if (value.endsWith('보기')) await dialog.getByRole('button',{name:'닫기',exact:true}).tap()
+
             await dialog.waitFor({state:'hidden'})
-            if (!value.endsWith('보기')) assert.equal((await menu.innerText()).trim(), value)
+            assert.equal((await menu.textContent()).trim(), value)
         }
         await rows.first().waitFor()
-        assert.equal((await menu.innerText()).trim(),latest)
+        assert.equal((await menu.textContent()).trim(),latest)
         assert.deepEqual(await ids(),ordered)
         await pick(high)
         assert.deepEqual(await ids(),expected[high])
@@ -97,12 +97,17 @@ try {
             await page.setViewportSize({width,height:width < 720 ? 844 : 1000})
             await frame()
             const metrics = await section.evaluate(el => {
-                const h = el.querySelector('h1,h2').getBoundingClientRect()
-                const r = el.querySelector('button[aria-haspopup=dialog]').getBoundingClientRect()
-                return {delta:Math.abs(h.y + h.height/2 - r.y - r.height/2),x:r.right,
+                const title = el.querySelector('h1,h2')
+                const h = title.getBoundingClientRect()
+                const first = title.parentElement.nextElementSibling.querySelector('button').getBoundingClientRect()
+                const above = el.dataset.footprints === 'map' ? el.previousElementSibling.getBoundingClientRect().bottom : el.getBoundingClientRect().top
+                const spacing = [first.top - h.bottom]
+                if (el.dataset.footprints === 'home' || innerWidth < 720) spacing.push(h.top - above)
+                const r = el.querySelector('button[aria-haspopup=dialog] svg').getBoundingClientRect()
+                return {spacing,delta:Math.abs(h.y + h.height/2 - r.y - r.height/2),x:r.right,
                     overflow:Math.max(document.documentElement.scrollWidth - innerWidth,el.scrollWidth - el.clientWidth)}
             })
-            assert.ok(metrics.delta < 4 && metrics.overflow <= 1, type + width + JSON.stringify(metrics))
+            assert.ok(metrics.spacing.every(px=>Math.abs(px-18)<=1) && metrics.delta < 4 && metrics.overflow <= 1, type + width + JSON.stringify(metrics))
             if (home) alignments.set(width,metrics.x)
             else if (width < 720) assert.ok(Math.abs(alignments.get(width) - metrics.x) < 1, 'sort x at ' + width)
         }
@@ -121,7 +126,9 @@ try {
         await pick(high)
         if (home) {
             for (const view of ['사진 보기','목록 보기']) {
-                await pick(view)
+                await button(view).tap()
+                await button(view === '사진 보기' ? '목록 보기' : '사진 보기').waitFor()
+                assert.equal(await sheet.count(),0)
                 assert.deepEqual(await ids(),expected[high])
             }
             const due = section.getByRole('button',{name:/내 차례 \d+$/})
@@ -159,7 +166,7 @@ try {
             await button('서울 23곳 보기').tap()
             await button('지역 선택, 서울').waitFor()
             await section.getByRole('heading',{name:/화면 안의 장소/}).waitFor()
-            assert.equal((await menu.innerText()).trim(),high)
+            assert.equal((await menu.textContent()).trim(),high)
             assert.deepEqual(await ids(),[0,2,1])
             await button('전국으로 돌아가기').tap()
             await button('지역 선택, 전국').tap()

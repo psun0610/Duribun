@@ -18,6 +18,8 @@ try {
         await page.setViewportSize({ width, height: 950 })
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
         const check = await home.evaluate(records => {
+            // Match a three-digit total without changing the underlying journal.
+            records.querySelector('h1 small').textContent = '104'
             const rank = document.querySelector('section[aria-label="우리 랭킹"]')
             const map = rank.parentElement.previousElementSibling.querySelector('section[aria-label]')
             const cover = map.firstElementChild
@@ -27,6 +29,7 @@ try {
             const stop = box(meta.querySelector('button'))
             const title = box(rank.querySelector('b'))
             const chip = box(rank.querySelector('[aria-pressed=true] span'))
+            const lead = box(rank.querySelector('[class*="window"]'))
             const heading = box(records.querySelector('h1'))
             const photo = box(records.querySelector('button[class*="listItem"] > span'))
             return {
@@ -34,11 +37,13 @@ try {
                 touchHeight: Math.min(box(rank.firstElementChild).height, box(rank.querySelector('[aria-pressed=true]')).height,
                     box(records.firstElementChild).height),
                 start: title.left - heading.left,
+                controls: [...records.firstElementChild.querySelectorAll('button')].map(button=>[box(button).width,box(button).height]),
                 gaps: [
                     stop.top - box(cover).bottom,
                     box(meta).bottom - stop.bottom + parseFloat(getComputedStyle(map).marginBottom),
                     title.top - box(rank).top - divider,
                     chip.top - title.bottom,
+                    lead.top - chip.bottom,
                     heading.top - box(rank).bottom,
                     photo.top - heading.bottom,
                 ],
@@ -46,7 +51,8 @@ try {
         })
         const context = JSON.stringify({ width, ...check })
         assert.ok(check.touchHeight >= 44 && check.overflow <= 1 && Math.abs(check.start) <= 1, context)
-        const targets = [8, 8, 18, 14, 18, 14]
+        assert.ok(check.controls.length >= 2 && check.controls.every(([w,h])=>w>=44 && h>=44),context)
+        const targets = [8, 8, 18, 18, 18, 18, 18]
         check.gaps.forEach((actual, i) => {
             if (i === 2 && width >= 720) return // Two columns have no divider above the ranking.
             assert.ok(Math.abs(actual - targets[i]) <= 1, context)

@@ -99,8 +99,8 @@ try {
 
     // The lowest score is deliberately outside the first and last pages.
     hold()
+    await button(home,'사진 보기').tap()
     await button(home,'전체 발자국 정렬, 최신순').tap()
-    await button(page,'사진 보기').tap()
     await button(page,'별점 낮은 순').tap()
     await button(home,'전체 발자국 정렬, 별점 낮은 순').waitFor()
     await row(home,1).scrollIntoViewIfNeeded()
