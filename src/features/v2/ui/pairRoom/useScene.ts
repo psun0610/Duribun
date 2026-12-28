@@ -35,7 +35,6 @@ export function useScene(options:Scene){
     const current=useRef(options)
     const socket=useRef<ReturnType<typeof roomChannel>|null>(null)
     const input=useRef<(c:Command)=>void>(stopScene)
-    const mirror=useRef(link)
     const onSync=useRef(stopScene)
     const remote=useRef<(s:Snapshot,outside:boolean)=>void>(stopScene)
     const onAction=useRef<(c:Command)=>void>(stopScene)
@@ -56,14 +55,13 @@ export function useScene(options:Scene){
         if(!active||!selfId||!coupleId||hidden)return
         const device=roomChannel(coupleId,selfId,seat,{
             stale:()=>bump(n=>n+1),
-            link:peer=>{mirror.current=peer;role(peer)},
+            link:role,
             command:c=>onAction.current(c),
             frame:(s,out)=>remote.current(s,out),
             sync:()=>onSync.current(),
         })
         socket.current=device
         return ()=>{
-            mirror.current=initialLink
             role(initialLink)
             device.close()
             socket.current=null
@@ -92,6 +90,8 @@ export function useScene(options:Scene){
         if(!peer){
             sim.disconnect(1-seat)
             if(sim.watching)sim.watching=false
+        }else if(!leader&&!sim.resting){
+            sim.reset()
         }else if(leader&&!sim.resting){
             sim.watching=false
             if(!sim.ball&&!sim.trip&&!sim.bond)sim.happy(1-seat)
@@ -145,10 +145,17 @@ export function useScene(options:Scene){
         const tick=(now:number)=>{
             raf=requestAnimationFrame(tick)
             if(leader){
+                // Catch up on slow devices in bounded steps without repeating the contact event.
+                if(sim.prev>0&&now-sim.prev>160){
+                    sim.prev=Math.max(sim.prev,now-650)
+                    while(now-sim.prev>120)dirty=sim.tick(sim.prev+100)||dirty
+                }
                 const moving=sim.tick(now)
                 if(moving)dirty=true
-                if(force||moving||dirty){
-                    if(dirty||now-lastPaint>=16){display(sim.snapshot());lastPaint=now}
+                if(force||dirty){
+                    if(!force&&moving&&now-lastPaint<(sim.ball?16:32))return
+                    display(sim.snapshot())
+                    lastPaint=now
                     if(force||!moving||now-lastSent>=(sim.ball?80:132))send()
                 }
                 if(sim.river&&!outside){send();exit()}

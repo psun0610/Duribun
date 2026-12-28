@@ -1,0 +1,304 @@
+'use client'
+
+import Image from 'next/image'
+import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
+import {BookHeart,ChevronLeft,Hand,Heart,House,PawPrint,Play,Shirt,UsersRound,X} from 'lucide-react'
+
+import type {Session} from '../types/ui.types'
+import type {CareStageProps,Meal,TrialSnackProps} from '../types/careRoom.types'
+import {useRoomCare} from '../hooks/useRoomCare'
+import {useTrialSnack} from '../hooks/useTrialSnack'
+import {useSnackBridge} from '../hooks/useSnackBridge'
+import {careDate} from '../utils/careRoom.utils'
+import {History} from '../TreatShelf'
+import {TrialSnackOffer} from '../TrialSnackOffer'
+import {GrowthActivity} from '../GrowthActivity'
+import {GrowthGauge} from '../GrowthGauge'
+import {Modal} from '../Modal'
+import {Ball} from '../SnackTable'
+import {FoodIcon} from '../pet/FoodIcon'
+import {Details, Events, PairBooks, SkyLetter, useHouse, useMoment} from '../pairBooks/PairBooks'
+import shelf from '../TreatShelf.module.scss'
+
+import {Buddy} from './Buddy'
+import {DoorScene} from './DoorScene'
+import {RoomArt} from './RoomArt'
+import {RiverArt} from './RiverArt'
+import {type Dot,type Snapshot,W,H,tray} from './roomEngine'
+import {useScene} from './useScene'
+import {participant,useRoomInput} from './useRoomInput'
+import style from './PairRoom.module.scss'
+
+type Props={session:Session;back:()=>void;wardrobe:()=>void;suspended?:boolean}
+type Art=ComponentProps<typeof Buddy>
+type Layer='history'|'growth'|'special'
+const ordered=<T,>(seat:number,mine:T,other:T)=>seat?[other,mine]:[mine,other]
+const at=(p:Dot)=>({left:p.x/W*100+'%',top:p.y/H*100+'%'})
+const Pet=memo(Buddy)
+const Room=memo(RoomArt)
+const River=memo(RiverArt)
+const Decoration=memo(Events)
+const Letter=memo(SkyLetter)
+const asleepKst=()=>{const h=(new Date().getUTCHours()+9)%24;return h>=19||h<6}
+function useNight(){
+    const [night,set]=useState(false)
+    useEffect(()=>{
+        let timer=0
+        const update=()=>{
+            set(asleepKst())
+            const date=new Date(Date.now()+9*3600000)
+            date.setUTCHours(date.getUTCHours()<6?6:date.getUTCHours()<19?19:30,0,0,0)
+            clearTimeout(timer)
+            timer=window.setTimeout(update,Math.max(1000,date.getTime()-Date.now()-9*3600000))
+        }
+        update()
+        document.addEventListener('visibilitychange',update)
+        return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',update)}
+    },[])
+    return night
+}
+
+function Outdoor({busy,linked,sketch,watch,sunset,toggle}:{
+    busy:boolean;linked:boolean;sketch:(b:boolean)=>void;watch:(b:boolean)=>void;sunset:boolean;toggle:()=>void
+}){
+    const {pic,open}=useHouse()
+    const special=useMoment()
+    const night=useNight()
+    const showStars=special.event?.kind==='sky'
+    return <>
+        <River sunset={!showStars&&sunset} night={showStars||night&&!sunset}/>
+        <button type="button" className="sun" disabled={busy||showStars}
+            aria-label={sunset?(night?'밤으로':'낮으로'):'노을 보기'} onClick={toggle}/>
+        <div className="twinLetter" onPointerDown={e=>e.stopPropagation()}>
+            <Letter dual={linked} locked={busy} onSketch={sketch} onWatch={watch} sunset={sunset}/>
+        </div>
+        <button className="print" type="button" aria-label="우리 사진 보기" disabled={busy} onClick={()=>open({kind:'frame',i:0})}>
+            <span>{pic?.src?<Image src={pic.src} width={100} height={100} unoptimized alt=""/>:<Heart size={24} fill="#ff91a0" aria-hidden/>}</span>
+        </button>
+    </>
+}
+
+function Pets({pets,people,names,frame,seat,act,food,locked}:{
+    pets:Art[];people:string[];names:string[];frame:Snapshot;seat:number
+    act:ReturnType<typeof useScene>['act'];food:ComponentProps<typeof FoodIcon>['food'];locked:boolean
+}){
+    const [a,b]=frame.pets
+    const mid=at({x:(a.x+b.x)/2,y:(a.y+b.y)/2-103})
+    return <>
+        {frame.trip&&<DoorScene trip={frame.trip} viewer={seat} people={people} pets={pets}
+            accept={yes=>act({type:yes?'accept':'cancel'})}/>}
+        {frame.prints.map((p,i)=>p.stamp?<span key={i+'-'+p.stamp} className="twinTrack" style={at(p)}>
+            <PawPrint fill="currentColor" aria-hidden/></span>:null)}
+        {frame.target!==null&&<i className="twinLanding" style={at({x:frame.target,y:.64*H})}/>}
+        {frame.pets.map((p,i)=><button key={i} type="button" className="twinBuddy" data-use="rub" data-pet={i}
+            data-meet={frame.bond??undefined} data-watching={frame.watching&&p.motion==='idle'?(p.x<W/2?'left':'right'):undefined}
+            aria-label={names[i]+' 안기 또는 뽀뽀, 길게 눌러 쓰다듬기'}
+            disabled={locked||participant(frame,i)||!!frame.snacks[i]}
+            onClick={e=>{if(e.detail===0)act({type:'hug'})}}
+            style={{...at(p),zIndex:frame.holder===i?7:p.y>frame.pets[1-i].y?6:5}}>
+            <span className="twinBody" style={{transform:'translateY('+(-p.jump/90*100)+'%)'}}>
+                <Pet {...pets[i]} motion={p.motion} face={p.face}/>
+                {p.motion==='happy'&&!frame.bond&&<Heart className="tinyBeat" fill="#ff7699" aria-hidden/>}
+                {p.motion==='rub'&&<span className="twinRub"><Hand fill="#fff1de"/><Heart fill="#ff729b"/></span>}
+                {p.motion==='sleep'&&<span className="dream">z Z</span>}
+            </span>
+        </button>)}
+        {frame.bond&&<span key={frame.heart} data-bond={frame.bond} style={mid}><Heart fill="#ff729b"/></span>}
+        {frame.twoHands&&<span className="ourHeart" style={mid}><Heart fill="#ff6295"/></span>}
+        {frame.snacks.map((meal,i)=>{
+            if(!meal||meal.time>=590)return null
+            const p=frame.pets[i],start=i===seat?meal.start:{x:i?-28:W+28,y:p.y-12}
+            const t=meal.time/590,k=t*t*(3-2*t)
+            const position={x:start.x+(p.x-start.x)*k,y:start.y+(p.y-39-start.y)*k-46*Math.sin(Math.PI*t)}
+            return <div key={i} style={at(position)} className="twinBite" data-delivery={seat===i?'give':'receive'}>
+                {i!==seat&&<span className={'mitten hand'+i}/>}
+                <FoodIcon food={meal.kind==='special'?food:meal.kind}/>
+            </div>
+        })}
+    </>
+}
+
+function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStageProps){
+    const {coupleId,self,partner,status,now,pair}=session.state
+    const seat=growth.seat??0
+    const [layer,open]=useState<Layer>()
+    const [outside,goOutside]=useState(false)
+    const [sunset,dusk]=useState(false)
+    const [books,reading]=useState(false)
+    const [sketch,draw]=useState(false)
+    const [together,share]=useState(true)
+    const [spark,gleam]=useState(false)
+    const night=useNight()
+    const {notice,record}=useRoomCare({session,growth,care})
+    const {food,label}=careDate(care.date)
+    const paused=!!(suspended||books||layer)
+    const pending=useRef('')
+    const round=useRef<{id:string;started:number;ready:Promise<boolean>;claimed:boolean}|null>(null)
+    const title=useRef<HTMLHeadingElement>(null)
+    const [trialButton]=useState(()=>({current:null as HTMLButtonElement|null}))
+    const paid=care.day.shared?.catch||care.day.events.some(e=>e.actor===care.actor&&e.kind==='catch')
+    const alive=useRef(false)
+    const caught=useRef(false)
+    const [problem,tell]=useState('')
+    const onFrame=(f:Snapshot)=>{
+        if(!f.ball||!participant(f,seat)||f.ball.round!==pending.current)return
+        const id=f.ball.round
+        if(round.current?.id!==id){
+            round.current={id,started:performance.now(),ready:record('play',{roundId:id}),claimed:false}
+        }
+        const entry=round.current
+        if(f.combo<10||paid||caught.current||entry.claimed)return
+        entry.claimed=true
+        void (async()=>{
+            if(!await entry.ready)return
+            const wait=2300-(performance.now()-entry.started)
+            if(wait>0)await new Promise<void>(done=>setTimeout(done,wait))
+            if(!alive.current||caught.current)return
+            if(await record('catch',{roundId:id,combo:10})&&alive.current){caught.current=true;gleam(true)}
+        })()
+    }
+    const {frame:s,act,linked,stale,notify,duplicate}=useScene({
+        coupleId:coupleId??'',selfId:self?.id??'',seat,active:!!session.api.subscribe&&status==='active',
+        paused,asleep:!!growth.asleep,onOutside:goOutside,outside,together,onFrame,
+    })
+    const walking=!!s.trip
+    const blocked=session.busy||!!s.snacks[seat]
+    const busy=paused||walking||!!s.ball||s.snacks.some(Boolean)||s.holder!==-1
+    const selected=growth.pet??(pair?.pet?.accepted?pair.pet:null)
+    const friend=growth.partner
+    const mine:Art={species:selected?.species??'hamster',item:growth.item,reaction:growth.reaction??'heart',count:growth.xp,pose:growth.pose}
+    const theirs:Art=friend?{species:friend.pet.species,item:friend.item,reaction:friend.reaction,count:friend.xp,pose:friend.pose}:mine
+    const pets=ordered(seat,mine,theirs)
+    const name=selected?.name||'두리'
+    const names=ordered(seat,name,friend?.pet.name||'두리')
+    const people=ordered(seat,self?.displayName||'나',partner?.displayName||'상대')
+    const accept=s.trip?.phase==='waiting'&&s.trip.first!==seat
+    const hasBridge=useSnackBridge()
+    const [special,reward]=useState(false)
+    const trial:TrialSnackProps|undefined=(hasBridge||layer==='special')&&self?.id&&coupleId&&status==='active'?{
+        selfId:self.id,coupleId,serverTime:now,isOpen:layer==='special',open:()=>open('special'),
+        onEarned:()=>{reward(true);open(undefined)},
+    }:undefined
+    const snack=useTrialSnack(trial,care,()=>open(undefined),trialButton)
+    const petRecorded=care.day.events.some(e=>e.kind==='pet'&&e.actor===care.actor)
+    const canOffer=care.kind&&!blocked&&!s.ball&&!walking
+    const input=useRoomInput({s,seat,locked:paused||walking||sketch,blocked,act,food:care.kind,
+        willing:id=>{pending.current=id},wake:()=>{if(!blocked)void record('wake')},
+        report:()=>{if(!petRecorded&&!blocked&&!s.ball)void record('pet')},
+        feed:async(p:Dot,kind:Meal)=>{
+            if(!canOffer)return
+            if(await record(kind)&&alive.current){act({type:'feed',x:p.x,y:p.y,meal:kind});if(kind==='cookie')gleam(true)}
+        }})
+    const nowAct=useRef(act)
+    useLayoutEffect(()=>{nowAct.current=act})
+    const watch=useCallback((show:boolean)=>nowAct.current({type:show?'watch':'finish'}),[])
+    useLayoutEffect(()=>{
+        alive.current=true
+        title.current?.focus({preventScroll:true})
+        return ()=>{alive.current=false}
+    },[])
+    useEffect(()=>{
+        if(!paused&&special){
+            const id=requestAnimationFrame(()=>{
+                reward(false)
+                act({type:'feed',x:tray.x,y:tray.y,meal:'special'})
+            })
+            return ()=>cancelAnimationFrame(id)
+        }
+    },[paused,act,special])
+    useEffect(()=>{
+        if(!spark)return
+        const id=setTimeout(()=>gleam(false),1600)
+        return ()=>clearTimeout(id)
+    },[spark])
+    useEffect(()=>{
+        if(!problem)return
+        const id=setTimeout(()=>tell(''),2200)
+        return ()=>clearTimeout(id)
+    },[problem])
+    const walk=async()=>{
+        if(accept){act({type:'accept'});return}
+        if(busy)return
+        if(s.resting){
+            if(await record('wake'))requestAnimationFrame(()=>nowAct.current({type:'invite'}))
+            return
+        }
+        act({type:'invite'})
+    }
+    const leave=()=>{
+        if(!outside)return back()
+        draw(false);dusk(false);goOutside(false)
+    }
+    const callout=problem||notice||(input.miss?'두리에게 조금 더 가까이 주세요.':'')
+    return <PairBooks session={session} stale={stale} notify={notify} onPanel={reading}>
+        <main className={style.root+' pairRoom'} aria-labelledby="pair-heading" data-outside={outside}>
+            <div className={'twinFloor'+(sunset?' sunset':'')} data-night={s.resting} data-combo={s.combo}
+                role="group" aria-label={name+'의 놀이 공간'} {...input.events} onContextMenu={e=>e.preventDefault()}>
+                <div className="twinScene" data-player={input.player} data-playing={!!s.ball}>
+                    {outside?<Outdoor busy={busy} linked={linked} sketch={draw} watch={watch} sunset={sunset} toggle={()=>dusk(v=>!v)}/>:
+                        <Room night={s.resting} skyNight={night||s.resting} playing={busy}
+                            onLight={()=>{if(!blocked)void record(s.resting?'wake':'sleep')}} onCloset={wardrobe}/>}
+                    <Decoration outdoor={outside} night={night} busy={busy||sketch}/>
+                    {!outside&&<Details i={0} disabled={busy} trip={{open:!!s.trip&&s.trip.phase!=='returning',accept}} go={walk} night={night}/>}
+                    <Pets {...{pets,people,names,seat,act,food}} frame={s} locked={walking||paused}/>
+                    {care.kind&&!s.snacks[seat]&&<button data-use="cookie" type="button" className="twinCookie twinThing"
+                        aria-label={care.kind==='cookie'?'쿠키 주기':'우유 주기'} disabled={!canOffer}
+                        onClick={async e=>{if(!e.detail&&care.kind&&await record(care.kind)&&alive.current){
+                            act({type:'feed',...tray,meal:care.kind});gleam(true)
+                        }}}
+                        style={at(input.drag?.kind==='cookie'?input.drag:tray)}><FoodIcon food={care.kind}/></button>}
+                    <button data-use="ball" type="button" className="twinBall twinThing" aria-label="공 던지기"
+                        disabled={busy&&s.holder!==seat||!!s.ball||blocked}
+                        onClick={e=>{if(!e.detail)input.toss()}}
+                        style={{...at(input.drag?.kind==='ball'?input.drag:s.ballAt),rotate:s.ballAt.angle+'rad'}}
+                        data-held={s.holder!==-1}><Ball/></button>
+                    {input.player?<button type="button" className="twinHug" onClick={()=>{
+                        if(s.ball){pending.current='';act({type:'leave',round:s.ball.round})}
+                    }}><X/>그만하기</button>:
+                        s.ball&&<button type="button" className="twinHug joinGame" disabled={blocked||s.target===null}
+                            onClick={()=>{if(s.ball){pending.current=s.ball.round;act({type:'join',round:s.ball.round})}}}>
+                            <UsersRound/>같이 하기</button>}
+                    <div className="twinNote" role="status">
+                        {callout?<span>{callout}</span>:s.combo>0?<span className="twinCombo" key={s.combo}><strong>{s.combo} COMBO</strong></span>:null}
+                    </div>
+                </div>
+                <header className="roomTop">
+                    <button type="button" aria-label={outside?'방으로 돌아가기':'뒤로 가기'} onClick={leave} disabled={sketch}>
+                        {outside?<House/>:<ChevronLeft/>}
+                    </button>
+                    <h1 ref={title} id="pair-heading" tabIndex={-1}>{name}</h1>
+                    <button type="button" className="connect" aria-label="함께 놀기" aria-pressed={together}
+                        disabled={busy||sketch} data-connected={linked} onClick={()=>{
+                            share(!together)
+                            tell(together?'혼자 놀아요.':duplicate?'다른 기기에서 함께 놀고 있어요.':'함께 놀 수 있어요.')
+                        }}><UsersRound/></button>
+                    <button type="button" onClick={wardrobe} disabled={busy||sketch}><Shirt/>옷장</button>
+                </header>
+                <footer className="roomBottom">
+                    <button type="button" className="gain" data-spark={spark} aria-label="경험치 모으기"
+                        disabled={busy||sketch} onClick={()=>open('growth')}>
+                        <span>{name}</span><GrowthGauge xp={growth.xp} label={name+' 성장'}/>
+                    </button>
+                    {snack.isEligible&&trial&&<button type="button" ref={trialButton} className="treat"
+                        disabled={busy||sketch||snack.done} onClick={trial.open} aria-label={label+' 특별 간식'}>
+                        <Play size={14}/>{snack.done?'완료':'광고'}</button>}
+                    {!s.ball&&<button type="button" disabled={busy||sketch} onClick={()=>open('history')}><BookHeart/>돌봄 기록</button>}
+                </footer>
+            </div>
+        </main>
+        {layer==='history'&&<Modal title="돌봄 기록" className={shelf.dialog} close={()=>open(undefined)}>
+            <History care={care} trial={trial} names={[self?.displayName??'나',partner?.displayName??'상대']}/>
+        </Modal>}
+        {layer==='special'&&<TrialSnackOffer snack={snack} date={care.date}/>}
+        {layer==='growth'&&<Modal title="경험치 모으기" close={()=>open(undefined)}>
+            <GrowthActivity growth={growth} hasTrial={!!trial}/>
+        </Modal>}
+    </PairBooks>
+}
+export function PairRoom({session,...props}:Props){
+    const {growth,self,coupleId}=session.state
+    if(!growth?.care)return <main><p role="alert">돌봄 기록을 불러오지 못했어요.</p>
+        <button type="button" onClick={session.refresh}>다시 불러오기</button>
+        <button type="button" onClick={props.back}>뒤로 가기</button></main>
+    return <PlaySpace key={self?.id+'-'+coupleId+'-'+growth.care.date} session={session} {...props} growth={growth} care={growth.care}/>
+}
