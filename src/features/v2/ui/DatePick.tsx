@@ -153,8 +153,8 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
             </>}
         </div>
         <section className={styles.choices}>
-            {memories && <MemoryHint session={session} places={memories}
-                active={!!visible && !filters && !draw && !confirm && !direct && !disabled}
+            {visible && memories && <MemoryHint session={session} places={memories}
+                active={!filters && !draw && !confirm && !direct && !disabled}
                 show={id=>detail({id})}/>}
             <div className={styles.bar}>
                 <h2>후보 <span aria-live="polite">{result?.ok ? items.length : ''}</span></h2>
