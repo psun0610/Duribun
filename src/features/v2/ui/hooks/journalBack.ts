@@ -95,13 +95,17 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
         const stored = depth()
         // React can remount the same sheet between a history traversal and
         // this listener's popstate. Only a newly opened layer may push.
+        // history.state can already point to the destination before our
+        // popstate listener runs. A render with unchanged dialog depth must
+        // not enqueue another traversal alongside the reload recovery.
+        const closed = count < observed
         const opened = count > observed
         observed = count
         // Back can arrive twice during a single sheet's exit animation.
         if (returning && count > stored) return dismiss()
         // Additional Back presses may already have crossed into a prior tab.
         if (returning && !count && !stored) return restorePage(history.state)
-        if (count < stored) {
+        if (closed && count < stored) {
             moving = true
             history.go(count - stored)
         } else if (opened) {

@@ -72,24 +72,35 @@ try {
     page.once('dialog',d=>d.accept())
     await prev('home',1)
     await prev(...home)
-    await page.goto(base+'add')
-    await click('다녀온 곳 기록')
-    await click(/직접 등록/)
-    await check('home',3)
-    await page.reload()
-    await check('home',1)
-    assert.equal(page.url(),base+'add')
-    await prev(...home)
-    assert.equal(page.url(),base+'add')
-    await page.goto(base+'add')
-    await click('다녀온 곳 기록')
-    await click(/직접 등록/)
-    await check('home',3)
-    await page.goto(base+'add')
-    await check('home',1)
-    assert.equal(page.url(),base+'add')
-    await prev(...home)
-    assert.equal(page.url(),base+'add')
+    for (const duringRender of [false,true]) {
+        for (const reload of [true,false]) {
+            await page.goto(base+'add')
+            await click('다녀온 곳 기록')
+            await click(/직접 등록/)
+            await check('home',3)
+            const rootKey = await page.evaluate(() => {
+                const nav = window.navigation
+                return nav.entries()[nav.currentEntry.index-3].key
+            })
+            if (reload) await page.reload()
+            else await page.goto(base+'add')
+            await check('home',1)
+            assert.equal(page.url(),base+'add')
+            if (duringRender) {
+                // Trigger an unrelated childList mutation before the app handles
+                // popstate. Do not fake history or dispatch a synthetic Back.
+                await page.evaluate(() => {
+                    window.addEventListener('popstate', () => {
+                        document.body.append(document.createTextNode(''))
+                    },{capture:true,once:true})
+                })
+            }
+            await prev(...home)
+            assert.equal(page.url(),base+'add')
+            // Another page can also report home with no open dialogs.
+            assert.equal(await page.evaluate(() => window.navigation.currentEntry.key),rootKey)
+        }
+    }
     console.log('PASS journal Back, nested layers, reload, draft protection and simulated Android exit hint')
 } finally {
     await browser.close()
