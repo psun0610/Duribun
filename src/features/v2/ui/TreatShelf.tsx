@@ -12,7 +12,7 @@ import { useFeedDrag } from './hooks/useFeedDrag'
 import { useTrialSnack } from './hooks/useTrialSnack'
 import s from './TreatShelf.module.scss'
 
-const History = ({care,names,trial}:Pick<TreatShelfProps,'care'|'names'|'trial'>) => {
+export const History = ({care,names,trial}:Pick<TreatShelfProps,'care'|'names'|'trial'>) => {
     const {day,date}=care
     const {index,food,title,label}=careDate(date)
     const logs=dailyLogs(day)
@@ -32,8 +32,8 @@ const History = ({care,names,trial}:Pick<TreatShelfProps,'care'|'names'|'trial'>
                 <strong>{names[actor]}</strong><span>{text}</span>
             </div>
         })}
-        {day.cookie!==null && !day.milk && <p>우유는 {names[1-day.cookie]} 차례예요.</p>}
-        {day.cookie===null && <p>쿠키는 둘이 하루 한 번, 우유는 쿠키를 주지 않은 사람이 챙길 수 있어요.</p>}
+        {!day.milk && <p>{care.kind==='milk' ? '이제 우유를 줄 수 있어요.' :
+            '쿠키는 각자 하루 한 번 줄 수 있어요. 두 번째로 쿠키를 주면 우유도 줄 수 있어요.'}</p>}
         <section className={s.week}>
             <h3>이번 주 특별 간식 <span>{trial ? copy.test : '준비 중'}</span></h3>
             <ol>{WEEKLY_TREATS.map(([weekday,id,foodName],i)=>

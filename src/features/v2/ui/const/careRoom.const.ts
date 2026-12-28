@@ -5,7 +5,7 @@ export const WEEKLY_TREATS = [
 
 export const CARE_LABELS = {
     cookie: '쿠키 주기', milk: '우유 주기', pet: '쓰다듬기',
-    sleep: '재우기', wake: '깨우기', play: '공놀이', catch: '공놀이 5콤보',
+    sleep: '재우기', wake: '깨우기', play: '공놀이', catch: '공놀이 10콤보',
 } as const
 
 export const TRIAL_SNACK_COPY = {
