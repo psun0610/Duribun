@@ -14,7 +14,7 @@ try {
     const button=name=>page.getByRole('button',{name,exact:true})
     const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]})
     const hold=async (name,kind,cancel=false)=>{
-        const target=button(name)
+        const target=name==='두리 쓰다듬기'?page.locator('button[data-walker=self]'):button(name)
         await target.waitFor()
         await target.scrollIntoViewIfNeeded()
         const box=await target.boundingBox()
@@ -54,7 +54,7 @@ try {
     await button('모찌 돌보기').waitFor()
     for (const [kind,label] of [['heart','하트 뿅'],['wiggle','뒤돌아 씰룩'],['spin','빙글 뾰로롱']]) {
         await button('모찌 돌보기').click()
-        await button('옷장').click()
+        await page.locator('.roomTop').getByRole('button',{name:'옷장'}).click()
         const choice=page.getByRole('group',{name:'쓰다듬기 반응'}).getByText(label,{exact:false})
         await choice.click()
         await page.locator('[data-rx="'+kind+'"]').waitFor()
@@ -65,7 +65,8 @@ try {
             await button('우리 두리에 적용').click()
             await page.getByText('우리 두리에 적용했어요.').waitFor()
         }
-        await button('뒤로 가기').click()
+        await page.getByRole('dialog',{name:'모찌의 옷장'}).getByRole('button',{name:'뒤로 가기'}).click()
+        await page.getByRole('dialog',{name:'모찌의 옷장'}).waitFor({state:'hidden'})
         await button('돌봄 기록').waitFor()
         await button('뒤로 가기').click()
         await page.locator('[data-skeleton=map]').waitFor({state:'hidden'})
