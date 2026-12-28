@@ -51,7 +51,7 @@ try {
         await page.getByRole('searchbox').fill('대구')
         await page.getByText('골목 식당',{exact:true}).click()
         await button('방문 저장하기').waitFor()
-        assert.equal(await button('음식점').getAttribute('aria-pressed'),'true')
+        assert.equal(await page.getByLabel('후기 종류').getByRole('button',{name:'음식점',exact:true}).getAttribute('aria-pressed'),'true')
         await page.waitForTimeout(590)
         await shot('auto')
         await button('방문 저장하기').click()

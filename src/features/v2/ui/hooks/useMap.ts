@@ -328,7 +328,7 @@ export const useMap = (scene:MapScene) => {
         return {text,point,...pixel}
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
-        container,viewport,pins,progress,markerHost:instance?.getCanvasContainer(),
+        container,viewport,pins,progress,markerHost:instance?.getCanvasContainer(),walkMap:isHome?instance:null,
         ...atlas,
         afterFocus:(region:string)=>{pendingArea.current=region},
         names:names.filter((l,i)=>

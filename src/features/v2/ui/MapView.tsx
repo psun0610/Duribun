@@ -9,6 +9,7 @@ import { PlacePhoto } from './PlaceCard'
 import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import { GrowthGauge } from './GrowthGauge'
 import { PetArt } from './pet/PetArt'
+import { PetReaction } from './pet/PetReaction'
 import { MemoryHint } from './pairMemory/MemoryHint'
 import { Companion } from './Companion'
 import { GrowthSnack } from './GrowthSnack'
@@ -76,7 +77,9 @@ const HomeMap = (props:MapViewProps) => {
     const hasWalk=walking && !session.state.growth?.asleep && !!map.markerHost && stops.length>0
     const showStamp=hasWalk && !map.pins.some(m=>m.x<86 && m.y>(map.viewport?.height ?? 0)-86)
     const gestureHelp=useId()
-    const {mascot,note,call,petting}=useWalk(stops,map.viewport?.height ?? 0,hasWalk,!!snackFrom,session.state.growth?.reaction)
+    const {mascot,companion,note,call,petting,partnerPetting}=useWalk(stops,map.walkMap,hasWalk,!!snackFrom,!!other)
+    const speaker=other?.pet.name===name?'내 두리 '+name:name
+    const partnerName=other?.pet.name===name?'상대 두리 '+name:other?.pet.name
     const current=pins.find(p=>p.id===chosen) ?? latest
     const openStop=(id:string)=>{
         closeGroup()
@@ -92,14 +95,24 @@ const HomeMap = (props:MapViewProps) => {
                 atlas={{wide:country,counts,onRegion:map.choose,onGroup:selectGroup}}
                 placePins={<>
                     <PhotoPins markers={map.pins} session={session} current={current?.id} select={m=>openStop(m.places[0].id)}/>
-                    {hasWalk && <button type="button" ref={mascot} className={s.walker} data-walker
+                    {hasWalk && <button type="button" ref={mascot} className={s.walker} data-walker="self"
+                        data-speaker={other?speaker:undefined}
                         data-eating={snackFrom?true:undefined} aria-disabled={!!snackFrom}
-                        aria-label="두리 쓰다듬기" aria-keyshortcuts="ArrowLeft ArrowRight"
+                        aria-label={(other?speaker:'두리')+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
-                        {other && <span className={s.follow} aria-hidden>
-                            <PetArt species={other.pet.species} item={other.item} count={other.xp} pose={other.pose} walker/>
-                        </span>}
                         <Companion state={session.state} snackFrom={snackFrom} petting={petting} walker/>
+                        <span className={s.sparks} aria-hidden="true">
+                            <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
+                        </span>
+                    </button>}
+                    {hasWalk && other && <button type="button" ref={companion} className={s.walker}
+                        data-walker="partner" data-speaker={partnerName} aria-disabled={!!snackFrom}
+                        aria-label={partnerName+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
+                        aria-describedby={gestureHelp}>
+                        {partnerPetting && !snackFrom
+                            ? <PetReaction {...partnerPetting} species={other.pet.species} count={other.xp}
+                                item={other.item} pose={other.pose} reaction={other.reaction}/>
+                            : <PetArt species={other.pet.species} item={other.item} count={other.xp} pose={other.pose} walker/>}
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>

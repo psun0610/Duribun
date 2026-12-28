@@ -15,8 +15,10 @@ export const bindDuriTouch = (
     let last=0, distance=0, turn=0, taps=0, pets=0
     let release:number, hold:number
 
-    const speak=(text:string)=>{
-        note.textContent=text
+    const speak=(text:string,quiet=false)=>{
+        note.setAttribute('aria-live',quiet?'off':'polite')
+        const speaker=button.dataset.speaker
+        note.textContent=speaker?speaker+'\n'+text:text
         const obstacles=Array.from((map.parentElement?.parentElement ?? map).querySelectorAll('button, aside'))
             .filter(node=>node!==button)
             .map(node=>node.getBoundingClientRect())
@@ -61,7 +63,7 @@ export const bindDuriTouch = (
         }
     }
     const play=(kind:'tap'|'pet',message?:string)=>{
-        if (button.dataset.eating || pointer!==undefined) return
+        if (button.ariaDisabled==='true' || button.dataset.eating || pointer!==undefined) return
         reset()
         pause()
         respond(kind,message)
@@ -76,7 +78,7 @@ export const bindDuriTouch = (
         if (event.touches.length>1 && pointer!==undefined) finish()
     },{...options,capture:true})
     button.addEventListener('pointerdown',event=>{
-        if (button.dataset.eating || button.dataset.reaction==='pet' || pointer!==undefined || !event.isPrimary || event.button!==0) return
+        if (button.ariaDisabled==='true' || button.dataset.eating || button.dataset.reaction==='pet' || pointer!==undefined || !event.isPrimary || event.button!==0) return
         reset()
         pause()
         pointer=event.pointerId
@@ -126,7 +128,7 @@ export const bindDuriTouch = (
         if (pointer!==undefined) finish()
     },options)
     return {
-        greet:(message:string)=>play('tap',message),
+        speak,
         touching:()=>pointer!==undefined || button.dataset.reaction==='pet',
         reset,
         destroy:()=>{events.abort();reset()},

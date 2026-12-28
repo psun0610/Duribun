@@ -46,8 +46,8 @@ export function bindSoftMotion(art:SVGGElement,species:PetSpecies) {
     const draw=(time:number)=>{
         const dt=previous?Math.min(1/30,(time-previous)/1000):1/60
         previous=time
-        const {walk,reaction,eating,held}=button.dataset
-        const walking=walk==='true', moving=walking || !!reaction || !!eating
+        const {walk,reaction,eating,held,facing}=button.dataset
+        const walking=walk==='true', moving=walking || !!reaction || !!eating || !!facing
         if (moving) settle=time+800
         if (time>settle || (reduced.matches)) return rest()
         const {cycle,stride,dx}=journey(button)
@@ -58,10 +58,10 @@ export function bindSoftMotion(art:SVGGElement,species:PetSpecies) {
             lastDirection=dir
         } else if (!walking && wasWalking) turned=time+100
         const stopNow=reaction || eating || held
-        const view=stopNow ? 'front' : walking
+        const view=stopNow ? 'front' : facing ? 'near' : walking
             ? time<turned ? 'front' : time-started<145 ? 'near' : 'side'
             : time<turned ? 'near' : 'front'
-        const flip=dir<0 && (view==='side' || view==='near')
+        const flip=(facing?facing==='left':dir<0) && (view==='side' || view==='near')
         show(view,flip)
         const phase=cycle*2*Math.PI
         const weight=walking ? Math.min(1,cycle*5) : 0
@@ -103,7 +103,7 @@ export function bindSoftMotion(art:SVGGElement,species:PetSpecies) {
         if (!id) id=requestAnimationFrame(draw)
     }
     const observer=new MutationObserver(wake)
-    observer.observe(button,{attributes:true,attributeFilter:['data-walk','data-reaction','data-eating']})
+    observer.observe(button,{attributes:true,attributeFilter:['data-walk','data-reaction','data-eating','data-facing']})
     reduced.addEventListener('change',wake)
     wake()
     return ()=>{
