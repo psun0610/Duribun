@@ -19,6 +19,12 @@
     --weight-bold: 700;
     --weight-strong: 800;
     --weight-brand: 900;
+    --type-journal-cell: 7.45cqw;
+    --type-journal-date: 8.8cqw;
+    --type-play-hint: clamp(11px,3.2vw,15px);
+    --type-journal-tab: clamp(11px,4.6cqw,14px);
+    --type-room-label: clamp(11px,6.45cqw,13px);
+    --type-journal-action: clamp(12px,5cqw,17px);
     --type-field: max(var(--type-control), 16px);
     --type-nav: clamp(.7rem, 3.12vw, .76rem);
     --type-intro: clamp(var(--type-title), 6.5vw, var(--type-hero));
@@ -33,9 +39,16 @@
     --motion-panel: 220ms;
     --touch-target: 44px;
 
-    @each $step in 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 44, 48, 60 {
+    @each $step in 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 60 {
         --space-#{$step}: #{$step * 1px};
     }
+    // Relative frame insets and the page-curl controls scale with the artwork.
+    --illustration-4: 4%;
+    --illustration-5: 5%;
+    --illustration-6: 6%;
+    --illustration-12: 12%;
+    --book-footer-wide: 91px;
+    --book-footer-compact: 77px;
     --gutter: var(--space-16);
     --nav-clearance: 5.5rem;
     --section-inset: var(--space-16);

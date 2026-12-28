@@ -28,11 +28,11 @@
 .hand1{right:60%;rotate:8deg;scale:-1 1;box-shadow:inset -10px -2px #92d5bf}
 .twinBall:not([data-held=true])::before{content:'';position:absolute;border-radius:50%;inset:84% 5% -4%;background:#694a3636}
 .twinBall[data-held=true]{z-index:13;cursor:grabbing}
-.twinHug{bottom:3%;top:auto;right:4%;left:auto;translate:0 0;background:#fff8eb;color:#573420;border-radius:60px;box-shadow:0 2px 3px #75482026;padding:0 16px;height:44px;white-space:nowrap;font-size:14px;gap:6px;z-index:8}
+.twinHug{bottom:3%;top:auto;right:4%;left:auto;translate:0 0;background:#fff8eb;color:#573420;border-radius:60px;box-shadow:0 2px 3px #75482026;padding:0 var(--space-16);height:44px;white-space:nowrap;font-size:var(--type-label);gap:var(--space-6);z-index:8}
 .twinHug svg{width:19px}
 .twinNote{position:absolute;top:5%;left:4%;right:4%;height:7%;justify-content:center;pointer-events:none;z-index:15}
-.twinNote>span{background:#fffaf0;color:#593427;gap:8px;box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:clamp(11px,4.6cqw,14px);text-align:center;font-weight:660;line-height:1.28;padding:2.5cqw 4cqw;animation:twinIn .25s ease-out both}
-.twinCombo strong{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:clamp(12px,5cqw,17px)}
+.twinNote>span{background:#fffaf0;color:#593427;gap:var(--space-8);box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:var(--type-journal-tab);text-align:center;font-weight:var(--weight-bold);line-height:1.28;padding:2.5cqw 4cqw;animation:twinIn .25s ease-out both}
+.twinCombo strong{font-weight:var(--weight-strong);font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:var(--type-journal-action)}
 @keyframes twinMark{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.15}55%{opacity:.86;scale:1}100%{opacity:0;scale:1.14}}
 @keyframes twinFloat{0%{opacity:0;translate:0 3px;scale:.4}25%,60%{opacity:1;scale:1.1}100%{opacity:0;translate:0 -14px}}
 @keyframes twinIn{from{opacity:0;transform:translateY(4px) scale(.96)}}
@@ -128,13 +128,13 @@
 @keyframes arrival{from{opacity:.4;transform:scale(.94)}}
 .print{position:absolute;left:52%;top:77%;translate:-50% -50%;height:10.5%;aspect-ratio:.92;rotate:10deg;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.27,.87,.2,1.1);z-index:4;touch-action:none}
 .print.turned{transform:rotateY(180deg) rotate(12deg)}
-.print>span{position:absolute;inset:0;background:#fffcf4;padding:6%;border-radius:3px;box-shadow:0 3px 2px #604a3340;backface-visibility:hidden;pointer-events:none}
+.print>span{position:absolute;inset:0;background:#fffcf4;padding:var(--illustration-6);border-radius:3px;box-shadow:0 3px 2px #604a3340;backface-visibility:hidden;pointer-events:none}
 .print img{width:100%;height:81%;object-position:50% 78%}
-.print b{font-size:11px;color:#683725}
-.print>span+span{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:var(--pink)}
+.print b{font-size:var(--type-micro);color:#683725}
+.print>span+span{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--space-6);color:var(--pink)}
 .sky{position:absolute;inset:0;pointer-events:none;z-index:9}
 .sky button{pointer-events:auto}
-.sky .plane,.switchSky,.writing button,.writing span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;gap:6px;font-size:14px;font-weight:680;background:#ffffffed;color:#28576a;border-radius:50px;box-shadow:0 2px 6px #125a7317}
+.sky .plane,.switchSky,.writing button,.writing span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--space-14);gap:var(--space-6);font-size:var(--type-label);font-weight:var(--weight-bold);background:#ffffffed;color:#28576a;border-radius:50px;box-shadow:0 2px 6px #125a7317}
 .sky .plane{position:absolute;left:7%;top:17%}
 .sunset .plane{color:#844334}
 .plane svg,.writing svg{height:18px;width:18px}
@@ -144,8 +144,8 @@
 .sky .ink{position:absolute;top:9%;left:3%;width:94%;height:26%;overflow:visible;filter:drop-shadow(0 1px 3px #174b6f65);border-radius:20px}
 .sky.draw .ink{pointer-events:auto;cursor:crosshair;touch-action:none;outline:1.5px dashed #ffffffba;background:#3d7fa626}
 .sky.draw .writing,.sky.dual .writing{position:absolute;left:50%;top:37%;translate:-50% 0}
-.writing{display:flex;gap:8px;white-space:nowrap;align-items:center}
-.writing button{min-width:42px;padding:0 12px}
+.writing{display:flex;gap:var(--space-8);white-space:nowrap;align-items:center}
+.writing button{min-width:42px;padding:0 var(--space-12)}
 .writing button:disabled{opacity:.74}
 .writing .sendIt{background:#28576a;color:white}
 .switchSky{white-space:nowrap}
@@ -183,9 +183,9 @@
 .sky.dual.idle .plane{top:17%;left:6%}
 @container (width < 284px){
  .sky.dual .plane,.sky.dual .writing button,.sky.dual .writing span{
-   font-size:clamp(11px,6.45cqw,13px);padding:0 2cqw;min-height:38px;gap:3px
+   font-size:var(--type-room-label);padding:0 2cqw;min-height:38px;gap:var(--space-4)
  }
- .sky.dual.idle .plane{padding-inline:10px}
+ .sky.dual.idle .plane{padding-inline:var(--space-10)}
  .sky.dual .writing{width:98%;justify-content:center;gap:1.2cqw}
  .sky.dual .writing button:first-child,.sky.dual .writing button:last-child{
    width:clamp(34px,21cqw,44px);min-width:0;padding:0
@@ -195,8 +195,8 @@
  .sky.dual .writing button:nth-child(2) svg{display:none}
 }
 @container (width < 166px){
- .sky.dual .writing span{font-size:10px;padding:0 2px}
- .sky.dual .writing button:nth-child(2){padding:0 2px;font-size:10.5px}
+ .sky.dual .writing span{font-size:var(--type-micro);padding:0 var(--space-2)}
+ .sky.dual .writing button:nth-child(2){padding:0 var(--space-2);font-size:var(--type-micro)}
 }
 
 /* The shared view keeps the other person's position and gestures intact. */
@@ -212,8 +212,8 @@
 
 /* Keep the view between the blanket and the sky clear during the show. */
 .sky.play:not(.dual){
- display:flex;justify-content:center;align-items:flex-end;gap:8px;
- padding:0 12px max(10.4dvh,calc(78px + env(safe-area-inset-bottom)));
+ display:flex;justify-content:center;align-items:flex-end;gap:var(--space-8);
+ padding:0 var(--space-12) max(10.4dvh,calc(78px + env(safe-area-inset-bottom)));
 }
 .sky.play:not(.dual) .writing,.sky.play:not(.dual) .switchSky{
  position:relative;inset:auto;min-width:0;min-height:44px;
@@ -222,18 +222,18 @@
  flex:none;gap:0;background:#fff6e4;border-radius:24px;box-shadow:0 2px 3px #38263524
 }
 .sky.play:not(.dual) .writing button{
- background:transparent;box-shadow:none;padding:0 10px;font-size:14px;gap:6px
+ background:transparent;box-shadow:none;padding:0 var(--space-10);font-size:var(--type-label);gap:var(--space-6)
 }
 .sky.play:not(.dual) .switchSky{
- overflow:hidden;background:#fff6e4;color:#604333;gap:3px;font-size:13px;padding:0 12px;max-width:46%;
+ overflow:hidden;background:#fff6e4;color:#604333;gap:var(--space-4);font-size:var(--type-caption);padding:0 var(--space-12);max-width:46%;
 }
 .sky.play:not(.dual) .switchSky span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sky.play:not(.dual) .switchSky svg{flex:none}
 @media(max-width:365px){
- .sky.play:not(.dual){padding-inline:7px;gap:6px}
- .sky.play:not(.dual) .writing button{padding:0 7px}
+ .sky.play:not(.dual){padding-inline:var(--space-8);gap:var(--space-6)}
+ .sky.play:not(.dual) .writing button{padding:0 var(--space-8)}
  .sky.play:not(.dual) .writing button:nth-child(2) svg{display:none}
- .sky.play:not(.dual) .switchSky{padding:0 8px}
+ .sky.play:not(.dual) .switchSky{padding:0 var(--space-8)}
 }
 @media(max-height:732px){
  .sky.play:not(.dual){padding-bottom:0;align-items:flex-start;padding-top:max(37dvh,161px)}

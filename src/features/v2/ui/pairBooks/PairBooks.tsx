@@ -39,7 +39,7 @@ function Panels() {
         <div className={book?'deskTop':'inside'} aria-busy={saving}>
             {!book&&<h2>우리 사진</h2>}
             {snapshot ? book ? <Journal pending={draft} setDraft={setDraft}/> : <Editor/> :
-                !error&&<p role="status">불러오는 중</p>}
+                !error&&<p className={styles.loading} role="status">불러오는 중</p>}
             <button className={book?'bookMark':styles.close} aria-label="닫기" disabled={saving}
                 onClick={close}><X size={book?17:21}/></button>
             {error&&<button role="alert" className={styles.retry} onClick={()=>{hint('');void refresh()}}>{error}</button>}

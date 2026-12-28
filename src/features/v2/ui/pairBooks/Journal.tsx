@@ -185,7 +185,7 @@ function Volume({owner,pages,draft,update,save}:BookProps){
   </div>
   <div className="bookTools">
    {index<0?<button onClick={()=>glide(0)}>펼치기<ChevronRight/></button>:writing?
-     <button disabled={!canSave||saving} onClick={leave}><Check/>일기 남기기</button>:mine?
+     <button disabled={!canSave||saving} onClick={leave} aria-label="일기 남기기" aria-describedby={!pages.length?"diary-sharing":undefined}><Check/>일기 남기기{!pages.length && <small id="diary-sharing">둘이 함께 읽어요</small>}</button>:mine?
        <button onClick={()=>glide(pages.length)}><PenLine/>새 일기 쓰기</button>:null}
   </div>
  </div>
