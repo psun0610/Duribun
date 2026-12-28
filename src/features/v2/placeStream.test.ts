@@ -124,6 +124,7 @@ it('streams 200 clean records but resolves only the latest one when there is no 
     const text = await read()
     const [initial] = decode(text)
     expect(initial.items).toHaveLength(200)
+    expect(initial.lookupIds).toEqual([records[0].id])
     expect(initial.items?.[0]).toMatchObject({live:'loading',category:'pending'})
     expect(initial.items?.[1]).not.toHaveProperty('live')
     gate.resolve()

@@ -6,7 +6,9 @@ import type { Photo } from '../types'
 import { CoverAction } from './CoverAction'
 import type { Session } from './types/ui.types'
 import { Gallery } from './Gallery'
+import { Skeleton } from './Skeleton'
 import { SkeletonImage } from './SkeletonImage'
+import { carouselPhotos } from './utils/carouselPhotos.utils'
 import s from './Memory.module.scss'
 
 interface Props {
@@ -40,6 +42,9 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
     const [expanded,expand]=useState(false)
     const count=photos.length
     const index=Math.max(0,photos.findIndex(photo=>photo.id===current))
+    const [requested,setRequested]=useState(()=>carouselPhotos(photos,index,new Set()))
+    const slides=carouselPhotos(photos,index,requested)
+    if (slides!==requested) setRequested(slides)
     const signature=photos.map(photo=>photo.id).join(',')
     const lastOrder=useRef(signature)
     useLayoutEffect(()=>{
@@ -52,6 +57,8 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
         const rail=track.current
         if (!rail) return
         const next=Math.max(0,Math.min(position,count-1))
+        // Start loading a keyboard jump's destination before smooth scrolling reaches it.
+        if (!requested.has(photos[next].id)) setRequested(previous=>carouselPhotos(photos,next,previous))
         rail.scrollTo({left:next*rail.clientWidth,behavior:instant?'instant':'auto'})
         if (instant) setCurrent(photos[next].id)
     }
@@ -73,8 +80,10 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                         if (rail.clientWidth) setCurrent(photos[Math.max(0,Math.min(count-1,Math.round(rail.scrollLeft/rail.clientWidth)))].id)
                     }}>
                     {photos.map((photo,i)=><span key={photo.id} aria-hidden={index!==i}>
-                        <SkeletonImage src={url(photo.path)} fill unoptimized draggable={false}
-                            alt={name+' 장소 사진 '+(i+1)}/>
+                        {slides.has(photo.id)
+                            ? <SkeletonImage src={url(photo.path)} fill unoptimized draggable={false}
+                                alt={name+' 장소 사진 '+(i+1)}/>
+                            : <Skeleton variant="image"/>}
                     </span>)}
                 </span>
             </button>

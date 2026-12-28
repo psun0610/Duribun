@@ -1,4 +1,5 @@
 import { coordinates, kakaoHit } from './kakao'
+import { recordUsage } from './usage'
 import type { Hit, Place, Result } from './types'
 import { suggestedCategory } from './ui/utils/registration.utils'
 import { province } from './ui/utils/map.utils'
@@ -26,6 +27,8 @@ async function request(mode: 'keyword' | 'address', query: string, key: string, 
     if (mode === 'address') url.searchParams.set('analyze_type', 'exact')
     else url.searchParams.set('page', String(page))
     const timeout = AbortSignal.timeout(3500)
+    if (signal?.aborted) throw signal.reason
+    recordUsage(mode)
     const response = await fetch(url, {
         cache: 'no-store',
         redirect: 'error',

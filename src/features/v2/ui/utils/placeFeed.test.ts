@@ -29,6 +29,65 @@ afterEach(()=>{
     vi.unstubAllGlobals()
 })
 
+it.each(['priority','target','warmup'])('joins only an in-flight %s location while loading an authorized detail',async mode=>{
+    vi.useFakeTimers()
+    vi.stubGlobal('document',{hidden:false})
+    let release!: (value:Response)=>void
+    const blocked = new Promise<Response>(resolve=>{ release=resolve })
+    const fetcher = vi.fn()
+    if (mode==='priority') fetcher.mockResolvedValueOnce(response({...first,lookupIds:[entry.id]},patch,{ok:true}))
+    if (mode==='target') fetcher.mockResolvedValueOnce(response(first,{ok:true}))
+    fetcher.mockReturnValueOnce(blocked)
+    vi.stubGlobal('fetch',fetcher)
+    const request = vi.fn().mockResolvedValueOnce({ok:true,status:'active',coupleId:'a',self:{id:'b'}})
+        .mockResolvedValueOnce({ok:true,place:{...entry,live:undefined,thumbnail:'new',myRating:4}})
+    const seed = async()=>({snapshot:first,priority:[entry.id]})
+    const lookup=sessionLookup(request,mode==='warmup'?seed:undefined)
+    await lookup.run('state')
+    const stream=lookup.list('visited',new AbortController().signal)
+    await stream.next()
+    const close=lookup.demand.expand('visited')
+    const pending=mode==='priority'?undefined:stream.next()
+    await vi.advanceTimersByTimeAsync(100)
+    const detail=lookup.run('detail',{id:entry.id})
+    expect(request).toHaveBeenLastCalledWith('detail',{id:entry.id},[entry.id])
+    release(response(patch,{ok:true}))
+    await (pending ?? stream.next())
+    expect((await detail).place).toMatchObject({name:update.name,latitude:37,thumbnail:'new',myRating:4})
+    expect(request).toHaveBeenCalledTimes(2)
+    close()
+    await stream.return(undefined)
+})
+
+it.each(['version','abort','missing','timeout','hide','denied'])('handles %s while joining a pending location',async mode=>{
+    vi.useFakeTimers()
+    const patchItem = mode==='missing'?{...update,live:'missing' as const}:update
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(response({...first,lookupIds:[entry.id]},
+        {ok:true,items:[patchItem]},{ok:true})))
+    const request = vi.fn().mockResolvedValueOnce({ok:true,status:'active',coupleId:'a',self:{id:'b'}})
+        .mockResolvedValueOnce(mode==='denied'?{ok:false,error:'locked'}:
+            {ok:true,place:{...entry,live:undefined,version:mode==='version'?2:1}})
+        .mockResolvedValueOnce({ok:true,place:{...update,name:'fresh'}})
+    const lookup=sessionLookup(request)
+    await lookup.run('state')
+    const ctl=new AbortController()
+    const stream=lookup.list('visited',ctl.signal)
+    await stream.next()
+    const detail=lookup.run('detail',{id:entry.id})
+    if (mode==='abort') ctl.abort()
+    else if (mode==='hide') lookup.clear()
+    else if (mode==='timeout') await vi.advanceTimersByTimeAsync(300)
+    else await stream.next()
+    if (mode==='hide' || mode==='denied') {
+        expect((await detail).ok).toBe(false)
+        expect(request).toHaveBeenCalledTimes(2)
+    } else {
+        expect((await detail).place?.name).toBe('fresh')
+        expect(request).toHaveBeenLastCalledWith('detail',{id:entry.id},[])
+    }
+    await stream.return(undefined)
+})
+
 it('uses changedIds only on a live baseline, falls back on a gap and never retries a denied read',async()=>{
     const changed = {ok:true,items:[{...entry,myRated:false,live:undefined}],total:1,order:[entry.id],versions:[1],
         counts:{visited:1,candidate:0,legacy:0},regions:['서울'],hasMore:false}

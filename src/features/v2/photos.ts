@@ -2,6 +2,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { gateway, failure, isId } from './gateway'
 import { convertPhoto, loadPhotoCodec } from './image'
 import { expectsThumbnail } from './photoRequest'
+import { recordUsage } from './usage'
 import { maxPhotoBytes, partBytes, type Result } from './types'
 
 export const photoBucket = () =>
@@ -17,6 +18,7 @@ export function thumbnailPath(path: string) {
 
 async function readThumbnail(storage: ReturnType<typeof photoBucket>, path: string) {
     const {data, error} = await storage.download(path)
+    if (data) recordUsage('storage',data.size)
     if (error || !data || data.size < 20 || data.size > maxPhotoBytes) return
     const bytes = Buffer.from(await data.arrayBuffer())
     // Reject truncated or non-WebP objects without decoding every thumbnail.
@@ -38,6 +40,7 @@ export async function downloadPhoto(path: string, thumb: boolean) {
         storage.download(path),
         convert ? loadPhotoCodec() : undefined,
     ])
+    if (data) recordUsage('storage',data.size)
     if (error || !data) return
     const bytes = Buffer.from(await data.arrayBuffer())
     return convert ? convertPhoto(bytes, thumb, codec) : bytes
@@ -81,6 +84,7 @@ export async function savePart(data: FormData, part: number, parts: number): Pro
     const chunks: Buffer[] = []
     for (let i = 0; i < part; i++) {
         const chunk = await storage.download(path + '.' + i)
+        if (chunk.data) recordUsage('storage',chunk.data.size)
         if (!chunk.data || chunk.data.size !== partBytes) return failure('missing_file')
         chunks.push(Buffer.from(await chunk.data.arrayBuffer()))
     }

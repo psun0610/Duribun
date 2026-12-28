@@ -1,6 +1,7 @@
 import { gateway } from '@/features/v2/gateway'
 import { safePath } from '@/features/v2/image'
 import { downloadPhoto, thumbnailPrefix } from '@/features/v2/photos'
+import { recordUsage } from '@/features/v2/usage'
 
 const headers = {
     'Cache-Control': 'private, no-store',
@@ -16,8 +17,10 @@ export async function GET(request: Request) {
     try {
         const db = await gateway()
         if (!db || !(await db.call('photo', { path })).ok) return unavailable()
-        const image = await downloadPhoto(path, query.get('thumb') === '1')
+        const thumb = query.get('thumb') === '1'
+        const image = await downloadPhoto(path, thumb)
         if (!image || !(await db.call('photo', { path })).ok) return unavailable()
+        recordUsage(thumb ? 'thumbnail' : 'photo', image.byteLength)
         return new Response(new Uint8Array(image), {
             headers: { ...headers, 'Content-Type': 'image/webp' },
         })

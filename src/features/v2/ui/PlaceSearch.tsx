@@ -34,6 +34,7 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
     const sequence = useRef(0)
     const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const fetching = useRef(false)
+    const autoSubmitUntil = useRef(0)
 
     // Pin the input to the visible viewport. Only the list loses height to the keyboard.
     useLayoutEffect(() => {
@@ -60,9 +61,17 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
         sequence.current++
     }, [])
 
-    const search = useCallback(async (text: string, previous?: Result) => {
+    const search = useCallback(async (text: string, previous?: Result, automatic = false) => {
         clearTimeout(pending.current)
         if (!text || fetching.current) return
+        // Consume only the immediate Enter/click following a successful preview.
+        // Explicit refresh, pagination and retries must still reach the server.
+        if (!automatic && !previous && performance.now() < autoSubmitUntil.current) {
+            autoSubmitUntil.current = 0
+            list.current?.scrollTo(0, 0)
+            return
+        }
+        autoSubmitUntil.current = 0
         const current = ++sequence.current
         fetching.current = true
         setLoading(true)
@@ -82,6 +91,7 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
                 break
             }
             data = appendPlaces(data, response)
+            if (automatic && data.hits?.length) autoSubmitUntil.current = performance.now() + 1500
             setResult(data)
             if (!data.nextPage || data.nextPage <= page || (data.hits?.length ?? 0) > (previous?.hits?.length ?? 0)) break
             page = data.nextPage
@@ -122,15 +132,17 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
     }, [loading, error, result, search, term])
 
     const preview = (text: string) => {
+        setQuery(text)
+        if (text.trim() === term && !error) return
+        autoSubmitUntil.current = 0
         clearTimeout(pending.current)
         sequence.current++
         fetching.current = false
-        setQuery(text)
         setLoading(false)
         setResult(undefined)
         setError('')
         list.current?.scrollTo(0, 0)
-        if (text.trim().length >= 2) pending.current = setTimeout(() => void search(text.trim()), 350)
+        if (text.trim().length >= 2) pending.current = setTimeout(() => void search(text.trim(), undefined, true), 350)
     }
 
     return <Modal steps={steps} title="장소 찾기" close={close} className={r.searchSheet}>

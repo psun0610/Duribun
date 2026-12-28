@@ -140,7 +140,12 @@ export async function* placeStream(db: Session, scope: PlaceRequest, signal: Abo
     // supply a query or expand the visible records to another kind or couple.
     const requested = scope.ids ? new Set(scope.ids) : priority(result.items)
     const groups = prepareLookups(result.items, new Set(scope.known), requested)
-    if (!scope.ids) yield result
+    // Mark only the lookups that will actually follow this snapshot. Other
+    // loading rows may never enter the viewport and must not block a detail.
+    if (!scope.ids) {
+        const lookupIds = groups.flatMap(group => group.records.map(place => place.id))
+        yield lookupIds.length ? {...result,lookupIds} : result
+    }
     if (groups.length) {
         signal.throwIfAborted()
         const limited = await resolveLookups(groups, signal)

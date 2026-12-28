@@ -156,6 +156,7 @@ export type Result = {
     now?: string
     canCancelInvite?: boolean
     items?: Place[]
+    lookupIds?: string[]
     order?: string[]
     versions?: number[]
     total?: number

@@ -1,5 +1,6 @@
 import type { Action, Input, Kind, Place, Result } from '../../types'
-import { placeFeed } from './placeFeed'
+import { mergeLocations, placeFeed } from './placeFeed'
+import { matchingLocation, pendingLocations } from './pendingLocations'
 import { locationDemand } from './locationDemand'
 import type { PlaceDelta } from '../types/ui.types'
 import { mergeDelta } from './placeDelta'
@@ -18,6 +19,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
     let generation = 0
     let stateRead = 0
     const demand = locationDemand()
+    const locations = pendingLocations()
     // A private marker survives immutable location patches but never leaves this session.
     const owner = Symbol('snapshot')
     let lifetime = new AbortController()
@@ -53,7 +55,8 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         const versions = new Map(ids.map(id=>[id,pending.get(id)!.version]))
         const collect = async () => {
             const results:Result[] = []
-            for await (const batch of placeFeed('visited',user,couple,[],signal,ids)) results.push(batch)
+            const feed = placeFeed('visited',user,couple,[],signal,ids)
+            for await (const batch of locations.track(feed,signal,versions)) results.push(batch)
             return results
         }
         const job:Warmup = {versions,stop,reader,results:collect().catch(()=>[unavailable()]).finally(()=>{
@@ -109,7 +112,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         const knownIds = [...new Set([...(shared?.versions.keys() ?? []), ...known.keys()])]
             .filter(id=>!delta || delta.ids.includes(id)).slice(0,500)
         const source = seed ? [{...seed.snapshot,items:seed.snapshot.items?.map(p=>({...p}))}]
-            : placeFeed(kind,userId,coupleId,knownIds,active,undefined,delta?.ids)
+            : locations.track(placeFeed(kind,userId,coupleId,knownIds,active,undefined,delta?.ids),active)
         for await (const result of source) {
             if (active.aborted || start !== generation) return
             if (!result.ok) {
@@ -191,7 +194,9 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                 continue
             }
             if (needed.length) {
-                for await (const batch of placeFeed(kind,userId,coupleId,[],active,needed)) {
+                const feed = placeFeed(kind,userId,coupleId,[],active,needed)
+                const versions = new Map(needed.map(id=>[id,pending.get(id)!.version]))
+                for await (const batch of locations.track(feed,active,versions)) {
                     if (active.aborted) return
                     if (!batch.ok) { yield batch; return }
                     yield reconcile(batch,cache)
@@ -215,6 +220,22 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         if (action !== 'list' && action !== 'detail') return request(action, input)
         const start = generation
         const known = current()
+        if (action === 'detail' && typeof input?.id === 'string' && !known.has(input.id)) {
+            const flight = locations.get(input.id)
+            if (flight) {
+                // Keep the fresh detail RPC for permissions, reviews and photos.
+                // Only suppress its provider call for the exact pending row.
+                const detail = await request(action,input,[input.id])
+                if (!detail.ok || !detail.place || detail.place.live) return detail
+                if (start !== generation) return unavailable()
+                const patch = await matchingLocation(flight,detail.place)
+                if (start !== generation) return unavailable()
+                if (patch) {
+                    const merged = mergeLocations({ok:true,items:[{...detail.place,live:'loading'}]},[patch])
+                    return {...detail,place:merged.items?.[0]}
+                }
+            }
+        }
         const result = await request(action, input, [...known.keys()])
         return start !== generation || !result.ok ? result : reconcile(result,known)
     }
