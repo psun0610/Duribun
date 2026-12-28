@@ -47,9 +47,10 @@
         display: grid;
         grid-template-columns: 20px minmax(0, 1fr) fit-content(48%) 16px;
         gap: var(--button-icon-gap);
-        width: 100%;
+        width: calc(100% + 2 * var(--feedback-inset));
+        margin-inline: calc(-1 * var(--feedback-inset));
         min-height: $height-field;
-        padding: var(--space-12) 0;
+        padding: var(--space-12) var(--feedback-inset);
         text-align: left;
         background: transparent;
         border-radius: $radius-control;

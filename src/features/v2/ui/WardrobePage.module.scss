@@ -114,8 +114,11 @@
         border-radius:50%; background:var(--primary); outline:2px solid white; }
 }
 .poses {
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--control-gap);
-    button { background:var(--stone); padding:var(--space-4) var(--space-2); font-size:.855rem; border:1px solid transparent; }
+    display:flex; flex-wrap:wrap; gap:var(--control-gap);
+    button {
+        flex:1; min-width:max-content; max-width:100%; background:var(--stone);
+        padding:var(--space-4) var(--feedback-inset); font-size:.855rem; border:1px solid transparent;
+    }
     button[aria-pressed=true] { border-color:var(--primary); color:var(--choice-ink); background:var(--choice); }
 }
 .replay {
