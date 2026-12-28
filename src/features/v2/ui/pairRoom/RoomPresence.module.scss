@@ -1,0 +1,47 @@
+.pill,.greeting >span {
+    display:inline-flex;
+    align-items:center;
+    white-space:nowrap;
+    border-radius:999px;
+    background:#fffaf0f5;
+    color:#593725;
+    font-weight:var(--weight-semibold);
+    line-height:1.4;
+    bdi { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+}
+.pill {
+    flex:none;
+    max-width:40%;
+    padding:var(--space-6) var(--space-8);
+    font-size:var(--type-badge);
+    &::before {
+        content:'';
+        width:7px;
+        height:7px;
+        flex:none;
+        background:#188355;
+        border-radius:50%;
+        margin-right:var(--space-4);
+    }
+}
+.greeting {
+    position:absolute;
+    top:calc(100% + var(--control-gap));
+    left:0;
+    right:0;
+    display:flex;
+    justify-content:center;
+    pointer-events:none;
+    >span {
+        max-width:100%;
+        padding:var(--space-8) var(--space-16);
+        font-size:var(--type-label);
+        box-shadow:0 2px 5px #73442426;
+        @media(prefers-reduced-motion:no-preference) { animation:arrive .22s ease-out; }
+    }
+}
+// The shared game and error status has priority over a welcome.
+:global(.twinScene:has(.twinNote >span, .doorScene)) ~ :global(.roomTop) .greeting { visibility:hidden; }
+@keyframes arrive {
+    from { opacity:0; transform:translateY(-6px); }
+}
