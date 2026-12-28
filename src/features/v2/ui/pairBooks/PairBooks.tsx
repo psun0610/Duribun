@@ -9,6 +9,7 @@ import { useBooks } from './hooks/useBooks'
 import { fresh } from './utils/bookData'
 import type { PairBooksProps } from './types/books.types'
 import styles from './PairBooks.module.scss'
+import './bookScenes.scss'
 
 export { Details } from './House'
 export { Events } from './Events'
@@ -50,7 +51,7 @@ function Panels() {
 function ActiveRoom(props:PairBooksProps) {
     const house=useBooks(props)
     return <HouseContext.Provider value={house}>
-        <div className={styles.root}>
+        <div className={styles.root+' duriPairBooks'}>
             {props.children}
             <Panels/>
         </div>

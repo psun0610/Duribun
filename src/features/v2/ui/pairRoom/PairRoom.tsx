@@ -28,6 +28,7 @@ import {type Dot,type Snapshot,W,H,tray} from './roomEngine'
 import {useScene} from './useScene'
 import {participant,useRoomInput} from './useRoomInput'
 import style from './PairRoom.module.scss'
+import './roomScenes.scss'
 
 type Props={session:Session;back:()=>void;wardrobe:()=>void;suspended?:boolean}
 type Art=ComponentProps<typeof Buddy>

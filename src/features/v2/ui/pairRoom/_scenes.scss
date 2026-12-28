@@ -1,4 +1,4 @@
-.root :global {
+.pairRoom {
 .twinFloor{position:relative;aspect-ratio:390/844;border-radius:24px;overflow:hidden;isolation:isolate;background:#ffe0b8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:inline-size}
 .twinScene,.reEnter{position:absolute;inset:0}
 .twinScene button[data-use],.twinTrack,.twinBite,.ourHeart,.twinHug{position:absolute;translate:-50% -50%;touch-action:none}
@@ -10,13 +10,13 @@
 .twinBody{display:block;position:absolute;inset:0;pointer-events:none}
 .twinBody svg[data-buddy=jump]>g{animation:none!important}
 .tinyBeat,.twinRub,.ourHeart,.twinTrack,.twinBite{pointer-events:none}
-.tinyBeat,.twinRub{position:absolute;width:27%;height:auto;top:-7%;right:-3%;stroke:white;stroke-width:1.7;animation:twinFloat 1.1s ease-out both}
-.twinRub{width:41%;right:-5%;top:-10%;animation:twinPet .55s ease-in-out infinite alternate;transform-origin:55% 80%}
+.tinyBeat,.twinRub{position:absolute;width:27%;height:auto;top:-7%;right:-3%;stroke:white;stroke-width:1.7;animation:duriPair_twinFloat 1.1s ease-out both}
+.twinRub{width:41%;right:-5%;top:-10%;animation:duriPair_twinPet .55s ease-in-out infinite alternate;transform-origin:55% 80%}
 .twinRub svg:first-child{width:100%;height:auto;color:#845438}
 .twinRub svg+svg{position:absolute;width:50%;height:auto;top:-17%;left:5%;color:white}
-.ourHeart{width:13%;z-index:14;animation:twinPulse .62s infinite alternate}
+.ourHeart{width:13%;z-index:14;animation:duriPair_twinPulse .62s infinite alternate}
 .ourHeart svg{width:100%;height:auto;stroke:#fff7f3;filter:drop-shadow(0 3px 2px #b24d4f44)}
-.twinTrack{width:8%;height:auto;aspect-ratio:1;display:grid;place-items:center;animation:twinMark 1.45s both;z-index:1;color:#b26c46}
+.twinTrack{width:8%;height:auto;aspect-ratio:1;display:grid;place-items:center;animation:duriPair_twinMark 1.45s both;z-index:1;color:#b26c46}
 .twinTrack svg{width:90%;height:auto;rotate:-19deg}
 .twinTrack i{display:block;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid white}
 .twinThing,.twinBite{aspect-ratio:1;z-index:9;width:12%;cursor:grab}
@@ -31,13 +31,13 @@
 .twinHug{bottom:3%;top:auto;right:4%;left:auto;translate:0 0;background:#fff8eb;color:#573420;border-radius:60px;box-shadow:0 2px 3px #75482026;padding:0 var(--space-16);height:44px;white-space:nowrap;font-size:var(--type-label);gap:var(--space-6);z-index:8}
 .twinHug svg{width:19px}
 .twinNote{position:absolute;top:5%;left:4%;right:4%;height:7%;justify-content:center;pointer-events:none;z-index:15}
-.twinNote>span{background:#fffaf0;color:#593427;gap:var(--space-8);box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:var(--type-journal-tab);text-align:center;font-weight:var(--weight-bold);line-height:1.28;padding:2.5cqw 4cqw;animation:twinIn .25s ease-out both}
+.twinNote>span{background:#fffaf0;color:#593427;gap:var(--space-8);box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:var(--type-journal-tab);text-align:center;font-weight:var(--weight-bold);line-height:1.28;padding:2.5cqw 4cqw;animation:duriPair_twinIn .25s ease-out both}
 .twinCombo strong{font-weight:var(--weight-strong);font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:var(--type-journal-action)}
-@keyframes twinMark{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.15}55%{opacity:.86;scale:1}100%{opacity:0;scale:1.14}}
-@keyframes twinFloat{0%{opacity:0;translate:0 3px;scale:.4}25%,60%{opacity:1;scale:1.1}100%{opacity:0;translate:0 -14px}}
-@keyframes twinIn{from{opacity:0;transform:translateY(4px) scale(.96)}}
-@keyframes twinPet{from{transform:translateX(-30%) rotate(-22deg)}to{transform:translateX(15%) rotate(24deg)}}
-@keyframes twinPulse{from{scale:.84}to{scale:1.12}}
+@keyframes duriPair_twinMark{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.15}55%{opacity:.86;scale:1}100%{opacity:0;scale:1.14}}
+@keyframes duriPair_twinFloat{0%{opacity:0;translate:0 3px;scale:.4}25%,60%{opacity:1;scale:1.1}100%{opacity:0;translate:0 -14px}}
+@keyframes duriPair_twinIn{from{opacity:0;transform:translateY(4px) scale(.96)}}
+@keyframes duriPair_twinPet{from{transform:translateX(-30%) rotate(-22deg)}to{transform:translateX(15%) rotate(24deg)}}
+@keyframes duriPair_twinPulse{from{scale:.84}to{scale:1.12}}
 .twinScene[data-player=true] button:not(.twinHug){pointer-events:none}
 .twinScene[data-playing=true] .twinBall{pointer-events:none}
 .twinScene[data-playing=true] button.twinHug:disabled{opacity:.55}
@@ -45,25 +45,25 @@
 /* Body language is tied to contact, never the approach. */
 [data-meet] svg[data-buddy]{transform-origin:50% 87%;--towards:1}
 [data-meet] svg[data-face=left]{--towards:-1}
-[data-meet=hug] svg[data-buddy]{animation:cuddle 1.7s ease-in-out both}
-[data-meet=kiss] svg[data-buddy]{animation:peck 1.24s ease-in-out both}
-@keyframes cuddle{
+[data-meet=hug] svg[data-buddy]{animation:duriPair_cuddle 1.7s ease-in-out both}
+[data-meet=kiss] svg[data-buddy]{animation:duriPair_peck 1.24s ease-in-out both}
+@keyframes duriPair_cuddle{
  0%,100%{rotate:0deg;translate:none;scale:1}
  25%,67%{rotate:calc(8deg * var(--towards));translate:calc(5% * var(--towards)) 3%;scale:1.04 .94}
  46%{rotate:calc(6deg * var(--towards));translate:calc(4% * var(--towards)) 1%;scale:1.03 .98}
 }
-@keyframes peck{
+@keyframes duriPair_peck{
  0%,86%,100%{rotate:0deg;translate:none}
  20%{rotate:calc(-5deg * var(--towards));translate:calc(-2% * var(--towards)) 2%}
  39%,48%{rotate:calc(11deg * var(--towards));translate:calc(7% * var(--towards)) -4%}
  66%{rotate:calc(-2deg * var(--towards));translate:0 -1%}
 }
 [data-bond]{pointer-events:none;position:absolute;z-index:9;translate:-50% -60%}
-[data-bond=kiss]:not([hidden]){animation:smooch 1.24s ease-out both}
-[data-bond=hug]:not([hidden]){animation:bigHug 1.7s ease-out both}
+[data-bond=kiss]:not([hidden]){animation:duriPair_smooch 1.24s ease-out both}
+[data-bond=hug]:not([hidden]){animation:duriPair_bigHug 1.7s ease-out both}
 [data-bond] svg{display:block;fill:var(--pink,#ff6b9d);color:#fff;filter:drop-shadow(0 2px 2px #d66b8233)}
-@keyframes smooch{0%,32%{scale:.12;opacity:0;translate:-50% 25%}46%{scale:.9;opacity:1;translate:-50% -55%}74%{scale:.83;opacity:1}100%{opacity:0;translate:-18% -160%;rotate:14deg}}
-@keyframes bigHug{0%,100%{scale:.15;opacity:0}25%,60%{scale:1.2;opacity:1}45%,76%{scale:1;opacity:1}}
+@keyframes duriPair_smooch{0%,32%{scale:.12;opacity:0;translate:-50% 25%}46%{scale:.9;opacity:1;translate:-50% -55%}74%{scale:.83;opacity:1}100%{opacity:0;translate:-18% -160%;rotate:14deg}}
+@keyframes duriPair_bigHug{0%,100%{scale:.15;opacity:0}25%,60%{scale:1.2;opacity:1}45%,76%{scale:1;opacity:1}}
 
 [data-meet=kiss] [data-view]{display:none!important}
 [data-meet=kiss] [data-view=near]{display:inline!important}
@@ -73,17 +73,17 @@
 
 
 .doorScene{position:absolute;inset:0;z-index:18;pointer-events:none;container-type:inline-size;isolation:isolate}
-.doorPet{position:absolute;width:23.08%;aspect-ratio:1;left:var(--fx);top:var(--fy);translate:-50% -91%;transform-origin:50% 91%;scale:var(--sx);animation:toDoor var(--step-time) cubic-bezier(.3,.06,.55,1) both}
+.doorPet{position:absolute;width:23.08%;aspect-ratio:1;left:var(--fx);top:var(--fy);translate:-50% -91%;transform-origin:50% 91%;scale:var(--sx);animation:duriPair_toDoor var(--step-time) cubic-bezier(.3,.06,.55,1) both}
 .doorPet:before{content:'';position:absolute;left:17%;bottom:5%;width:66%;height:10%;border-radius:50%;background:#81543140;z-index:-1}
 .doorPet[data-state=sit]{animation:none}
-.doorScene[data-phase=waiting] .doorPet[data-role=leader]{animation:settleIn .35s ease-out both}
-@keyframes settleIn{0%{scale:.86 .91}55%{scale:.89 .81}100%{scale:.86}}
-@keyframes toDoor{
+.doorScene[data-phase=waiting] .doorPet[data-role=leader]{animation:duriPair_settleIn .35s ease-out both}
+@keyframes duriPair_settleIn{0%{scale:.86 .91}55%{scale:.89 .81}100%{scale:.86}}
+@keyframes duriPair_toDoor{
  from{left:var(--fx);top:var(--fy);scale:var(--sx)}
  to{left:var(--tx);top:var(--ty);scale:var(--sz)}
 }
-.doorPet[data-state=back]{animation:stepOutside var(--walk-ms) cubic-bezier(.38,.04,.33,.98) both}
-@keyframes stepOutside{
+.doorPet[data-state=back]{animation:duriPair_stepOutside var(--walk-ms) cubic-bezier(.38,.04,.33,.98) both}
+@keyframes duriPair_stepOutside{
  0%{left:var(--fx);top:var(--fy);scale:.71;opacity:1}
  48%{left:var(--gateway);top:37.3%;scale:.51;opacity:1}
  80%{left:var(--gateway);top:33%;scale:.36;opacity:1}
@@ -91,19 +91,19 @@
 }
 .doorPet[data-state=back] [data-view]{display:none!important}
 .doorPet[data-state=back] [data-view=back]{display:inline!important}
-.doorPet[data-state=back] [data-view=back] [data-step]{animation:littleHeel .42s ease-in-out infinite alternate}
+.doorPet[data-state=back] [data-view=back] [data-step]{animation:duriPair_littleHeel .42s ease-in-out infinite alternate}
 .doorPet[data-state=back] [data-step="1"]{animation-delay:-.42s!important}
-.doorPet[data-state=back] svg{animation:scurry .21s ease-in-out infinite alternate;transform-origin:50% 90%}
-@keyframes littleHeel{to{translate:0 -6px}}
-@keyframes scurry{from{rotate:-2.2deg}to{rotate:2.2deg;translate:0 -2%}}
-.doorScene[data-phase=passing]:after{content:'';position:absolute;inset:0;background:#fff6dd;animation:sunWash var(--walk-ms) ease-in both}
-@keyframes sunWash{0%,88%{opacity:0}100%{opacity:.46}}
+.doorPet[data-state=back] svg{animation:duriPair_scurry .21s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes duriPair_littleHeel{to{translate:0 -6px}}
+@keyframes duriPair_scurry{from{rotate:-2.2deg}to{rotate:2.2deg;translate:0 -2%}}
+.doorScene[data-phase=passing]:after{content:'';position:absolute;inset:0;background:#fff6dd;animation:duriPair_sunWash var(--walk-ms) ease-in both}
+@keyframes duriPair_sunWash{0%,88%{opacity:0}100%{opacity:.46}}
 .twinScene:has(.doorScene) :is(.twinBuddy,.twinTrack,.ourHeart,.twinNote),.interior:has(.doorScene) :is(.walker,.pairLove,.rally){visibility:hidden}
 :is(.twinScene,.interior):has(.doorScene) button:not(.walkDoor,.outingInvite button){pointer-events:none}
 .roomWrap:has(.doorScene) :is(.roomTop,.roomBottom){pointer-events:none}
 .roomWrap:has(.doorScene) :is(.roomTop,.roomBottom) button{pointer-events:none}
-.doorScene .outingInvite{position:absolute;left:23%;width:68%;max-width:244px;bottom:59%;aspect-ratio:242/104;transform-origin:4% 90%;animation:askOutside .38s cubic-bezier(.22,1.35,.48,1);container-type:inline-size}
-@keyframes askOutside{from{scale:.58;opacity:0;rotate:-8deg}to{scale:1;opacity:1;rotate:0deg}}
+.doorScene .outingInvite{position:absolute;left:23%;width:68%;max-width:244px;bottom:59%;aspect-ratio:242/104;transform-origin:4% 90%;animation:duriPair_askOutside .38s cubic-bezier(.22,1.35,.48,1);container-type:inline-size}
+@keyframes duriPair_askOutside{from{scale:.58;opacity:0;rotate:-8deg}to{scale:1;opacity:1;rotate:0deg}}
 .outingInvite button{position:absolute;pointer-events:auto;touch-action:manipulation;color:#603824;border-radius:46%}
 .outingInvite .callWords{inset:0;width:100%;height:100%}
 .outingInvite .callWords svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1px #94562f29)}
@@ -123,9 +123,9 @@
 .twinScene:has(.doorScene) button:disabled,.interior:has(.doorScene) button:disabled{opacity:1}
 
 .sun{position:absolute;left:75%;top:20%;width:19%;aspect-ratio:1;z-index:3;transform:translate(-50%,-50%);border-radius:50%}
-.sun:after{content:'';border:2px solid #fffdec;position:absolute;inset:12%;animation:shine 3s ease-out infinite;border-radius:100%}
-@keyframes shine{0%,72%{scale:.86;opacity:0}78%{opacity:.8}100%{scale:1.42;opacity:0}}
-@keyframes arrival{from{opacity:.4;transform:scale(.94)}}
+.sun:after{content:'';border:2px solid #fffdec;position:absolute;inset:12%;animation:duriPair_shine 3s ease-out infinite;border-radius:100%}
+@keyframes duriPair_shine{0%,72%{scale:.86;opacity:0}78%{opacity:.8}100%{scale:1.42;opacity:0}}
+@keyframes duriPair_arrival{from{opacity:.4;transform:scale(.94)}}
 .print{position:absolute;left:52%;top:77%;translate:-50% -50%;height:10.5%;aspect-ratio:.92;rotate:10deg;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.27,.87,.2,1.1);z-index:4;touch-action:none}
 .print.turned{transform:rotateY(180deg) rotate(12deg)}
 .print>span{position:absolute;inset:0;background:#fffcf4;padding:var(--illustration-6);border-radius:3px;box-shadow:0 3px 2px #604a3340;backface-visibility:hidden;pointer-events:none}
@@ -138,8 +138,8 @@
 .sky .plane{position:absolute;left:7%;top:17%}
 .sunset .plane{color:#844334}
 .plane svg,.writing svg{height:18px;width:18px}
-.plane svg{animation:sail 2.6s ease-in-out infinite}
-@keyframes sail{50%{transform:translate(2px,-3px) rotate(-7deg)}}
+.plane svg{animation:duriPair_sail 2.6s ease-in-out infinite}
+@keyframes duriPair_sail{50%{transform:translate(2px,-3px) rotate(-7deg)}}
 .fresh:after{content:'';position:absolute;background:var(--pink);width:10px;height:10px;border-radius:50%;border:2px solid white;top:0;right:1px}
 .sky .ink{position:absolute;top:9%;left:3%;width:94%;height:26%;overflow:visible;filter:drop-shadow(0 1px 3px #174b6f65);border-radius:20px}
 .sky.draw .ink{pointer-events:auto;cursor:crosshair;touch-action:none;outline:1.5px dashed #ffffffba;background:#3d7fa626}
@@ -149,25 +149,25 @@
 .writing button:disabled{opacity:.74}
 .writing .sendIt{background:#28576a;color:white}
 .switchSky{white-space:nowrap}
-.sent .ink{animation:foldAway 1.15s forwards}
-.flyPlane{position:absolute;top:20%;left:46%;color:white;animation:leaveTown 1.3s both}
+.sent .ink{animation:duriPair_foldAway 1.15s forwards}
+.flyPlane{position:absolute;top:20%;left:46%;color:white;animation:duriPair_leaveTown 1.3s both}
 .flyPlane svg{width:46px;height:46px;filter:drop-shadow(-2px 3px 2px #1542693d)}
-@keyframes foldAway{to{scale:.07;opacity:0;rotate:-20deg}}
-@keyframes leaveTown{0%,28%{scale:.2;opacity:0}55%{opacity:1}100%{transform:translate(72vw,-41vh) rotate(13deg);opacity:0}}
+@keyframes duriPair_foldAway{to{scale:.07;opacity:0;rotate:-20deg}}
+@keyframes duriPair_leaveTown{0%,28%{scale:.2;opacity:0}55%{opacity:1}100%{transform:translate(72vw,-41vh) rotate(13deg);opacity:0}}
 @media(max-height:650px){.sky .ink{top:12%;height:23%}.print{height:10%}.sky .plane{top:19%}}
 /* Let night fall all the way to the illustrated river, without a panel edge. */
 .sky.play::before{
  content:"";position:absolute;inset:0;
  background:linear-gradient(180deg,#19284a 0%,#2c416a 17%,#495881 29%,#816d908c 38%,#47395020 48%,transparent 62%);
- animation:skyDimming .72s ease-out both
+ animation:duriPair_skyDimming .72s ease-out both
 }
 .sky .droneNight{
  position:absolute;inset:0 0 auto;width:100%;height:41%;
  background:radial-gradient(ellipse 90% 37% at 72% 96%,#ffbc883f,transparent 95%),
  radial-gradient(ellipse 62% 42% at 15% 55%,#ffcf9e15,transparent 95%);
- mask-image:linear-gradient(#000 86%,transparent);animation:skyDimming .9s ease-out both
+ mask-image:linear-gradient(#000 86%,transparent);animation:duriPair_skyDimming .9s ease-out both
 }
-@keyframes skyDimming{from{opacity:0}to{opacity:1}}
+@keyframes duriPair_skyDimming{from{opacity:0}to{opacity:1}}
 .sky.play .ink.droneStage{filter:none;pointer-events:none}
 .sky .droneShow{position:absolute;left:-8%;top:-12px;width:116%;height:calc(100% + 24px);pointer-events:none}
 .sky.play .writing button,.sky.play .switchSky{
@@ -204,11 +204,11 @@
 :is(.walker[data-watching],.twinScene:has(.sky.play) .twinBuddy) [data-buddy=idle] [data-view=back]{display:inline!important}
 .walker[data-watching] [data-buddy=idle]{
  transform-origin:50% 90%;--tilt:3deg;
- animation:lookUp .48s ease-out both,watchSky 4.2s .48s ease-in-out infinite alternate;
+ animation:duriPair_lookUp .48s ease-out both,duriPair_watchSky 4.2s .48s ease-in-out infinite alternate;
 }
 .walker[data-watching=right] [data-buddy=idle]{--tilt:-3deg}
-@keyframes lookUp{from{scale:1.02 .94}to{scale:1}}
-@keyframes watchSky{from{rotate:0deg}to{rotate:var(--tilt)}}
+@keyframes duriPair_lookUp{from{scale:1.02 .94}to{scale:1}}
+@keyframes duriPair_watchSky{from{rotate:0deg}to{rotate:var(--tilt)}}
 
 /* Keep the view between the blanket and the sky clear during the show. */
 .sky.play:not(.dual){
