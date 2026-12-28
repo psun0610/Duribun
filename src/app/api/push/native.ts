@@ -54,7 +54,7 @@ export const nativeRequest = async (action:string,input:Input,user:string,db:Cli
     if (isRegister && (!hex(installation) || !uuid(nonce))) return reply({},400)
     if (isSettings && typeof enabled!=='boolean') return reply({},400)
     if ((isSettings || isRegister) && (user!==input.userId || !Array.isArray(kinds) ||
-        kinds.some(n=>typeof n!=='number' || ![1,2,3,5,6].includes(n)) ||
+        kinds.some(n=>typeof n!=='number' || ![1,2,3,6].includes(n)) ||
         new Set(kinds).size!==kinds.length)) return reply({},400)
     const available = fcmReady()
     if (isRegister && !available) return reply({},503)

@@ -1,5 +1,5 @@
 import { fcmReady } from '@/features/v2/fcmServer'
-import { pushMessage, type Notice } from '@/features/v2/webPush'
+import { displayNotice, type Notice } from '@/features/v2/webPush'
 import { digest, hex, nativeRpc, uuid } from '../native'
 
 const reply = (data:unknown,status=200) =>
@@ -18,8 +18,7 @@ export async function POST(req:Request) {
         if (!uuid(id) || !uuid(device)) return reply({},400)
         const notice = await nativeRpc(action,{installation,id,device})
         if (!notice) return reply({},503)
-        const message = notice.kind ? pushMessage(notice as Notice) : undefined
-        return reply(message ? {message} : {})
+        return reply(displayNotice(notice as Notice))
     }
     if ((action!=='prepare' && action!=='refresh') ||
         (action==='prepare' && !uuid(nonce)) || typeof token!=='string' ||

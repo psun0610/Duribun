@@ -33,6 +33,19 @@ function setup(grant: NotificationPermission = 'granted') {
 }
 afterEach(()=>vi.unstubAllGlobals())
 describe('PUSH-01 client',()=>{
+    it('keeps candidates in the app when a legacy subscription only requested the removed digest',async()=>{
+        setup()
+        const unread=[{id:'event',kind:5,target:'place'}]
+        vi.stubGlobal('fetch',vi.fn(async()=>Response.json({enabled:true,kinds:[5],deviceId:id,unread})))
+        expect(await getPushState()).toMatchObject({enabled:false,kinds:[],unread})
+    })
+    it('never resubscribes to the removed digest when saving a legacy selection',async()=>{
+        setup()
+        expect((await savePushSettings(true,[1,2,3,5,6])).kinds).toEqual([1,2,3,6])
+        expect(fetch).toHaveBeenCalledWith('/api/push',expect.objectContaining({
+            body:JSON.stringify({action:'settings',input:{enabled:true,kinds:[1,2,3,6],endpoint}}),
+        }))
+    })
     it('does not prompt on page load, and retains only the selected anniversary on reactivation',async()=>{
         const {actions,permission,sub}=setup()
         const initial=await getPushState()

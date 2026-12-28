@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { PushItem } from '../../pushClient'
 import type { Place } from '../../types'
-import { PUSH_GROUPS } from '../const/push.const'
+import { ALL_PUSH_KINDS, PUSH_GROUPS } from '../const/push.const'
 import { detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reconcileReads, reviewBatch, unreadReviews } from './push.utils'
 
 const event = (kind: number, target: string | null): PushItem =>
     ({id:String(kind), kind, target})
 
 describe('PUSH-01 journal destinations', () => {
-    it('keeps only the three default and two evening choices in settings', () => {
-        expect(PUSH_GROUPS.map(group => group.options.map(([kind]) => kind))).toEqual([[1,2,3],[5,6]])
+    it('offers three activity choices and a single anniversary switch for both reminders', () => {
+        expect(ALL_PUSH_KINDS).toEqual([1,2,3,6])
         expect(PUSH_GROUPS[0].options[2][1]).toBe('둘이 쓴 후기')
+        expect(PUSH_GROUPS[0].options[3][1]).toBe('기념일 알리기')
+        expect(PUSH_GROUPS[0].options[3][3]).toContain('전날 저녁 7시와 당일 0시')
     })
     it('resolves only a server-approved target and reserves the form for 02', () => {
         expect(pushEntry(null)).toBeNull()
@@ -21,9 +23,9 @@ describe('PUSH-01 journal destinations', () => {
         expect(pushEntry({kind:3,targets:['3']})).toMatchObject({id:'3',tab:'home',write:false})
     })
     it('opens a collection for grouped activities and the current account for connection changes', () => {
-        for (const kind of [1, 2, 3, 5]) {
+        for (const kind of [1, 2, 3]) {
             const destination = pushEntry({kind,targets:['a','b']})
-            expect(destination?.tab).toBe(kind === 1 || kind === 5 ? 'wish' : 'home')
+            expect(destination?.tab).toBe(kind === 1 ? 'wish' : 'home')
             expect(destination?.id).toBeUndefined()
         }
         for (const kind of [6,7]) expect(pushEntry({kind,targets:[]})?.tab).toBe('me')
@@ -76,6 +78,7 @@ describe('PUSH-01 journal destinations', () => {
         expect(matchesSeen(event(3,'a'),{kind:2,target:'a'})).toBe(false)
         expect(matchesSeen(event(5,'a'),{kind:5,target:'b'})).toBe(false)
         expect(pushEntry({kind:4,targets:[]})).toBeNull()
+        expect(pushEntry({kind:5,targets:['a','b']})).toBeNull()
     })
     it('keeps unviewed items in their own tabs', () => {
         const unseen = newActivities([event(1,'a'),event(3,'b'),event(4,null),event(5,'c')])

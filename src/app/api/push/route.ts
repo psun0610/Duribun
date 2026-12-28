@@ -1,6 +1,6 @@
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { createServerSupabaseClient, getServerUserId } from '@/lib/supabase/server'
-import { approvedEndpoint, pushMessage, type Notice } from '@/features/v2/webPush'
+import { approvedEndpoint, displayNotice, type Notice } from '@/features/v2/webPush'
 import type { Json } from '@/types/database'
 import { detachNative, nativeRequest } from './native'
 
@@ -48,15 +48,15 @@ export async function POST(req: Request) {
         const notice = opened.data as (Notice & { targets:string[] }) | null
         if (!state?.enabled || state.deviceId !== device || !notice?.kind ||
             (notice.kind !== 7 && !state.kinds.includes(notice.kind))) return reply({})
-        if (notice.kind <= 5) {
+        if (notice.kind <= 3) {
             const remaining = state.unread.filter(e => e.kind === notice.kind &&
                 e.target && notice.targets.includes(e.target))
             if (!remaining.length) return reply({})
-            if (notice.kind === 5) notice.count = remaining.length
         }
         const hour = (new Date().getUTCHours() + 9) % 24
-        if (notice.kind !== 7 && (hour < 9 || hour >= 22)) return reply({})
-        return reply({message:pushMessage(notice)})
+        const midnight = notice.kind === 6 && notice.anniversaryToday === true && hour === 0
+        if (notice.kind !== 7 && !midnight && (hour < 9 || hour >= 22)) return reply({})
+        return reply(displayNotice(notice))
     }
     if (!['settings','state','read','open','view','unsubscribe'].includes(action)) return invalid()
     const {data,error} = await db.rpc('push_client',{p_action: action,p_input: input})

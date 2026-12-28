@@ -221,7 +221,7 @@ export const fixtures = (screen:string,first=false):Api => {
             openPush:async id => {
                 const [value,...targets]=id.split('-')
                 const kind=Number(value)
-                return [1,2,3,5,6,7].includes(kind) ? {kind,targets}:null
+                return [1,2,3,6,7].includes(kind) ? {kind,targets}:null
             },
             viewAnniversary:async () => {},
         } : undefined,

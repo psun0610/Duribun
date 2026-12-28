@@ -113,7 +113,7 @@ describe('PUSH-02 installed app handoff', () => {
         enter()
         const state = await getPushState()
         const controller = new AbortController()
-        const result = expect(savePushSettings(true,[],state,false,controller.signal)).rejects.toBeInstanceOf(AndroidPushUnavailable)
+        const result = expect(savePushSettings(true,[1],state,false,controller.signal)).rejects.toBeInstanceOf(AndroidPushUnavailable)
         await vi.advanceTimersByTimeAsync(100)
         controller.abort()
         await vi.advanceTimersByTimeAsync(800)

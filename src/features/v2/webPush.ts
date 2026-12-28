@@ -13,17 +13,25 @@ export function approvedEndpoint(value: unknown): value is string {
     } catch { return false }
 }
 
-export type Notice = {kind: number; count: number; anniversary: number | null}
+export type Notice = {kind: number; count: number; anniversary: number | null; anniversaryToday?: boolean}
 
-export function pushMessage({kind, count, anniversary}: Notice): string | undefined {
+export function pushMessage({kind, anniversary, anniversaryToday}: Notice): string | undefined {
     switch (kind) {
         case 1: return '둘 다 가고 싶은 곳이 생겼어요.'
         case 2: return '상대가 후기를 남겼어요.'
         case 3: return '두 사람의 후기가 열렸어요.'
 
-        case 5: return '새 데이트 후보가 ' + count + '곳 있어요.'
-        case 6: return anniversary === 0 ? '내일은 함께한 지 100일 되는 날이에요.' :
-            '내일은 함께한 지 ' + anniversary + '년 되는 날이에요.'
+        case 6: {
+            if (anniversary == null || anniversary < 0 || !Number.isInteger(anniversary)) return
+            const milestone = anniversary === 0 ? '100일' : anniversary + '주년'
+            return anniversaryToday ? '오늘은 우리의 ' + milestone + '이에요!' : '내일은 우리의 ' + milestone + '이에요.'
+        }
         case 7: return '두리번에서 연결 상태를 확인해 주세요.'
     }
+}
+
+export function displayNotice(notice: Notice) {
+    const message = pushMessage(notice)
+    if (!message) return {}
+    return notice.kind === 6 ? {title:'기념일 알리기', message} : {message}
 }

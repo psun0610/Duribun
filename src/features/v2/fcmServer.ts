@@ -59,7 +59,7 @@ const access = async (opts: Config):Promise<string> => {
 export const sendNativePush = async (token:string,id:string,device:string,kind:number):Promise<'sent'|'expired'|'failed'> => {
     const opts = config()
     if (!opts || !UUID.test(id) || !UUID.test(device) || !/^[\w:.-]{20,4096}$/.test(token) ||
-        ![1,2,3,5,6,7].includes(kind)) return 'failed'
+        ![1,2,3,6,7].includes(kind)) return 'failed'
     try {
         const bearer = await access(opts)
         const response = await fetch('https://fcm.googleapis.com/v1/projects/'+opts.project+'/messages:send',{

@@ -1,14 +1,11 @@
-import { BookOpen, CalendarHeart, Heart, MapPin, PenLine } from 'lucide-react'
+import { BookOpen, CalendarHeart, Heart, PenLine } from 'lucide-react'
 
 export const PUSH_GROUPS = [
-    {title:'기본 알림', options:[
+    {title:'개별 알림', options:[
         [1, '둘 다 픽', Heart, '내가 픽한 곳을 상대도 골랐을 때'],
         [2, '상대의 첫 후기', PenLine, '상대가 먼저 후기를 남겼을 때'],
         [3, '둘이 쓴 후기', BookOpen, '둘 다 후기를 남겨 서로 볼 수 있을 때'],
-    ]},
-    {title:'저녁 7시 알림', options:[
-        [5, '새 장소 모아보기', MapPin, '상대가 담은 곳 중 아직 안 본 후보'],
-        [6, '기념일', CalendarHeart, '첫 100일과 매년 기념일 전날'],
+        [6, '기념일 알리기', CalendarHeart, '첫 100일과 매년 기념일 전날 저녁 7시와 당일 0시'],
     ]},
 ] as const
 

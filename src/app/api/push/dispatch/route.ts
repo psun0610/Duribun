@@ -26,7 +26,7 @@ export async function POST(req:Request) {
     const results = await Promise.all((data as Delivery[]).map(async job => {
         const expired:string[] = []
         const sent = await Promise.all(job.devices.map(async ({id,subscription}) => {
-            if (![1,2,3,5,6,7].includes(job.kind)) return false
+            if (![1,2,3,6,7].includes(job.kind)) return false
             if (/^fcm:[0-9a-f]{64}$/.test(subscription.endpoint)) {
                 const outcome = await sendNativePush(subscription.keys?.p256dh,job.id,id,job.kind)
                 if (outcome === 'expired') expired.push(id)

@@ -44,7 +44,7 @@ export const pushEntry = (push: PushDestination | null): Entry | null => {
     const {kind, targets} = push
     if (kind === 7 || kind === 6) return {push, tab: 'me'}
     if (!targets.length) return null
-    if (kind === 5 || (kind === 1 && targets.length > 1)) return {push, tab: 'wish'}
+    if (kind === 1 && targets.length > 1) return {push, tab: 'wish'}
     if (![1, 2, 3].includes(kind)) return null
     if (targets.length > 1) return {push, tab: 'home'}
     return {push, tab: kind === 1 ? 'wish' : 'home', id: targets[0], write: kind === 2}

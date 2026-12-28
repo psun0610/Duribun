@@ -1,4 +1,4 @@
-// PUSH-01 policy v1.2. Only an in-memory PGlite database, no external service.
+// PUSH-04 policy v1.3. Only an in-memory PGlite database, no external service.
 import assert from 'node:assert/strict'
 import { randomUUID as uuid } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -7,7 +7,7 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
 const db = new PGlite({extensions:{pgcrypto}})
 const query = async (s, p=[]) => (await db.query(s,p)).rows[0]
-const read = name => readFileSync(new URL(name,import.meta.url),'utf8')
+const read = name => readFileSync(new URL(name,import.meta.url),'utf8').replaceAll('\r','')
 const migration='20270114000000_push_no_proposals.sql'
 try {
     await db.exec(read('./isolated.sql'))
@@ -32,14 +32,14 @@ try {
         await actor(who)
         return q('select public.push_client($1,$2::jsonb) v',[action,JSON.stringify(input)])
     }
-    const checkGrants=async role=>{
+    const checkGrants=async (role,reminders='push_evening')=>{
         for(const name of ['public.push_claim(integer)','public.push_finish(uuid,boolean,uuid[])',
             'duribun.push_open(uuid,uuid)','duribun.push_due()','duribun.take_push(timestamptz,integer)']){
             assert.equal(await q("select has_function_privilege($1,$2,'execute') v",[role,name]),
                 role==='service_role' && name.startsWith('public.'))
         }
         assert.equal(await q("select has_function_privilege($1,'public.push_client(text,jsonb)','execute') v",[role]),role==='authenticated')
-        for(const table of ['push_dispatch','push_evening','push_events','push_settings']){
+        for(const table of ['push_dispatch',reminders,'push_events','push_settings']){
             assert.equal(await q("select has_table_privilege($1,$2,'select,insert,update,delete') v",[role,'duribun.'+table]),false)
         }
     }
@@ -64,7 +64,7 @@ try {
       savepoint initial
     `)
     const fresh=()=>db.exec('rollback to initial')
-    const all=()=>push(A,'settings',{enabled:true,kinds:[1,2,3,5,6]})
+    const all=()=>push(A,'settings',{enabled:true,kinds:[1,2,3,6]})
     const create=async (who,kind)=>(await act(who,'register',{kind,name:uuid().slice(0,15),category:'cafe',address:'서울'})).id
     const pick=async t=>{
         await at(t)
@@ -152,7 +152,34 @@ try {
     await db.exec('savepoint initial')
     console.log('PASS v1.2 upgrade, grants, removed 04, preserved pet and preferences, rollback')
 
-    // 1. Recipient/day/type quota, with a single batch across subscriptions.
+    // Upgrade mixed and single-option accounts with a pending 05 and a sent 01.
+    await db.exec('create table auth.sessions(id uuid primary key,user_id uuid references auth.users)')
+    const later=readdirSync(new URL('../migrations/',import.meta.url)).sort().filter(f=>f.endsWith('.sql') && f>migration)
+    for (const name of later.filter(f=>f<'20270122')) await db.exec(read('../migrations/'+name))
+    const upgrade=async()=>{
+        for (const name of later.filter(f=>f>='20270122')) await db.exec(read('../migrations/'+name))
+    }
+    await db.exec('savepoint v12')
+    await push(A,'settings',{enabled:true,kinds:[1,5,6]})
+    await push(B,'settings',{enabled:true,kinds:[5]})
+    const oldPlace=await candidate('09:00')
+    await pick('09:10'); await tick('09:15',1)
+    await upgrade()
+    assert.deepEqual((await push(A,'state')).kinds,[1,6])
+    assert.equal((await push(B,'state')).enabled,false)
+    assert.deepEqual((await push(B,'state')).kinds,[])
+    assert.equal((await push(A,'settings',{enabled:true,kinds:[5]})).error,'invalid')
+    assert.ok((await push(A,'state')).unread.some(e=>e.kind===5 && e.target===oldPlace))
+    await pick('10:00'); await tick('10:05',1)
+    await tick('19:00')
+    await db.exec('rollback to v12')
+    assert.notEqual(await q("select to_regclass('duribun.push_dispatch_day') v"),null)
+    await upgrade()
+    for (const role of ['anon','authenticated','service_role']) await checkGrants(role,'push_reminder_checks')
+    await db.exec('savepoint initial')
+    console.log('PASS v1.3 upgrade, legacy 05 settings, existing dispatch, grants and rollback')
+
+    // 1. New activity can repeat on the same day across multiple devices.
     await query(`insert into duribun.push_subscriptions(recipient,endpoint,p256dh,auth,updated_at)
         values($1,'https://example.invalid/second','key','auth','2024-01-01')`,[A])
     const firstPick=await pick('10:00')
@@ -161,57 +188,71 @@ try {
     assert.deepEqual(one.targets,[firstPick])
     assert.equal(one.devices.length,2)
     await pick('11:00')
-    await tick('11:05')
+    await tick('11:05',1)
     await pick('+10:00')
     await tick('+10:05',1)
 
-    // 2 and 3. Three different defaults; anniversary beats evening summary.
+    // 2 and 3. Each new window can notify. Two independent anniversary slots.
     for(const optional of [false,true]) {
         await fresh()
         if(optional) {await all(); await anniversary()}
         await pick('10:00'); await tick('10:05',1)
         await first('13:00'); await tick('13:05',2)
-        await first('15:00'); await tick('15:05')
+        await first('15:00'); await tick('15:05',2)
         await candidate('18:30')
-        if(optional) assert.equal((await tick('19:00',6)).anniversary,1)
+        if(optional) {
+            const evening=await tick('19:00',6)
+            assert.equal(evening.anniversary,1)
+            assert.equal(evening.anniversaryToday,false)
+        }
         else await tick('19:00')
         await opened('21:00'); await tick('21:05',3)
-        assert.equal(await q('select count(*)::int v from duribun.push_dispatch where sent'),optional?4:3)
+        await tick('23:59')
+        if (optional) {
+            const midnight=await tick('+00:00',6)
+            assert.equal(midnight.anniversary,1)
+            assert.equal(midnight.anniversaryToday,true)
+            assert.equal((await push(A,'open',{id:midnight.id})).anniversaryToday,true)
+        } else await tick('+00:00')
+        await tick('+00:01')
+        assert.equal(await q('select count(*)::int v from duribun.push_dispatch where sent'),optional?6:4)
     }
 
-    // 4 and 5. Non-extending bundle, priority, losers preserve future allowance.
+    // 4 and 5. Independent non-extending windows, including coincident deadlines.
     await fresh()
-    await pick('10:00'); await opened('10:02'); await tick('10:05',3)
+    await pick('10:00'); await opened('10:02'); await tick('10:05',1); await tick('10:07',3)
     await pick('11:00'); await tick('11:05',1)
     await fresh()
     await opened('10:00'); await tick('10:05',3)
-    await opened('12:00'); await pick('12:02'); await tick('12:05',1)
-    await opened('14:00'); await pick('14:01'); await first('14:02'); await tick('14:05',2)
+    await opened('12:00'); await pick('12:02'); await tick('12:05',3); await tick('12:07',1)
+    await opened('14:00'); await pick('14:00'); await first('14:00'); await tick('14:05',3,2,1)
 
-    // 6. Joint pick beats first review. Only a new review may use the remaining quota.
+    // 6. Joint pick and first review both arrive.
     await fresh()
     await pick('10:00'); await first('10:01'); await tick('10:05',1)
-    await tick('10:06')
+    await tick('10:06',2)
     const next=await first('11:00')
     assert.deepEqual((await tick('11:05',2)).targets,[next])
 
-    // 7. Only five of eight new places remain unread and eligible.
+    // 7. New places still have in-app unread markers but never create jobs.
     await fresh()
     await all()
     const places=[]
     for(let i=0;i<8;i++) places.push(await candidate('11:00'))
     await readTargets(places.slice(0,3))
     await tick('18:59')
-    const digest=await tick('19:00',5)
-    assert.equal(digest.count,5)
-    assert.deepEqual(digest.targets.sort(),places.slice(3).sort())
+    await tick('19:00')
+    assert.equal((await push(A,'state')).unread.filter(e=>e.kind===5).length,5)
+    assert.equal(await q('select count(*)::int v from duribun.push_events where kind=5 and due_at is not null'),0)
     await tick('+19:00')
 
-    // 8. A basic batch occupying 19:00 removes both options for this day.
+    // 8. An overlapping activity never suppresses the anniversary.
     await fresh()
     await all(); await anniversary(); await candidate('15:00')
-    await pick('18:58'); await tick('19:00'); await tick('19:03',1)
+    await pick('18:58'); await tick('19:00',6); await tick('19:03',1)
     await tick('19:04')
+    await push(A,'settings',{enabled:true,kinds:[1,2,3]})
+    await tick('+00:00')
 
     // 9. First review must not be delivered once both have submitted.
     await fresh()
@@ -222,7 +263,7 @@ try {
     assert.equal(unlocked.kind,3)
     assert.equal(unlocked.userId,B)
 
-    // 10 and 11. Bedtime boundary, unread morning digest, next-day cap.
+    // 10 and 11. Bedtime boundary and morning digest do not suppress later arrivals.
     for(const read of [true,false]){
         await fresh()
         const visits=[await opened('21:58'),await opened('23:00')]
@@ -230,11 +271,11 @@ try {
         if(read) {await readTargets(visits);await tick('+09:00')}
         else {
             assert.equal((await tick('+09:00',3)).count,2)
-            await opened('+14:20'); await pick('+14:21'); await tick('+14:25',1)
+            await opened('+14:20'); await pick('+14:21'); await tick('+14:25',3); await tick('+14:26',1)
         }
     }
 
-    // 12. Connection changes bypass nighttime restrictions and quota.
+    // 12. Connection changes bypass nighttime restrictions.
     await fresh()
     await at('22:10'); await act(B,'disconnect',{coupleId})
     const event=(await push(A,'state')).unread.find(e=>e.kind===7)
@@ -287,7 +328,7 @@ try {
     await act(B,'interest',{id:accepted,value:false})
     assert.deepEqual(await push(A,'open',{id:delivered.id}),{})
     await first('11:00')
-    await push(A,'settings',{enabled:false,kinds:[1,2,3,5,6]})
+    await push(A,'settings',{enabled:false,kinds:[1,2,3,6]})
     await tick('11:05')
     await at('11:20'); await act(B,'disconnect',{coupleId})
     await tick('11:20')
@@ -304,6 +345,9 @@ try {
     await fresh()
     await all(); await anniversary('2024-11-05')
     assert.equal((await tick('19:00',6)).anniversary,0)
+    const hundred=await tick('+00:00',6)
+    assert.equal(hundred.anniversary,0)
+    assert.equal(hundred.anniversaryToday,true)
     await anniversary('2024-11-06',1)
     await tick('+19:00')
     await fresh()
@@ -318,7 +362,7 @@ try {
     await candidate('22:00')
     await candidate('+08:59')
     await candidate('+09:00')
-    assert.equal((await tick('+19:00',5)).count,2)
+    await tick('+19:00')
 
     // The 21:59 deadline can miss the tick at 21:59 and must not wake a user.
     await fresh()
@@ -328,7 +372,7 @@ try {
     await first('21:55'); await pick('22:00'); await first('+08:59')
     await tick('+09:00')
 
-    // A rejected delivery releases the daily slot, never the original events.
+    // Never resend failed events. New events remain independent.
     // An expired response must not unlink a subscription refreshed in flight.
     await fresh()
     await pick('10:00')

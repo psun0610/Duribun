@@ -20,6 +20,7 @@ describe('FCM HTTP v1 without real credentials or device calls',()=>{
         const post=setup('sample-one')
         expect(fcmReady()).toBe(true)
         expect(await sendNativePush(token,id,device,4)).toBe('failed')
+        expect(await sendNativePush(token,id,device,5)).toBe('failed')
         expect(await sendNativePush(token,id,'wrong',3)).toBe('failed')
         vi.stubEnv('PUSH_FCM_PRIVATE_KEY','')
         expect(fcmReady()).toBe(false)

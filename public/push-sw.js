@@ -14,9 +14,9 @@ async function show(data) {
         body:JSON.stringify({action:'display',input:{id,device,endpoint:subscription.endpoint}}),
     })
     if (!result.ok) return
-    const { message } = await result.json()
+    const { message, title } = await result.json()
     if (!message) return
-    await self.registration.showNotification('두리번', {
+    await self.registration.showNotification(title === '기념일 알리기' ? title : '두리번', {
         body:message, icon:'/push-icon.png', badge:'/push-badge.png',
         tag:'duribun-'+id, data:{id}, renotify:false,
     })

@@ -40,9 +40,19 @@ describe('PUSH-01 delivery',()=>{
         const payload={kind:7,count:3,anniversary:0,place:'secret',author:'secret',text:'secret'}
         expect(pushMessage(payload)).toBe('두리번에서 연결 상태를 확인해 주세요.')
         expect(pushMessage({...payload,kind:6})).toContain('100일')
-        expect(pushMessage({...payload,kind:5})).toContain('3곳')
+        expect(pushMessage({...payload,kind:5})).toBeUndefined()
         expect(pushMessage({...payload,kind:4})).toBeUndefined()
-        for(const kind of [1,2,3,5,6,7]) expect(pushMessage({...payload,kind})).not.toContain('secret')
+        for(const kind of [1,2,3,6,7]) expect(pushMessage({...payload,kind})).not.toContain('secret')
+    })
+    it('shows the anniversary title for both scheduled messages',async()=>{
+        const sw=worker()
+        for(const anniversaryToday of [false,true]) {
+            const message=pushMessage({kind:6,count:1,anniversary:1,anniversaryToday})
+            expect(message).toContain(anniversaryToday?'오늘':'내일')
+            sw.fetch.mockResolvedValueOnce({ok:true,json:async()=>({title:'기념일 알리기',message})})
+            await sw.push()
+            expect(sw.showNotification).toHaveBeenLastCalledWith('기념일 알리기',expect.objectContaining({body:message}))
+        }
     })
     it('checks the current subscription and uses an opaque destination',async()=>{
         const sw=worker()

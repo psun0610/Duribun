@@ -54,7 +54,7 @@ describe('authenticated browser binding',()=>{
         expect(name).toMatch(/^__Host-/)
         expect(options).toMatchObject({secure:true,httpOnly:true,path:'/'})
         mock.get.mockReturnValue({value:cookie})
-        for (const invalid of [{nonce:'x'},{userId:crypto.randomUUID()},{kinds:[4]},{kinds:[1,1]},{endpoint:'file:///private'}]) {
+        for (const invalid of [{nonce:'x'},{userId:crypto.randomUUID()},{kinds:[4]},{kinds:[5]},{kinds:[1,1]},{endpoint:'file:///private'}]) {
             expect((await web('nativeSubscribe',{...pairing,...invalid})).status).toBe(400)
         }
         expect(mock.admin).not.toHaveBeenCalled()
@@ -99,5 +99,24 @@ describe('native requests',()=>{
         const display=()=>device('display',{device:deviceId,id:nonce})
         expect(await (await display()).json()).toEqual({message:'두리번에서 연결 상태를 확인해 주세요.'})
         expect(await (await display()).json()).toEqual({})
+        mock.admin.mockResolvedValueOnce({data:{kind:6,anniversary:0,anniversaryToday:true}})
+        expect(await (await display()).json()).toEqual({title:'기념일 알리기',message:'오늘은 우리의 100일이에요!'})
+    })
+    it('allows only the midnight anniversary and important changes through quiet hours',async()=>{
+        vi.useFakeTimers()
+        try {
+            vi.setSystemTime(new Date('2026-12-28T00:01:00+09:00'))
+            const display=async (kind:number,anniversaryToday:boolean) => {
+                mock.api.mockResolvedValueOnce({data:{...state,deviceId,kinds:[1,5,6],unread:[{kind,target:'x'}]}})
+                    .mockResolvedValueOnce({data:{kind,anniversary:2,anniversaryToday,targets:['x']}})
+                return (await web('display',{id:nonce,device:deviceId,endpoint:'https://fcm.googleapis.com/fcm/send/mock'})).json()
+            }
+            expect(await display(6,true)).toEqual({title:'기념일 알리기',message:'오늘은 우리의 2주년이에요!'})
+            expect(await display(6,false)).toEqual({})
+            expect(await display(1,true)).toEqual({})
+            vi.setSystemTime(new Date('2026-12-28T19:00:00+09:00'))
+            expect(await display(6,false)).toEqual({title:'기념일 알리기',message:'내일은 우리의 2주년이에요.'})
+            expect(await display(5,false)).toEqual({})
+        } finally {vi.useRealTimers()}
     })
 })

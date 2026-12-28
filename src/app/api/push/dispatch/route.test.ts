@@ -51,8 +51,8 @@ describe('single-use push dispatch',()=>{
         expect(rpc).toHaveBeenCalledTimes(3)
         expect(rpc).toHaveBeenLastCalledWith('push_finish',{p_id:id,p_sent:true,p_expired:['android']})
     })
-    it('rejects 04, arbitrary endpoints and failed deliveries without counting a send',async()=>{
-        start([{...job,kind:4},{...job,devices:[{id:'invalid',subscription:{endpoint:'https://example.org'}}]},job])
+    it('rejects 04 and 05, arbitrary endpoints and failed deliveries without counting a send',async()=>{
+        start([{...job,kind:4},{...job,kind:5},{...job,devices:[{id:'invalid',subscription:{endpoint:'https://example.org'}}]},job])
         sendNotification.mockRejectedValueOnce(new Error('not delivered'))
         expect((await POST(req())).status).toBe(204)
         expect(sendNotification).toHaveBeenCalledTimes(1)

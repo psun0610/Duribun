@@ -18,8 +18,7 @@ import styles from './Journal.module.scss'
 
 export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
     const {places,pending,result} = data
-    const [segment,setSegment] = useState<Filter | 'new'>(batch?.kind === 5 ? 'new'
-        : batch?.kind === 1 && batch.targets.length > 1 ? 'both' : 'all')
+    const [segment,setSegment] = useState<Filter | 'new'>(batch?.kind === 1 && batch.targets.length > 1 ? 'both' : 'all')
     const [region,setRegion] = useState('')
     const [category,setCategory] = useState('')
     const [filters,setFilters] = useState(false)

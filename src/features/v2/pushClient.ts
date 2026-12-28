@@ -1,6 +1,7 @@
 'use client'
 
 import { androidInstallation, androidPermission, markAndroidGranted } from '@/lib/androidPush'
+import { ALL_PUSH_KINDS } from './ui/const/push.const'
 
 export type PushItem = { id: string; kind: number; target: string | null; revision?: number | null }
 export type PushState = {
@@ -47,8 +48,12 @@ const current = async () => {
     const reg = await navigator.serviceWorker.getRegistration('/')
     return await reg?.pushManager.getSubscription() ?? null
 }
+// A legacy device may still remember 05. Its unread candidates remain in the app.
+const selectedKinds = (items: number[]) => ALL_PUSH_KINDS.filter(id => items.includes(id))
 const format = (data: State): PushState => {
-    const {enabled, kinds, unread, userId, native} = data
+    const {unread, userId, native} = data
+    const kinds = selectedKinds(data.kinds)
+    const enabled = data.enabled && kinds.length > 0
     const canPair = Boolean(androidInstallation() && data.available)
     const android = userId && (native || canPair) ? {userId, bound: !!native, canPair} : undefined
     const hasWeb = !native && !!data.deviceId && permission() === 'granted'
@@ -141,8 +146,10 @@ const enableAndroid = async (userId: string, kinds: number[], signal?: AbortSign
 }
 
 export async function savePushSettings(
-    enabled: boolean, kinds: number[], value?: PushState, migrate = false, signal?: AbortSignal
+    requested: boolean, selection: number[], value?: PushState, migrate = false, signal?: AbortSignal
 ): Promise<PushState> {
+    const kinds = selectedKinds(selection)
+    const enabled = requested && kinds.length > 0
     const android = value?.android
     const needsConsent = value && ((!value.subscribed && !android?.bound) || value.permission !== 'granted')
     if (enabled && android?.canPair && (migrate || needsConsent)) {
