@@ -108,12 +108,11 @@ $border: rgba(41,61,49,.11);
 .growth .enterRoom {color:$quiet;}
 .meta .growth {
     color:var(--text-secondary); position:relative; isolation:isolate; flex:none; white-space:nowrap;
-    font-weight:var(--weight-semibold); display:grid; grid-template-columns:minmax(0,auto) 12px; gap:var(--space-4); min-width:54px; padding:0 var(--feedback-inset); line-height:normal;
+    font-weight:var(--weight-semibold); display:grid; grid-template-columns:minmax(0,auto) 12px; gap:var(--space-4); min-width:54px; padding:var(--space-8) var(--space-12); line-height:normal;
     >span:last-child { grid-column:1 / -1; justify-self:center; }
     &::before {
-        content:''; position:absolute; z-index:-1; inset:6.5px 0; border-radius:10px; background:var(--muted);
+        content:''; position:absolute; z-index:-1; inset:0; border-radius:10px; background:var(--muted);
     }
-    &:has(>*)::before { inset:2px 0; }
 }
 .thumb {
     position:relative; display:block; flex:none; width:68px; height:68px; border-radius:14px;
