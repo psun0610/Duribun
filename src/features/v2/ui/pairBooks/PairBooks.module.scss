@@ -21,6 +21,11 @@
     @media (min-width: 720px) {margin:auto;border-radius:24px}
 }
 .close {
+    appearance:none;
+    border:0;
+    background:transparent;
+    padding:0;
+    color:inherit;
     position:absolute;
     right:12px;
     top:8px;
@@ -44,6 +49,14 @@
 }
 
 .root :global {
+    :where(.deskTop,.frameEditor,.cakeTime) button, :where(.walkDoor,.bookDesk) {
+        appearance:none;
+        color:inherit;
+        background:transparent;
+        border:0;
+        padding:0;
+        cursor:pointer;
+    }
 .walkDoor,.wallPrint,.bookDesk{display:block;position:absolute;z-index:3;translate:-50% -50%;touch-action:manipulation;color:#894a38}
 .walkDoor svg,.bookDesk svg{display:block;width:100%;height:100%;overflow:visible}
 .walkDoor{width:23.8%;height:24.7%;left:15%;top:26.6%}
@@ -331,17 +344,19 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 @keyframes danceLight{from{rotate:6deg}to{rotate:-7deg;scale:.98 1.12}}
 @keyframes cakePop{0%,100%{opacity:0;translate:-50% -41%;scale:.82}5%,93%{opacity:1;translate:-50% -50%;scale:1}}
 
-    .deskTop button,.frameEditor button,.cakeTime button,.wallPrint,.walkDoor,.bookDesk {
-        border:none;
-        cursor:pointer;
-    }
+    .wallPrint { cursor:pointer }
     .deskTop button:focus-visible,.frameEditor button:focus-visible { outline:2px solid var(--ink);outline-offset:2px }
     .deskTop button:is(.bookMark,.foldCorner),.turnPage button,.frameEditor button:not(.primary) {
         display:grid;
         place-items:center;
     }
-    .deskTop .bookTabs { max-width:85%; }
+    .deskTop .bookTabs { width:85%; }
     .bookTabs button { max-width:calc(50% - 3px); }
+    .bookTabs span { flex-shrink:0 }
+    .deskTop .skyChoice, .deskTop .paintbox { background:transparent }
+    .deskTop .foldCorner,.deskTop .turnPage button,.deskTop .skyChoice button,.deskTop .paintbox button:not([aria-pressed=true]) {
+        background:transparent;
+    }
     .deskTop .bookmarkName {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .frameEditor .primary { width:100%;min-height:48px;background:var(--accent,#ff6b9d);color:white;border-radius:14px;font-size:16px;font-weight:700 }
     .frameEditor .pictureChoices {padding-block:6px;overflow:auto}
