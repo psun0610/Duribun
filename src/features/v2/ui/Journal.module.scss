@@ -532,3 +532,10 @@ $width: 520px;
 @media(prefers-contrast:more) {
     .nav .add,.app .primary,.deck .like[aria-pressed=false] { background:$ink; color:var(--primary-foreground); }
 }
+
+.changingRoom {
+    padding:0; border:0; width:min(100%,1120px); max-width:none;
+    max-height:100dvh; height:100dvh; margin:auto;
+    background:var(--surface); overscroll-behavior:contain;
+    &::backdrop { background:rgba(0,0,0,.32); }
+}

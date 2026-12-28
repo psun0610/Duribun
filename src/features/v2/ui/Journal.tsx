@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { JournalLoading } from './JournalLoading'
 import { Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
@@ -38,7 +38,7 @@ import styles from './Journal.module.scss'
 
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <Skeleton variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <Skeleton variant="wardrobe"/>})
-const CareRoom = dynamic(() => import('./CareRoom').then(m => m.CareRoom), {loading:()=> <Skeleton variant="room"/>})
+const PairRoom = dynamic(() => import('./pairRoom/PairRoom').then(m => m.PairRoom), {loading:()=> <Skeleton variant="room"/>})
 const Account = dynamic(() => import('./Account').then(m => m.Account), {loading:()=> <Skeleton variant="account"/>})
 const Ranking = dynamic(() => import('./Ranking').then(m => m.Ranking), {loading:()=> <Skeleton variant="ranking"/>})
 const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading:()=> <Skeleton variant="datePick"/>})
@@ -89,13 +89,7 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
                 location.replace('/app/places')
             }
             if (initialRoute.wardrobe) return <WardrobePage session={{...journal,state}} back={back}/>
-            return <CareRoom session={{...journal,state}} back={back} openWardrobe={()=>{
-                const url = new URL(location.href)
-                if (process.env.NODE_ENV==='development' && location.pathname==='/dev/v2-qa') {
-                    url.searchParams.set('wardrobe','1')
-                    location.assign(url)
-                } else location.assign('/app/wardrobe?from=room')
-            }}/>
+            return <RoomStack session={{...journal,state}} back={back}/>
         }
         return <Workspace key={state.coupleId + ':' + state.self?.id}
             session={{...journal, state}} route={entry.route ?? initialRoute}/>
@@ -119,7 +113,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [journey, setJourney] = useState<Journey>(() => {
         const pair = session.state.pair
         if (batch) return undefined
-        if (pair?.guide === 'new') return pair.pet?.accepted ? 'guide' : pair.ready ? 'pet' : 'welcome'
+        if (pair?.guide === 'new') return (session.state.growth?.pet?.configured ?? pair.pet?.accepted) ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
     const {exitHint,tab,mounted,showTab,wardrobe,room,openRoom,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home', !!journey)
     const [sheet,setSheet] = useState<Sheet | undefined>(() => {
@@ -237,7 +231,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         }}/>
     </main>
     return <ReviewTransfer.Provider value={queue}>
-    {wardrobe && (room ? <CareRoom session={session} back={()=>history.back()} openWardrobe={openWardrobe}/>
+    {wardrobe && (room ? <RoomStack session={session} back={()=>history.back()}/>
         : <WardrobePage session={session} back={() => history.back()}/>)}
     <main className={styles.app} hidden={wardrobe} data-journal-workspace>
         {exitHint && <div role="status" className={styles.exitHint}>한 번 더 누르면 앱이 종료돼요</div>}
@@ -299,7 +293,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </section>
         </div>}
         {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
-            <DatePick {...common} data={candidates} visit={visit} batch={batch}/>
+            <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} visit={visit} batch={batch}/>
         </div>}
         {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
@@ -353,4 +347,25 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
     </ReviewTransfer.Provider>
+}
+
+// A native dialog participates in the same Back stack as the other room layers.
+// Keep both scene and peer channel alive underneath the changing room.
+function RoomStack({session,back}:{session:Session;back:()=>void}) {
+    const [dressing,setDressing]=useState(false)
+    const dialog=useRef<HTMLDialogElement>(null)
+    useLayoutEffect(()=>{
+        if (!dressing) return
+        const node=dialog.current
+        node?.showModal()
+        return ()=>node?.close()
+    },[dressing])
+    const close=()=>setDressing(false)
+    return <>
+        <PairRoom session={session} back={back} suspended={dressing} wardrobe={()=>setDressing(true)}/>
+        {dressing && <dialog className={styles.changingRoom} aria-label="두리의 옷장" ref={dialog}
+            onCancel={event=>{event.preventDefault();close()}}>
+            <WardrobePage session={session} back={close}/>
+        </dialog>}
+    </>
 }
