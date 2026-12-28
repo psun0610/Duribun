@@ -11,7 +11,6 @@ type Scene={
     asleep:boolean
     onOutside:(value:boolean)=>void
     outside:boolean
-    together:boolean
     onFrame:(s:Snapshot)=>void
 }
 const start=()=>new Together().snapshot()
@@ -26,7 +25,7 @@ function smooth(a:Snapshot,b:Snapshot,t:number):Snapshot{
     }
 }
 export function useScene(options:Scene){
-    const {coupleId,selfId,seat,active,outside,paused,together,asleep}=options
+    const {coupleId,selfId,seat,active,outside,paused,asleep}=options
     const [frame,paint]=useState(start)
     const [link,role]=useState(initialLink)
     const [stale,bump]=useState(0)
@@ -68,7 +67,7 @@ export function useScene(options:Scene){
         }
     },[coupleId,selfId,active,hidden,seat])
     const suspended=hidden||paused
-    const view=together&&!suspended?(outside?1:0):-1
+    const view=!suspended?(outside?1:0):-1
     useEffect(()=>{socket.current?.scene(view)},[view,active,coupleId,selfId,hidden,seat])
 
     const engine=useRef<Together|null>(null)

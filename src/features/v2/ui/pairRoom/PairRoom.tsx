@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
-import {BookHeart,ChevronLeft,Hand,Heart,House,PawPrint,Play,Shirt,UsersRound,X} from 'lucide-react'
+import {BookHeart,ChevronLeft,Hand,Heart,House,PawPrint,Play,Shirt,X} from 'lucide-react'
 
 import type {Session} from '../types/ui.types'
 import type {CareStageProps,Meal,TrialSnackProps} from '../types/careRoom.types'
@@ -25,6 +25,7 @@ import {DoorScene} from './DoorScene'
 import {RoomArt} from './RoomArt'
 import {RiverArt} from './RiverArt'
 import {type Dot,type Snapshot,W,H,tray,tapPet,reachesTen} from './roomEngine'
+import {RoomPresence} from './RoomPresence'
 import {useScene} from './useScene'
 import {participant,useRoomInput} from './useRoomInput'
 import style from './PairRoom.module.scss'
@@ -136,7 +137,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     const [sunset,dusk]=useState(false)
     const [books,reading]=useState(false)
     const [sketch,draw]=useState(false)
-    const [together,share]=useState(true)
+    const greeted=useRef(false)
     const [spark,gleam]=useState(false)
     const night=useNight()
     const {notice,record}=useRoomCare({session,growth,care})
@@ -155,7 +156,6 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
         round.current=null
         pending.current=''
     },[care.date])
-    const [problem,tell]=useState('')
     const celebrated=useRef('')
     const [burst,celebrate]=useState('')
     useEffect(()=>{
@@ -186,9 +186,9 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
             if(await record('catch',{roundId:id,combo:10})&&alive.current){caught.current=care.date;gleam(true)}
         })()
     }
-    const {frame:s,act,linked,stale,notify,duplicate}=useScene({
+    const {frame:s,act,linked,stale,notify}=useScene({
         coupleId:coupleId??'',selfId:self?.id??'',seat,active:!!session.api.subscribe&&status==='active',
-        paused,asleep:!!growth.asleep,onOutside:goOutside,outside,together,onFrame,
+        paused,asleep:!!growth.asleep,onOutside:goOutside,outside,onFrame,
     })
     const walking=!!s.trip
     const blocked=session.busy||!!s.snacks[seat]
@@ -261,11 +261,6 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
         const id=setTimeout(()=>gleam(false),1600)
         return ()=>clearTimeout(id)
     },[spark])
-    useEffect(()=>{
-        if(!problem)return
-        const id=setTimeout(()=>tell(''),2200)
-        return ()=>clearTimeout(id)
-    },[problem])
     const walk=async()=>{
         if(accept){act({type:'accept'});return}
         if(busy)return
@@ -281,7 +276,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
         pending.current=''
         headHome(true)
     }
-    const callout=problem||notice||(input.miss?'두리에게 조금 더 가까이 주세요.':'')
+    const callout=notice||(input.miss?'두리에게 조금 더 가까이 주세요.':'')
     const scene=(
         <main className={style.root+' pairRoom'} aria-labelledby="pair-heading" data-outside={outside}>
             <div className={'twinFloor'+(sunset?' sunset':'')} data-night={s.resting} data-combo={s.combo}
@@ -310,12 +305,9 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                         onClick={e=>{if(!e.detail)input.toss()}}
                         style={{...at(input.drag?.kind==='ball'?input.drag:s.ballAt),rotate:s.ballAt.angle+'rad'}}
                         data-held={s.holder!==-1}><Ball/></button>
-                    {input.player?<button type="button" className="twinHug" onClick={()=>{
+                    {input.player&&<button type="button" className="twinHug" onClick={()=>{
                         if(s.ball){pending.current='';act({type:'leave',round:s.ball.round})}
-                    }}><X/>그만하기</button>:
-                        s.ball&&<button type="button" className="twinHug joinGame" disabled={blocked||s.target===null}
-                            onClick={()=>{if(s.ball){pending.current=s.ball.round;act({type:'join',round:s.ball.round})}}}>
-                            <UsersRound/>같이 하기</button>}
+                    }}><X/>그만하기</button>}
                     <div className="twinNote" role="status">
                         {burst&&burst===s.ball?.round&&<Confetti key={burst}/>}
                         {callout?<span>{callout}</span>:s.combo>0?<span className="twinCombo" key={s.combo}><strong>{s.combo} COMBO</strong></span>:null}
@@ -326,11 +318,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                         {outside?<House/>:<ChevronLeft/>}
                     </button>
                     <h1 ref={title} id="pair-heading" tabIndex={-1}>{name}</h1>
-                    <button type="button" className="connect" aria-label="함께 놀기" aria-pressed={together}
-                        disabled={busy||sketch} data-connected={linked} onClick={()=>{
-                            share(!together)
-                            tell(together?'혼자 놀아요.':duplicate?'다른 기기에서 함께 놀고 있어요.':'함께 놀 수 있어요.')
-                        }}><UsersRound/></button>
+                    <RoomPresence name={partner?.displayName||"상대"} linked={linked} outside={outside} greeted={greeted}/>
                     <button type="button" onClick={wardrobe} disabled={busy||sketch}><Shirt/>옷장</button>
                 </header>
                 <footer className="roomBottom">

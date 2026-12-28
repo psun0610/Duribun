@@ -98,7 +98,7 @@ describe('pair room shared stage',()=>{
         s.both=true
         s.act(0,toss)
         advance(s,100)
-        s.act(1,{type:'join',round})
+        expect(s.playing(1)).toBe(true)
         let celebrated=''
         const hits:number[]=[]
         for(let n=0;n<1200&&s.combo<12;n++){
@@ -123,8 +123,6 @@ describe('pair room shared stage',()=>{
         expect(s.ball).toBe(null)
         s.act(1,toss);s.act(0,{...toss,round:second});advance(s,100)
         expect(s.ball?.owner).toBe(1)
-        expect(s.playing(0)).toBe(false)
-        s.act(0,{type:'join',round})
         expect(s.playing(0)).toBe(true)
         let hits=0
         for(let n=0;n<1200&&s.combo<11;n++){
@@ -134,13 +132,29 @@ describe('pair room shared stage',()=>{
         }
         expect(hits).toBe(11)
         expect(s.snapshot().ball?.eligible).toBe(true)
-        s.act(0,{type:'leave',round})
-        s.act(0,{type:'join',round})
+        s.disconnect(0)
+        expect(s.ball?.joined).toBe(false)
+        s.both=true
+        advance(s,50)
         expect(s.snapshot().ball?.joined).toBe(true)
         expect(s.snapshot().ball?.eligible).toBe(false)
         s.disconnect(0);expect(s.ball?.joined).toBe(false)
         s.disconnect(1);expect(s.ball).toBe(null)
         expect(s.combo).toBe(0)
+    })
+    it('auto-joins mid-game and lets either player end the shared rally, but ignores stale exits',()=>{
+        const s=new Together()
+        s.act(0,toss)
+        advance(s,120)
+        expect(s.playing(1)).toBe(false)
+        s.both=true
+        advance(s,64)
+        expect(s.playing(1)).toBe(true)
+        s.act(1,{type:'leave',round:second})
+        expect(s.ball?.round).toEqual(round)
+        s.act(1,{type:'leave',round})
+        expect(s.ball).toBe(null)
+        expect(s.playing(0)).toBeFalsy()
     })
     it('stays in place in reduced motion until explicit input and follows the leader',()=>{
         const s=new Together()

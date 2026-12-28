@@ -95,7 +95,6 @@ dialog.pairOuting {
             bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));
             pointer-events:auto;z-index:17;
         }
-        .twinScene .joinGame{background:#663e2b;color:white}
         .twinScene .print{z-index:8}
         .twinScene .print>span {display:grid;place-items:center;color:#da747a}
         .twinScene .print>span img {height:100%}
@@ -140,10 +139,6 @@ dialog.pairOuting {
         .roomTop button:last-child,.roomBottom button{padding-inline:var(--space-12)}
         .roomTop button svg,.roomBottom svg{flex:none;width:19px;height:19px}
         .roomTop button:first-child svg{width:24px;height:24px}
-        .roomTop .connect{position:relative}
-        .roomTop .connect[aria-pressed=false]{color:#736861;background:#f2e2cd}
-        .roomTop .connect[aria-pressed=false]:after{content:'';position:absolute;width:23px;height:2px;background:currentColor;rotate:-50deg}
-        .roomTop .connect[data-connected=true]:after{content:'';position:absolute;width:9px;height:9px;right:4px;top:4px;border:1px solid white;border-radius:50%;background:#188355}
         .roomBottom .gain{
             display:flex;flex-direction:column;align-items:stretch;width:min(37%,146px);
             line-height:1.2;text-align:left;padding-block:var(--space-8);

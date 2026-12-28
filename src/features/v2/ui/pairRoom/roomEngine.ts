@@ -164,7 +164,7 @@ export class Together {
    if(this.resting)return
    if(!this.both&&(c.type==='pet'||c.type==='release')&&(c.index===0||c.index===1))i=c.index
    if(c.type==='release'){this.release(i);return}
-   if(c.type==='leave'&&this.ball?.round===c.round){this.leaveGame(i);return}
+   if(c.type==='leave'&&this.ball?.round===c.round&&this.playing(i)){this.stop(this.ball.owner);return}
    if(c.type==='aim'){this.aim(i,c.x);return}
    if(c.type==='join'&&this.ball?.round===c.round&&this.both){this.join(i);return}
    if(this.locked(i))return
@@ -263,6 +263,8 @@ export class Together {
        if(t.hits>f.count){
          f.count=t.hits;this.combo=t.hits
        }
+       // In the same scene the second player joins as soon as both hands are free.
+       if(this.both&&!f.joined&&this.target!==null)this.join(1-i)
        if(t.done){
          this.stop(i)
          if(f.count)this.happy(i,500)

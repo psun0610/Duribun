@@ -70,6 +70,8 @@ export function useRoomInput({s,seat,locked,blocked,act,food,feed,wake,report,wi
         e.currentTarget.setPointerCapture(e.pointerId)
         const g:Grip={id:e.pointerId,kind,start:p,last:p,samples:[p],moved:false,held:false,sent:0,pet:Number(button?.dataset.pet??seat)}
         hand.current=g
+        // Auto-join gives control immediately. Only actual play before the milestone earns a reward.
+        if(kind==='aim'&&s.ball&&s.combo<10)willing(s.ball.round)
         if(kind==='aim')act({type:'aim',x:p.x})
         if(kind==='floor')act({type:'walk',x:p.x,y:p.y})
         if(kind==='ball'){act({type:'hold'});dragTo({kind,x:toy.x,y:toy.y-10})}
@@ -131,6 +133,7 @@ export function useRoomInput({s,seat,locked,blocked,act,food,feed,wake,report,wi
         const delta=({ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} as Record<string,number[]>)[e.key]
         if(!delta)return
         e.preventDefault()
+        if(player&&s.ball&&s.combo<10)willing(s.ball.round)
         if(player)act({type:'aim',x:pet.x+delta[0]*48})
         else act({type:'walk',x:pet.x+delta[0]*78,y:pet.y+delta[1]*64})
     }
