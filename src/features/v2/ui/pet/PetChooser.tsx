@@ -157,7 +157,7 @@ function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
             onBack && <button className={styles.back} disabled={busy} type="button" onClick={onBack}>
                 <ChevronLeft size={20}/>이전
             </button>}
-        <h1>{pet.configured?'두리 이름과 모습':'내가 키울 두리를 골라요'}</h1>
+        <h1>{pet.configured || !onSkip ? pet.name+'의 이름과 모습':'내가 키울 캐릭터를 골라요'}</h1>
         <p>{session.state.partner?.displayName}님을 닮은 두리를 골라 주세요.</p>
         <div className={styles.garden}>
             <div role="img" aria-label={animals[kind].label}><PetArt key={kind} species={kind} item={growth.item} count={growth.xp} jump/></div>

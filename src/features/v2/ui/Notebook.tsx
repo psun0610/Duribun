@@ -7,6 +7,7 @@ import type { NotebookProps } from './types/ui.types'
 import { STAGES, STAMPS, categoryKeys } from './const/journal.const'
 import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
+import { petName } from './utils/petName'
 import { Modal } from './Modal'
 import styles from './Journal.module.scss'
 
@@ -14,8 +15,7 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
     const [stamp,setStamp] = useState<Category>()
     const close = () => open()
     const xp = session.state.growth?.xp ?? 0
-    const pet=session.state.pair?.pet
-    const name=pet?.accepted?pet.name:'두리'
+    const name=petName(session.state)
     const current = STAGES.filter(([n]) => n <= xp).at(-1)
     if (sheet === 'settings') return <Modal title="홈 지도 설정" close={close}>
         <small>이 기기에만 적용돼요.</small>
@@ -23,7 +23,7 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
             {[true,false].map(value => <button key={String(value)} aria-pressed={value === walking}
                 onClick={() => {setWalking(value);close()}}>
                 {value ? <PawPrint size={18}/> : <Map size={18}/>}
-                <span>{value ? '두리와 산책' : '지도만 보기'}</span>
+                <span>{value ? '캐릭터와 산책' : '지도만 보기'}</span>
                 {value === walking && <Check size={18}/>}
             </button>)}
         </div>
@@ -38,8 +38,8 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
     </Modal>
     if (sheet !== 'book') return null
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'
-    return <Modal title="두리의 수첩" close={close}>
-        <div className={styles.pose}>{!stamp ? <span className={styles.pet}><Companion state={session.state}/></span> : <Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt="두리" width={138} height={145}/>}</div>
+    return <Modal title={name+'의 수첩'} close={close}>
+        <div className={styles.pose}>{!stamp ? <span className={styles.pet}><Companion state={session.state}/></span> : <Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt={name} width={138} height={145}/>}</div>
         <div className={styles.row}><h3>{current?.[1]}</h3><small>도장 {places.length}개</small></div>
         {session.state.growth && <GrowthGauge xp={xp}/>}
         <div className={styles.stamps}>

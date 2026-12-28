@@ -57,6 +57,7 @@
         font-size: var(--type-body);
         font-weight: var(--weight-bold);
 
+        > span { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
         > svg {
             justify-self: center;
             width: 20px;

@@ -37,7 +37,7 @@ export const useNavigation = (initial:Tab, journey:boolean) => {
     const openSpace = (toRoom:boolean,fromSheet = !!history.state?.journalDialog):void => {
         if (history.state?.journalDialog) return stack.current?.leave(() => openSpace(toRoom,true))
         if (!inWardrobe.current) {
-            trigger.current = fromSheet ? 'button[aria-label="두리의 수첩"]'
+            trigger.current = fromSheet ? 'button[data-notebook-trigger]'
                 : toRoom ? '[data-room-trigger]' : '[data-closet-trigger]'
             opener.current = document.querySelector<HTMLElement>(trigger.current)
             positions.current[tab] = window.scrollY

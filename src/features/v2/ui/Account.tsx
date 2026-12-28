@@ -6,6 +6,7 @@ import {
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
 import { categories, categoryKeys, copy } from './const/journal.const'
+import { petName } from './utils/petName'
 import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
 import { Modal } from './Modal'
@@ -45,11 +46,12 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
 
     useAnniversaryView(session, sheet === 'pair')
     const pet = state.pair?.pet
+    const name = petName(state)
     const {places,result} = data
     const seen = new Set(places.map(place => place.category))
     return <section className={styles.profile}>
         <header className={account.heading}>
-            <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} aria-label="두리의 수첩">
+            <button className={`${styles.pose} ${loadingStyle.preview}`} onClick={() => open('book')} data-notebook-trigger aria-label={name+'의 수첩'}>
                 {state.growth || pet?.accepted ? <Companion state={state}/> :
                     <SkeletonImage unoptimized loading="eager" src="/duri/hello.webp" alt="" width={96} height={96}/>}
             </button>
@@ -61,7 +63,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
         </header>
         <div className={account.group}>
             <button onClick={() => open('book')} disabled={!result?.ok}>
-                <NotebookPen aria-hidden/><span>두리의 수첩</span>
+                <NotebookPen aria-hidden/><span>{name}의 수첩</span>
                 {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
                 {result?.ok && <small>
                     <span>도장 {places.length}개</span>
@@ -75,15 +77,14 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 <ChevronRight aria-hidden/>
             </button>
             <button data-closet-trigger onClick={event=>{event.currentTarget.focus({preventScroll:true});wardrobe()}}>
-                <Shirt aria-hidden/><span>두리의 옷장</span>
+                <Shirt aria-hidden/><span>{name}의 옷장</span>
                 {state.growth && <small>
-                    <span>{state.growth.pet?.name ?? (pet?.accepted ? pet.name : '두리')}</span>
                     <span className={account.gauge}><GrowthGauge xp={state.growth.xp}/></span>
                 </small>}
                 <ChevronRight aria-hidden/>
             </button>
             {state.pair && (state.growth?.pet || !pet?.accepted) && <button onClick={choose}>
-                <PawPrint aria-hidden/><span>{state.growth?.pet?.configured ? '두리 이름과 모습' : '두리 고르기'}</span>
+                <PawPrint aria-hidden/><span>{state.growth?.pet ? name+'의 이름과 모습' : '캐릭터 고르기'}</span>
                 <ChevronRight aria-hidden/>
             </button>}
         </div>

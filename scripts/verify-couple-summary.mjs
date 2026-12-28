@@ -37,8 +37,8 @@ try {
     await button('닫기').tap()
     await sheet.waitFor({state:'hidden'})
     await button('마이').tap()
-    await button('두리의 수첩').last().tap()
-    await page.getByRole('dialog',{name:'두리의 수첩'}).waitFor()
+    await button('모찌의 수첩').last().tap()
+    await page.getByRole('dialog',{name:'모찌의 수첩'}).waitFor()
     await page.route('https://profile.example.invalid/**',route=>route.fulfill({contentType:'image/svg+xml',
         body:'<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68"><circle cx="34" cy="34" r="30"/></svg>'}))
     await page.goto('http://127.0.0.1:'+(process.env.PORT||3276)+'/dev/v2-qa?screen=couple-avatar')

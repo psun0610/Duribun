@@ -35,7 +35,7 @@ try {
         await couple.waitFor({state:'attached'})
         if (await couple.isVisible()) await couple.click()
         else await button('마이').click()
-        await button('두리 고르기').waitFor()
+        await button('캐릭터 고르기').waitFor()
         await noWardrobe()
         await page.close()
         console.log('PASS first selection and two visible reviews',width)
