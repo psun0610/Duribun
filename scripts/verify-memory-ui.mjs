@@ -17,12 +17,13 @@ try {
         await success.waitFor()
         assert.equal(await success.getByRole('button').count(),2)
         const title=await success.locator('strong').innerText()
-        await click('닫기')
+        await success.getByRole('button',{name:'닫기',exact:true}).click()
         await success.waitFor({state:'hidden'})
         const row=page.getByRole('button',{name:title+', '}).first()
         // Old or undated visits can be outside the virtualized viewport.
         if (!await row.count()) {
-            await click('장소 검색')
+            await page.locator('dialog[open]').last().waitFor({state:'hidden'})
+            if (!await page.locator('#visit-search').isVisible()) await click('장소 검색')
             await page.locator('#visit-search').fill(title)
         }
         await row.click()

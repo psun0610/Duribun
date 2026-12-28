@@ -30,6 +30,10 @@ try {
     await page.getByRole('slider',{name:'분위기'}).press('Home')
     await page.getByRole('button',{name:'변경 저장하기'}).click()
     await slider.waitFor({state:'hidden'})
+    // PHOTO-SAVE closes the sheet while the row finishes saving.
+    await page.locator('[data-footprints="home"] [aria-label="후기 저장 중"]').waitFor({state:'hidden'})
+    if (!await page.locator('dialog[open]').count())
+        await page.locator('[data-footprints="home"]').getByRole('button',{name:/^소담, /}).first().click()
     if (!await table.isVisible()) await page.getByText('항목별 별점 비교').click()
     await verify(3,'full full full empty empty')
     await verify(.5,'half empty empty empty empty')
