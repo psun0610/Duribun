@@ -46,6 +46,7 @@
     --heading-inset: var(--space-8);
     --section-title-space: calc(var(--heading-inset) + (var(--section-title-height) - var(--section-title-line)) / 2);
     --heading-clearance: var(--space-4);
+    --filter-result-gap: calc(var(--section-title-space) - var(--space-4));
     --heading-gap: var(--space-12);
     --row-gap: var(--space-12);
     --row-inset: var(--space-16);

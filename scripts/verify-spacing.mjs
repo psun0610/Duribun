@@ -58,7 +58,7 @@ try {
         assert.ok(check.controls.length >= 2 && check.controls.every(([w,h])=>w>=44 && h>=44),context)
         assert.deepEqual(check.fonts[0],check.fonts[1],context)
         assert.deepEqual(check.fonts[0].slice(0,3),[width<=365?'17px':'19px','800','24px'],context)
-        const targets = [8, 8, 18, 18, 18, 18, 18]
+        const targets = [8, 8, 18, 18, 14, 18, 18]
         check.gaps.forEach((actual, i) => {
             if (i === 2 && width >= 720) return // Two columns have no divider above the ranking.
             assert.ok(Math.abs(actual - targets[i]) <= 1, context)
