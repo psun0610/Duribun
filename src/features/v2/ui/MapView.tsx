@@ -9,6 +9,7 @@ import { PlacePhoto } from './PlaceCard'
 import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import { GrowthGauge } from './GrowthGauge'
 import { PetArt } from './pet/PetArt'
+import { MemoryHint } from './pairMemory/MemoryHint'
 import { Companion } from './Companion'
 import { GrowthSnack } from './GrowthSnack'
 import { MapFailure, MapSurface } from './MapSurface'
@@ -135,6 +136,7 @@ const HomeMap = (props:MapViewProps) => {
                 </button>}
             </MapSurface>
         </div>
+        {current && <MemoryHint key={current.id} session={session} places={props.places} active={!!chosen && !snackFrom} target={current.id} show={onOpen}/>}
         <div className={s.meta}>
             {current && <Stop compact place={current} session={session} onOpen={onOpen}/>}
             <div className={s.mapActions}>
@@ -257,6 +259,7 @@ const Atlas = (props:MapViewProps) => {
                 </MapSurface>
             </div>
             <MapFailure map={map}/>
+            {target && <MemoryHint key={target.id} session={session} places={visits} active={!sheet && !group} target={target.id} show={onOpen}/>}
         </div>
         <div className={s.places} data-footprints="map">
             <div className={orderUI.heading}>

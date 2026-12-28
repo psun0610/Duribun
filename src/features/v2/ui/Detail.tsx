@@ -15,6 +15,7 @@ import { Art } from './Art'
 import { PhotoCarousel } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
+import { TwoLines } from './pairMemory/TwoLines'
 import { Reviews } from './Reviews'
 import { VisitDate } from './VisitDate'
 import { PinPicker } from './PinPicker'
@@ -140,6 +141,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                 {visited&&<span><CalendarDays size={15} aria-hidden/>{formatDay(place.date)}</span>}
                 <button disabled={waiting} onClick={()=>begin()}><Pencil size={15} aria-hidden/>수정</button>
             </div>
+            {complete && !write && <TwoLines key={place.id} session={session} place={place}/>}
             {location ? <div className={s.location}>
                 <LocationPreview location={location} address={address} live={!!live} sourceUrl={kakaoUrl}
                     onExpand={onMap?()=>onMap(id):undefined}/>
@@ -153,6 +155,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             </div>}
             {place.memo&&<p>{place.memo}</p>}
             {error&&<p role="alert">{error}</p>}
+            {complete && <div tabIndex={-1} id="review-originals"/>}
             {visited?<Reviews session={session} place={place} tags={tags} waiting={waiting} write={write} setWrite={setWrite}/>
                 :<>
                     {kind==='legacy'?<p>{copy.legacy}</p>:<>

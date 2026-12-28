@@ -92,6 +92,7 @@ export interface PlaceCardProps {
 }
 
 export interface PickProps extends CollectionProps {
+    memories?: Place[]; visible?: boolean
     batch?: import('./push.types').PushDestination
     visit: (place:Place) => void
 }

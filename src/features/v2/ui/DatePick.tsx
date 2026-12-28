@@ -9,6 +9,7 @@ import type { PickProps } from './types/ui.types'
 import { categories, categoryKeys, copy, interests } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { chooseDate, drawPool, picks, shortRegion } from './utils/places.utils'
+import { MemoryHint } from './pairMemory/MemoryHint'
 import { ListState } from './Collection'
 import { Modal } from './Modal'
 import { PlacePhoto } from './PlaceCard'
@@ -16,7 +17,7 @@ import { VirtualList } from './VirtualList'
 import { PLACE_LOADING, PlaceSkeleton, Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
-export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
+export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}:PickProps) => {
     const {places,pending,result} = data
     const [segment,setSegment] = useState<Filter | 'new'>(batch?.kind === 1 && batch.targets.length > 1 ? 'both' : 'all')
     const [region,setRegion] = useState('')
@@ -152,6 +153,9 @@ export const DatePick = ({session,data,detail,visit,open,batch}:PickProps) => {
             </>}
         </div>
         <section className={styles.choices}>
+            {memories && <MemoryHint session={session} places={memories}
+                active={!!visible && !filters && !draw && !confirm && !direct && !disabled}
+                show={id=>detail({id})}/>}
             <div className={styles.bar}>
                 <h2>후보 <span aria-live="polite">{result?.ok ? items.length : ''}</span></h2>
                 <div>
