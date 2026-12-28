@@ -534,8 +534,18 @@ $width: 520px;
 }
 
 .changingRoom {
-    padding:0; border:0; width:min(100%,1120px); max-width:none;
-    max-height:100dvh; height:100dvh; margin:auto;
+    --edge-x:max(var(--space-12),env(safe-area-inset-left),env(safe-area-inset-right));
+    --edge-y:max(var(--space-12),env(safe-area-inset-top),env(safe-area-inset-bottom));
+    padding:0; border:0; border-radius:24px; width:min(100% - 2 * var(--edge-x),560px); max-width:none;
+    max-height:calc(100dvh - 2 * var(--edge-y)); height:min(89dvh,800px); margin:auto; overflow:hidden;
     background:var(--surface); overscroll-behavior:contain;
-    &::backdrop { background:rgba(0,0,0,.32); }
+    &[open] { display:flex; flex-direction:column; }
+    &::backdrop { background:rgba(42,29,34,.32); }
+    >span:first-child { flex:none; --grip-height:22px; margin:0 auto; }
+    @media(prefers-reduced-motion:no-preference) { &[open] { animation:slide .24s $ease-journal; } }
+    @media(min-width:900px), (min-width:620px) and (max-height:510px) {
+        width:min(94vw,100% - 2 * var(--edge-x),980px); height:min(88dvh,704px);
+        >span:first-child { display:none; }
+    }
+    @media(max-height:620px) { height:93dvh; }
 }

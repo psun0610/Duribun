@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { JournalLoading } from './JournalLoading'
 import { Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
@@ -13,6 +13,8 @@ import { dayInKorea, message } from './utils/journal.utils'
 import { isLocated, latestVisit, visitsByDate } from './utils/map.utils'
 import { latestRecord } from './utils/places.utils'
 import { growthMoment, type Progress } from './utils/growth.utils'
+import { petName } from './utils/petName'
+import { useModalDismiss } from './hooks/useModalDismiss'
 import { useJournal } from './hooks/useJournal'
 import { useIdleRelease } from './hooks/useIdleRelease'
 import { useNavigation } from './hooks/useNavigation'
@@ -35,6 +37,7 @@ import { MapView } from './MapView'
 import { GrowthMoment } from './GrowthMoment'
 import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
+import motion from './Modal.module.scss'
 
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <Skeleton variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <Skeleton variant="wardrobe"/>})
@@ -314,7 +317,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
-        <Suspense fallback={<Modal title={sheet==='book'?'두리의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
+        <Suspense fallback={<Modal title={sheet==='book'?petName(session.state)+'의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
             <Skeleton variant="notebook"/></Modal>}>
         <Notebook wardrobe={() => { close(); openRoom() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
@@ -353,19 +356,18 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
 // Keep both scene and peer channel alive underneath the changing room.
 function RoomStack({session,back}:{session:Session;back:()=>void}) {
     const [dressing,setDressing]=useState(false)
-    const dialog=useRef<HTMLDialogElement>(null)
-    useLayoutEffect(()=>{
-        if (!dressing) return
-        const node=dialog.current
-        node?.showModal()
-        return ()=>node?.close()
-    },[dressing])
-    const close=()=>setDressing(false)
     return <>
         <PairRoom session={session} back={back} suspended={dressing} wardrobe={()=>setDressing(true)}/>
-        {dressing && <dialog className={styles.changingRoom} aria-label="두리의 옷장" ref={dialog}
-            onCancel={event=>{event.preventDefault();close()}}>
-            <WardrobePage session={session} back={close}/>
-        </dialog>}
+        {dressing && <ChangingRoom session={session} close={()=>setDressing(false)}/>}
     </>
+}
+
+const ChangingRoom = ({session,close}:{session:Session;close:()=>void}) => {
+    const {ref,dismiss,onClick,onPointerDown,handle}=useModalDismiss(close,session.busy)
+    return <dialog ref={ref} className={styles.changingRoom+' '+motion.dialog}
+        aria-label={petName(session.state)+'의 옷장'} onPointerDown={onPointerDown} onClick={onClick}
+        onCancel={event=>{event.preventDefault();event.stopPropagation();dismiss()}}>
+        <span aria-hidden className={motion.handle} data-busy={session.busy||undefined} {...handle}/>
+        <WardrobePage session={session} back={dismiss}/>
+    </dialog>
 }
