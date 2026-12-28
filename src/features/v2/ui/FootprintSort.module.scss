@@ -6,10 +6,10 @@
     scroll-margin-top:calc(68px + env(safe-area-inset-top));
     @media(min-width:871px) {scroll-margin-top:86px;}
     h1,h2 {
-        display:inline-flex; align-items:baseline; gap:var(--space-4);
+        display:inline-flex; align-items:center; gap:var(--control-gap);
         @include section-title;
         margin:0;
-        small {line-height:1.25; font-size:var(--type-label); color:$color-muted; font-weight:var(--weight-medium); letter-spacing:-.015em;}
+        small {line-height:var(--section-title-line); font-size:var(--type-label); color:$color-muted; font-weight:var(--weight-medium); letter-spacing:-.015em;}
     }
     button.segment,button.trigger,button.mode {
         border:0; background:transparent; color:$color-text;
@@ -40,20 +40,24 @@
 @container (max-width:298px) {
     .heading button.trigger svg {width:14px;}
     .heading button.trigger {font-size:var(--type-badge);}
-    .heading button.segment span {padding:var(--space-6);}
+    .heading button.segment {font-size:var(--type-badge);}
+    .heading button.segment span {padding:var(--space-6) var(--space-4);}
+    .heading button.segment[aria-pressed=true] span::before {content:none;}
+    .heading button.segment[aria-pressed=true] span {box-shadow:inset 0 0 0 1px currentColor;}
 }
 .heading button.mode {
     margin-left:auto; width:var(--touch-target); color:$color-muted;
-    + button.trigger {margin-left:0;}
+    margin-right:calc(-1 * var(--control-gap));
+    &:has(+ button.trigger) {justify-content:flex-end; padding-right:var(--space-8);}
+    + button.trigger {margin-left:0; padding-left:var(--space-6);}
     &:active {background:$color-muted-surface;}
 }
 @container (max-width:379px) {
     .heading button.trigger[data-default=false] span {display:none;}
+    .heading button.trigger[data-default=false] {justify-content:flex-start; padding-left:var(--space-6);}
 }
-@container (max-width:335px) {
-
-    .heading button.mode {margin-right:calc(-1 * var(--control-gap));}
-    .heading button.segment:has(~ button.mode) {margin-left:calc(-1 * var(--space-4));}
+@container (max-width:327px) {
+    .heading button.trigger {justify-content:flex-start; padding-left:var(--space-6);}
 }
 .sheet .options {
     display:grid; gap:var(--space-4);

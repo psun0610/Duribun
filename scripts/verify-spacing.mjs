@@ -31,6 +31,10 @@ try {
             const chip = box(rank.querySelector('[aria-pressed=true] span'))
             const lead = box(rank.querySelector('[class*="window"]'))
             const heading = box(records.querySelector('h1'))
+            const count = box(records.querySelector('h1 small'))
+            const [segment,mode,sort] = records.firstElementChild.querySelectorAll('button')
+            const label = sort.querySelector('span')
+            const sortStart = box(label.offsetWidth ? label : sort.querySelector('svg')).left
             const photo = box(records.querySelector('button[class*="listItem"] > span'))
             return {
                 fonts: [rank.querySelector('b'), records.querySelector('h1')].map(node=>{
@@ -42,6 +46,9 @@ try {
                     box(records.firstElementChild).height),
                 start: title.left - heading.left,
                 controls: [...records.firstElementChild.querySelectorAll('button')].map(button=>[box(button).width,box(button).height]),
+                header: [count.top + count.height/2 - heading.top - heading.height/2,
+                    box(segment.querySelector('span')).left - count.right,
+                    sortStart - box(mode.querySelector('svg')).right],
                 gaps: [
                     stop.top - box(cover).bottom,
                     box(meta).bottom - stop.bottom + parseFloat(getComputedStyle(map).marginBottom),
@@ -58,6 +65,7 @@ try {
         assert.ok(check.controls.length >= 2 && check.controls.every(([w,h])=>w>=44 && h>=44),context)
         assert.deepEqual(check.fonts[0],check.fonts[1],context)
         assert.deepEqual(check.fonts[0].slice(0,3),[width<=365?'17px':'19px','800','24px'],context)
+        assert.deepEqual(check.header, [0, 8, 14], context)
         const targets = [8, 8, 18, 18, 14, 18, 18]
         check.gaps.forEach((actual, i) => {
             if (i === 2 && width >= 720) return // Two columns have no divider above the ranking.
