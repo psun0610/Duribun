@@ -112,7 +112,7 @@ export const Register = ({session, initial, steps, close, detail, saved}:Props) 
             detail({id:result.id, visit: visiting && result.error === 'existing_candidate'})
         } else if (result.ok && result.id) saved({id:result.id, kind:result.kind ?? purpose})
         else if (selection && ['not_found','ambiguous','invalid'].includes(result.error ?? '')) {
-            setError('이 장소를 다시 확인할 수 없어요. 다시 찾기를 눌러 검색해 주세요.')
+            setError('장소를 확인하지 못했어요. ‘다시 찾기’를 눌러 주세요.')
         } else if (result.error === 'not_found' || result.error === 'ambiguous') {
             invalidate()
             setLookupError(result)

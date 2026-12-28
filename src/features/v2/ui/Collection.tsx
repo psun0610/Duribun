@@ -101,7 +101,7 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
         {searching && <p role="status">장소 검색 중…</p>}
         {result?.ok && !filtered.length && !searching && <section className={styles.empty}>
             {due || term ? <>
-                <p>{term ? '일치하는 장소가 없어요.' : '내가 남길 별점은 모두 채웠어요.'}</p>
+                <p>{term ? '일치하는 장소가 없어요.' : '지금은 내 차례인 곳이 없어요.'}</p>
                 <button onClick={() => { setDue(false); clear() }}>전체 보기</button>
             </> : <>
                 <p>아직 발자국이 없어요.</p>

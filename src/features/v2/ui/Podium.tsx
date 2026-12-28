@@ -26,7 +26,7 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
         <div className={styles.window} {...handlers}>
             <div className={styles.track} style={{transform:'translate3d(calc('+(-100*index)+'% + var(--drag, 0px)),0,0)'}}>
                 {panels.map((rows,i) => <div className={styles.panel} key={categoryKeys[i]} inert={index !== i}>
-                    {!rows.length && <p>아직 둘이 쓴 후기가 없어요.</p>}
+                    {!rows.length && <p>이 분류에는 둘 다 후기를 남긴 곳이 없어요.</p>}
                     {rows.map(({place,rank,tied,extra,score}) => {
                         const label = (tied ? '공동 ' : '')+rank+'위'
                         const loading = place.live === 'loading'
