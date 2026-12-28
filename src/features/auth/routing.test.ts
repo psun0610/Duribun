@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { getAuthGateRedirect, isProtectedPath } from './routing'
 
 describe('auth gate routing', () => {
+    it.each(['/app/room', '/app/wardrobe', '/app/wardrobe?from=room'])('preserves %s through sign-in and setup', next => {
+        const [pathname, search] = next.split('?')
+        expect(getAuthGateRedirect({pathname, search: search ? '?' + search : '', isAuthenticated:false}))
+            .toBe('/login?next=' + encodeURIComponent(next))
+        expect(getAuthGateRedirect({pathname:'/login', next, isAuthenticated:true}))
+            .toBe('/profile/setup?next=' + encodeURIComponent(next))
+    })
+    it.each(['/app/room/../settings','/app/wardrobex','//someone.example/app/room'])('rejects %s', next => {
+        expect(getAuthGateRedirect({pathname:'/login', next, isAuthenticated:true})).toBe('/profile/setup')
+    })
+
     it('marks app routes as protected', () => {
         expect(isProtectedPath('/app')).toBe(true)
         expect(isProtectedPath('/app/places')).toBe(true)
