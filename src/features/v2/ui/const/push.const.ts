@@ -27,7 +27,6 @@ export const PUSH_COPY = {
     expired:'이 소식은 더 이상 볼 수 없어요.',
     retry:'알림을 열지 못했어요. 다시 시도해 주세요.',
     newActivity:'미확인',
-    newPicks:'새 후보',
     pending:'내가 후기를 남길 곳',
     opened:'아직 안 본 후기',
     caughtUp:'후기를 모두 확인했어요',

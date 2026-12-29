@@ -239,12 +239,13 @@ $separator: $color-line;
     button span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
 }
 .pickTabs {
-    display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--space-4); margin-bottom:$space-label;
+    display:flex; align-items:center; gap:0 var(--space-4); margin-bottom:$space-label;
     button { min-width:var(--touch-target); max-width:100%; min-height:var(--touch-target); padding:0; background:none; color:$quiet; font-size:var(--type-caption); }
     span {
-        max-width:9em; padding:var(--space-4) var(--space-12); border-radius:$radius-pill;
+        max-width:100%; padding:var(--space-4) var(--space-8); border-radius:$radius-pill;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
+    button:not([data-pick=partner]) { flex-shrink:0; }
     button[aria-pressed=true] span { background:var(--tab-bg); color:var(--tab-fg); font-weight:var(--weight-strong); }
     @media (forced-colors:active) {
         button[aria-pressed=true] span { outline:2px solid; }

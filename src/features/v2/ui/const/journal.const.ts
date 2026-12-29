@@ -4,9 +4,7 @@ export const categories: Record<Category | 'pending', string> = {
     restaurant: '음식점', cafe: '카페', activity: '액티비티', pending: '미분류',
 }
 export const categoryKeys: Category[] = ['restaurant','cafe','activity']
-export const interests: [Filter, string][] = [
-    ['all', '전체'], ['both', '둘 다'], ['partner', '상대만'], ['mine', '나만'],
-]
+export const interests = ['all', 'both', 'partner', 'mine'] as const satisfies readonly Filter[]
 export const errors: Record<string, string> = {
     invalid: '입력한 내용을 다시 확인해 주세요.',
     same_day: '같은 날 방문한 기록이 있어요. 다른 날짜를 선택해 주세요.',
