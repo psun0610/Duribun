@@ -28,7 +28,11 @@ export type Photo = {
     category?: PhotoCategory
     shareIncluded?: boolean
 }
+export type Recommendation = 'yes' | 'neutral' | 'no'
 export type Review = {
+    recommendation?: Recommendation | null
+    reason?: string | null
+    shareComment?: boolean | null
     rating: number
     tagIds: string[]
     comment: string
@@ -38,7 +42,19 @@ export type Review = {
     metrics: { label: string; score: number }[]
     previousRating?: number | null
 }
+export type PastVisit = {
+    id: string
+    date: string | null
+    visitTime?: string | null
+    thumbnail?: string | null
+    memo?: string
+    preview?: string
+    average?: number | null
+    myRating?: number | null
+}
 export type Place = {
+    venueId?: string
+    visits?: PastVisit[]
     id: string
     providerId?: string | null
     liveQuery?: string | null
@@ -77,7 +93,7 @@ export type Place = {
     canUndo?: boolean
     fromCandidate?: boolean
 }
-export type Match = Pick<Place, 'id' | 'kind' | 'name' | 'address'> & {
+export type Match = Pick<Place, 'id' | 'version' | 'kind' | 'name' | 'address'> & {
     providerId: string | null
 }
 export type Hit = {

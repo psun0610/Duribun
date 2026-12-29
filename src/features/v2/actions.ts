@@ -93,7 +93,9 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
         }
         if ('photoConsents' in input) {
             const choices = input.photoConsents
-            if (action !== 'review' || !choices || typeof choices !== 'object' || Array.isArray(choices) ||
+            if (action === 'updatePlace' && (!isId(input.id) || !version(input.version) ||
+                ('photoId' in input && !isId(input.photoId)))) return failure('invalid')
+            if ((action !== 'review' && action !== 'updatePlace') || !choices || typeof choices !== 'object' || Array.isArray(choices) ||
                 Object.keys(choices).length > 10 ||
                 Object.entries(choices).some(([id, value]) => !isId(id) || typeof value !== 'boolean')) {
                 return failure('invalid')
@@ -137,7 +139,15 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
             return db.call(action, fields)
         }
         if (action === 'receipt') input = { requestId: input.requestId }
-        if (action === 'register') {
+        if (action === 'register' && 'revisitId' in input) {
+            const {requestId,kind,revisitId,version:revision,date,visitTime,memo}=input
+            if (kind!=='visited' || !isId(revisitId) || !version(revision) ||
+                (date!==null && (typeof date!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(date))) ||
+                (visitTime!==undefined && (!date || typeof visitTime!=='string' ||
+                    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(visitTime))) ||
+                (memo!==undefined && (typeof memo!=='string' || [...memo.trim()].length>200))) return failure('invalid')
+            input={requestId,kind,revisitId,version:revision,date,visitTime,memo}
+        } else if (action === 'register') {
             const { requestId, kind, category, memo, providerId, name, address, query } = input
             const { userPlaceName, userRegionCode, visitTime } = input
             const authored = 'userPlaceName' in input || 'userRegionCode' in input || 'visitTime' in input
