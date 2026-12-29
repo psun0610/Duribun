@@ -141,8 +141,6 @@ const HomeMap = (props:MapViewProps) => {
                 </span>}
                 {focus && <Button variant="neutral" type="button" className={s.region} onClick={()=>{setChosen(undefined);map.recenter()}}
                     aria-label={label+'으로 돌아가기'}><LocateFixed size={16}/>{label}</Button>}
-                <Button variant="neutral" type="button" className={s.nation} onClick={()=>map.choose('')}>
-                    <AtlasIcon size={16}/>전국 지도</Button>
                 {latest && latest.live!=='loading' && !focus && current===latest && <Button variant="neutral" type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
                     <MapPin size={16}/>위치 미확인&ensp;{latest.live?'상세 보기':'위치 지정'}
                 </Button>}

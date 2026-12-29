@@ -1,6 +1,6 @@
 # 지도 탭의 시도 경계
 
-[출처와 이용 조건](../public/maps/ux17/credits.txt)을 지도 탭에서 계속 연결한다. [데이터 라이선스 3항](https://github.com/vuski/admdongkor/blob/master/LICENSE-DATA)에 따라 원자료인 SGIS와 가공자 vuski/admdongkor를 모두 표시하고 두리번의 추가 가공 내역과 CC BY 4.0 링크를 함께 제공한다.
+홈과 지도 탭 오른쪽 아래의 ‘지도 출처 자세히 보기’에서 ‘행정 경계 SGIS / vuski 가공’을 누르면 [출처와 이용 조건](../public/maps/ux17/credits.txt)이 열린다. 지도 탭의 ‘지도 안내’에서도 같은 문서로 연결한다. [데이터 라이선스 3항](https://github.com/vuski/admdongkor/blob/master/LICENSE-DATA)에 따라 원자료인 SGIS와 가공자 vuski/admdongkor를 모두 표시하고 두리번의 추가 가공 내역과 CC BY 4.0 링크를 함께 제공한다.
 
 [2026년 2월 1일 시도 경계](https://github.com/vuski/admdongkor/blob/master/parquet/simplified/sido_20260201_light.parquet)는 현재 앱의 광주와 전남 등 17개 시도 구분과 일치한다. 원본의 Git blob은 `fef45a0148a3f4f9b812f40cc2c5114ba4d7dee4`다. 시안의 변환 결과에서 지오메트리와 시도 약칭만 추출했다. 방문 수는 앱의 현재 기록으로만 계산하고 파일에는 넣지 않는다.
 
