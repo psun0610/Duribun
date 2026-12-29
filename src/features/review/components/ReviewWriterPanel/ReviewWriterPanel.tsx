@@ -1,5 +1,6 @@
 'use client'
 
+import { Checkbox, Input, Textarea } from '@/components/ui/Field'
 import {
     useActionState,
     useEffect,
@@ -224,7 +225,7 @@ export const ReviewWriterPanel = ({
                     </div>
 
                     <form action={submitReviewAction} className={styles.form}>
-                        <input
+                        <Input
                             name="couplePlaceId"
                             type="hidden"
                             value={place.couplePlaceId}
@@ -283,17 +284,17 @@ export const ReviewWriterPanel = ({
                                                     ? '-'
                                                     : score.toFixed(1)}
                                             </span>
-                                            <input
+                                            <Input
                                                 name="ratingKey"
                                                 type="hidden"
                                                 value={option.key}
                                             />
-                                            <input
+                                            <Input
                                                 name="ratingLabel"
                                                 type="hidden"
                                                 value={option.label}
                                             />
-                                            <input
+                                            <Input
                                                 name="ratingScore"
                                                 type="hidden"
                                                 value={score ?? ''}
@@ -318,9 +319,8 @@ export const ReviewWriterPanel = ({
                                             className={styles.tagChip}
                                             key={option.value}
                                         >
-                                            <input
+                                            <Checkbox
                                                 name="tagLabels"
-                                                type="checkbox"
                                                 value={option.value}
                                             />
                                             <span>{option.label}</span>
@@ -337,7 +337,7 @@ export const ReviewWriterPanel = ({
                                     {oneLineLength} / {ONE_LINE_MAX_LENGTH}
                                 </span>
                             </span>
-                            <textarea
+                            <Textarea
                                 className={styles.oneLineInput}
                                 maxLength={ONE_LINE_MAX_LENGTH}
                                 name="oneLineReview"

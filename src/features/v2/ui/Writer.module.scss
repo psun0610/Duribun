@@ -1,10 +1,7 @@
 @use '../../../styles/variables' as *;
 
 .comment {
-    box-sizing:border-box;
     line-height:1.5;
-    background:var(--muted);
-    min-height:calc(3em + 2 * var(--space-10) + 4px);
     resize:none;
     overflow:hidden;
     overflow-wrap:anywhere;

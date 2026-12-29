@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef } from 'react'
 import { Check, ChevronLeft, Coffee, Hand, Heart, LockKeyhole, Map, MapPin, Maximize2, Play, Shirt, Store } from 'lucide-react'
 import { petReactions } from '../types'
@@ -32,12 +33,12 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
     }
     return <>
         <header className={s.header}>
-            <button type="button" onClick={back} aria-label="뒤로 가기"><ChevronLeft size={26}/></button>
+            <Button variant="neutral" type="button" onClick={back} aria-label="뒤로 가기"><ChevronLeft size={26}/></Button>
             <div role="group" aria-label="꾸미기">
-                <button type="button" aria-pressed={!shop} disabled={busy||conflict} onClick={()=>browse(false)}>
-                    <Shirt size={17} aria-hidden/>옷장</button>
-                <button type="button" aria-pressed={shop} disabled={busy||conflict} onClick={()=>browse(true)}>
-                    <Store size={17} aria-hidden/>상점</button>
+                <Button variant="neutral" type="button" aria-pressed={!shop} disabled={busy||conflict} onClick={()=>browse(false)}>
+                    <Shirt size={17} aria-hidden/>옷장</Button>
+                <Button variant="neutral" type="button" aria-pressed={shop} disabled={busy||conflict} onClick={()=>browse(true)}>
+                    <Store size={17} aria-hidden/>상점</Button>
             </div>
         </header>
         <div className={s.layout}>
@@ -54,7 +55,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                         <PetReaction key={playing.key} {...art} reaction={playing.kind} held={playing.held} onDone={stop}/> :
                         <PetArt key={item+pose} {...art}/>}
                 </div>
-                <button type="button" className={s.figure} {...events}
+                <Button variant="neutral" type="button" className={s.figure} {...events}
                     aria-label={'두리 쓰다듬기, '+reactionNames[reaction]} aria-keyshortcuts="ArrowLeft ArrowRight"
                     onContextMenu={event=>event.preventDefault()}
                     onClick={event=>{if (!event.detail && !playing) play()}}
@@ -64,8 +65,8 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                         if (!event.repeat && !playing) play()
                     }}/>
                 <div role="group" aria-label="배경" className={s.scale}>
-                    <button type="button" aria-pressed={!map} onClick={()=>setMap(false)}><Maximize2 size={14}/>크게 보기</button>
-                    <button type="button" aria-pressed={map} onClick={()=>setMap(true)}><Map size={15}/>지도에서 보기</button>
+                    <Button variant="neutral" type="button" aria-pressed={!map} onClick={()=>setMap(false)}><Maximize2 size={14}/>크게 보기</Button>
+                    <Button variant="neutral" type="button" aria-pressed={map} onClick={()=>setMap(true)}><Map size={15}/>지도에서 보기</Button>
                 </div>
             </section>
             <div className={s.panel} ref={panel}>
@@ -79,22 +80,22 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                         <h2>포즈</h2>
                         <div className={s.poses} role="group" aria-label="포즈">
                             {(Object.keys(poses) as Pose[]).map(id=>
-                                <button key={id} type="button" disabled={busy||conflict} aria-pressed={pose===id}
+                                <Button variant="neutral" key={id} type="button" disabled={busy||conflict} aria-pressed={pose===id}
                                     onClick={()=>{stop();choose({pose:id})}}>
                                     {id==='wave' ? <Hand size={16}/> : id==='special' ? <Heart size={16}/> : null}
                                     {poses[id]}
                                     {required(id,growth) && <LockKeyhole size={13} aria-label="잠김"/>}
-                                </button>)}
+                                </Button>)}
                         </div>
                     </section>
                     <section aria-label="쓰다듬기">
                         <div className={s.replay}>
                             <h2>쓰다듬기</h2>
-                            <button type="button" onClick={()=>play()}><Play size={13}/>다시 보기</button>
+                            <Button variant="neutral" type="button" onClick={()=>play()}><Play size={13}/>다시 보기</Button>
                         </div>
                         <div className={s.rack+' '+s.reactions} role="group" aria-label="쓰다듬기 반응">
                             {petReactions.map(id=>
-                                <button key={id} type="button" disabled={busy||conflict} aria-pressed={reaction===id}
+                                <Button variant="neutral" key={id} type="button" disabled={busy||conflict} aria-pressed={reaction===id}
                                     aria-description={current.reaction===id ? '현재 저장된 선택' : undefined}
                                     onClick={()=>{choose({reaction:id});play(id)}}>
                                     <span className={s.icon}><ReactionIcon species={species} reaction={id}/>
@@ -102,7 +103,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                                     </span>
                                     {reactionNames[id]}
                                     {current.reaction!==id && reaction===id && <small>미리보기</small>}
-                                </button>)}
+                                </Button>)}
                         </div>
                     </section>
                 </>}
@@ -112,16 +113,16 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                     error ? <p role="alert">{error}</p> :
                     notice ? <p role="status">{notice}</p> :
                     locked ? <p role="status"><LockKeyhole size={14} aria-hidden/>{locked}</p> : null}
-                <button type="button" disabled={busy || !changed} onClick={()=>{stop();reset()}}>
+                <Button variant="neutral" type="button" disabled={busy || !changed} onClick={()=>{stop();reset()}}>
                     {conflict ? '최신 모습 보기' : '원래대로'}
-                </button>
+                </Button>
                 {!conflict && (gift ?
-                    <button type="button" className={s.save} disabled={busy || !growth.care} onClick={claim}>
+                    <Button variant="neutral" type="button" className={s.save} disabled={busy || !growth.care} onClick={claim}>
                         {claiming ? '받는 중…' : '무료로 받기'}
-                    </button> :
-                    <button type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
+                    </Button> :
+                    <Button variant="neutral" type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
                         우리 두리에 적용
-                    </button>)}
+                    </Button>)}
             </div>
         </div>
     </>
@@ -136,9 +137,9 @@ export const WardrobePage = ({session,back}:WardrobePageProps) => {
         <h1 id="wardrobe-title" tabIndex={-1} ref={title}>{name}의 옷장</h1>
         {growth ? <Wardrobe key={session.state.coupleId} session={session} growth={growth} back={back}/> :
             <div className={s.failure}>
-                <button type="button" onClick={back}>뒤로 가기</button>
+                <Button variant="neutral" type="button" onClick={back}>뒤로 가기</Button>
                 <p role="alert">두리의 모습을 불러오지 못했어요.</p>
-                <button type="button" onClick={session.refresh}>다시 불러오기</button>
+                <Button variant="neutral" type="button" onClick={session.refresh}>다시 불러오기</Button>
             </div>}
     </main>
 }

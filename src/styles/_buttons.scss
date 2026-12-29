@@ -15,8 +15,8 @@
     justify-content: center;
     gap: var(--button-icon-gap);
     width: 100%;
-    min-height: $height-field;
-    border-radius: $radius-control;
+    min-height: var(--button-height-lg);
+    border-radius: var(--radius-control);
     padding: var(--button-padding);
     font-size: var(--type-subtitle);
     font-weight: var(--weight-bold);
@@ -36,5 +36,50 @@
     &:disabled { color: var(--muted-foreground); border-color: var(--border); }
     @media (prefers-contrast: more) {
         & { border-color: currentColor; }
+    }
+}
+
+// Buttons and links that act as controls share the same geometry.
+@mixin control {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--button-icon-gap);
+    min-width: 0;
+    min-height: var(--control-height);
+    border: 0;
+    border-radius: var(--radius-control);
+    padding: var(--button-padding);
+    background: var(--muted);
+    color: inherit;
+    font: inherit;
+    font-weight: var(--weight-bold);
+    letter-spacing: inherit;
+    text-decoration: none;
+    touch-action: manipulation;
+    cursor: pointer;
+    transition: background-color var(--motion-press), color var(--motion-press),
+        transform var(--motion-panel) var(--ease-journal);
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+@mixin primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: var(--type-control);
+    font-weight: var(--weight-strong);
+    text-shadow: 0 1px 2px color-mix(in srgb, var(--accent-ink) 42%, transparent);
+
+    &:disabled {
+        background: var(--selected-surface);
+        color: var(--muted-foreground);
+        text-shadow: none;
+        opacity: 1;
+    }
+
+    @media (prefers-contrast: more) {
+        &:not(:disabled) { background: var(--pine); text-shadow: none; }
     }
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import dynamic from 'next/dynamic'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { JournalLoading } from './JournalLoading'
@@ -74,8 +75,8 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
         if (entry.failed || entry.route === null) return <main className={styles.app}>
             <section className={styles.empty}>
                 <p role="alert">{entry.failed ? PUSH_COPY.retry : PUSH_COPY.expired}</p>
-                {entry.failed && <button onClick={entry.retry}>다시 시도하기</button>}
-                <button onClick={entry.dismiss}>홈으로</button>
+                {entry.failed && <Button variant="neutral" onClick={entry.retry}>다시 시도하기</Button>}
+                <Button variant="neutral" onClick={entry.dismiss}>홈으로</Button>
             </section>
         </main>
         if (initialRoute.wardrobe || initialRoute.room) {
@@ -100,13 +101,13 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
     return <main className={styles.app}>
         {!state.ok ? <section className={styles.empty}>
                 <p role="alert">{message(state)}</p>
-                <button onClick={refresh}>다시 불러오기</button>
+                <Button variant="neutral" onClick={refresh}>다시 불러오기</Button>
             </section>
             : state.status !== 'active' ? <Access session={{...journal, state}}/>
             : <section className={styles.quiet}>
                 <h1>연결 끊기를 취소했어요</h1>
                 <p>두 사람의 데이트 픽, 방문, 사진, 후기를 다시 볼 수 있어요.</p>
-                <button className={styles.dark} onClick={journal.acknowledge}>기존 기록 보기</button>
+                <Button variant="dark" onClick={journal.acknowledge}>기존 기록 보기</Button>
             </section>}
     </main>
 }
@@ -220,11 +221,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         sheet === 'candidate' || sheet === 'visited' ? sheet : undefined
     const nav = (key:Tab, Icon:typeof Home) => {
         const fresh = session.push && hasNew(session.push.fresh, key)
-        return <button aria-current={tab === key ? 'page' : undefined}
+        return <Button variant="neutral" aria-current={tab === key ? 'page' : undefined}
             className={fresh ? pushStyles.unread : undefined}
             onClick={() => show(key)}><Icon size={20} aria-hidden/>{copy[key]}
             {fresh && <span className={styles.sr}>{PUSH_COPY.newActivity}</span>}
-        </button>
+        </Button>
     }
     const common = {session,open:setSheet,detail:setTarget}
     if (journey && state.pair) return <main>
@@ -244,9 +245,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <span>{transfer.error}</span>
             {!!transfer.job.uploaded?.size && <span>사진 {transfer.job.uploaded.size}장은 이미 추가됐어요.</span>}
             <div>
-                <button type="button" disabled={busy} onClick={queue.edit}>이어서 수정</button>
-                {!transfer.conflict && <button type="button" className={styles.primary} disabled={busy}
-                    onClick={()=>queue.start(transfer.job)}>다시 저장</button>}
+                <Button variant="neutral" type="button" disabled={busy} onClick={queue.edit}>이어서 수정</Button>
+                {!transfer.conflict && <Button variant="primary" type="button" disabled={busy}
+                    onClick={()=>queue.start(transfer.job)}>다시 저장</Button>}
             </div>
         </aside>}
         {suggestion && !target && !sheet && !wardrobe && !busy && !celebration &&
@@ -255,13 +256,13 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {ranking && <Ranking session={session} data={visits} detail={setTarget} initialCategory={category}/>}
         <div hidden={ranking}>
         <header className={styles.title}>
-            <button className={styles.brand} onClick={() => show('home')}><BrandMark/>두리번</button>
+            <Button variant="neutral" className={styles.brand} onClick={() => show('home')}><BrandMark/>두리번</Button>
             <div>
-                <button className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
+                <Button variant="neutral" className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
                     <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
-                </button>
+                </Button>
                 <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>
-                <button aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
+                <Button variant="neutral" aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
                     if (tab === 'home' && search) return closeSearch()
                     // Switching tabs already adds a history entry. Reuse it so
                     // one Back always returns to the screen that opened search.
@@ -275,7 +276,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                         input?.focus({preventScroll:true})
                         input?.scrollIntoView({block:matchMedia('(max-width:719.98px)').matches ? 'start' : 'center'})
                     })
-                }}><Search size={21}/></button>
+                }}><Search size={21}/></Button>
             </div>
         </header>
         {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
@@ -307,9 +308,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <div>
                 {nav('home',Home)}{nav('wish',Heart)}{nav('map',Map)}{nav('me',UserRound)}
             </div>
-            <button className={styles.add} onClick={() => { setAddChoice(undefined); setSheet('add') }} aria-label={copy.add}>
+            <Button variant="neutral" className={styles.add} onClick={() => { setAddChoice(undefined); setSheet('add') }} aria-label={copy.add}>
                 <Plus size={21} aria-hidden/>추가
-            </button>
+            </Button>
         </nav>
         </div>
         {sheet==='couple' && <Suspense fallback={<Modal title="커플 정보" close={close}><Skeleton variant="couple"/></Modal>}>
@@ -326,8 +327,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
             }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/></Suspense>}
         {sheet === 'add' && !addChoice && <Modal title="어디에 남길까요?" close={close}>
-            {addChoices.map((purpose,index) => <button key={purpose} className={index === 0 ? styles.primary : undefined}
-                onClick={() => setAddChoice(purpose)}>{copy[purpose]}</button>)}
+            {addChoices.map((purpose,index) => <Button key={purpose} variant={index === 0 ? 'primary' : 'neutral'}
+                onClick={() => setAddChoice(purpose)}>{copy[purpose]}</Button>)}
         </Modal>}
         {registration &&
             <Suspense fallback={<Modal steps={sheet==='add'?2:1} title="장소 찾기"

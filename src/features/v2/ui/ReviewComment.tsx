@@ -1,3 +1,4 @@
+import { Textarea } from '@/components/ui/Field'
 import { useLayoutEffect, useRef } from 'react'
 import { COMMENT_LIMIT } from './utils/writer.utils'
 import s from './Memory.module.scss'
@@ -20,13 +21,19 @@ export function ReviewComment({value,count,change}:{
         const el=field.current
         if (!el) return
         let width=el.clientWidth
+        let frame = 0
         const observer=new ResizeObserver(()=>{
             if (width===el.clientWidth) return
             width=el.clientWidth
-            fit(el)
+            // Changing the observed height synchronously can loop in WebKit.
+            cancelAnimationFrame(frame)
+            frame = requestAnimationFrame(() => fit(el))
         })
         observer.observe(el)
-        return ()=>observer.disconnect()
+        return () => {
+            observer.disconnect()
+            cancelAnimationFrame(frame)
+        }
     },[])
     const update=(next:string)=>{
         // Do not interrupt a Korean syllable while it is being composed.
@@ -36,7 +43,7 @@ export function ReviewComment({value,count,change}:{
         <span className={s.between}><span id="line-label">후기</span>
             <small id="line-count">{count} / {COMMENT_LIMIT}</small>
         </span>
-        <textarea ref={field} className={w.comment} id="line" rows={2} value={value}
+        <Textarea ref={field} className={w.comment} id="line" rows={2} value={value}
             aria-labelledby="line-label" aria-describedby="line-count"
             autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
             onCompositionStart={()=>{composing.current=true}}

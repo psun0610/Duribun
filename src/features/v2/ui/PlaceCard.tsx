@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { PUSH_COPY } from './const/push.const'
 import pushStyles from './Push.module.scss'
 import { useContext, useState } from 'react'
@@ -49,8 +50,8 @@ export const LegacyCard = ({session,place,detail}:Props) => {
             </div>
         </div>
         <div className={styles.row}>
-            <button disabled={session.busy} onClick={save}>데이트 픽에 두기</button>
-            <button disabled={session.busy} onClick={() => detail({id:place.id,visit:true})}>방문 확인</button>
+            <Button variant="neutral" disabled={session.busy} onClick={save}>데이트 픽에 두기</Button>
+            <Button variant="neutral" disabled={session.busy} onClick={() => detail({id:place.id,visit:true})}>방문 확인</Button>
         </div>
         {error && <p role="alert">{error}</p>}
     </article>
@@ -69,7 +70,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
     const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
     const scored = myRated && partnerRated && average != null
-    return <button className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
+    return <Button variant="neutral" className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
         ref={session.api.demand?.watch(place)}
         aria-busy={loading || undefined}
         aria-label={[...(loading ? [PLACE_LOADING] : [name,place.region,formatDay(place.date)]),unreadLabel,status].filter(Boolean).join(', ')}>
@@ -90,5 +91,5 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
         {list && scored && <strong className={styles.visitScore}><Heart size={15} aria-hidden fill="currentColor"/>{average.toFixed(1)}</strong>}
         {list && label}
         {list && <ChevronRight size={16}/>}
-    </button>
+    </Button>
 }

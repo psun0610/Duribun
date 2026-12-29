@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Heart, Trophy } from 'lucide-react'
 
 import { PlacePhoto } from './PlaceCard'
@@ -13,7 +14,7 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
     return <>
         {!rows.length && <div className={styles.empty}>
             <p>{period === 'all' ? copy.empty : copy.emptyPeriod}</p>
-            {period !== 'all' && <button onClick={reset}>{copy.reset}</button>}
+            {period !== 'all' && <Button variant="neutral" onClick={reset}>{copy.reset}</Button>}
         </div>}
         <VirtualList ordered items={rows} className={styles.list} estimate={113}>
             {({ place, rank, score }, index) => {
@@ -25,7 +26,7 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
                 const loading = place.live === 'loading'
                 const label = [rankLabel, ...(loading ? [PLACE_LOADING] : [place.name, place.region, date]), scoreLabel + ' ' + score.toFixed(1) + '점',
                     isUnread && copy.unread].filter(Boolean).join(', ')
-                return <button className={isWinner ? styles.winner : styles.row}
+                return <Button variant="neutral" className={isWinner ? styles.winner : styles.row}
                     ref={session.api.demand?.watch(place)} aria-busy={loading || undefined}
                     onClick={() => detail({ id: place.id })} aria-label={label}>
                     <span className={styles.photo}>
@@ -41,7 +42,7 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
                         <small>{loading ? <PlaceSkeleton field="meta"/> : <>{place.region && <>{place.region}　</>}{date}</>}</small>
                     </span>
                     <strong><Heart size={15} fill="currentColor" aria-hidden/><span>{score.toFixed(1)}</span></strong>
-                </button>
+                </Button>
             }}
         </VirtualList>
     </>

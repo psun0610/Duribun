@@ -41,8 +41,7 @@ p.notice { margin-top: $space-group; }
     color: $color-pine;
 
     input {
-        width: 100%;
-        min-width: 0;
+        min-height: 0;
         font-size: var(--type-intro);
         font-variant-numeric: tabular-nums;
         color: inherit;
@@ -53,7 +52,6 @@ p.notice { margin-top: $space-group; }
         padding: 0;
         user-select: all;
         -webkit-user-select: all;
-        &:focus-visible { outline: 2px solid $color-pine; outline-offset: 2px; }
     }
     button {
         display: flex;
@@ -110,6 +108,8 @@ p.notice { margin-top: $space-group; }
         inset: 0;
         opacity: 0;
         cursor: text;
+        width: 100%;
+        min-width: 0;
         height: 100%;
         padding: 0 calc((100cqw - 5 * var(--control-gap)) / 12 - .5ch);
         letter-spacing: calc((100cqw + var(--control-gap)) / 6 - 1ch);
@@ -117,11 +117,12 @@ p.notice { margin-top: $space-group; }
         font-size: var(--type-heading);
     }
     input:focus + .cells [data-caret='true'] {
-        border-color: $color-pine;
+        outline: var(--focus-width) solid var(--field-focus);
+        outline-offset: calc(-1 * var(--focus-width));
         background: $color-surface;
     }
     input:focus + .cells [data-highlight='true'] { background: $color-active-icon; }
-    input[aria-invalid='true'] + .cells span { border-color: $color-rose; }
+    input[aria-invalid='true'] + .cells span { border-color: var(--danger-ink); }
 }
 
 .cells {
@@ -134,7 +135,7 @@ p.notice { margin-top: $space-group; }
         height: clamp(52px, 15.2vw, 65px);
         font-size: var(--type-display);
         font-weight: var(--weight-bold);
-        border-radius: $radius-control;
+        border-radius: var(--field-radius);
         background: color-mix(in srgb, $color-selected 60%, $color-surface);
         border: var(--field-border);
     }

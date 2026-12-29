@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { PhotoOrderEditor } from './PhotoOrderEditor'
@@ -69,7 +70,7 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                 e.preventDefault()
                 select(e.key==='Home'?0:e.key==='End'?count-1:index+(e.key==='ArrowRight'?1:-1))
             }}>
-            <button type="button" className={s.cover} onClick={event=>{
+            <Button variant="neutral" type="button" className={s.cover} onClick={event=>{
                 event.currentTarget.focus({preventScroll:true})
                 expand(true)
             }}
@@ -86,17 +87,17 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                             : <Skeleton variant="image"/>}
                     </span>)}
                 </span>
-            </button>
+            </Button>
             <CapturedOn date={photos[index].capturedOn}/>
             {count>1&&<>
                 {action(photos[index])}
-                {(count>2 || !lead.cover) && <button type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
-                    disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</button>}
+                {(count>2 || !lead.cover) && <Button variant="neutral" type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
+                    disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</Button>}
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
-                <button type="button" className={s.previous} aria-label="이전 장소 사진"
-                    aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></button>
-                <button type="button" className={s.next} aria-label="다음 장소 사진"
-                    aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></button>
+                <Button variant="neutral" type="button" className={s.previous} aria-label="이전 장소 사진"
+                    aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></Button>
+                <Button variant="neutral" type="button" className={s.next} aria-label="다음 장소 사진"
+                    aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></Button>
             </>}
         </div>
         {edit && count>1 && <PhotoOrderEditor photos={ordered} locked={locked} session={session} selected={photos[index].id}

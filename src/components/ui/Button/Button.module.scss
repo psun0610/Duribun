@@ -1,41 +1,20 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/buttons';
 
-.button {
-    align-items: center;
-    border: 0;
-    border-radius: $radius-control;
-    cursor: pointer;
-    display: inline-flex;
-    font: inherit;
-    font-weight: var(--weight-bold);
-    gap: var(--button-icon-gap);
-    justify-content: center;
-    letter-spacing: 0;
-    min-width: 0;
-    position: relative;
-    transition:
-        transform 160ms ease,
-        box-shadow 160ms ease,
-        background 160ms ease,
-        opacity 160ms ease;
+// Keep layout overrides local to controls like map pins, tabs and photo tiles.
+:where(.button) {
+    &:focus-visible { outline: var(--focus-width) solid var(--field-focus); outline-offset: 2px; }
+    &[aria-busy=true] { cursor: progress; }
+    &:disabled { cursor: not-allowed; opacity: .58; box-shadow: none; }
+}
 
-    &:hover:not(:disabled) {
-        transform: translateY(-1px);
-    }
+:where(.control) {
+    @include buttons.control;
+}
 
-    &:focus-visible {
-        outline: 3px solid rgba($color-primary, 0.34);
-        outline-offset: 3px;
-    }
-
-    &:disabled {
-        background: $color-muted-surface;
-        box-shadow: none;
-        color: $color-muted-light;
-        cursor: not-allowed;
-        transform: none;
-    }
+:where(.neutral[aria-pressed=true]) {
+    background: var(--choice, var(--mint));
+    color: var(--choice-text, var(--pine));
 }
 
 .label {
@@ -45,15 +24,13 @@
     white-space: nowrap;
 }
 
-// 주요 버튼은 단색입니다. 그라디언트는 장소 담기 FAB와 코드 카드에만 씁니다.
-.primary {
-    background: $color-primary;
-    box-shadow: $shadow-lifted;
-    color: $color-primary-foreground;
+.primary, .dark {
+    @include buttons.primary;
+}
 
-    &:hover:not(:disabled) {
-        box-shadow: 0 12px 26px rgba($color-primary, 0.4);
-    }
+.dark:not(:disabled) {
+    background: var(--pine);
+    text-shadow: none;
 }
 
 .secondary {
@@ -61,23 +38,18 @@
 }
 
 .soft {
-    background: $color-primary-tint;
-    color: $color-primary-deep;
-
-    &:hover:not(:disabled) {
-        background: rgba($color-primary, 0.18);
-    }
+    background: var(--primary-tint);
+    color: var(--choice-text);
 }
 
 .ghost {
     background: transparent;
-    color: $color-primary;
-    padding-inline: var(--space-4);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+}
 
-    &:hover:not(:disabled) {
-        opacity: 0.75;
-        transform: none;
-    }
+@media (hover: hover) {
+    :is(.primary, .dark, .soft, .ghost):hover:enabled { opacity: .9; }
 }
 
 .sm {
@@ -87,19 +59,19 @@
 }
 
 .md {
-    min-height: $height-button;
+    min-height: var(--control-height);
     padding: var(--button-padding);
     font-size: var(--type-body);
 }
 
 .lg {
-    min-height: $height-button;
-    padding: var(--button-padding);
+    @include buttons.action;
     font-size: var(--type-control);
 }
 
 .icon {
-    height: 2.25rem;
-    width: 2.25rem;
+    min-height: var(--touch-target);
+    height: var(--touch-target);
+    width: var(--touch-target);
     padding: 0;
 }

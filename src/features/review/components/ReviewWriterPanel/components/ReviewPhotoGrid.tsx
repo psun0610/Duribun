@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { Plus, X } from 'lucide-react'
 
 import {
@@ -31,7 +33,7 @@ export const ReviewPhotoGrid = ({
                             className={styles.photoPreview}
                             src={photo.previewUrl}
                         />
-                        <button
+                        <Button variant="custom"
                             aria-label={`${REVIEW_WRITER_PANEL_COPY.photoRowLabel} ${
                                 index + 1
                             } 삭제`}
@@ -40,7 +42,7 @@ export const ReviewPhotoGrid = ({
                             type="button"
                         >
                             <X aria-hidden="true" size={13} />
-                        </button>
+                        </Button>
                     </div>
                     <div className={styles.photoKindSegment}>
                         {REVIEW_KIND_OPTIONS.map(option => (
@@ -52,7 +54,7 @@ export const ReviewPhotoGrid = ({
                                 }
                                 key={option.value}
                             >
-                                <input
+                                <Input
                                     checked={option.value === photo.kind}
                                     onChange={() =>
                                         onKindChange(photo.id, option.value)
@@ -67,17 +69,17 @@ export const ReviewPhotoGrid = ({
             ))}
 
             {canAddPhoto ? (
-                <button
+                <Button variant="custom"
                     className={styles.photoAddTile}
                     onClick={onAddClick}
                     type="button"
                 >
                     <Plus aria-hidden="true" size={24} />
                     <span>{REVIEW_WRITER_PANEL_COPY.addPhoto}</span>
-                </button>
+                </Button>
             ) : null}
 
-            <input
+            <Input
                 ref={fileInputRef}
                 accept="image/*"
                 className={styles.photoInput}

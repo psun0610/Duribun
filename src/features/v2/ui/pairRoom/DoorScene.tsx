@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import type { CSSProperties, ComponentProps } from 'react'
 import type {Trip} from './roomEngine'
 import {Buddy} from './Buddy'
@@ -27,7 +28,7 @@ export function DoorScene({trip,viewer,accept,people,pets}:Props){
      </div>
    })}
    {waiting&&<div className="outingInvite" data-recipient={!host}>
-      <button className="callWords" onClick={()=>accept(!host)}
+      <Button variant="neutral" className="callWords" onClick={()=>accept(!host)}
         aria-label={host?'초대 취소':people[first]+'의 산책 초대 수락'}>
         <svg viewBox="0 0 242 104" aria-hidden>
           <path d="M31 68C12 46 25 21 54 15Q76 9 102 12C140 7 186 6 211 15C232 21 237 48 224 65C212 81 178 79 157 81Q110 86 81 83Q64 84 53 79C42 90 23 96 5 92Q25 82 31 68Z"
@@ -38,12 +39,12 @@ export function DoorScene({trip,viewer,accept,people,pets}:Props){
           <path d="M20 24L8 18M32 14L25 4" stroke="#ce774a" strokeWidth="4" strokeLinecap="round"/>
         </svg>
         <span><i>같이 </i><i>산책</i><i>하자!</i></span>
-      </button>
-      {!host&&<button className="skipWalk" onClick={()=>accept(false)} aria-label="산책 초대 거절">
+      </Button>
+      {!host&&<Button variant="neutral" className="skipWalk" onClick={()=>accept(false)} aria-label="산책 초대 거절">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinecap="round" aria-hidden>
           <path d="M5 6Q9 9 18 19M18 5Q13 12 6 18"/>
         </svg>
-      </button>}
+      </Button>}
    </div>}
  </div>
 }

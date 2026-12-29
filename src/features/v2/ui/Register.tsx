@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { useEffect, useRef, useState } from 'react'
 import { PlaceSearch } from './PlaceSearch'
 
@@ -142,18 +144,18 @@ export const Register = ({session, initial, steps, close, detail, saved}:Props) 
                     <div><h3>{hit.name}</h3>
                         <small>{displayAddress}</small>
                     </div>
-                    <button type="button" onClick={() => choose()}>다시 찾기</button>
+                    <Button variant="neutral" type="button" onClick={() => choose()}>다시 찾기</Button>
                 </div> : <>
-                    <label>장소 이름<input required value={name} maxLength={80}
+                    <label>장소 이름<Input required value={name} maxLength={80}
                         onChange={event => {invalidate(); setName(event.target.value)}}/></label>
                     <div className={r.group}>
-                        <label>도로명 또는 지번 주소<input required value={address} maxLength={150}
+                        <label>도로명 또는 지번 주소<Input required value={address} maxLength={150}
                             placeholder="예) 대구 중구 국채보상로140길 28"
                             onChange={event => {invalidate(); setAddress(event.target.value)}}/></label>
-                        {!location && <button type="button" onClick={() => void locate()}
+                        {!location && <Button variant="neutral" type="button" onClick={() => void locate()}
                             disabled={locating || !name.trim() || !address.trim()}>
                             {lookupError ? '주소 다시 확인' : '주소 확인'}
-                        </button>}
+                        </Button>}
                     </div>
                 </>}
                 {locating && !location && <Skeleton variant="location" label="위치를 확인하고 있어요."/>}
@@ -166,23 +168,23 @@ export const Register = ({session, initial, steps, close, detail, saved}:Props) 
                 <div className={r.group}>
                     <h3>후기 종류</h3>
                     <div className={styles.switches} role="group" aria-label="후기 종류">
-                        {categoryKeys.map(c => <button key={c} type="button"
+                        {categoryKeys.map(c => <Button variant="neutral" key={c} type="button"
                             aria-pressed={category === c}
-                            onClick={() => setManualCategory(c === hint ? undefined : c)}>{categories[c]}</button>)}
+                            onClick={() => setManualCategory(c === hint ? undefined : c)}>{categories[c]}</Button>)}
                     </div>
                 </div>
                 {visiting && <VisitDate value={date} change={setDate}/>}
-                <label>메모 (선택)<input value={memo} maxLength={200} onChange={event=>setMemo(event.target.value)}/></label>
+                <label>메모 (선택)<Input value={memo} maxLength={200} onChange={event=>setMemo(event.target.value)}/></label>
                 {matches && <article className={styles.box}>
                     <h3>비슷한 장소가 있어요</h3>
-                    {matches.map(item => <button key={item.id} type="button" onClick={() => existing(item)}>
-                        {item.name}&ensp;{item.address}</button>)}
+                    {matches.map(item => <Button variant="neutral" key={item.id} type="button" onClick={() => existing(item)}>
+                        {item.name}&ensp;{item.address}</Button>)}
                 </article>}
                 {error && <p role="alert">{error}</p>}
-                <button className={styles.primary} disabled={locked || !validPlace || !category || !validDate}>
+                <Button type="submit" variant="primary" disabled={locked || !validPlace || !category || !validDate}>
                     {matches ? '별개 장소로 저장하기' : visiting ? '방문 저장하기' : copy.candidate}
-                </button>
-                {!selection && <button type="button" onClick={() => choose()}>검색으로 돌아가기</button>}
+                </Button>
+                {!selection && <Button variant="neutral" type="button" onClick={() => choose()}>검색으로 돌아가기</Button>}
             </fieldset>
         </form>
         {submitting && <SaveProgress/>}

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Bell, Heart, LayoutGrid, List } from 'lucide-react'
 
 import { COUPLE_PLACE_APP_COPY } from '../const/couplePlaceApp.const'
@@ -29,13 +30,13 @@ export const AppHeader = ({
                 ) : (
                     <h1>{COUPLE_PLACE_APP_COPY.tabTitle[activeTab]}</h1>
                 )}
-                <button
+                <Button variant="custom"
                     aria-label={COUPLE_PLACE_APP_COPY.notification}
                     className={styles.headerIconButton}
                     type="button"
                 >
                     <Bell aria-hidden="true" size={18} />
-                </button>
+                </Button>
             </div>
 
             {shouldShowToolbar ? (
@@ -49,7 +50,7 @@ export const AppHeader = ({
                         className={styles.viewToggle}
                         role="group"
                     >
-                        <button
+                        <Button variant="custom"
                             aria-label={COUPLE_PLACE_APP_COPY.feedView}
                             aria-pressed={viewMode === 'feed'}
                             className={
@@ -61,8 +62,8 @@ export const AppHeader = ({
                             type="button"
                         >
                             <LayoutGrid aria-hidden="true" size={14} />
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="custom"
                             aria-label={COUPLE_PLACE_APP_COPY.listView}
                             aria-pressed={viewMode === 'list'}
                             className={
@@ -74,7 +75,7 @@ export const AppHeader = ({
                             type="button"
                         >
                             <List aria-hidden="true" size={14} />
-                        </button>
+                        </Button>
                     </div>
                 </div>
             ) : null}

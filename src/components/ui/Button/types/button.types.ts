@@ -1,10 +1,9 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost'
+export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'neutral' | 'dark' | 'custom'
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon'
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-    children: ReactNode
+export interface ButtonProps extends ComponentPropsWithRef<'button'> {
     isLoading?: boolean
     leftIcon?: ReactNode
     rightIcon?: ReactNode

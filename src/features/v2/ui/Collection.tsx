@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { useEffect, useMemo, useState } from 'react'
 import { LayoutGrid, List } from 'lucide-react'
 
@@ -17,11 +19,11 @@ export const ListState = ({session,data:{result,pending,interrupted,reload}}:Pic
     if (pending) return result ? <p role="status" className={styles.sr}>{copy.loading}</p> : null
     if (interrupted) return <section className={styles.box}>
         <p role="alert">일부 장소 정보를 불러오지 못했어요.</p>
-        <button onClick={() => void reload()}>다시 불러오기</button>
+        <Button variant="neutral" onClick={() => void reload()}>다시 불러오기</Button>
     </section>
     if (result && !result.ok) return <section className={styles.box}>
         <p role="alert">{message(result)}</p>
-        <button onClick={session.refresh}>다시 불러오기</button>
+        <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
     </section>
     return null
 }
@@ -76,33 +78,33 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
     return <section className={styles.records} data-footprints="home" aria-busy={pending}>
         <div className={orderUI.heading}>
             <h1>전체 발자국 <small aria-live="polite">{result?.ok ? filtered.length : ''}</small></h1>
-            {(due || dueCount>0) && <button type="button" className={orderUI.segment}
+            {(due || dueCount>0) && <Button variant="neutral" type="button" className={orderUI.segment}
                 aria-pressed={due} onClick={()=>setDue(!due)}>
                 <span>내 차례 <b>{dueCount}</b></span>
-            </button>}
-            <button type="button" className={orderUI.mode} onClick={()=>view(!list)}
+            </Button>}
+            <Button variant="neutral" type="button" className={orderUI.mode} onClick={()=>view(!list)}
                 aria-label={list ? '사진 보기' : '목록 보기'}>
                 {list ? <LayoutGrid size={19} aria-hidden/> : <List size={20} aria-hidden/>}
-            </button>
+            </Button>
             <FootprintSort scope="전체 발자국" order={order} setOrder={setOrder}/>
         </div>
         {search && <div className={styles.row}>
-            <input id="visit-search" type="search" aria-label="방문 기록 검색" placeholder="장소 이름, 동네, 분류"
+            <Input id="visit-search" type="search" aria-label="방문 기록 검색" placeholder="장소 이름, 동네, 분류"
                 value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {
                     if (e.key === 'Escape' && !query) clear()
                 }}/>
-            <button onClick={clear}>닫기</button>
+            <Button variant="neutral" onClick={clear}>닫기</Button>
         </div>}
         {pending && !result && <Skeleton variant={list ? 'list' : 'album'}/>}
-        {legacyCount > 0 && <button onClick={() => open('legacy')}>{copy.legacy}&ensp;{legacyCount}곳</button>}
+        {legacyCount > 0 && <Button variant="neutral" onClick={() => open('legacy')}>{copy.legacy}&ensp;{legacyCount}곳</Button>}
         {searching && <p role="status">장소 검색 중…</p>}
         {result?.ok && !filtered.length && !searching && <section className={styles.empty}>
             {due || term ? <>
                 <p>{term ? '일치하는 장소가 없어요.' : '지금은 내 차례인 곳이 없어요.'}</p>
-                <button onClick={() => { setDue(false); clear() }}>전체 보기</button>
+                <Button variant="neutral" onClick={() => { setDue(false); clear() }}>전체 보기</Button>
             </> : <>
                 <p>아직 발자국이 없어요.</p>
-                <button onClick={() => open('add')}>{copy.add}</button>
+                <Button variant="neutral" onClick={() => open('add')}>{copy.add}</Button>
             </>}
         </section>}
         {!!filtered.length && <VirtualList items={filtered} columns={list ? 1 : 3} estimate={list ? 97 : 60}

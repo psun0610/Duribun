@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useEffect } from 'react'
 import { Bell, CheckCheck } from 'lucide-react'
 
@@ -20,11 +21,11 @@ interface ReviewSource {
 export const ReviewBell = ({session, data, open}: ReviewSource & {open: () => void}) => {
     const count = unreadReviews(data.places, session.push?.fresh.reviews).length
     const ready = data.result?.ok && (!session.push || session.push.value)
-    return <button type="button" className={styles.bell} aria-haspopup="dialog" onClick={open}
+    return <Button variant="neutral" type="button" className={styles.bell} aria-haspopup="dialog" onClick={open}
         aria-label={ready ? PUSH_COPY.opened + ' ' + count + '곳' : PUSH_COPY.opened}>
         <Bell size={21} aria-hidden/>
         {count > 0 && <span className={styles.reviewDot} aria-hidden/>}
-    </button>
+    </Button>
 }
 
 interface PushReviewsProps extends ReviewSource {
@@ -49,7 +50,7 @@ export const PushReviews = ({session, data, batch, detail, close}: PushReviewsPr
         {loading && <Skeleton variant="list"/>}
         {failed && <div>
             <p role="alert">{PUSH_COPY.reviewError}</p>
-            <button type="button" onClick={push.reload}>다시 불러오기</button>
+            <Button variant="neutral" type="button" onClick={push.reload}>다시 불러오기</Button>
         </div>}
         {data.result?.ok && !loading && !failed && !places.length && (write ? <p>{PUSH_COPY.expired}</p>
             : <p role="status" className={styles.caughtUp}>

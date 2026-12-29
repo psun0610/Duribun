@@ -1,9 +1,9 @@
+import { Button } from '@/components/ui/Button'
 import { Clock3, Heart, Pencil, SlidersHorizontal, Star } from 'lucide-react'
 import type { Place, Review, Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { scoreRows } from './utils/ratings'
 import { Writer } from './Writer'
-import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
 import ratings from './ReviewHearts.module.scss'
 
@@ -38,7 +38,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
                 <span aria-hidden>{Array.from(name)[0]}</span>
                 <b>{name}{self&&name!=='나'&&<small>&ensp;나</small>}</b>
                 {!review.incomplete && <strong><Star size={16} fill="var(--primary)" color="var(--primary)" aria-label="별점"/> {review.rating.toFixed(1)}</strong>}
-                {self&&<button aria-label="내 후기 수정" disabled={waiting} onClick={()=>setWrite(true)}><Pencil size={14}/> 수정</button>}
+                {self&&<Button variant="neutral" aria-label="내 후기 수정" disabled={waiting} onClick={()=>setWrite(true)}><Pencil size={14}/> 수정</Button>}
             </div>
             {review.incomplete&&<p>저장이 끝나지 않아 평균에서 제외했어요.</p>}
             {review.comment&&<p>{review.comment}</p>}
@@ -53,7 +53,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
         {!open && <div className={s.wait}>
             <Clock3 size={18}/>{place.myRated ? partner+'의 후기 대기 중' : place.partnerRated ? '내 후기를 남길 차례예요' : '둘 다 후기를 남기면 함께 볼 수 있어요.'}
         </div>}
-        {!place.myRated && <button className={styles.primary} disabled={session.busy} onClick={()=>setWrite(true)}>후기 남기기</button>}
+        {!place.myRated && <Button variant="primary" disabled={session.busy} onClick={()=>setWrite(true)}>후기 남기기</Button>}
         {!!rows.length && <details className={s.compare}>
             <summary><SlidersHorizontal size={17}/> {open?'항목별 별점 비교':'내 항목별 별점'}</summary>
             <table className={ratings.table}><thead><tr><th scope="col">항목</th><th scope="col">나</th>{open&&<th scope="col">{partner}</th>}</tr></thead>

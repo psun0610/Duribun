@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Image as Picture, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
 import { useModalDismiss } from './hooks/useModalDismiss'
@@ -110,9 +111,9 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
         <div className={s.layout}>
             <span className={motion.handle} aria-hidden {...handle}/>
             <div className={s.top}>
-                <button type="button" disabled={saving} onClick={dismiss}>취소</button>
+                <Button variant="neutral" type="button" disabled={saving} onClick={dismiss}>취소</Button>
                 <h2 tabIndex={-1} aria-live="polite" aria-atomic="true">{index+1} <span>/ {items.length}</span></h2>
-                {!editing && multiple && <button type="button" disabled={saving} aria-label="현재 사진 제외" onClick={handleExclude}><Trash2 size={21}/></button>}
+                {!editing && multiple && <Button variant="neutral" type="button" disabled={saving} aria-label="현재 사진 제외" onClick={handleExclude}><Trash2 size={21}/></Button>}
             </div>
             <div className={s.stage}>
                 <div className={s.track} ref={track} aria-label="선택한 사진" role="group"
@@ -124,14 +125,14 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
                         <SkeletonImage src={item.src} fill sizes="100vw" unoptimized alt={'선택한 사진 '+(i+1)} draggable={false}/>
                     </div>)}
                 </div>
-                {index>0 && <button type="button" disabled={saving} aria-label="이전 사진" onClick={()=>move(index-1)}><ChevronLeft/></button>}
-                {index<items.length-1 && <button type="button" disabled={saving} aria-label="다음 사진" onClick={()=>move(index+1)}><ChevronRight/></button>}
+                {index>0 && <Button variant="neutral" type="button" disabled={saving} aria-label="이전 사진" onClick={()=>move(index-1)}><ChevronLeft/></Button>}
+                {index<items.length-1 && <Button variant="neutral" type="button" disabled={saving} aria-label="다음 사진" onClick={()=>move(index+1)}><ChevronRight/></Button>}
                 {!editing && <div className={s.cover}>
-                    <button type="button" disabled={saving} aria-pressed={selected}
+                    <Button variant="neutral" type="button" disabled={saving} aria-pressed={selected}
                         onClick={()=>setCover(selected?undefined:current.id)}>
                         <span>{selected?<Check size={16} aria-hidden/>:<Picture size={16} aria-hidden/>}
                             {selected?'대표 사진':'대표 사진으로 설정'}</span>
-                    </button>
+                    </Button>
                     {multiple && <OrderButtons index={index} count={items.length} move={reorder} disabled={saving}/>}
                 </div>}
             </div>
@@ -140,23 +141,23 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
                     cover={cover} disabled={saving}/>}
                 <div className={s.caption}>
                     <strong>후기를 공유할 때</strong>
-                    {removed && <button type="button" disabled={saving} onClick={handleRestore}>사진 제외 취소</button>}
+                    {removed && <Button variant="neutral" type="button" disabled={saving} onClick={handleRestore}>사진 제외 취소</Button>}
                 </div>
                 <div className={s.options} role="group" aria-label="현재 사진 공개 범위">
                     {[false,true].map(included=>{
                         const active=current.included===included
                         const Icon=included?UsersRound:LockKeyhole
-                        return <button type="button" key={String(included)} disabled={saving}
+                        return <Button variant="neutral" type="button" key={String(included)} disabled={saving}
                             aria-pressed={active} onClick={()=>setItems(setVisibility(items,current.id,included))}>
                             <Icon size={18} strokeWidth={2}/>{visibilityLabel(included)}
                             {active && <Check size={16} strokeWidth={2.7}/>}
-                        </button>
+                        </Button>
                     })}
                 </div>
                 {error && <p role="alert">{error}</p>}
-                <button className={s.submit} type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
+                <Button variant="neutral" className={s.submit} type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
                     {editing || reopen?'수정 완료':items.length+'장 추가'}
-                </button>
+                </Button>
             </div>
         </div>
     </dialog>

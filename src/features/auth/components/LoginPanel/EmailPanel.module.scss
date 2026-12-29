@@ -1,3 +1,4 @@
+@use '../../../../styles/buttons';
 @use '../../../../styles/variables' as *;
 
 .header {
@@ -51,25 +52,7 @@
     font-weight: var(--weight-bold);
 
     >div { position: relative; }
-    input {
-        padding: var(--field-padding);
-        background: var(--muted);
-        border: var(--field-border);
-        border-radius: $radius-control;
-        width: 100%;
-        min-width: 0;
-        min-height: 52px;
-        line-height: 1.4;
-        font-size: var(--type-control);
-        font-weight: var(--weight-medium);
-        letter-spacing: .01em;
-        color: $color-text;
-        scroll-margin-block: 48px 120px;
-
-        &::placeholder { color: $color-muted; opacity: 1; }
-        &:focus-visible { outline: none; border-color: $color-pine; background: var(--surface); }
-        &[aria-invalid=true] { border-color: $color-rose; }
-    }
+    input { scroll-margin-block: 48px 120px; }
     >div input { padding-right: calc(var(--space-44) + var(--space-6)); }
     button {
         position: absolute;
@@ -91,15 +74,8 @@
 }
 
 .submit.submit {
-    min-height: $height-field;
-    padding: var(--button-padding);
-    width: 100%;
-    color: $color-primary-foreground;
-    background: var(--primary);
-    font-weight: var(--weight-strong);
-    text-shadow: 0 1px 2px rgba($color-rose,.45);
-
-    &:disabled { color: $color-pine; background: $color-mint; text-shadow: none; }
+    @include buttons.action;
+    @include buttons.primary;
 }
 
 .links {
@@ -140,10 +116,6 @@
     .footer { padding-top: var(--space-20); }
 }
 
-@media (prefers-contrast: more) {
-    .submit.submit { background: $color-pine; color: var(--primary-foreground); }
-    .field input { border-color: $color-field-line; }
-}
 @media (prefers-reduced-motion: no-preference) {
     .content { animation: appear .29s $ease-journal both; }
 }

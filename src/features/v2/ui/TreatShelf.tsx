@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useRef } from 'react'
 import { BookHeart, Check, Hand, Moon, Play, Sun, Volleyball } from 'lucide-react'
 
@@ -56,25 +57,25 @@ export const TreatShelf = ({care,asleep,blocked,name,names,buddy,onFeed,onHistor
         onFeed(kind,origin ?? {x:rect.left+rect.width/2,y:rect.top+rect.height/2})
     })
     return <section className={s.shelf} aria-label="오늘의 간식">
-        <button type="button" className={s.historyButton} onClick={onHistory}>
+        <Button variant="neutral" type="button" className={s.historyButton} onClick={onHistory}>
             <BookHeart size={18} aria-hidden/>돌봄 기록
-        </button>
+        </Button>
         <div className={s.table} aria-busy={blocked}>
             <SnackTable/>
-            {kind && <button ref={free} key={kind} type="button" className={s.free}
+            {kind && <Button variant="neutral" ref={free} key={kind} type="button" className={s.free}
                 aria-label={(kind==='milk'?'우유':'쿠키')+' 무료로 주기'+(asleep?' 깨워서 주기':'')}
                 title={name+'에게 끌어서 줄 수도 있어요.'} disabled={blocked} {...drag}>
                 <span className={s.snack}><FoodIcon food={kind}/></span>
                 {asleep ? <small>깨워서 주기</small> : kind==='milk' && <small>무료</small>}
-            </button>}
-            {trial && snack.isEligible && <button ref={bonus} type="button" className={s.bonus}
+            </Button>}
+            {trial && snack.isEligible && <Button variant="neutral" ref={bonus} type="button" className={s.bonus}
                 aria-label={label+' '+(snack.done ? copy.done : copy.action)}
                 aria-disabled={snack.done || blocked} aria-haspopup={snack.done ? undefined : 'dialog'}
                 onClick={()=>{if (!snack.done && !blocked) trial.open()}}>
                 <span className={s.snack}><FoodIcon food={food}/></span>
                 <small>{snack.done ? <><Check size={12} aria-hidden/>{copy.done}</> :
                     <><Play size={12} fill="currentColor" aria-hidden/>{copy.ad}</>}</small>
-            </button>}
+            </Button>}
         </div>
         {trial?.isOpen && <TrialSnackOffer snack={snack} date={care.date}/>}
         {historyOpen && <Modal title="돌봄 기록" className={s.dialog} close={close}>

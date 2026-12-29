@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useRef, useState } from 'react'
 import type { Photo } from '../types'
 import type { Session } from './types/ui.types'
@@ -8,7 +9,6 @@ import { OrderButtons, PhotoStrip } from './PhotoStrip'
 import { SaveProgress } from './SaveProgress'
 import { SkeletonImage } from './SkeletonImage'
 import s from './PhotoOrderEditor.module.scss'
-import styles from './Journal.module.scss'
 
 type Props={
     photos:Photo[];version:number;placeId:string;session:Session;url:(path:string,thumb?:boolean)=>string
@@ -58,7 +58,7 @@ export function PhotoOrderEditor({photos,version,placeId,session,url,selected,cl
             <PhotoStrip items={items} index={index} first={first} cover={first?ids[0]:undefined}
                 move={move} disabled={busy} select={i=>select(ids[i])}/>
             {error && <p role="alert">{error}</p>}
-            <button type="button" className={styles.primary} onClick={save} disabled={!dirty||busy||locked}>순서 저장</button>
+            <Button variant="primary" type="button" onClick={save} disabled={!dirty||busy||locked}>순서 저장</Button>
         </>}
         {busy && <SaveProgress/>}
     </Modal>

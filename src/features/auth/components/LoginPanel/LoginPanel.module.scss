@@ -12,7 +12,7 @@
     line-height: var(--leading-body);
     -webkit-tap-highlight-color: transparent;
 
-    :where(button, a) {
+    :where(a) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -29,7 +29,7 @@
         cursor: pointer;
         touch-action: manipulation;
     }
-    :focus-visible { outline: 3px solid $color-pine; outline-offset: 3px; }
+    :where(button, a):focus-visible { outline: var(--focus-width) solid var(--field-focus); outline-offset: 2px; }
     [role='alert'] { color: $color-rose; margin: 0; font-size: var(--type-body); }
 }
 

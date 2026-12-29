@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { usePushSeen } from './hooks/usePushSeen'
 import { Check } from 'lucide-react'
 import { useContext, useState } from 'react'
@@ -28,7 +29,7 @@ export const Writer = (props:Props) => {
         return <Modal steps={props.fromDetail?2:1} back close={props.close}
             title={error?'저장하지 못한 후기가 있어요':'후기 저장 중'}>
             <p role="status">{job.place.name}</p>
-            {error && <button className={styles.primary} onClick={queue.edit}>이어서 수정</button>}
+            {error && <Button variant="primary" onClick={queue.edit}>이어서 수정</Button>}
         </Modal>
     }
     return <Editor {...props}/>
@@ -104,10 +105,10 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
         {canChoose && <section className={w.category}>
             <h3>{rubric?'후기 종류':'후기 종류를 선택해 주세요'}</h3>
             <div className={styles.switches} role="group" aria-label="후기 종류">
-                {categoryKeys.map(key=><button key={key} type="button" aria-pressed={category===key}
+                {categoryKeys.map(key=><Button variant="neutral" key={key} type="button" aria-pressed={category===key}
                     disabled={locked} onClick={()=>{setChoice(key);setError(undefined)}}>
                     {categories[key]}
-                </button>)}
+                </Button>)}
             </div>
         </section>}
         {rubric && <>
@@ -127,14 +128,14 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 <div className={s.tags}>
                     {rubric.choices.map(({id,label})=>{
                         const checked=selected.includes(id)
-                        return <button key={id} aria-pressed={checked} disabled={!checked&&selected.length>=5}
+                        return <Button variant="neutral" key={id} aria-pressed={checked} disabled={!checked&&selected.length>=5}
                             onClick={()=>{
                                 setDirty(true)
                                 const next=checked?selected.filter(v=>v!==id):[...selected,id]
                                 setDrafts(prev=>updateRubric(prev,rubric.category,{selected:next}))
                             }}>
                             {checked && <Check size={14} aria-hidden/>}{label}
-                        </button>
+                        </Button>
                     })}
                 </div>
             </section>
@@ -147,25 +148,25 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
             {conflict && <section className={styles.box}>
                 <b>{sharingChanged ? '다른 화면에서 사진 공유 설정이 바뀌었어요.' : '다른 화면에서 내 후기가 바뀌었어요.'}</b>
                 <p>{place.myReview ? place.myReview.rating + '점\u2002' + place.myReview.comment : '현재 내 후기가 없어요.'}</p>
-                <button onClick={()=>{
+                <Button variant="neutral" onClick={()=>{
                     if (sharingChanged) setConsents({})
                     setOriginal(place)
                     setError(undefined)
-                }}>{sharingChanged ? '최신 공유 설정으로 이어가기' : '확인하고 작성 이어가기'}</button>
+                }}>{sharingChanged ? '최신 공유 설정으로 이어가기' : '확인하고 작성 이어가기'}</Button>
             </section>}
             <footer className={s.save}>
                 {changed && !drafts[rubric.category] && <p role="status">
                     상대가 먼저 {categories[category]} 후기를 남겼어요. 별점과 태그를 확인해 주세요.
                 </p>}
                 {error?.category===category && <p role="alert">{error.text}</p>}
-                {!!todo.length && <div>남은 항목 {todo.map(([label,id])=><button key={id} onClick={()=>{
+                {!!todo.length && <div>남은 항목 {todo.map(([label,id])=><Button variant="neutral" key={id} onClick={()=>{
                     const el=document.getElementById(id)
                     el?.focus()
                     el?.scrollIntoView({block:'center'})
-                }}>{label}</button>)}</div>}
-                <button disabled={!canSave} className={styles.primary} onClick={submit}>
+                }}>{label}</Button>)}</div>}
+                <Button variant="primary" disabled={!canSave} onClick={submit}>
                     {place.myRated ? '변경 저장하기' : '저장하고 함께 보기'}
-                </button>
+                </Button>
             </footer>
         </>}
     </Modal>

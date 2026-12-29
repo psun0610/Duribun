@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import type { ReactNode } from 'react'
 import { ChevronLeft, X } from 'lucide-react'
 
@@ -27,9 +28,9 @@ export const Modal = ({title, close, canDismiss, busy = false, children, back, s
         }}>
         <span aria-hidden="true" className={motion.handle} data-busy={busy || undefined} {...handle}/>
         <header>
-            {back && <button type="button" aria-label={typeof back === 'string' ? back : '상세로 돌아가기'} disabled={busy} onClick={dismiss}><ChevronLeft/></button>}
+            {back && <Button variant="neutral" type="button" aria-label={typeof back === 'string' ? back : '상세로 돌아가기'} disabled={busy} onClick={dismiss}><ChevronLeft/></Button>}
             <h2 tabIndex={-1}>{title}</h2>
-            <button type="button" disabled={busy} aria-label="닫기" onClick={dismiss}><X/></button>
+            <Button variant="neutral" type="button" disabled={busy} aria-label="닫기" onClick={dismiss}><X/></Button>
         </header>
         <div className={styles.stack}>{children}</div>
     </dialog>

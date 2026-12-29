@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, PenLine, Search } from 'lucide-react'
 
@@ -148,15 +150,15 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
     return <Modal steps={steps} title="장소 찾기" close={close} className={r.searchSheet}>
         <div className={styles.switches}>
             {(['visited','candidate'] as const).map(kind =>
-                <button key={kind} onClick={() => setPurpose(kind)} aria-pressed={kind === purpose}>{copy[kind]}</button>)}
+                <Button variant="neutral" key={kind} onClick={() => setPurpose(kind)} aria-pressed={kind === purpose}>{copy[kind]}</Button>)}
         </div>
         <form className={styles.row} onSubmit={event => {event.preventDefault(); void search(term)}}>
-            <input type="search" aria-label="장소 이름" value={query} maxLength={80} placeholder="장소 이름이나 지역"
+            <Input type="search" aria-label="장소 이름" value={query} maxLength={80} placeholder="장소 이름이나 지역"
                 autoComplete="off" enterKeyHint="search" onChange={event => preview(event.target.value)}/>
-            <button disabled={!term || loading} aria-label="검색" className={styles.primary}
+            <Button type="submit" variant="primary" disabled={!term || loading} aria-label="검색"
                 aria-busy={waiting && !appending}>
                 {waiting && !appending ? <Spinner/> : <Search/>}
-            </button>
+            </Button>
         </form>
         <div className={r.results} ref={list} role="region" aria-label="장소 검색 결과" aria-busy={waiting}
             data-idle={idle || undefined}>
@@ -178,7 +180,7 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
             {result?.hits?.map(item => {
                 const hint = suggestedCategory(item)
                 const match = result.matches?.find(row => row.providerId === item.providerId)
-                return <button className={styles.result} key={item.providerId}
+                return <Button variant="neutral" className={styles.result} key={item.providerId}
                     onClick={() => match ? existing(match) : choose(item, term)}>
                     <span>
                         <span className={r.resultTitle}>
@@ -190,18 +192,18 @@ export const PlaceSearch = ({session: {api, check, state}, purpose, setPurpose, 
                             : match.kind === 'legacy' ? copy.legacy
                             : '이미 데이트 픽에 있어요'}</strong>}
                     </span><ChevronRight/>
-                </button>
+                </Button>
             })}
             {appending && <div className={r.pageLoader} role="progressbar" aria-label="다음 검색 결과"><Spinner/></div>}
             {waiting && <Skeleton variant="results" label={appending ? '다음 검색 결과' : '장소를 찾고 있어요.'}/>}
             {error && <p role="alert">{error}</p>}
             {result && !result.hits?.length && !loading && !error && <p role="status">검색 결과가 없어요.</p>}
-            {!loading && (result?.nextPage || error) && <button ref={more} onClick={() => void search(term, result)}>
+            {!loading && (result?.nextPage || error) && <Button variant="neutral" ref={more} onClick={() => void search(term, result)}>
                 {error ? '다시 검색하기' : '검색 결과 더 보기'}
-            </button>}
-            <button onClick={() => choose(null, '')}>
+            </Button>}
+            <Button variant="neutral" onClick={() => choose(null, '')}>
                 <PenLine size={17} aria-hidden/>장소 직접 등록하기
-            </button>
+            </Button>
         </div>
     </Modal>
 }

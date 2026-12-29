@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useRef, useState } from 'react'
 import { Copy } from 'lucide-react'
@@ -26,21 +28,21 @@ export const InviteCodePanel = ({state, busy, refresh, cancel}: InviteCodePanelP
         <strong className={styles.team}>{state.self?.displayName}님의 초대장</strong>
         <div className={shared.inputs}>
             <div className={styles.invite}>
-                <input ref={field} readOnly aria-label={COPY.code} value={state.code || ''}
+                <Input ref={field} readOnly aria-label={COPY.code} value={state.code || ''}
                     onClick={event => event.currentTarget.select()}/>
-                <button aria-label={COPY.copyLabel} disabled={busy || !state.code} onClick={handleCopy}>
+                <Button variant="ghost" aria-label={COPY.copyLabel} disabled={busy || !state.code} onClick={handleCopy}>
                     <Copy size={18} aria-hidden/>{COPY.copy}
-                </button>
+                </Button>
             </div>
             <p role="status">{feedback || <>{COPY.send}<br/>{COPY.wait}</>}</p>
         </div>
         <div className={shared.footer}>
-            <button className={shared.submit} disabled={busy} onClick={refresh}>
+            <Button variant="primary" size="lg" disabled={busy} onClick={refresh}>
                 {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.refresh}
-            </button>
-            {state.canCancelInvite && <button className={shared.secondary} disabled={busy} onClick={cancel}>
+            </Button>
+            {state.canCancelInvite && <Button variant="secondary" size="lg" disabled={busy} onClick={cancel}>
                 {COPY.cancel}
-            </button>}
+            </Button>}
         </div>
     </>
 }

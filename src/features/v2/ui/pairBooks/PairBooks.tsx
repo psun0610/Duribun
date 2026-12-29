@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Editor } from './House'
@@ -29,8 +30,8 @@ function Panels() {
         document.body.style.overflow='hidden'
         return ()=>{ document.body.style.overflow=old; el.close() }
     },[panel])
-    if (!panel) return error ? <button role="alert" className={styles.retry}
-        onClick={()=>{hint('');void refresh()}}>{error}</button> : null
+    if (!panel) return error ? <Button variant="neutral" role="alert" className={styles.retry}
+        onClick={()=>{hint('');void refresh()}}>{error}</Button> : null
     const book=panel.kind==='book'
     const title=book?'일기장':'우리 사진'
     return <dialog ref={dialog} className={book?'openBook':styles.photos} aria-label={title}
@@ -41,9 +42,9 @@ function Panels() {
             {!book&&<h2>우리 사진</h2>}
             {snapshot ? book ? <Journal pending={draft} setDraft={setDraft}/> : <Editor/> :
                 !error&&<p className={styles.loading} role="status">불러오는 중</p>}
-            <button className={book?'bookMark':styles.close} aria-label="닫기" disabled={saving}
-                onClick={close}><X size={book?17:21}/></button>
-            {error&&<button role="alert" className={styles.retry} onClick={()=>{hint('');void refresh()}}>{error}</button>}
+            <Button variant="neutral" className={book?'bookMark':styles.close} aria-label="닫기" disabled={saving}
+                onClick={close}><X size={book?17:21}/></Button>
+            {error&&<Button variant="neutral" role="alert" className={styles.retry} onClick={()=>{hint('');void refresh()}}>{error}</Button>}
         </div>
     </dialog>
 }

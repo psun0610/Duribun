@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Play } from 'lucide-react'
 
 import { Modal } from './Modal'
@@ -23,13 +24,13 @@ export const TrialSnackOffer = ({snack,date}:TrialSnackOfferProps) => {
                     <p>{copy[stage]}</p>}
             </div>
             {!isComplete && !isPending && stage!=='expired' &&
-                <button type="button" className={s.start} onClick={handlePlay}>
+                <Button variant="neutral" type="button" className={s.start} onClick={handlePlay}>
                     <Play size={16} fill="currentColor" aria-hidden/>
                     {stage==='idle' ? copy.start : copy.retry}
-                </button>}
-            <button type="button" className={s.cancel} onClick={handleClose}>
+                </Button>}
+            <Button variant="neutral" type="button" className={s.cancel} onClick={handleClose}>
                 {isPending ? copy.stop : copy.later}
-            </button>
+            </Button>
         </div>
     </Modal>
 }

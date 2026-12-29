@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { Heart, Lock, MapPin, Star, Unlock, X } from 'lucide-react'
 
@@ -227,12 +229,12 @@ export const ReviewDetailPanel = ({
                                     action={updateSharingAction}
                                     className={styles.shareBox}
                                 >
-                                    <input
+                                    <Input
                                         name="couplePlaceId"
                                         type="hidden"
                                         value={place.couplePlaceId}
                                     />
-                                    <input
+                                    <Input
                                         name="isPublic"
                                         type="hidden"
                                         value={
@@ -264,12 +266,12 @@ export const ReviewDetailPanel = ({
                                                 : REVIEW_DETAIL_COPY.shareWaiting}
                                         </small>
                                     </span>
-                                    <button
+                                    <Button variant="custom"
                                         className={styles.shareAction}
                                         type="submit"
                                     >
                                         {REVIEW_DETAIL_COPY.turnPublic}
-                                    </button>
+                                    </Button>
                                     {sharingState.errorMessage ? (
                                         <FieldMessage variant="error">
                                             {sharingState.errorMessage}

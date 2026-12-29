@@ -61,34 +61,6 @@
     color: $color-text;
     font-size: var(--type-label);
     font-weight: var(--weight-bold);
-
-    input {
-        background: $color-muted-surface;
-        border: var(--field-border);
-        border-radius: $radius-control;
-        color: $color-text;
-        font: inherit;
-        font-weight: var(--weight-regular);
-        letter-spacing: 0;
-        min-height: $height-field;
-        padding: var(--field-padding);
-        width: 100%;
-
-        &::placeholder {
-            color: $color-muted;
-        }
-
-        &:focus {
-            border-color: var(--ring);
-            outline: 3px solid rgba($color-primary, 0.22);
-        }
-
-        &:disabled {
-            background: $color-muted-surface;
-            color: $color-muted;
-            cursor: not-allowed;
-        }
-    }
 }
 
 .primaryButton {

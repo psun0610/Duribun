@@ -1,5 +1,6 @@
 'use client'
 
+import { Input } from '@/components/ui/Field'
 import { useActionState, type CSSProperties } from 'react'
 import { Search, X } from 'lucide-react'
 
@@ -114,7 +115,7 @@ export const PlaceRegistrationPanel = ({
                         {PLACE_REGISTRATION_COPY.panelTitle}
                     </h2>
                     <div className={styles.registrationTabs} role="tablist">
-                        <button
+                        <Button variant="custom"
                             aria-selected={!isManualFormOpen}
                             className={
                                 isManualFormOpen
@@ -126,8 +127,8 @@ export const PlaceRegistrationPanel = ({
                             type="button"
                         >
                             {PLACE_REGISTRATION_COPY.searchTab}
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="custom"
                             aria-selected={isManualFormOpen}
                             className={
                                 isManualFormOpen
@@ -139,7 +140,7 @@ export const PlaceRegistrationPanel = ({
                             type="button"
                         >
                             {PLACE_REGISTRATION_COPY.manualTab}
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -164,11 +165,11 @@ export const PlaceRegistrationPanel = ({
                             className={styles.searchForm}
                             ref={searchFormRef}
                         >
-                            <input name="mode" type="hidden" value="replace" />
-                            <input name="page" type="hidden" value="1" />
+                            <Input name="mode" type="hidden" value="replace" />
+                            <Input name="page" type="hidden" value="1" />
                             <label className={styles.searchField}>
                                 <Search aria-hidden="true" size={18} />
-                                <input
+                                <Input
                                     defaultValue={searchState.query}
                                     name="query"
                                     onChange={handleSearchInputChange}
@@ -255,17 +256,17 @@ export const PlaceRegistrationPanel = ({
                                             action={searchAction}
                                             className={styles.loadMoreForm}
                                         >
-                                            <input
+                                            <Input
                                                 name="mode"
                                                 type="hidden"
                                                 value="append"
                                             />
-                                            <input
+                                            <Input
                                                 name="query"
                                                 type="hidden"
                                                 value={searchState.query}
                                             />
-                                            <input
+                                            <Input
                                                 name="page"
                                                 type="hidden"
                                                 value={searchState.page + 1}

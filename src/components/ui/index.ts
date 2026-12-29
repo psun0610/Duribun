@@ -17,9 +17,13 @@ export { Pill } from './Pill'
 export type { PillProps, PillTone } from './Pill'
 export { ProgressDots } from './ProgressDots'
 export type { ProgressDotsProps } from './ProgressDots'
-export { SelectField, TextareaField, TextField } from './Field'
+export { Checkbox, Input, Select, SelectField, Textarea, TextareaField, TextField } from './Field'
 export type {
+    CheckboxProps,
     FieldBaseProps,
+    InputProps,
+    SelectProps,
+    TextareaProps,
     SelectFieldProps,
     TextareaFieldProps,
     TextFieldProps,

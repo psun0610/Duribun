@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { MapPin, Maximize2 } from 'lucide-react'
 
 import type { Pin } from '../types'
@@ -22,9 +23,9 @@ export const LocationPreview = ({ location, address, live=true, sourceUrl, onExp
                 <span className={styles.marker} data-lng={location.longitude} data-lat={location.latitude} aria-hidden>
                     <MapPin size={36} fill="currentColor"/>
                 </span>
-                {onExpand && <button type="button" aria-label="지도 확대하기" onClick={onExpand} className={styles.expand}>
+                {onExpand && <Button variant="neutral" type="button" aria-label="지도 확대하기" onClick={onExpand} className={styles.expand}>
                     <Maximize2 size={17} aria-hidden/>
-                </button>}
+                </Button>}
             </MapSurface>
         </div>
         <MapFailure map={map}/>

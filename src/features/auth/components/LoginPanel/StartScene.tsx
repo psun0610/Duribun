@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import Image from 'next/image'
 import { useState } from 'react'
 
@@ -10,12 +11,12 @@ import styles from './StartScene.module.scss'
 const Greeting = ({ pose = 'hello', large }: GreetingProps) => {
     const [current, setCurrent] = useState(pose)
     return (
-        <button type="button" className={large ? styles.mascot : styles.mini}
+        <Button variant="custom" type="button" className={large ? styles.mascot : styles.mini}
             aria-label="두리에게 인사하기" onClick={() => setCurrent(NEXT_POSE[current])}>
             <Image key={current} src={'/duri/' + current + '.webp'} unoptimized loading="eager"
                 width={210} height={210} alt="" />
             <span className={styles.description} aria-live="polite">{POSE_DESCRIPTION[current]}</span>
-        </button>
+        </Button>
     )
 }
 

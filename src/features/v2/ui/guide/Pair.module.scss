@@ -31,23 +31,22 @@
     & label { display:flex; font-size:var(--type-body); font-weight:var(--weight-bold); margin-bottom:var(--space-8); justify-content:space-between; }
     & label small { color:var(--muted-foreground); font-size:var(--type-label); font-weight:var(--weight-medium); }
     & [role=alert] { display:block; color:var(--danger-ink); padding-block:var(--space-6); }
-    & div button, & input {
-        font-size:var(--type-control);
-        box-sizing:border-box;
+    & div button {
+        font-size:var(--type-field);
         width:100%;
-        min-height:54px;
+        min-height:var(--control-height);
         display:flex;
         align-items:center;
         gap:var(--button-icon-gap);
-        font-weight:var(--weight-medium);
-        border-radius:14px;
-        padding:var(--space-12) var(--space-12);
-        background:var(--muted);
+        font-weight:var(--weight-regular);
+        border-radius:var(--field-radius);
+        padding:var(--field-padding);
+        background:var(--surface);
         border:var(--field-border);
         color:inherit;
         justify-content:flex-start;
+        &:focus-visible { outline:var(--focus-width) solid var(--field-focus); outline-offset:calc(-1 * var(--focus-width)); }
     }
-    & input::placeholder { color:var(--muted-foreground); }
     & svg:last-child { margin-left:auto; }
     & strong { color:var(--choice-text); }
     & footer { margin-top:clamp(4px,6svh,52px); display:grid; gap:var(--space-8); }
@@ -56,6 +55,6 @@
     text-align:center;
     & strong { display:inline-block; padding:var(--space-8) var(--space-16); border-radius:25px; color:var(--choice-text); background:var(--primary-tint); font-size:var(--type-heading); }
     & div { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:var(--space-8); margin:var(--space-24) 0 var(--space-16); }
-    & select { appearance:auto; padding:var(--space-6); min-height:52px; min-width:0; text-align:center; font-size:var(--type-control); color:inherit; border:var(--field-border); background:var(--muted); border-radius:14px; }
+    & select { padding-inline:var(--space-6); text-align:center; }
     & p { margin:var(--space-12) 0 var(--space-20); color:var(--text-secondary); }
 }

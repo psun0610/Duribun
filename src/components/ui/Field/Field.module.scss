@@ -1,3 +1,4 @@
+@use 'sass:string';
 @use '../../../styles/variables' as *;
 
 .field {
@@ -9,43 +10,130 @@
 }
 
 .control {
-    background: $color-muted-surface;
+    background: var(--surface);
     border: var(--field-border);
-    border-radius: $radius-control;
-    color: $color-text;
+    border-radius: var(--field-radius);
+    color: var(--foreground);
     font: inherit;
-    font-size: var(--type-label);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0;
-    min-height: 3.25rem;
+    font-size: var(--type-field);
+    font-weight: var(--weight-regular);
+    letter-spacing: inherit;
+    min-height: var(--control-height);
     min-width: 0;
     padding: var(--field-padding);
-    transition:
-        background 160ms ease,
-        border-color 160ms ease,
-        box-shadow 160ms ease;
     width: 100%;
 
     &::placeholder {
-        color: $color-muted;
-        font-weight: var(--weight-regular);
+        color: var(--muted-foreground);
+        opacity: 1;
     }
 
+    &[type='date'] {
+        display: block;
+        text-align: left;
+    }
+
+    &:is([aria-invalid='true'], :user-invalid):enabled {
+        border-color: var(--danger-ink);
+    }
+
+    // Draw the whole focus line inside the box without changing its size.
     &:focus {
-        background: $color-surface;
-        border-color: var(--ring);
-        box-shadow: 0 0 0 4px rgba($color-primary, 0.14);
-        outline: 0;
+        outline: var(--focus-width) solid var(--field-focus);
+        outline-offset: calc(-1 * var(--focus-width));
+        box-shadow: none;
     }
 
-    &[aria-invalid='true'] {
-        background: rgba($color-primary, 0.06);
-        border-color: $color-rose;
+    &:disabled {
+        background-color: var(--muted);
+        color: var(--muted-foreground);
+        -webkit-text-fill-color: currentColor;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    @media (prefers-contrast: more) {
+        border-color: var(--foreground);
+    }
+}
+
+// Keep the native picker and use one arrow across engines.
+select.control:not([multiple]):is(:not([size]), [size='1'], [size='0']) {
+    appearance: none;
+    padding-inline-end: var(--space-40);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpath d='m4 7 5 5 5-5' fill='none' stroke='%23#{string.slice('#{$color-muted}', 2)}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right var(--space-12) center;
+    background-repeat: no-repeat;
+
+    @media (forced-colors: active) {
+        appearance: auto;
+        background-image: none;
+        padding-inline-end: var(--space-12);
+    }
+}
+
+.checkbox {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    background: var(--surface);
+    border: var(--check-border);
+    border-radius: 7px;
+
+    &::after {
+        content: '';
+        width: 7px;
+        height: 12px;
+        box-sizing: border-box;
+        border: solid var(--surface);
+        border-width: 0 2.5px 2.5px 0;
+        transform: translateY(-1px) rotate(45deg) scale(0);
+    }
+
+    &:checked {
+        border-color: var(--primary);
+        background: var(--primary);
+
+        &::after {
+            transform: translateY(-1px) rotate(45deg);
+        }
+    }
+
+    &:is([aria-invalid='true'], :user-invalid):enabled {
+        border-color: var(--danger-ink);
+    }
+
+    &:focus-visible {
+        outline: var(--focus-width) solid var(--field-focus);
+        outline-offset: 2px;
     }
 
     &:disabled {
         cursor: not-allowed;
         opacity: 0.62;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: background-color 0.14s, border-color 0.14s;
+
+        &::after {
+            transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+        }
+    }
+
+    @media (forced-colors: active) {
+        appearance: auto;
+
+        &::after {
+            display: none;
+        }
     }
 }
 

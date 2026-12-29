@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useMemo } from 'react'
 import { ChevronRight, Heart } from 'lucide-react'
 
@@ -14,14 +15,14 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
     const {index,handlers,handleTabKey} = useCategorySwipe(category,select)
     const panels = useMemo(() => categoryKeys.map(key => podium(places,key)),[places])
     return <section className={styles.shelf} aria-label="우리 랭킹">
-        <button className={styles.heading} onClick={open}>
+        <Button variant="neutral" className={styles.heading} onClick={open}>
             <b>우리 랭킹</b><span>전체 보기<ChevronRight size={16} aria-hidden/></span>
-        </button>
+        </Button>
         <div className={styles.tabs} role="group" aria-label="랭킹 카테고리">
-            {categoryKeys.map((key,i) => <button key={key} aria-pressed={category === key}
+            {categoryKeys.map((key,i) => <Button variant="neutral" key={key} aria-pressed={category === key}
                 onClick={() => select(key)} onKeyDown={event => handleTabKey(event, i)}>
                 <span>{categories[key]}</span>
-            </button>)}
+            </Button>)}
         </div>
         <div className={styles.window} {...handlers}>
             <div className={styles.track} style={{transform:'translate3d(calc('+(-100*index)+'% + var(--drag, 0px)),0,0)'}}>
@@ -31,7 +32,7 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
                         const label = (tied ? '공동 ' : '')+rank+'위'
                         const loading = place.live === 'loading'
                         const name = (loading ? PLACE_LOADING : place.name)+(extra ? ' 외 '+extra+'곳' : '')
-                        return <button key={place.id} className={styles.card} ref={i===index ? session.api.demand?.watch(place) : undefined}
+                        return <Button variant="neutral" key={place.id} className={styles.card} ref={i===index ? session.api.demand?.watch(place) : undefined}
                             aria-busy={loading || undefined}
                             aria-label={[label,name,'둘의 평균 '+score.toFixed(1)+'점',extra ? '전체 보기' : ''].filter(Boolean).join(', ')}
                             onClick={() => extra ? open() : detail({id:place.id})}>
@@ -42,7 +43,7 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
                             <span className={styles.name}><b>{loading ? <PlaceSkeleton field="name"/> : place.name}</b>
                                 {extra > 0 && <span>외 {extra}곳</span>}</span>
                             <strong><Heart aria-hidden size={13} fill="currentColor"/>{score.toFixed(1)}</strong>
-                        </button>
+                        </Button>
                     })}
                 </div>)}
             </div>

@@ -1,4 +1,5 @@
 @use '../../../styles/variables' as *;
+@use '../../../styles/buttons';
 
 $ink: $color-pine;
 $quiet: $color-muted;
@@ -51,45 +52,14 @@ $width: 520px;
     :where(h3) { font-size:var(--type-subtitle); }
     :where(p) { color:$quiet; line-height:var(--leading-reading); }
     :where(small) { font-size:var(--type-caption); color:$quiet; }
-    :where(button, input, select, textarea, a) {
-        appearance:none;
-        border:0;
-        background:$group;
-        color:inherit;
-        border-radius:$radius-control;
-        font:inherit;
-        min-width:0;
-        min-height:48px;
-        padding:var(--button-padding);
-        letter-spacing:inherit;
-        transition:background-color var(--motion-press),color var(--motion-press),transform var(--motion-panel) var(--ease-journal);
-    }
-    :where(button, a) {
-        scroll-margin-block:95px 110px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        gap:var(--button-icon-gap);
-        cursor:pointer;
-        font-weight:var(--weight-bold);
-        text-decoration:none;
-        touch-action:manipulation;
-    }
+    :where(a) { @include buttons.control; }
+    :where(button, a) { scroll-margin-block:95px 110px; }
     @media (prefers-reduced-motion:no-preference) {
         :where(button:active:not(:disabled):not([data-lng])) { transform:scale(.985); }
     }
-    :where(button:disabled) { cursor:default; opacity:.58; box-shadow:none; }
-    :where(button[aria-pressed=true]) { background:var(--choice,#eaf4ee); color:var(--choice-text,#245849); }
     :where(svg) { flex-shrink:0; }
     :where(label) { display:grid; gap:$space-label; font-size:var(--type-label); font-weight:var(--weight-bold); }
-    :where(input,select,textarea) {
-        font-size:var(--type-control); width:100%; padding:var(--field-padding);
-        font-weight:var(--weight-regular); background:var(--surface); border:var(--field-border);
-    }
-    :where(select) { appearance:auto; }
-    :where(input[type=date]) { display:block; min-height:52px; text-align:left; }
-    :where(input:disabled) { background:$group; }
-    :focus-visible,.upload:focus-within { outline:3px solid var(--ring); outline-offset:2px; }
+    :focus-visible:not(:where(button,input,select,textarea)),.upload:focus-within { outline:var(--focus-width) solid var(--field-focus); outline-offset:2px; }
     [role=alert] { color:$color-rose; }
     :where([role=status]) { padding:var(--space-12) 0; color:$quiet; }
     :where(summary) { min-height:var(--touch-target); padding:var(--space-10) 0; cursor:pointer; }
@@ -130,12 +100,6 @@ $width: 520px;
     h2 { font-size:var(--type-heading); }
     p { max-width:270px; margin:0 auto var(--space-4); }
 }
-.primary,.dark {
-    min-height:48px; border:0; border-radius:$radius-control; font-size:var(--type-control);
-    background:var(--primary); color:$color-primary-foreground; font-weight:var(--weight-strong);
-    text-shadow:0 1px 2px color-mix(in srgb,var(--accent-ink) 42%,transparent);
-}
-.dark { background:$ink; text-shadow:none; }
 .quiet { background:var(--surface); padding:var(--space-40) 0; min-height:100svh; max-width:27rem; margin:auto; }
 .avatar { border-radius:50%; object-fit:cover; }
 .notice { color:$ink; font-weight:var(--weight-bold); }
@@ -530,7 +494,7 @@ $width: 520px;
     .app button:active:not(:disabled):where(:not([data-lng])) { transform:none; }
 }
 @media(prefers-contrast:more) {
-    .nav .add,.app .primary,.deck .like[aria-pressed=false] { background:$ink; color:var(--primary-foreground); }
+    .nav .add,.deck .like[aria-pressed=false] { background:$ink; color:var(--primary-foreground); }
 }
 
 .changingRoom {

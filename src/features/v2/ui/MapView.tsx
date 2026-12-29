@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import { useId, useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, LocateFixed, Map as AtlasIcon, MapPin, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -42,26 +43,26 @@ const PhotoPins = ({markers,session,current,select}: {
 }) => {
     return markers.filter(m=>m.places.length===1).map(marker=>{
         const place=marker.places[0]
-        return <button key={place.id} type="button" className={s.pin} data-region={false}
+        return <Button variant="neutral" key={place.id} type="button" className={s.pin} data-region={false}
             data-selected={current===place.id} onClick={()=>select(marker)}
             data-lng={place.longitude} data-lat={place.latitude}
             style={{translate:marker.x+'px '+marker.y+'px'}}
             aria-label={place.name+' 상세 보기'}>
             <PlacePhoto session={session} place={place}/>
-        </button>
+        </Button>
     })
 }
 
 const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,'onOpen'> & {compact?:boolean}) => {
     const loading=place.live==='loading'
-    return <button type="button" className={s.stop} onClick={()=>onOpen(place.id)}
+    return <Button variant="neutral" type="button" className={s.stop} onClick={()=>onOpen(place.id)}
         aria-busy={loading || undefined} aria-label={loading ? PLACE_LOADING : undefined}>
         {!compact && <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>}
         <span><strong>{loading ? <PlaceSkeleton field="name"/> : place.name}</strong><small>
             {loading ? <PlaceSkeleton field="date"/> : place.kind==='candidate'?'데이트 픽':visitDate(place.date,dayInKorea())}
         </small></span>
         <ChevronRight size={15}/>
-    </button>
+    </Button>
 }
 
 const HomeMap = (props:MapViewProps) => {
@@ -95,7 +96,7 @@ const HomeMap = (props:MapViewProps) => {
                 atlas={{wide:country,counts,onRegion:map.choose,onGroup:selectGroup}}
                 placePins={<>
                     <PhotoPins markers={map.pins} session={session} current={current?.id} select={m=>openStop(m.places[0].id)}/>
-                    {hasWalk && <button type="button" ref={mascot} className={s.walker} data-walker="self"
+                    {hasWalk && <Button variant="neutral" type="button" ref={mascot} className={s.walker} data-walker="self"
                         data-speaker={other?speaker:undefined}
                         data-eating={snackFrom?true:undefined} aria-disabled={!!snackFrom}
                         aria-label={(other?speaker:'두리')+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
@@ -104,8 +105,8 @@ const HomeMap = (props:MapViewProps) => {
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>
-                    </button>}
-                    {hasWalk && other && <button type="button" ref={companion} className={s.walker}
+                    </Button>}
+                    {hasWalk && other && <Button variant="neutral" type="button" ref={companion} className={s.walker}
                         data-walker="partner" data-speaker={partnerName} aria-disabled={!!snackFrom}
                         aria-label={partnerName+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
                         aria-describedby={gestureHelp}>
@@ -116,7 +117,7 @@ const HomeMap = (props:MapViewProps) => {
                         <span className={s.sparks} aria-hidden="true">
                             <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
                         </span>
-                    </button>}
+                    </Button>}
                 </>}>
                 {showStamp && <svg className={s.stamp} viewBox="0 0 105 111" aria-hidden="true">
                     {region==='서울' && <>
@@ -140,26 +141,26 @@ const HomeMap = (props:MapViewProps) => {
                 {snackFrom && !hasWalk && <span className={s.snackGuest} aria-hidden>
                     <Companion state={session.state} snackFrom={snackFrom}/>
                 </span>}
-                {focus && <button type="button" className={s.region} onClick={()=>{setChosen(undefined);map.recenter()}}
-                    aria-label={label+'으로 돌아가기'}><LocateFixed size={16}/>{label}</button>}
-                <button type="button" className={s.nation} onClick={()=>map.choose('')}>
-                    <AtlasIcon size={16}/>전국 지도</button>
-                {latest && latest.live!=='loading' && !focus && current===latest && <button type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
+                {focus && <Button variant="neutral" type="button" className={s.region} onClick={()=>{setChosen(undefined);map.recenter()}}
+                    aria-label={label+'으로 돌아가기'}><LocateFixed size={16}/>{label}</Button>}
+                <Button variant="neutral" type="button" className={s.nation} onClick={()=>map.choose('')}>
+                    <AtlasIcon size={16}/>전국 지도</Button>
+                {latest && latest.live!=='loading' && !focus && current===latest && <Button variant="neutral" type="button" className={s.missing} onClick={()=>latest.live?onOpen(latest.id):onPin(latest.id)}>
                     <MapPin size={16}/>위치 미확인&ensp;{latest.live?'상세 보기':'위치 지정'}
-                </button>}
+                </Button>}
             </MapSurface>
         </div>
         {current && <MemoryHint key={current.id} session={session} places={props.places} active={!!chosen && !snackFrom} target={current.id} show={onOpen}/>}
         <div className={s.meta}>
             {current && <Stop compact place={current} session={session} onOpen={onOpen}/>}
             <div className={s.mapActions}>
-                <button type="button" className={s.growth} data-room-trigger
+                <Button variant="neutral" type="button" className={s.growth} data-room-trigger
                     onClick={event=>{event.currentTarget.focus({preventScroll:true});onGrowth()}}
                     aria-label={name+' 돌보기'}>
                     <span className={s.petName}>{name}</span>
                     <ChevronRight size={12} className={s.enterRoom} aria-hidden="true"/>
                     {session.state.growth && <GrowthGauge compact xp={session.state.growth.xp}/>}
-                </button>
+                </Button>
                 <GrowthSnack session={session} onFed={onFed}/>
                 <span className={s.snackStatus} role="status">{snackFrom?'간식 주기 완료':''}</span>
             </div>
@@ -179,7 +180,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
     const rating=both?place.average:place.myRated?place.myRating:null
     const {self,partner}=session.state
     return <article className={s.row}>
-        <button type="button" onClick={()=>onOpen(place.id)} aria-busy={loading || undefined}
+        <Button variant="neutral" type="button" onClick={()=>onOpen(place.id)} aria-busy={loading || undefined}
             aria-label={loading ? PLACE_LOADING : undefined}>
             <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>
             <span>
@@ -194,10 +195,10 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
                 {!both && <small>{reviewStatus(place)}</small>}
             </span>
             <ChevronRight size={14}/>
-        </button>
-        {!loading && !isLocated(place) && <button type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
+        </Button>
+        {!loading && !isLocated(place) && <Button variant="neutral" type="button" onClick={()=>place.live?onOpen(place.id):onPin(place.id)}>
             <MapPin size={15}/>위치 미확인&ensp;{place.live?'상세 보기':'위치 지정'}
-        </button>}
+        </Button>}
     </article>
 }
 
@@ -239,10 +240,10 @@ const Atlas = (props:MapViewProps) => {
     }
     const row=(place:Place)=><PlaceRow key={place.id} place={place} session={session}
         onOpen={id=>{close();onOpen(id)}} onPin={onPin}/>
-    const areaRow=(name:string)=><button type="button" key={name} className={s.areaRow}
+    const areaRow=(name:string)=><Button variant="neutral" type="button" key={name} className={s.areaRow}
         aria-label={name+' '+counts[name]+'곳 보기'} onClick={()=>choose(name)}>
         <strong>{name}</strong><span>{counts[name]}곳</span><ChevronRight size={16}/>
-    </button>
+    </Button>
     return <section className={s.atlas}>
         <div>
             <div className={s.frame}>
@@ -250,24 +251,24 @@ const Atlas = (props:MapViewProps) => {
                     placePins={<PhotoPins markers={map.pins} session={session} current={focus?.id}
                         select={m=>onOpen(m.places[0].id)}/>}>
                     <div className={s.tools}>
-                        {target && <button type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></button>}
-                        {!country && !target && <button type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
+                        {target && <Button variant="neutral" type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></Button>}
+                        {!country && !target && <Button variant="neutral" type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
                             <ChevronLeft size={18}/>
-                        </button>}
-                        <button type="button" className={s.chooseArea} aria-label={'지역 선택, '+(country?'전국':region || '현재 지도')}
+                        </Button>}
+                        <Button variant="neutral" type="button" className={s.chooseArea} aria-label={'지역 선택, '+(country?'전국':region || '현재 지도')}
                             aria-haspopup="dialog" onClick={()=>setSheet('regions')}>
                             <AtlasIcon size={16}/>{country?'전국':region || '현재 지도'}<ChevronDown size={14}/>
-                        </button>
+                        </Button>
                     </div>
                     {showLegend ?
-                        <button type="button" className={s.legend} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
+                        <Button variant="neutral" type="button" className={s.legend} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
                             <span>적음</span>
                             {THEMES[theme].steps.map((color,i)=><i key={AREA_STEPS[i]} style={{backgroundColor:color}}/>)}
                             <span>많음</span><Info size={13} aria-hidden/>
-                        </button> :
-                        <button type="button" className={s.help} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
+                        </Button> :
+                        <Button variant="neutral" type="button" className={s.help} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
                             <Info size={17} aria-hidden/>
-                        </button>}
+                        </Button>}
                     {target && <div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>}
                 </MapSurface>
             </div>
@@ -277,17 +278,17 @@ const Atlas = (props:MapViewProps) => {
         <div className={s.places} data-footprints="map">
             <div className={orderUI.heading}>
                 <h2>{heading} <small aria-live="polite">{visible.length}</small></h2>
-                {country && !failed && visited.length>0 && <button type="button" className={orderUI.segment}
+                {country && !failed && visited.length>0 && <Button variant="neutral" type="button" className={orderUI.segment}
                     onClick={()=>setByArea(!byArea)}>
                     <span>{grouped?'장소별 보기':visited.length+'개 지역 보기'}</span>
-                </button>}
+                </Button>}
                 {grouped?<small>방문 많은 순</small>:<FootprintSort scope={heading} order={order} setOrder={setOrder}/>}
             </div>
             {grouped ? visited.map(areaRow) : <VirtualList items={visible} estimate={115}>{row}</VirtualList>}
             {resolving ? <p role="status">위치를 확인하고 있어요.</p>
                 : !visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
             {!failed && !country && towns.length>0 && <div className={s.filters}>
-                <button type="button" onClick={()=>setSheet('districts')}>{region} 동네별 보기<ChevronDown size={15}/></button>
+                <Button variant="neutral" type="button" onClick={()=>setSheet('districts')}>{region} 동네별 보기<ChevronDown size={15}/></Button>
             </div>}
             {grouped && <VirtualList items={sorted.filter(p=>isLocated(p)&&!regionOf(p))} estimate={115}>{row}</VirtualList>}
             {missing.length>0 && <details className={s.missingList}>
@@ -297,8 +298,8 @@ const Atlas = (props:MapViewProps) => {
         </div>
         {sheet==='regions' && <Modal title="지역 선택" close={close}>
             <div className={s.regions}>
-                {['',...regions].map(name=><button type="button" key={name} aria-pressed={name?name===region:country}
-                    onClick={()=>choose(name)}>{name || '전국'}<small>{name?counts[name]:visits.length}곳</small></button>)}
+                {['',...regions].map(name=><Button variant="neutral" type="button" key={name} aria-pressed={name?name===region:country}
+                    onClick={()=>choose(name)}>{name || '전국'}<small>{name?counts[name]:visits.length}곳</small></Button>)}
             </div>
         </Modal>}
         {sheet==='districts' && <Modal title={region+' 동네별 보기'} close={close}>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { createPortal } from 'react-dom'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Info, LocateFixed, Minus, Plus } from 'lucide-react'
@@ -51,9 +52,9 @@ function HomeCredits({live,ready,boundaries}:{live:boolean;ready:boolean;boundar
         <aside ref={label} className={s.credits+' '+credit.source} aria-label="지도 출처" data-compact={compact}>
             {providers}
             <span>{osm}</span>
-            <button type="button" aria-haspopup="dialog" aria-label="지도 출처 자세히 보기" onClick={()=>setShow(true)}>
+            <Button variant="neutral" type="button" aria-haspopup="dialog" aria-label="지도 출처 자세히 보기" onClick={()=>setShow(true)}>
                 <Info size={16} aria-hidden/>
-            </button>
+            </Button>
         </aside>
         {show && <Modal title="지도 출처" close={()=>setShow(false)}>
             <div className={credit.links}>
@@ -117,9 +118,9 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
             data-lng={p.point[0]} data-lat={p.point[1]} style={{translate:p.x+'px '+p.y+'px'}}>{p.text}</span>)}
         {children}
         <div className={s.zoom}>
-            <button type="button" aria-label="지도 확대" onClick={()=>zoom(1)}><Plus size={17}/></button>
-            <button type="button" aria-label="지도 축소" onClick={()=>zoom(-1)}><Minus size={17}/></button>
-            {!atlas && <button type="button" aria-label={preview?'장소로 돌아가기':'지도 위치 복귀'} onClick={recenter}><LocateFixed size={18}/></button>}
+            <Button variant="neutral" type="button" aria-label="지도 확대" onClick={()=>zoom(1)}><Plus size={17}/></Button>
+            <Button variant="neutral" type="button" aria-label="지도 축소" onClick={()=>zoom(-1)}><Minus size={17}/></Button>
+            {!atlas && <Button variant="neutral" type="button" aria-label={preview?'장소로 돌아가기':'지도 위치 복귀'} onClick={recenter}><LocateFixed size={18}/></Button>}
         </div>
         {home && !preview ? <HomeCredits live={live} boundaries={!!atlas} ready={progress==='ready'}/> :
             <MapCredits boundaries={!!atlas} sourceUrl={preview?.sourceUrl} live={live}/>}
@@ -128,7 +129,7 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
 
 export const MapFailure = ({map}:Pick<MapSurfaceProps,'map'>) => map.progress==='failed' ?
     <div role="alert" className={s.failure}>배경 지도를 불러오지 못했어요.
-        <button type="button" onClick={map.retry}>다시 시도</button>
+        <Button variant="neutral" type="button" onClick={map.retry}>다시 시도</Button>
     </div> : map.unavailable ? <div role="status" className={s.failure}>지역 경계를 불러오지 못했어요.
-        <button type="button" onClick={map.retryAreas}>다시 시도</button>
+        <Button variant="neutral" type="button" onClick={map.retryAreas}>다시 시도</Button>
     </div> : null

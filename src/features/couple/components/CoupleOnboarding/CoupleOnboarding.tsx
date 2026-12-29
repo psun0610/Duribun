@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { Heart } from 'lucide-react'
 
@@ -28,9 +29,9 @@ export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: Couple
         <h1 tabIndex={-1} ref={title}>{TITLE[mode]}</h1>
         {notice && <p className={styles.notice} role="status">{notice}</p>}
         {error && (!editing || uncertain) && <p className={styles.notice} role="alert">{error}</p>}
-        {uncertain && <button disabled={busy} className={shared.secondary} onClick={refresh}>
+        {uncertain && <Button variant="secondary" size="lg" disabled={busy} onClick={refresh}>
             {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.retry}
-        </button>}
+        </Button>}
         {mode === 'select' && !uncertain && <ModeSelector busy={busy} create={create} navigate={navigate}/>}
         {editing && <JoinCoupleForm key={mode} join={mode === 'join'} busy={busy || uncertain}
             error={uncertain ? '' : error} onEdit={clearError} onSave={handleSave}/>}
@@ -39,9 +40,9 @@ export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: Couple
         {mode === 'cancel' && !uncertain && <>
             <p className={styles.notice}>{COPY.confirm}</p>
             <div className={shared.footer}>
-                <button disabled={busy} className={shared.submit} onClick={handleBack}>{COPY.keep}</button>
-                <button disabled={busy} className={shared.secondary} onClick={() => cancel('join')}>{COPY.cancelJoin}</button>
-                <button disabled={busy} className={shared.secondary} onClick={() => cancel('select')}>{COPY.cancelRestart}</button>
+                <Button variant="primary" size="lg" disabled={busy} onClick={handleBack}>{COPY.keep}</Button>
+                <Button variant="secondary" size="lg" disabled={busy} onClick={() => cancel('join')}>{COPY.cancelJoin}</Button>
+                <Button variant="secondary" size="lg" disabled={busy} onClick={() => cancel('select')}>{COPY.cancelRestart}</Button>
             </div>
         </>}
         {mode === 'active' && <>

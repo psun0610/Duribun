@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, PawPrint, Shirt, Sprout } from 'lucide-react'
 
@@ -92,7 +93,7 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
             walk.stop()
         }}>
         <RoomIllustration night={asleep}/>
-        <button type="button" className={s.floor} data-floor aria-label={name+' 부르기'} disabled={!!meal}
+        <Button variant="neutral" type="button" className={s.floor} data-floor aria-label={name+' 부르기'} disabled={!!meal}
             {...(game?rally.events:{})}
             onClick={event=>{
                 if (game || !field.current) return
@@ -110,9 +111,9 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
         {mark && <span key={mark.key} aria-hidden className={s.destination}
             style={{left:mark.x*100+'%',top:mark.y*100+'%'}}><PawPrint size={19}/></span>}
         {game && <PlayBall rally={rally}/>}
-        <button type="button" className={s.lamp} aria-label={asleep?'불 켜고 깨우기':'불 끄고 재우기'}
-            onClick={light} disabled={blocked}><Pendant on={asleep}/></button>
-        <button type="button" ref={pet} className={s.buddy} data-reaction={playing?.kind==='tap'?'tap':undefined}
+        <Button variant="neutral" type="button" className={s.lamp} aria-label={asleep?'불 켜고 깨우기':'불 끄고 재우기'}
+            onClick={light} disabled={blocked}><Pendant on={asleep}/></Button>
+        <Button variant="neutral" type="button" ref={pet} className={s.buddy} data-reaction={playing?.kind==='tap'?'tap':undefined}
             aria-label={game ? name+' 움직이기' : name+' '+(asleep?'깨우기':'쓰다듬기')+', '+ornaments[growth.item].label}
             aria-keyshortcuts={game?'ArrowLeft ArrowRight Escape':undefined}
             {...(game?rally.events:!asleep && !meal?touch.events:{})}
@@ -131,18 +132,18 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
                 <PetArt key={game?'ball':'room'} {...art} walker={walking || game} snackFrom={meal} motion={!asleep && !game}/>}
             {asleep && <span className={s.dream} aria-hidden><i>z</i><i>z</i><i>Z</i></span>}
             {playing && !asleep && !meal && <span className={s.hello} aria-live="polite">{playing.kind==='tap'?'반가워!':'기분 좋아!'}</span>}
-        </button>
-        <button type="button" ref={toy} className={s.toy} disabled={!game && blocked}
+        </Button>
+        <Button variant="neutral" type="button" ref={toy} className={s.toy} disabled={!game && blocked}
             onPointerDown={event=>{if (game && event.isPrimary) event.currentTarget.setPointerCapture(event.pointerId)}}
-            aria-label={game?'공놀이 멈추기':asleep?'깨워서 공놀이':'공놀이'} onClick={play}><Ball/></button>
+            aria-label={game?'공놀이 멈추기':asleep?'깨워서 공놀이':'공놀이'} onClick={play}><Ball/></Button>
         <TreatShelf trial={trial} key={care.date} care={care} asleep={asleep} name={name} buddy={pet} blocked={blocked}
             names={[session.state.self?.displayName ?? '나',session.state.partner?.displayName ?? '상대']}
             onFeed={(kind,origin)=>{pause();void feed(kind,origin)}} historyOpen={overlay==='history'}
             onHistory={()=>open('history')} close={()=>setOverlay(undefined)}/>
-        <button type="button" className={s.meter} aria-label={'성장 단계 '+stage+'단계, 경험치 모으기'}
+        <Button variant="neutral" type="button" className={s.meter} aria-label={'성장 단계 '+stage+'단계, 경험치 모으기'}
             onClick={()=>open('growth')}>
             <Sprout size={19}/>{stage}단계<GrowthGauge xp={growth.xp}/><ChevronRight size={15}/>
-        </button>
+        </Button>
         <div className={shelf.notice} role="status">{notice}</div>
         {overlay==='growth' && <Modal title="경험치 모으기" close={()=>setOverlay(undefined)}>
             <GrowthActivity growth={growth} hasTrial={!!trial}/>
@@ -157,15 +158,15 @@ export const CareRoom = ({session,back,openWardrobe}:CareRoomProps) => {
     useLayoutEffect(()=>{title.current?.focus({preventScroll:true})},[])
     return <main className={s.page} aria-labelledby="care-title">
         <header className={s.header}>
-            <button type="button" aria-label="뒤로 가기" onClick={back}><ChevronLeft size={26}/></button>
+            <Button variant="neutral" type="button" aria-label="뒤로 가기" onClick={back}><ChevronLeft size={26}/></Button>
             <h1 id="care-title" ref={title} tabIndex={-1}>{name}</h1>
-            <button type="button" className={s.closet} onClick={openWardrobe}><Shirt size={18}/>옷장</button>
+            <Button variant="neutral" type="button" className={s.closet} onClick={openWardrobe}><Shirt size={18}/>옷장</Button>
         </header>
         <div className={s.layout}>
             {growth?.care ? <CareStage key={session.state.self?.id+'-'+coupleId+'-'+growth.care.date+'-'+(pair?.pet?.accepted ? pair.pet.species : 'hamster')} session={session} growth={growth} care={growth.care}/> :
                 <div className={s.missing}>
                     <p role="alert">돌봄 기록을 불러오지 못했어요.</p>
-                    <button type="button" onClick={session.refresh}>다시 불러오기</button>
+                    <Button variant="neutral" type="button" onClick={session.refresh}>다시 불러오기</Button>
                 </div>}
         </div>
     </main>

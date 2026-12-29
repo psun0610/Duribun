@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Heart, LockKeyhole, Map, MapPin } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
@@ -56,11 +57,11 @@ export function FirstGuide({session, onFinish, onBack}: GuideProps) {
         {map ? <>
             <div className={g.map}>
                 <span className={g.badge}><Map size={16}/>예시 지도</span>
-                <button className={g.pin} type="button" aria-label="소담 케이크 핀, 두 사람의 후기 보기"
+                <Button variant="neutral" className={g.pin} type="button" aria-label="소담 케이크 핀, 두 사람의 후기 보기"
                     aria-haspopup="dialog" onClick={() => setOpen(true)}>
                     <b>소담 케이크</b>
                     <Image src={examples[0].src} alt="" unoptimized width={70} height={70}/>
-                </button>
+                </Button>
                 {pet}
             </div>
             <Examples names={names}/>
@@ -81,7 +82,7 @@ export function FirstGuide({session, onFinish, onBack}: GuideProps) {
                 <span>둘 다 후기를 남기면<br/>장소 사진과 후기를 함께 봐요.</span>
             </div>
         </>}
-        <button className={s.primary} type="button" disabled={session.busy}
-            onClick={() => map ? onFinish('done') : setMap(true)}>{map ? '홈으로 가기' : '다음'}</button>
+        <Button variant="neutral" className={s.primary} type="button" disabled={session.busy}
+            onClick={() => map ? onFinish('done') : setMap(true)}>{map ? '홈으로 가기' : '다음'}</Button>
     </section>
 }

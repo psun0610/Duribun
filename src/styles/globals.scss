@@ -84,7 +84,13 @@
     --muted: #{$color-muted-surface};
     --muted-foreground: #{$color-muted};
     --border: #{$color-line};
-    --field-border: 2px solid #{$color-input-border};
+    --control-height: 48px;
+    --button-height-lg: #{$height-field};
+    --focus-width: 2px;
+    --field-border: 1px solid #{$color-input-border};
+    --check-border: 2px solid #{$color-input-border};
+    --field-radius: var(--radius-control);
+    --field-focus: var(--ring);
     --line: #{$color-line};
     --surface: #{$color-surface};
     --primary: #{$color-primary};
@@ -148,12 +154,11 @@ a {
     color: inherit;
 }
 
-button,
-input {
+:where(button, input) {
     font: inherit;
 }
 
-button {
+:where(button) {
     border: 0;
     gap: var(--button-icon-gap);
 }

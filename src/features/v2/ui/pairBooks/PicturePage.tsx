@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Textarea } from '@/components/ui/Field'
 import {useState,useRef,useLayoutEffect,type PointerEvent,type MouseEvent,type CSSProperties} from 'react'
 import {PenLine,Sun,Cloud,CloudRain,Snowflake,Undo2,Redo2,Eraser} from 'lucide-react'
 import type {Draft,Stroke,Point,Paint,Update} from './types/books.types'
@@ -132,10 +134,10 @@ function Sketch({lines,editable,change,redo}:Paint){
    {editable&&!busy&&!lines.length&&<div className="drawHint"><PenLine size={18}/>여기에 그려 봐</div>}
   </div>
   {editable&&<div className="paintbox" role="group" aria-label="색연필">
-    {paints.map((c,n)=><button key={c} aria-label={colors[n]} aria-pressed={n===pen} onClick={()=>pick(n)}><i style={{'--pencil':c} as CSSProperties}/></button>)}
-    <button aria-label="지우개" aria-pressed={pen===-1} onClick={()=>pick(-1)}><Eraser/></button>
-    <button aria-label="실행 취소" disabled={!lines.length} onClick={()=>change({lines:lines.slice(0,-1),redo:[...redo,lines.at(-1)!]})}><Undo2/></button>
-    <button aria-label="다시 실행" disabled={!redo.length} onClick={()=>change({lines:[...lines,redo.at(-1)!],redo:redo.slice(0,-1)})}><Redo2/></button>
+    {paints.map((c,n)=><Button variant="neutral" key={c} aria-label={colors[n]} aria-pressed={n===pen} onClick={()=>pick(n)}><i style={{'--pencil':c} as CSSProperties}/></Button>)}
+    <Button variant="neutral" aria-label="지우개" aria-pressed={pen===-1} onClick={()=>pick(-1)}><Eraser/></Button>
+    <Button variant="neutral" aria-label="실행 취소" disabled={!lines.length} onClick={()=>change({lines:lines.slice(0,-1),redo:[...redo,lines.at(-1)!]})}><Undo2/></Button>
+    <Button variant="neutral" aria-label="다시 실행" disabled={!redo.length} onClick={()=>change({lines:[...lines,redo.at(-1)!],redo:redo.slice(0,-1)})}><Redo2/></Button>
   </div>}
  </>
 }
@@ -188,7 +190,7 @@ function Squares({body,edit,change}:{body:string;edit:boolean;change:Update}){
       return <i data-i={i} key={i} data-char={c?.char||hint} data-placeholder={!!hint} className={range&&range[0]===range[1]&&cursor===i?'pencilCaret':range&&c&&c.index>=range[0]&&c.index<range[1]?'inkSel':''}/>
    })}
   </div>
-  {edit?<textarea maxLength={1000} rows={1} ref={input} aria-label="일기 내용" autoComplete="off" autoCorrect="off" spellCheck={false} value={body}
+  {edit?<Textarea maxLength={1000} rows={1} ref={input} aria-label="일기 내용" autoComplete="off" autoCorrect="off" spellCheck={false} value={body}
     onFocus={mark} onSelect={mark} onKeyUp={mark} onBlur={()=>select(null)}
     onChange={e=>{change({body:e.target.value});mark()}}/>:<span className="inkText">{body}</span>}
  </div>
@@ -220,7 +222,7 @@ function WeatherRow({sky,editable,update}:{sky:number;editable:boolean;update:Up
    // eslint-disable-next-line @next/next/no-img-element -- Generated local canvas data URL.
    const mark=<><Icon aria-hidden/>{selected&&<img className="pencilRing" alt="" draggable={false} src={ringFor(n)}/>}</>
    return editable
-    ? <button type="button" key={n} aria-pressed={selected} aria-label={skies[n]} onClick={()=>update({sky:selected?-1:n})}>{mark}</button>
+    ? <Button variant="neutral" type="button" key={n} aria-pressed={selected} aria-label={skies[n]} onClick={()=>update({sky:selected?-1:n})}>{mark}</Button>
     : <span key={n} aria-hidden data-picked={selected}>{mark}</span>
   })}
  </div>

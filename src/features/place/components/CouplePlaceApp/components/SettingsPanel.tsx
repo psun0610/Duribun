@@ -41,36 +41,36 @@ export const SettingsPanel = ({
             </section>
 
             <section className={styles.menuGroup} aria-label={SETTINGS_COPY.menuLabel}>
-                <button className={styles.menuRow} type="button">
+                <Button variant="custom" className={styles.menuRow} type="button">
                     <span className={styles.menuIcon}>
                         <Lock size={17} />
                     </span>
                     <span>{SETTINGS_COPY.publicPlaces}</span>
                     <strong>{publicPlaceCount}</strong>
                     <ChevronRight aria-hidden="true" size={16} />
-                </button>
-                <button className={styles.menuRow} type="button">
+                </Button>
+                <Button variant="custom" className={styles.menuRow} type="button">
                     <span className={styles.menuIcon}>
                         <Users size={17} />
                     </span>
                     <span>{SETTINGS_COPY.friends}</span>
                     <strong>{friendCoupleCount}</strong>
                     <ChevronRight aria-hidden="true" size={16} />
-                </button>
-                <button className={styles.menuRow} type="button">
+                </Button>
+                <Button variant="custom" className={styles.menuRow} type="button">
                     <span className={styles.menuIcon}>
                         <ShieldCheck size={17} />
                     </span>
                     <span>{SETTINGS_COPY.couple}</span>
                     <ChevronRight aria-hidden="true" size={16} />
-                </button>
-                <button className={styles.menuRow} type="button">
+                </Button>
+                <Button variant="custom" className={styles.menuRow} type="button">
                     <span className={styles.menuIcon}>
                         <Bell size={17} />
                     </span>
                     <span>{SETTINGS_COPY.notifications}</span>
                     <ChevronRight aria-hidden="true" size={16} />
-                </button>
+                </Button>
             </section>
 
             <section className={styles.shareGuide} aria-label={SETTINGS_COPY.shareGuideLabel}>
@@ -99,20 +99,20 @@ export const SettingsPanel = ({
             </section>
 
             <section className={styles.menuGroup} aria-label={SETTINGS_COPY.dataLabel}>
-                <button className={styles.menuRow} type="button">
+                <Button variant="custom" className={styles.menuRow} type="button">
                     <span className={styles.menuIcon}>
                         <Database size={17} />
                     </span>
                     <span>{SETTINGS_COPY.myData}</span>
                     <ChevronRight aria-hidden="true" size={16} />
-                </button>
-                <button className={styles.menuRow} type="button">
+                </Button>
+                <Button variant="custom" className={styles.menuRow} type="button">
                     <span className={styles.menuIcon}>
                         <HelpCircle size={17} />
                     </span>
                     <span>{SETTINGS_COPY.faq}</span>
                     <ChevronRight aria-hidden="true" size={16} />
-                </button>
+                </Button>
             </section>
 
             <div className={styles.actionStack}>

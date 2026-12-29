@@ -1,0 +1,29 @@
+// Place icons over the input so its border, focus and disabled states stay intact.
+@mixin icons($size, $trailing: false) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+
+    svg {
+        position: absolute;
+        left: var(--space-12);
+        color: var(--muted-foreground);
+        pointer-events: none;
+    }
+
+    input {
+        padding-left: calc(var(--space-12) + $size + var(--button-icon-gap));
+    }
+
+    @if $trailing {
+        input {
+            padding-right: calc(var(--space-12) + $size + var(--button-icon-gap));
+        }
+
+        svg:last-child {
+            left: auto;
+            right: var(--space-12);
+        }
+    }
+}

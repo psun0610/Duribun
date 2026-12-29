@@ -8,7 +8,7 @@
         border:1px solid var(--line-strong, #dedfe1); min-height:58px; border-radius:14px;
         font-size:var(--type-control); cursor:pointer; background:var(--surface);
         &[data-active=true] {background:var(--primary-tint);border-color:var(--choice-mark);}
-        &:focus-within {outline:3px solid var(--ring);outline-offset:2px;}
+        &:focus-within {outline:var(--focus-width) solid var(--field-focus);outline-offset:2px;}
     }
     input {position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%);}
     .dot {width:28px; height:28px;}

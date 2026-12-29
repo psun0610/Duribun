@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import {PenLine,RotateCcw,Send,Undo2,X} from 'lucide-react'
 import {DroneSky} from '../pairRoom/DroneSky'
@@ -65,9 +66,9 @@ export function SkyLetter({locked,onSketch,onWatch,sunset,dual}:SkyLetterProps) 
    set('play')
  }
  function close(){work.current.pointer=null;set('idle');hint('')}
- const openMail=<button className={'plane '+(fresh?'fresh':'')} aria-label={fresh?'하늘 편지 열기':'하늘 편지'}
+ const openMail=<Button variant="neutral" className={'plane '+(fresh?'fresh':'')} aria-label={fresh?'하늘 편지 열기':'하늘 편지'}
     disabled={saving||!snapshot||(show==='idle'&&locked)} onClick={sky?replay:()=>set('draw')}>
-    <Send/>{fresh?people[other]+'의 편지':'하늘 편지'}</button>
+    <Send/>{fresh?people[other]+'의 편지':'하늘 편지'}</Button>
  return <div data-sky="" className={'sky '+show+(dual?' dual':'')}>
    {show==='idle'?openMail:<>
      {show==='draw'?<svg className="ink" aria-label="손그림 영역" viewBox="0 0 400 240" preserveAspectRatio="none"
@@ -79,13 +80,13 @@ export function SkyLetter({locked,onSketch,onWatch,sunset,dual}:SkyLetterProps) 
      </svg>:<DroneSky key={run} lines={sky!.lines} sender={people[sky!.from]}/>}
      <div className="writing">
        {show==='draw'?<>
-         <button aria-label="한 획 지우기" onClick={()=>change(l=>l.slice(0,-1))} disabled={!lines.length||saving}><Undo2/></button>
-         {fresh?openMail:lines.length?<button className="sendIt" disabled={saving} onClick={send}><Send/>{people[other]}에게 남기기</button>:<span>하늘에 그려 보세요</span>}
+         <Button variant="neutral" aria-label="한 획 지우기" onClick={()=>change(l=>l.slice(0,-1))} disabled={!lines.length||saving}><Undo2/></Button>
+         {fresh?openMail:lines.length?<Button variant="neutral" className="sendIt" disabled={saving} onClick={send}><Send/>{people[other]}에게 남기기</Button>:<span>하늘에 그려 보세요</span>}
        </>:<>
-         <button aria-label="편지 다시 보기" onClick={replay}><RotateCcw/></button>
-         <button onClick={()=>set('draw')}><PenLine/>{incoming?'답장 그리기':'다시 쓰기'}</button>
+         <Button variant="neutral" aria-label="편지 다시 보기" onClick={replay}><RotateCcw/></Button>
+         <Button variant="neutral" onClick={()=>set('draw')}><PenLine/>{incoming?'답장 그리기':'다시 쓰기'}</Button>
        </>}
-       <button aria-label="편지 닫기" onClick={close} disabled={saving}><X/></button>
+       <Button variant="neutral" aria-label="편지 닫기" onClick={close} disabled={saving}><X/></Button>
      </div>
 
    </>}

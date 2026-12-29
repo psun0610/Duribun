@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Private blobs and authenticated media cannot use the public image optimizer. */
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import {memo,useRef,useEffect,useState} from 'react'
 import {Heart,ImagePlus,Minus,Plus} from 'lucide-react'
 import {useHouse} from './hooks/house'
@@ -86,7 +88,7 @@ export function Editor(){
    edit({...v,scale,x:bound(x,(Math.max(1,v.ratio)*scale-1)/2),y:bound(y,(Math.max(1,1/v.ratio)*scale-1)/2)})
  }
  return <fieldset className="frameEditor" disabled={saving||pendingImage}>
-  {!v.src?<button className="firstPhoto" onClick={()=>focus.current?.click()}><span><ImagePlus size={30}/></span>내 사진 고르기</button>:<>
+  {!v.src?<Button variant="neutral" className="firstPhoto" onClick={()=>focus.current?.click()}><span><ImagePlus size={30}/></span>내 사진 고르기</Button>:<>
   <div className="framePaper" data-rim={v.frame}>
     <div className="frameCrop" role="group" aria-label="사진 위치" tabIndex={0}
       onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);hand.current={x:e.clientX,y:e.clientY,ox:v.x,oy:v.y}}}
@@ -98,24 +100,24 @@ export function Editor(){
     </div>
     <Doodle rim={v.frame}/>
   </div>
-  <div className="rimList" role="group" aria-label="액자 모양">{[1,0,4,5,6,7,2,3].map(frame=><button key={frame} aria-pressed={frame===v.frame} onClick={()=>edit({...v,frame})}>
+  <div className="rimList" role="group" aria-label="액자 모양">{[1,0,4,5,6,7,2,3].map(frame=><Button variant="neutral" key={frame} aria-pressed={frame===v.frame} onClick={()=>edit({...v,frame})}>
     <span data-rim={frame} aria-hidden="true"><i><img src={v.src} alt=""/></i><Doodle rim={frame}/></span>{frames[frame]}
-  </button>)}</div>
-  <label className="photoZoom"><Minus size={16}/><input type="range" aria-label="사진 확대" min="1" max="3" step=".02" value={v.scale} onChange={e=>place(v.x,v.y,+e.target.value)}/><Plus size={16}/></label>
+  </Button>)}</div>
+  <label className="photoZoom"><Minus size={16}/><Input type="range" aria-label="사진 확대" min="1" max="3" step=".02" value={v.scale} onChange={e=>place(v.x,v.y,+e.target.value)}/><Plus size={16}/></label>
   </>}
-  <input ref={focus} type="file" accept="image/*" hidden onChange={e=>{void choose(e.target.files?.[0]);e.target.value=''}}/>
+  <Input ref={focus} type="file" accept="image/*" hidden onChange={e=>{void choose(e.target.files?.[0]);e.target.value=''}}/>
   {(v.src||album.length>0)&&<div className="pictureChoices">
-   <button aria-label="새 사진 추가" onClick={()=>focus.current?.click()}><ImagePlus/></button>
-   {album.map((p,n)=><button key={p.src} aria-label={'우리 사진 '+(n+1)} aria-pressed={p.src===v.src} onClick={()=>{if(v.src!==p.src)load(p.src,p)}}><img loading="lazy" src={p.src} alt=""/></button>)}
+   <Button variant="neutral" aria-label="새 사진 추가" onClick={()=>focus.current?.click()}><ImagePlus/></Button>
+   {album.map((p,n)=><Button variant="neutral" key={p.src} aria-label={'우리 사진 '+(n+1)} aria-pressed={p.src===v.src} onClick={()=>{if(v.src!==p.src)load(p.src,p)}}><img loading="lazy" src={p.src} alt=""/></Button>)}
   </div>}
   {snapshot?.frameId!==base ? <p role="alert">상대가 액자를 바꿨어요. 다시 열어 확인해 주세요.</p> : msg&&<p role="alert">{msg}</p>}
-  {v.src&&<button className="primary" disabled={!ready || snapshot?.frameId!==base} onClick={()=>void commit(v)}>액자에 걸기</button>}
-  {pic.src&&<button className="plainLink" disabled={snapshot?.frameId!==base} onClick={()=>void commit(blank())}>사진 내리기</button>}
+  {v.src&&<Button variant="neutral" className="primary" disabled={!ready || snapshot?.frameId!==base} onClick={()=>void commit(v)}>액자에 걸기</Button>}
+  {pic.src&&<Button variant="neutral" className="plainLink" disabled={snapshot?.frameId!==base} onClick={()=>void commit(blank())}>사진 내리기</Button>}
  </fieldset>
 }
 
 function Door({go,disabled,night,opened,accept}:{go:()=>void;disabled:boolean;night:boolean;opened?:boolean;accept?:boolean}){
- return <button className="walkDoor" data-open={opened} disabled={disabled} aria-label={accept?"같이 산책하기":"산책 나가기"} onPointerDown={e=>e.stopPropagation()} onClick={go}>
+ return <Button variant="neutral" className="walkDoor" data-open={opened} disabled={disabled} aria-label={accept?"같이 산책하기":"산책 나가기"} onPointerDown={e=>e.stopPropagation()} onClick={go}>
    <svg viewBox="0 0 104 208" preserveAspectRatio="none" aria-hidden>
     <path d="M3 205V48C3-11 101-11 101 48V205Z" fill="#f5bc83" stroke="#bc865e" strokeWidth="3"/>
     <path d="M10 201V49C10-2 94-2 94 49V201Z" fill={night?'#4a5488':'#a9e1f8'}/>
@@ -143,7 +145,7 @@ function Door({go,disabled,night,opened,accept}:{go:()=>void;disabled:boolean;ni
       {[40,62].map((x,i)=><g key={x} transform={'translate('+x+' '+(i?216:219)+') rotate('+(i?14:-13)+') scale(.93 .7)'} fill="#ffedc8"><ellipse cy="2" rx="4" ry="3"/><circle cx="-5" cy="-3" r="1.75"/><circle cy="-5" r="1.85"/><circle cx="5" cy="-3" r="1.75"/></g>)}
     </g>
    </svg>
- </button>
+ </Button>
 }
 export const Details=memo(function Details({i,disabled,go,night,trip}:DetailsProps){
  const {pic,open,snapshot,people}=useHouse()
@@ -152,9 +154,9 @@ export const Details=memo(function Details({i,disabled,go,night,trip}:DetailsPro
  const mail=newest&&newest!==seen
  return <>
   <Door go={go} disabled={disabled&&!trip?.accept} night={night} opened={!!trip?.open} accept={trip?.accept}/>
-  <button className="wallPrint" data-rim={pic.frame} aria-label="액자 사진 선택" onPointerDown={e=>e.stopPropagation()} disabled={disabled} onClick={()=>open({kind:'frame',i})}>
+  <Button variant="neutral" className="wallPrint" data-rim={pic.frame} aria-label="액자 사진 선택" onPointerDown={e=>e.stopPropagation()} disabled={disabled} onClick={()=>open({kind:'frame',i})}>
    {pic.src?<div className="fixedPrint"><Photo pic={pic}/></div>:<Heart/>}<Doodle rim={pic.frame}/>
-  </button>
+  </Button>
   <div className="frontTable" aria-hidden="true">
    <svg viewBox="0 0 280 150" preserveAspectRatio="none" strokeLinejoin="round" stroke="#bb7951" strokeWidth="2.5">
     <ellipse cx="140" cy="131" rx="132" ry="16" fill="#a15a32" opacity=".18" stroke="none"/>
@@ -171,7 +173,7 @@ export const Details=memo(function Details({i,disabled,go,night,trip}:DetailsPro
     <path d="M40 85l-2 17m10-17-2 17m10-16-2 17m10-17-2 17m10-16-2 16m10-16-2 17m10-17-2 17m10-17-2 18" stroke="#fff3cf" strokeWidth="2.6"/>
    </svg>
   </div>
-  <button className="bookDesk" aria-label={people[i]+'의 일기장 열기'} onPointerDown={e=>e.stopPropagation()} disabled={disabled} onClick={()=>{mark(newest);open({kind:'book',i})}}>
+  <Button variant="neutral" className="bookDesk" aria-label={people[i]+'의 일기장 열기'} onPointerDown={e=>e.stopPropagation()} disabled={disabled} onClick={()=>{mark(newest);open({kind:'book',i})}}>
    <svg viewBox="0 0 130 91" preserveAspectRatio="none" aria-hidden>
     <g className="diaryArt" stroke="#a45054" strokeWidth="2.4" strokeLinejoin="round">
      <path d="M12 68L23 9H100L106 68V76Q106 80 99 80H14Z" opacity=".18" stroke="none" fill="#ac6845"/>
@@ -190,6 +192,6 @@ export const Details=memo(function Details({i,disabled,go,night,trip}:DetailsPro
     </g>
    </svg>
    {mail&&<i/>}
-  </button>
+  </Button>
  </>
 })

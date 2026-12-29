@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 import { Modal } from '../Modal'
 import { OrnamentIcon, PetArt, type Species } from './PetArt'
@@ -21,16 +22,16 @@ export const PetPreview = ({mode,species,item,change,close}:Props) => {
         </div>
         <div className={styles.options} role="group" aria-label={growth ? '성장 단계' : '소품'}>
             {growth ? stages.map((value,i) =>
-                <button type="button" key={value} aria-pressed={step===i} onClick={()=>setStep(i)}>
+                <Button variant="neutral" type="button" key={value} aria-pressed={step===i} onClick={()=>setStep(i)}>
                     {(i+1)+'단계'}
-                </button>
+                </Button>
             ) : (Object.keys(ornaments) as Ornament[]).map(id =>
-                <button type="button" key={id} aria-pressed={item===id} onClick={()=>change(id)}>
+                <Button variant="neutral" type="button" key={id} aria-pressed={item===id} onClick={()=>change(id)}>
                     <OrnamentIcon item={id}/>{ornaments[id].label}
-                </button>
+                </Button>
             )}
         </div>
         {!growth && <small>받은 소품은 성장 여행에서 착용할 수 있어요.</small>}
-        <button type="button" className={styles.primary} onClick={close}>확인</button>
+        <Button variant="neutral" type="button" className={styles.primary} onClick={close}>확인</Button>
     </Modal>
 }

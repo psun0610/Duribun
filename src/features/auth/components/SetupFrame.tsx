@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { ChevronLeft } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
@@ -12,18 +13,18 @@ import styles from './Setup.module.scss'
 
 const Exit = ({busy}: Pick<SetupFrameProps, 'busy'>) => {
     const {pending} = useFormStatus()
-    return <button className={styles.textButton} disabled={busy || pending}>
+    return <Button type="submit" variant="ghost" className={styles.textButton} disabled={busy || pending}>
         {pending ? <Skeleton variant="action" label="로그아웃 중"/> : '로그아웃'}
-    </button>
+    </Button>
 }
 
 export const SetupFrame = ({children, pose, choosing, busy, back, logout = signOut}: SetupFrameProps) => (
     <main className={styles.page}>
         <div className={styles.header}>
             {back
-                ? <button className={styles.back} disabled={busy} onClick={back} aria-label="뒤로">
+                ? <Button variant="ghost" className={styles.back} disabled={busy} onClick={back} aria-label="뒤로">
                     <ChevronLeft size={22} aria-hidden/>
-                </button>
+                </Button>
                 : <span className={styles.logo}><BrandMark/>두리번</span>}
         </div>
         <div className={styles.stage}>

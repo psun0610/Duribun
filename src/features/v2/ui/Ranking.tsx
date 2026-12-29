@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, Info } from 'lucide-react'
 
@@ -38,21 +39,21 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
         style={{ '--rank-index': index } as CSSProperties}>
         <div className={styles.sticky} data-ranking-controls>
             <header>
-                <button onClick={() => history.back()} aria-label={copy.back}><ChevronLeft size={21}/></button>
+                <Button variant="neutral" onClick={() => history.back()} aria-label={copy.back}><ChevronLeft size={21}/></Button>
                 <h1 id="ranking-title" ref={title} tabIndex={-1}>{copy.title}</h1>
-                <button onClick={() => setInfoOpen(true)} aria-label={copy.by}><Info size={21}/></button>
+                <Button variant="neutral" onClick={() => setInfoOpen(true)} aria-label={copy.by}><Info size={21}/></Button>
             </header>
             <div className={styles.categories} role="group" aria-label={copy.category} {...handlers}>
-                {categoryKeys.map((key, i) => <button key={key} aria-pressed={category === key}
-                    onKeyDown={event => handleTabKey(event, i)} onClick={() => setCategory(key)}>{categories[key]}</button>)}
+                {categoryKeys.map((key, i) => <Button variant="neutral" key={key} aria-pressed={category === key}
+                    onKeyDown={event => handleTabKey(event, i)} onClick={() => setCategory(key)}>{categories[key]}</Button>)}
                 <span className={styles.indicator} aria-hidden/>
             </div>
             <div className={styles.filters}>
                 <div className={styles.people} role="group" aria-label={copy.by}>
-                    {options.map(([key, label]) => <button key={key} aria-pressed={by === key}
+                    {options.map(([key, label]) => <Button variant="neutral" key={key} aria-pressed={by === key}
                         aria-label={label} onClick={() => setBy(key)}>
                         {key === 'partner' ? <><bdi>{partner}</bdi> 순위</> : label}
-                    </button>)}
+                    </Button>)}
                 </div>
                 <RankingPeriodMenu value={period} onChange={setPeriod}/>
             </div>

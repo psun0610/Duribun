@@ -10,15 +10,16 @@ export const Button = ({
     isLoading = false,
     leftIcon,
     rightIcon,
-    size = 'md',
+    size,
     type = 'button',
     variant = 'primary',
     ...buttonProps
 }: ButtonProps) => {
     const classNames = [
         styles.button,
-        styles[variant],
-        styles[size],
+        variant !== 'custom' && styles.control,
+        variant !== 'custom' && styles[variant],
+        size && styles[size],
         className,
     ]
         .filter(Boolean)
@@ -26,13 +27,14 @@ export const Button = ({
 
     return (
         <button
+            {...buttonProps}
+            aria-busy={isLoading || buttonProps['aria-busy']}
             className={classNames}
             disabled={disabled || isLoading}
             type={type}
-            {...buttonProps}
         >
             {isLoading ? <Spinner /> : leftIcon}
-            <span className={styles.label}>{children}</span>
+            {leftIcon || rightIcon ? <span className={styles.label}>{children}</span> : children}
             {rightIcon}
         </button>
     )
