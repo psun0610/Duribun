@@ -69,7 +69,7 @@ it('streams state independently, rechecks membership, strips the query and never
         finish()
         const visits = await home.visits
         expect(visits?.snapshot.items?.[0].live).toBe('loading')
-        expect(visits?.priority).toEqual([id])
+        expect(visits?.priority).toEqual([])
         expect(JSON.stringify(visits)).not.toContain('PRIVATE_QUERY')
         expect(rpc.mock.calls.map(c=>c[1].p_action)).toEqual(['state','list','state'])
         expect(network).not.toHaveBeenCalled()

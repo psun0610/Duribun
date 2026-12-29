@@ -4,10 +4,9 @@ import { useState } from 'react'
 import { Button } from '@/components/ui'
 import { photoUrl } from '../../types'
 import { PlacePhoto } from '../PlaceCard'
-import { PlaceSkeleton, Skeleton } from '../Skeleton'
 import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, formatDay } from '../utils/journal.utils'
-import { placeName, labelPending, visitDate } from '../utils/places.utils'
+import { placeName, visitDate } from '../utils/places.utils'
 import type { Session } from '../types/ui.types'
 import { dayLabel, regionLabel } from './utils/day.utils'
 import { DayQuote } from './DayQuote'
@@ -47,9 +46,8 @@ export function DateCard({day,session,show}:DayCardProps & {show:()=>void}) {
         </span>
         {day.photos.length ? <Collage day={day} session={session}/> : <DayScene day={day} session={session}/>}
         {note?.title && <b>{note.title}</b>}
-        <span className={s.names}>{day.items.map((place,index)=><span key={place.id}
-            ref={session.api.demand?.watch(place)}>
-            {index>0?', ':''}{labelPending(place)?<PlaceSkeleton field="name"/>:placeName(place)}
+        <span className={s.names}>{day.items.map((place,index)=><span key={place.id}>
+            {index>0?', ':''}{placeName(place)}
         </span>)}</span>
         {note?.line && <span className={s.brief}><DayQuote>{note.line}</DayQuote></span>}
     </Button>
@@ -57,12 +55,11 @@ export function DateCard({day,session,show}:DayCardProps & {show:()=>void}) {
 
 export function PhotoTile({item,session,show,number}:{item:DayPhoto;session:Session;show:()=>void;number:number}) {
     const {visit:place}=item
-    const loading=labelPending(place)
-    return <Button variant="custom" className={s.photoTile} ref={session.api.demand?.watch(place)}
-        aria-label={loading?'사진 '+number:[placeName(place),formatDay(place.date),'사진 '+number].join(' ')}
+    return <Button variant="custom" className={s.photoTile}
+        aria-label={[placeName(place),formatDay(place.date),'사진 '+number].join(' ')}
         onClick={show}>
-        <span>{loading?<Skeleton variant="image"/>:<PhotoImage item={item} session={session}/>}</span>
-        <b>{loading?<PlaceSkeleton field="name"/>:placeName(place)}</b>
-        <time dateTime={place.date ?? undefined}>{loading?<PlaceSkeleton field="meta"/>:visitDate(place.date,dayInKorea())}</time>
+        <span>{<PhotoImage item={item} session={session}/>}</span>
+        <b>{placeName(place)}</b>
+        <time dateTime={place.date ?? undefined}>{visitDate(place.date,dayInKorea())}</time>
     </Button>
 }

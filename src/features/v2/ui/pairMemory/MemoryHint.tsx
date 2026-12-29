@@ -4,7 +4,7 @@ import { Bookmark, X, ChevronRight } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { lookup, type Memory } from './lookup'
 import { createOffer } from './offer'
-import { labelPending, placeName } from '../utils/places.utils'
+import { placeName } from '../utils/places.utils'
 import { dayInKorea } from '../utils/journal.utils'
 import type { Session } from '../types/ui.types'
 import type { Place } from '../../types'
@@ -85,7 +85,7 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
     const trend=story?.type==='taste' || story?.type==='mood'
     const showStory=!hide && story && (perfect || (trend && story.evidence?.every(row=>!!locate(row.id))))
     const folds=target?[]:value?.folds?.filter(id=>!!locate(id))
-    const name=(place:Place)=>labelPending(place)?'장소 확인 중':placeName(place)
+    const name=(place:Place)=>placeName(place)
     if (!showStory && !folds?.length && !notice) return <aside ref={anchor} hidden/>
     const close=()=>{setHide(true);setConfirm(false)}
     return <aside ref={anchor} className={s.hint} aria-label="두리의 기억">

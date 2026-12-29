@@ -1,7 +1,6 @@
 import { failure, isId, type gateway } from './gateway'
 import { prepareLookups, resolveLookups } from './live'
 import type { Kind, Place, Result } from './types'
-import { podium } from './ui/utils/podium.utils'
 
 type Session = Pick<NonNullable<Awaited<ReturnType<typeof gateway>>>, 'uid' | 'call'>
 export type PlaceRequest = {
@@ -12,17 +11,6 @@ export type PlaceLine = Result | {ok:true; items:ReturnType<typeof display>[]}
 // Never replay review, photo or ownership data from an earlier DB snapshot.
 function display({id, version, live, liveName, name, address, latitude, longitude, region, category, autoCategory}: Place) {
     return {id, version, live, liveName, name, address, latitude, longitude, region, category, autoCategory}
-}
-
-function priority(items: Place[]) {
-    if (!items.length || items[0].kind === 'legacy') return new Set<string>()
-    // The DB already sorts dated visits newest first, including a stable tie-break.
-    const recent = items[0].date ? items[0] : items.reduce((best,p) =>
-        (p.recordedAt ?? '') > (best.recordedAt ?? '') ? p : best)
-    const leaders = recent.kind === 'visited' ? podium(items, 'restaurant').slice(0,3).map(row => row.place) : []
-    // Authored cards can render from the journal. Only an explicit IDs request
-    // can resolve them, even when they are the latest visit or on the podium.
-    return new Set([recent, ...leaders].filter(p => !p.userPlaceName).map(p => p.id))
 }
 
 // Older duribun.browse ignores snapshot and returns pages of 20. Use the
@@ -114,20 +102,18 @@ async function checkScope(db: Session, scope: PlaceRequest) {
     }
 }
 
-// The server document may carry one complete DB page. Resolve external
-// locations only when the visible journal actually consumes the page.
+// The server document may carry one complete DB page. External
+// locations are deferred until an explicit pin request.
 export async function initialVisits(db: Session, coupleId:string) {
     const scope:PlaceRequest = {kind:'visited', userId:db.uid, coupleId, known:[]}
     const started = Date.now()
     const result = await snapshot(db,scope,new AbortController().signal,true)
     if (!result.ok || !result.items || result.counts?.visited !== result.items.length) return null
     if (await checkScope(db,scope)) return null
-    const leaders = priority(result.items)
     prepareLookups(result.items,new Set(),new Set())
-    const ids = result.items.filter(p=>p.live==='loading' && leaders.has(p.id)).map(p=>p.id)
     // Duration only. The invocation timestamp links this to the document request.
     if (process.env.NODE_ENV==='production') console.info('journal-home-v1 readyMs='+ (Date.now()-started))
-    return {userId:db.uid,coupleId,snapshot:result,priority:ids}
+    return {userId:db.uid,coupleId,snapshot:result,priority:[]}
 }
 
 export async function* placeStream(db: Session, scope: PlaceRequest, signal: AbortSignal): AsyncGenerator<PlaceLine> {
@@ -140,14 +126,8 @@ export async function* placeStream(db: Session, scope: PlaceRequest, signal: Abo
 
     // A targeted request can only narrow the freshly authorized set, never
     // supply a query or expand the visible records to another kind or couple.
-    const requested = scope.ids ? new Set(scope.ids) : priority(result.items)
-    const groups = prepareLookups(result.items, new Set(scope.known), requested)
-    // Mark only the lookups that will actually follow this snapshot. Other
-    // loading rows may never enter the viewport and must not block a detail.
-    if (!scope.ids) {
-        const lookupIds = groups.flatMap(group => group.records.map(place => place.id))
-        yield lookupIds.length ? {...result,lookupIds} : result
-    }
+    const groups = prepareLookups(result.items, new Set(scope.known), new Set(scope.ids))
+    if (!scope.ids) yield result
     if (groups.length) {
         signal.throwIfAborted()
         const limited = await resolveLookups(groups, signal)

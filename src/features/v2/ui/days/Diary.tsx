@@ -1,5 +1,5 @@
 import { LayoutGrid, List } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
 import { FootprintSort } from '../FootprintSort'
@@ -8,7 +8,7 @@ import { Skeleton } from '../Skeleton'
 import { VirtualList } from '../VirtualList'
 import { copy } from '../const/journal.const'
 import { sortVisits, type Order } from '../utils/footprintSort'
-import { labelPending, matchesPlace } from '../utils/places.utils'
+import { matchesPlace } from '../utils/places.utils'
 import { PhotoTile, DateCard } from './Tiles'
 import { DayDetail } from './DayDetail'
 import { daysFrom, photosFor, uniquePlaces } from './utils/day.utils'
@@ -51,13 +51,6 @@ export function Diary(props:DiaryProps) {
     ), order),[places,order,due,term])
     const rows = useMemo(()=>uniquePlaces(sorted),[sorted])
     const photos = useMemo(()=>mode==='사진' ? photosFor(sorted) : [],[mode,sorted])
-    const searching=!!term && places.some(labelPending)
-    useEffect(()=>{
-        if (!searching) return
-        let stop:(()=>void)|undefined
-        const timer=setTimeout(()=>{stop=session.api.demand?.expand('visited')},400)
-        return ()=>{clearTimeout(timer);stop?.()}
-    },[searching,term,session.api])
 
     const pendingStart=pending && !result
     return <section className={journal.records+' '+s.diary} data-footprints="home" aria-busy={pending}>
@@ -97,7 +90,7 @@ export function Diary(props:DiaryProps) {
             <p role="alert">하루 꾸미기를 불러오지 못했어요.</p>
             <Button variant="ghost" onClick={dayNotes.reload}>다시 시도하기</Button>
         </div>}
-        {pendingStart || (mode==='날짜별' && dayNotes.loading) || (searching && !rows.length)
+        {pendingStart || (mode==='날짜별' && dayNotes.loading)
             ? <Skeleton variant={mode==='장소별'&&!grid?'list':'album'}/>
             : result?.ok && !rows.length ? <section className={journal.empty}>
                 <p>{term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':'아직 발자국이 없어요.'}</p>

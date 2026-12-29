@@ -6,7 +6,7 @@ const row = (id:string,version=1):Place => ({
     id,version,kind:'visited',name:'기록',address:'',date:null,live:'loading',category:'restaurant',
     region:'서울',mine:true,partner:false,myRated:false,partnerRated:false,thumbnail:null,
 })
-const found = (id:string,version=1) => ({...row(id,version),name:'위치',live:'found' as const})
+const found = (id:string,version=1) => ({...row(id,version),name:'기록',live:'found' as const})
 const snapshot = (items:Place[]):Result => ({ok:true,items,total:items.length,hasMore:false})
 const feed = (...frames:Result[]) => new Response(
     [...frames,{ok:true}].map(frame=>JSON.stringify(frame)+'\n').join(''),
@@ -24,7 +24,7 @@ afterEach(()=>{
     vi.unstubAllGlobals()
 })
 
-it('uses a copy once and combines map priority with visible IDs in a single bounded batch',async()=>{
+it('uses a copy once and ignores snapshot priority until a map requests IDs in a single bounded batch',async()=>{
     const rows = Array.from({length:24},(_,i)=>row(String(i)))
     const original = snapshot(rows)
     const take = vi.fn().mockResolvedValue({snapshot:original,priority:['23','23','gone']})
@@ -37,9 +37,11 @@ it('uses a copy once and combines map priority with visible IDs in a single boun
     expect(first.value.items?.[0]).not.toBe(rows[0])
     expect(Object.getOwnPropertySymbols(original)).toHaveLength(0)
     expect(fetcher).not.toHaveBeenCalled()
-    rows.slice(0,22).forEach(p=>lookup.demand.watch(p)?.({} as HTMLElement))
     fetcher.mockResolvedValueOnce(feed(snapshot([found('23')]))).mockResolvedValueOnce(feed(snapshot([])))
     const patch = stream.next()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(fetcher).not.toHaveBeenCalled()
+    lookup.demand.pins(['23','23','gone',...rows.slice(0,22).map(p=>p.id)])
     await vi.advanceTimersByTimeAsync(79)
     expect(fetcher).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
@@ -61,6 +63,7 @@ async function start() {
     const controller = new AbortController()
     const old = lookup.list('visited',controller.signal)
     await old.next()
+    lookup.demand.pins(['a','b'])
     const patch = old.next()
     await vi.advanceTimersByTimeAsync(80)
     expect(body(0).ids).toEqual(['a','b'])

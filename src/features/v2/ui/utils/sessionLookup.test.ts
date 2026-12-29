@@ -23,10 +23,10 @@ it('reuses only visible location fields, preserving fresh review visibility and 
     const original = {id:'id',name:'가게',live:'found',latitude:37,longitude:127,myRating:4}
     request.mockResolvedValueOnce({ok:true,items:[original]})
     await lookup.run('list')
-    request.mockResolvedValueOnce({ok:true,place:{id:'id',myRating:5}})
+    request.mockResolvedValueOnce({ok:true,place:{id:'id',name:'수정한 이름',myRating:5}})
     const next = await lookup.run('detail',{id:'id'})
     expect(request).toHaveBeenLastCalledWith('detail',{id:'id'},['id'])
-    expect(next.place).toMatchObject({...original,myRating:5})
+    expect(next.place).toMatchObject({...original,name:'수정한 이름',myRating:5})
     lookup.clear()
     request.mockResolvedValueOnce({ok:true,place:{id:'id'}})
     expect((await lookup.run('detail')).place).not.toHaveProperty('latitude')

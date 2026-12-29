@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { Place, Result } from '../../types'
 import { mapLookups, regionOf } from './map.utils'
 import { mergeLocations } from './placeFeed'
-import { labelPending, latestRecord, matchesPlace, placeName, placeRegion } from './places.utils'
+import { latestRecord, matchesPlace, placeName, placeRegion } from './places.utils'
 import { sessionLookup } from './sessionLookup'
 
 const place = (id: number, region = '대구'): Place => ({
@@ -28,11 +28,10 @@ it('uses the typed name and area before, during and after an exact lookup', () =
     const original = place(1, '부산')
     const patch: Place = {...original, live:'found', liveName:'지점명', name:'지점명', region:'서울',
         address:'서울특별시 마포구', category:'cafe', latitude:35.1, longitude:129.1}
-    const merged = mergeLocations({ok:true,items:[original]},[patch]).items![0]
+    const merged = mergeLocations({ok:true,items:[original]},[patch],true).items![0]
     expect(merged.liveName).toBe('지점명')
     expect(merged.category).toBe('pending')
     for (const row of [original,merged,{...original,live:'missing' as const}]) {
-        expect(labelPending(row)).toBe(false)
         expect(placeName(row)).toBe('우리 카페 1')
         expect(placeRegion(row)).toBe('부산')
         expect(regionOf(row)).toBe('부산')
@@ -40,7 +39,7 @@ it('uses the typed name and area before, during and after an exact lookup', () =
         expect(matchesPlace(row,'부산')).toBe(true)
         expect(matchesPlace(row,'마포구')).toBe(false)
     }
-    expect(labelPending({...original, userPlaceName:null})).toBe(true)
+    expect(mergeLocations({ok:true,items:[original]},[patch]).items?.[0]).toMatchObject({...original,live:'found',latitude:35.1,longitude:129.1})
 })
 
 it('bounds the home and regional pin sets without looking through 200 rows on each page', () => {
@@ -88,8 +87,8 @@ it.each(['visited','candidate'] as const)('keeps %s scrolling and broad filters 
     const stop = new AbortController()
     const stream = lookup.list(kind,stop.signal)
     await stream.next()
-    expect(lookup.demand.watch(target)).toBeUndefined()
-    const close = lookup.demand.expand(kind)
+    const cancel = lookup.demand.pins([target.id])
+    cancel()
     const next = stream.next()
     await vi.advanceTimersByTimeAsync(1000)
     expect(fetcher).toHaveBeenCalledTimes(1)
@@ -101,7 +100,6 @@ it.each(['visited','candidate'] as const)('keeps %s scrolling and broad filters 
     expect(detail.place).toMatchObject({name:target.userPlaceName, liveName:'정확한 지점', latitude:35.8})
     expect(request).toHaveBeenLastCalledWith('detail',{id:target.id},[target.id])
     release()
-    close()
     stop.abort()
     await stream.return(undefined)
 })
@@ -119,15 +117,59 @@ it('does not reuse an old branch or deliver a delayed result to another account'
         .mockResolvedValueOnce({ok:true,place:moved})
     const lookup = sessionLookup(request)
     await lookup.run('state')
-    await lookup.run('detail',{id:'1'})
-    const changed = await lookup.run('detail',{id:'1'})
+    await lookup.run('detail',{id:'1',location:true})
+    const changed = await lookup.run('detail',{id:'1',location:true})
     expect(changed.place?.latitude).toBeUndefined()
     expect(changed.place?.region).toBe('부산')
-    expect(request).toHaveBeenLastCalledWith('detail',{id:'1'},[])
-    const delayed = lookup.run('detail',{id:'1'})
+    expect(request).toHaveBeenLastCalledWith('detail',{id:'1',location:true},[])
+    const delayed = lookup.run('detail',{id:'1',location:true})
     await lookup.run('state')
     finish({ok:true,place:original})
     expect((await delayed).ok).toBe(false)
-    await lookup.run('detail',{id:'1'})
+    await lookup.run('detail',{id:'1',location:true})
+    expect(request).toHaveBeenLastCalledWith('detail',{id:'1',location:true},[])
+})
+
+it('keeps pre-registration labels and unknown areas independent of pin resolution',()=>{
+    const old = {...place(4),userPlaceName:null,userRegionCode:null,name:'기존 기록',region:'미상'}
+    const legacy = {...old,id:'5',region:'대구'}
+    const patch = {...old,live:'found' as const,name:'카카오 이름',address:'대구 수성구',region:'대구',latitude:35.8,longitude:128.6}
+    expect(mapLookups([old,legacy],undefined,false,'').ids).toEqual([])
+    expect(mapLookups([old,legacy],undefined,false,'대구').ids).toEqual(['5'])
+    expect(mapLookups([old,legacy],old,false,'').ids).toEqual(['4'])
+    const rows = mergeLocations({ok:true,items:[old,legacy]},[patch]).items!
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatchObject({name:'기존 기록',address:'미상',region:'미상',latitude:35.8})
+    expect(regionOf(rows[0])).toBe('')
+    expect(matchesPlace(rows[0],'기존 기록')).toBe(true)
+    expect(matchesPlace(rows[0],'수성구')).toBe(false)
+})
+
+it('does not wait for a pending pin on plain detail or block a manual retry after a failed pin',async()=>{
+    vi.useFakeTimers()
+    vi.stubGlobal('document',{hidden:false})
+    const original = {...place(1),name:'우리 카페 1',region:'대구'}
+    let release!: (response:Response)=>void
+    const fetcher = vi.fn().mockResolvedValueOnce(response([original]))
+        .mockReturnValueOnce(new Promise(resolve=>{release=resolve}))
+    vi.stubGlobal('fetch',fetcher)
+    const request = vi.fn().mockResolvedValueOnce(active)
+        .mockResolvedValueOnce({ok:true,place:{...original}})
+        .mockResolvedValueOnce({ok:true,place:{...original,live:'found',latitude:35.8,longitude:128.6}})
+    const lookup = sessionLookup(request)
+    await lookup.run('state')
+    const stream = lookup.list('visited',new AbortController().signal)
+    await stream.next()
+    const close = lookup.demand.pins([original.id])
+    const pending = stream.next()
+    await vi.advanceTimersByTimeAsync(100)
+    expect((await lookup.run('detail',{id:'1'})).place?.name).toBe(original.name)
     expect(request).toHaveBeenLastCalledWith('detail',{id:'1'},[])
+    release(response([{...original,live:'missing'}]))
+    await pending
+    const result = await lookup.run('detail',{id:'1',location:true})
+    expect(request).toHaveBeenLastCalledWith('detail',{id:'1',location:true},[])
+    expect(result.place?.latitude).toBe(35.8)
+    close()
+    await stream.return(undefined)
 })

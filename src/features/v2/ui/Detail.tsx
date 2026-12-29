@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { usePushSeen } from './hooks/usePushSeen'
 import { detailActivity } from './utils/push.utils'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
 import { CalendarDays, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
@@ -45,6 +45,42 @@ export const Detail = (props:Props) => {
         </>}
     </BottomSheet>
     return <RecordView {...props} key={selected} select={select} target={selected===target.id?target:{id:selected}} place={result.place} pending={pending} tags={result.tags??[]}/>
+}
+
+// Only mount the location request while the user is looking at this map.
+function DetailMap({session,place,sourceUrl,onMap}:Pick<Props,'session'|'onMap'> & {
+    place:Place; sourceUrl:string|null
+}) {
+    const {api,check}=session
+    const {id,providerId}=place
+    const located=isLocated(place)
+    const [resolved,setResolved]=useState<Place|null>()
+    const [attempt,retry]=useState(0)
+    useEffect(()=>{
+        if(located)return
+        let current=true
+        const frame=requestAnimationFrame(()=>{
+            void api.run('detail',{id,location:true}).then(response=>{
+                if(!current)return
+                const result=check(response)
+                const row=result.place
+                setResolved(result.ok && row && row.id===id && row.providerId===providerId && isLocated(row) ? row : null)
+            }).catch(()=>{if(current)setResolved(null)})
+        })
+        return ()=>{current=false;cancelAnimationFrame(frame)}
+    },[api,check,id,providerId,located,attempt])
+    const row=located ? place : resolved
+    if(row===undefined)return <Skeleton variant="location" label="위치 확인 중"/>
+    if(!row || !isLocated(row))return <>
+        <p role="alert">위치를 확인할 수 없어요.</p>
+        <Button variant="neutral" onClick={()=>{setResolved(undefined);retry(n=>n+1)}}>다시 시도</Button>
+        {sourceUrl && <a className={s.link} href={sourceUrl} target="_blank" rel="noopener noreferrer">카카오맵<span className={styles.sr}>새 창</span></a>}
+    </>
+    return <>
+        <LocationPreview location={row} address={row.address || place.name} live={!!row.live} sourceUrl={sourceUrl}
+            onExpand={onMap?()=>onMap(id):undefined}/>
+        {row.live && row.address && <p>{row.address}</p>}
+    </>
 }
 
 const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay,onOpenDay}:Props & {
@@ -152,17 +188,14 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
             <div className={v.summary}>
                 <div><h3>{name}</h3>
                     <small>{categories[category]} {place.region}</small>
-                    {address && address!==place.region && <p>{place.liveName && place.liveName!==name ? place.liveName+' ' : ''}{address}</p>}
+                    {manual && address && address!==place.region && <p>{address}</p>}
                 </div>
-                {location ? <Button variant="neutral" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>
+                {location || live ? <Button variant="neutral" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>
                     <MapPin size={16} aria-hidden/>지도
-                </Button> : manual ? <Button variant="ghost" onClick={()=>begin(true)}><MapPin size={15} aria-hidden/>위치 지정</Button>
-                    : kakaoUrl ? <a className={s.link} href={kakaoUrl} target="_blank" rel="noopener noreferrer">카카오맵<span className={styles.sr}>새 창</span></a>
-                    : <Button variant="ghost" disabled={waiting} onClick={refresh}>위치 다시 확인</Button>}
+                </Button> : <Button variant="ghost" onClick={()=>begin(true)}><MapPin size={15} aria-hidden/>위치 지정</Button>}
             </div>
-            {location && mapOpen && <div className={s.location}>
-                <LocationPreview location={location} address={address} live={!!live} sourceUrl={kakaoUrl}
-                    onExpand={onMap?()=>onMap(id):undefined}/>
+            {(location || live) && mapOpen && <div className={s.location}>
+                <DetailMap key={providerId || id} session={session} place={place} sourceUrl={kakaoUrl} onMap={onMap}/>
             </div>}
             <div className={v.date}>
                 {visited&&<span><CalendarDays size={15} aria-hidden/>{formatDay(place.date)}{place.visitTime && ' '+place.visitTime}</span>}

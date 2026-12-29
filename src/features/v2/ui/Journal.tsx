@@ -171,9 +171,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         setSheet('visited')
     }
     const home = mounted.includes('home')
-    useEffect(()=>session.api.demand?.connect(),[session.api.demand])
     const atlasVisible = tab === 'map' && !wardrobe && !journey
-    useEffect(()=>atlasVisible ? session.api.demand?.expand('visited') : undefined,[atlasVisible,session.api])
     // The unread review bell needs visited places even when opening directly on Date Pick.
     const visits = usePlaces(session,'visited', !journey)
     const mapPlaces=useMemo(()=>locations(visits.places),[visits.places])

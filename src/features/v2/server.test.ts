@@ -5,8 +5,9 @@ import { GET as cleanup } from '@/app/api/cron/couple-cleanup/route'
 import { GET as photo } from '@/app/api/photo/route'
 import { convertPhoto, safePath } from './image'
 import { photoRequestId } from './photoRequest'
-import { maxPhotoBytes, partBytes } from './types'
+import { maxPhotoBytes, partBytes, type Place } from './types'
 import { locateV2, runV2, searchV2, uploadPart } from './actions'
+import { prepareLookups, resolveLookups } from './live'
 import { journalCaller } from './gateway'
 import { uploadV2 } from './upload'
 import { kakaoHit, isVerified } from './kakao'
@@ -511,7 +512,7 @@ it('keeps authored fields on hits, misses and region changes, using liveName onl
     const known = crypto.randomUUID()
     const entry = {userPlaceName:'내 제목',userRegionCode:'서울',visitTime:'13:01',liveQuery:'서울 내 제목',
         providerId:'17',category:null,autoCategory:true}
-    const rows = [{...entry,id:'auto'},{...entry,id:'pending',categoryDeferred:true},{...entry,id:'missing',providerId:'88'}]
+    const rows = [{...entry,id:crypto.randomUUID()},{...entry,id:crypto.randomUUID(),categoryDeferred:true},{...entry,id:crypto.randomUUID(),providerId:'88'}]
     call.mockResolvedValueOnce({ok:true,items:[...structuredClone(rows),{...entry,id:known}]})
     const result = await runV2('list',{},[known])
     expect(result.items?.map(row=>row.live)).toEqual(['loading','loading','loading',undefined])
@@ -520,7 +521,7 @@ it('keeps authored fields on hits, misses and region changes, using liveName onl
     const resolved = []
     for (const row of rows) {
         call.mockResolvedValueOnce({ok:true,place:row})
-        resolved.push((await runV2('detail',{id:row.id})).place)
+        resolved.push((await runV2('detail',{id:row.id,location:true})).place)
     }
     expect(resolved).toMatchObject([
         {name:'내 제목',region:'서울',liveName:store.place_name,live:'found',category:'restaurant',visitTime:'13:01'},
@@ -530,8 +531,9 @@ it('keeps authored fields on hits, misses and region changes, using liveName onl
     expect(fetcher).toHaveBeenCalledTimes(3)
     expect(JSON.stringify([result,resolved])).not.toContain('liveQuery')
     provider([{...store,address_name:'부산 중구 예시동 1',road_address_name:'부산 중구 예시길 2'}])
-    call.mockResolvedValueOnce({ok:true,place:{...entry,id:'moved'}})
-    const moved = (await runV2('detail')).place
+    const id = crypto.randomUUID()
+    call.mockResolvedValueOnce({ok:true,place:{...entry,id}})
+    const moved = (await runV2('detail',{id,location:true})).place
     expect(moved).toMatchObject({name:'내 제목',region:'서울',live:'missing'})
     expect(moved?.liveName).toBeUndefined()
     expect(moved?.latitude).toBeUndefined()
@@ -557,21 +559,36 @@ it('checks the independently typed building again, storing neither coordinates n
     expect((await locateV2({address:store.address_name})).error).toBe('ambiguous')
 })
 
-it('deduplicates only within a read, matches strictly by ID and keeps the original review type',async()=>{
+it('keeps older list and detail reads local and checks the requested map ID',async()=>{
     const fetcher = provider([{...store,id:'32',place_name:'다른 지점'},store])
-    const entry = {id:crypto.randomUUID(),providerId:'17',liveQuery:'두리',category:'activity',name:'카카오맵 장소'}
+    const id = crypto.randomUUID()
+    const entry = {id,providerId:'17',liveQuery:'두리',category:'activity',name:'카카오맵 장소'}
     call.mockResolvedValueOnce({ok:true,items:[{...entry},{...entry,id:crypto.randomUUID(),providerId:'33'}]})
-    const result = await runV2('list')
-    expect(fetcher).toHaveBeenCalledTimes(1)
-    expect(result.items?.[0]).toMatchObject({name:store.place_name,address:store.road_address_name,
+    const result = await runV2('list',{location:true})
+    expect(result.items?.map(row=>row.live)).toEqual(['loading','loading'])
+    expect(JSON.stringify(result)).not.toMatch(/liveQuery|두리/)
+    call.mockResolvedValueOnce({ok:true,place:{...entry}})
+    expect((await runV2('detail',{id})).place).toMatchObject({name:entry.name,live:'loading'})
+    call.mockResolvedValueOnce({ok:true,place:{...entry,id:crypto.randomUUID()}})
+    expect((await runV2('detail',{id,location:true})).error).toBe('conflict')
+    expect((await runV2('detail',{id,location:'true'})).error).toBe('invalid')
+    expect(fetcher).not.toHaveBeenCalled()
+    call.mockResolvedValueOnce({ok:true,place:{...entry}})
+    expect((await runV2('detail',{id,location:true})).place).toMatchObject({
+        name:entry.name,liveName:store.place_name,address:store.road_address_name,
         category:'activity',live:'found',region:'서울',longitude:127})
-    expect(result.items?.[1]).toMatchObject({live:'missing',name:'카카오맵 장소'})
-    expect(JSON.stringify(result)).not.toContain('liveQuery')
+    expect(call).toHaveBeenLastCalledWith('detail',{id})
     call.mockResolvedValueOnce({ok:true,place:{...entry}})
     fetcher.mockResolvedValueOnce(new Response('',{status:429}))
-    expect((await runV2('detail')).place).toMatchObject({live:'missing',name:'카카오맵 장소'})
+    expect((await runV2('detail',{id,location:true})).place).toMatchObject({live:'missing',name:entry.name})
     expect(fetcher).toHaveBeenCalledTimes(2)
 })
+
+async function resolvePins(rows: Partial<Place>[]) {
+    const pins = rows as Place[]
+    await resolveLookups(prepareLookups(pins,new Set()))
+    return pins
+}
 
 it('continues a shared live query only for missing IDs and keeps earlier matches', async () => {
     const fetcher = provider()
@@ -581,11 +598,10 @@ it('continues a shared live query only for missing IDs and keeps earlier matches
             { ...store, id:'21', place_name:'두리 분점', x:'128' },
         ]))
     const items = ['17','21'].map(providerId => ({ id:crypto.randomUUID(), providerId, liveQuery:'두리' }))
-    call.mockResolvedValueOnce({ ok:true, items })
-    const result = await runV2('list')
-    expect(result.items).toMatchObject([
-        { name:store.place_name, live:'found', longitude:127 },
-        { name:'두리 분점', live:'found', longitude:128 },
+    const result = await resolvePins(items)
+    expect(result).toMatchObject([
+        { liveName:store.place_name, live:'found', longitude:127 },
+        { liveName:'두리 분점', live:'found', longitude:128 },
     ])
     expect(JSON.stringify(result)).not.toContain('liveQuery')
     expect(fetcher.mock.calls.map(([url]) => url.searchParams.get('page'))).toEqual(['1','2'])
@@ -604,8 +620,9 @@ it('resolves a later-page registration on fresh detail reads and never uses an u
     expect(call).toHaveBeenLastCalledWith('register', {
         ...fields, providerId:'17', userName:'카카오맵 장소', userAddress:'미상', liveQuery:'두리',
     })
-    call.mockResolvedValueOnce({ ok:true, place:{ id:crypto.randomUUID(), providerId:'17', liveQuery:'두리' } })
-    expect((await runV2('detail')).place).toMatchObject({ live:'found', name:store.place_name, longitude:127 })
+    const id = crypto.randomUUID()
+    call.mockResolvedValueOnce({ ok:true, place:{ id, providerId:'17', liveQuery:'두리' } })
+    expect((await runV2('detail',{id,location:true})).place).toMatchObject({ live:'found', liveName:store.place_name, longitude:127 })
     expect(fetcher.mock.calls.map(([url]) => url.searchParams.get('page'))).toEqual(['3','1','2','3'])
 })
 
@@ -614,9 +631,8 @@ it('bounds a full list of unresolved live queries and prioritizes first pages', 
     const items = Array.from({ length:20 }, (_, index) => ({
         id:crypto.randomUUID(), providerId:'99', liveQuery:'두리 ' + index,
     }))
-    call.mockResolvedValueOnce({ ok:true, items })
-    const result = await runV2('list')
-    expect(result.items?.every(place => place.live === 'missing')).toBe(true)
+    const result = await resolvePins(items)
+    expect(result.every(place => place.live === 'missing')).toBe(true)
     const pages = fetcher.mock.calls.map(([url]) => url.searchParams.get('page'))
     expect(pages).toHaveLength(60)
     expect(pages.slice(0, 20)).toEqual(Array(20).fill('1'))
@@ -628,8 +644,7 @@ it('preserves resolved locations when a following page is rate limited', async (
         .mockResolvedValueOnce(keywordPage([store]))
         .mockResolvedValueOnce(new Response(null, { status:429 }))
     const items = ['17','21'].map(providerId => ({ id:crypto.randomUUID(), providerId, liveQuery:'두리' }))
-    call.mockResolvedValueOnce({ ok:true, items })
-    expect((await runV2('list')).items).toMatchObject([{ live:'found' }, { live:'missing' }])
+    expect(await resolvePins(items)).toMatchObject([{ live:'found' }, { live:'missing' }])
     expect(fetcher).toHaveBeenCalledTimes(2)
 })
 
@@ -705,5 +720,7 @@ it('resolves only unconfirmed categories using a fresh match and no guess on a m
     const row={providerId:'17',liveQuery:'두리',category:null,autoCategory:true}
     call.mockResolvedValueOnce({ok:true,items:[{...row,id:'one'},{...row,id:'two',providerId:'99'}]})
     const result=await runV2('list')
-    expect(result.items?.map(p=>p.category)).toEqual(['restaurant','pending'])
+    expect(result.items?.map(p=>p.category)).toEqual(['pending','pending'])
+    const pins = await resolvePins([{...row,category:'pending',id:'one'},{...row,category:'pending',id:'two',providerId:'99'}])
+    expect(pins.map(p=>p.category)).toEqual(['restaurant','pending'])
 })

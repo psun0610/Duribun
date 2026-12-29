@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Field'
 import { PUSH_COPY } from './const/push.const'
 import pushStyles from './Push.module.scss'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Check, ChevronLeft, ChevronRight, Dices, Ellipsis, Heart, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
 
@@ -11,13 +11,13 @@ import type { Filter, Place } from '../types'
 import type { PickProps } from './types/ui.types'
 import { categories, categoryKeys, copy, interests } from './const/journal.const'
 import { message } from './utils/journal.utils'
-import { chooseDate, drawPool, labelPending, picks, placeName, placeRegion, shortRegion } from './utils/places.utils'
+import { chooseDate, drawPool, picks, placeName, placeRegion, shortRegion } from './utils/places.utils'
 import { MemoryHint } from './pairMemory/MemoryHint'
 import { ListState } from './Collection'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PlacePhoto } from './PlaceCard'
 import { VirtualList } from './VirtualList'
-import { PLACE_LOADING, PlaceSkeleton, Skeleton } from './Skeleton'
+import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}:PickProps) => {
@@ -26,9 +26,6 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
     const [region,setRegion] = useState('')
     const [category,setCategory] = useState('')
     const [filters,setFilters] = useState(false)
-    const filtering = filters || !!region || !!category
-    const resolving = filtering && places.some(labelPending)
-    useEffect(()=>resolving && visible !== false ? session.api.demand?.expand('candidate') : undefined,[resolving,visible,session.api])
     const [active,setActive] = useState('')
     const [draw,setDraw] = useState<{id?:string}>()
     const [confirm,setConfirm] = useState<Place>()
@@ -42,13 +39,10 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
     const disabled = pending || session.busy || drawing
     const pool = drawPool(places)
     const winner = pool.find(p => p.id === draw?.id)
-    const drawingPlace = labelPending(winner)
-    const removing = confirm && labelPending(confirm) ? places.find(p => p.id === confirm.id) : confirm
     const items = places.filter(p => (segment === 'all' || picks(p) === segment ||
         (segment === 'new' && session.push?.fresh.candidates.has(p.id) && p.partner && !p.mine)) &&
         (!region || region === placeRegion(p)) && (!category || category === p.category))
     const place = items.find(p => p.id === active) ?? items[0]
-    const loading = labelPending(place)
     const direct = segment === 'new' || (segment === 'both' && batch?.kind === 1 && batch.targets.length > 1)
     const reset = () => { setSegment('all'); setRegion(''); setCategory('') }
     const select = (id:string) => {
@@ -108,8 +102,7 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
                     <Button variant="neutral" onClick={session.push.reload}>다시 불러오기</Button>
                 </section>}
             {pending && !result && !direct && <Skeleton variant="deck" label="데이트 픽 불러오는 중"/>}
-            {!place && resolving && <Skeleton variant="deck"/>}
-            {!place && !resolving && result?.ok && (segment !== 'new' || session.push?.value) && <section className={styles.empty}>
+            {!place && result?.ok && (segment !== 'new' || session.push?.value) && <section className={styles.empty}>
                 <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
                 {places.length ? <>
                     <p>{segment === 'new' && !region && !category ? '새 후보를 모두 확인했어요.' : '조건에 맞는 후보가 없어요.'}</p><Button variant="neutral" onClick={reset}>전체 후보 보기</Button>
@@ -118,8 +111,7 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
                 </>}
             </section>}
             {place && !direct && <>
-                <article ref={deck} className={styles.deck} tabIndex={-1} aria-label={loading ? PLACE_LOADING : placeName(place)}
-                    aria-busy={loading || undefined}
+                <article ref={deck} className={styles.deck} tabIndex={-1} aria-label={placeName(place)}
                     onPointerDown={e => {
                         if ((e.target as Element).closest('button')) return
                         start.current = e.clientX
@@ -131,14 +123,14 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
                         if (Math.abs(delta) > 45) cycle(delta < 0 ? 1 : -1)
                         start.current = null
                     }}>
-                    <div ref={session.api.demand?.watch(place)} key={place.id} className={styles.cover}><PlacePhoto session={session} place={place} large priority/></div>
+                    <div key={place.id} className={styles.cover}><PlacePhoto session={session} place={place} large priority/></div>
                     <div className={styles.pickInfo} aria-live="polite" aria-atomic="true">
                         <span>
                             {place.mine ? place.partner ? '둘 다 픽한 곳' : '내가 픽한 곳' : partner + '가 픽한 곳'}
                         </span>
-                        <h2>{loading ? <PlaceSkeleton field="name"/> : placeName(place)}</h2>
+                        <h2>{placeName(place)}</h2>
                         <PickSource session={session} placeId={place.id}/>
-                        <p>{place.memo || (loading ? <PlaceSkeleton field="region"/> : [shortRegion(place),categories[place.category]].join('\u2002'))}</p>
+                        <p>{place.memo || ([shortRegion(place),categories[place.category]].join('\u2002'))}</p>
                     </div>
                     <div className={styles.pickActions}>
                         <Button variant="neutral" aria-label="후보 자세히 보기" onClick={() => detail({id:place.id})}><Ellipsis size={20}/></Button>
@@ -169,16 +161,15 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
             </div>
             {pending && !result && <Skeleton variant="list" label="후보 불러오는 중"/>}
             <VirtualList items={items} estimate={70}>
-                {p => <Button variant="neutral" ref={session.api.demand?.watch(p)} key={p.id} className={styles.mini} aria-pressed={direct ? undefined : p.id === place?.id}
-                    aria-busy={labelPending(p) || undefined} aria-label={labelPending(p) ? PLACE_LOADING : undefined}
+                {p => <Button variant="neutral" key={p.id} className={styles.mini} aria-pressed={direct ? undefined : p.id === place?.id}
                     onClick={() => direct || session.push?.fresh.picks.has(p.id) ? detail({id:p.id}) : select(p.id)}>
                     <span className={styles.thumbnail}>
                         <PlacePhoto session={session} place={p}/>
                         {!direct && p.id===place?.id && <Check className={styles.activePick} size={21} strokeWidth={3} aria-hidden/>}
                     </span>
                     <span className={styles.summary}>
-                        <b>{labelPending(p) ? <PlaceSkeleton field="name"/> : placeName(p)}</b>
-                        <small>{labelPending(p) ? <PlaceSkeleton field="region"/> : <>{shortRegion(p)}&ensp;{categories[p.category]}</>}</small>
+                        <b>{placeName(p)}</b>
+                        <small>{<>{shortRegion(p)}&ensp;{categories[p.category]}</>}</small>
                     </span>
                     {segment !== 'new' && (session.push?.fresh.picks.has(p.id)
                         ? <small className={pushStyles.activity} data-new="true">
@@ -192,10 +183,9 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
         </section>
 
         {filters && <BottomSheet title="후보 필터" close={() => setFilters(false)}>
-            {resolving && <p role="status">지역과 분류를 확인하고 있어요.</p>}
             <label>지역<Select aria-label="지역" value={region} onChange={e => setRegion(e.target.value)}>
                 <option value="">전체 지역</option>
-                {[...new Set(places.filter(p => !labelPending(p)).map(placeRegion))].map(r => r && <option key={r}>{r}</option>)}
+                {[...new Set(places.map(placeRegion))].map(r => r && <option key={r}>{r}</option>)}
             </Select></label>
             <label>분류<Select aria-label="분류" value={category} onChange={e => setCategory(e.target.value)}>
                 <option value="">모든 분류</option>
@@ -207,10 +197,10 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
             </div>
         </BottomSheet>}
         {confirm && <BottomSheet title="후보에서 뺄까요?" busy={session.busy} close={() => setConfirm(undefined)}>
-            <p>마지막 픽을 취소하면 ‘{labelPending(removing) ? <PlaceSkeleton field="name"/> : removing ? placeName(removing) : '이 장소'}’이 둘의 후보에서 삭제돼요.</p>
+            <p>마지막 픽을 취소하면 ‘{placeName(confirm)}’이 둘의 후보에서 삭제돼요.</p>
             {error && <p role="alert">{error}</p>}
             <Button variant="neutral" disabled={session.busy} onClick={() => setConfirm(undefined)}>그대로 두기</Button>
-            <Button variant="dark" disabled={session.busy || labelPending(removing)} onClick={() => toggle(confirm,true)}>후보에서 빼기</Button>
+            <Button variant="dark" disabled={session.busy} onClick={() => toggle(confirm,true)}>후보에서 빼기</Button>
         </BottomSheet>}
         {draw && <BottomSheet title="데이트 뽑기" close={() => setDraw(undefined)}>
             <ListState session={session} data={data}/>
@@ -220,13 +210,13 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
                     <Button variant="neutral" onClick={session.push.reload}>다시 불러오기</Button>
                 </section>}
             {result?.ok && (winner ? <>
-                <div ref={session.api.demand?.watch(winner)} className={styles.winner} key={winner.id}>
+                <div className={styles.winner} key={winner.id}>
                     <PlacePhoto session={session} place={winner} large/>
                     <span className={styles.badge}><Heart size={15}/>{labels[picks(winner)]}</span>
                 </div>
-                <div className={styles.winnerText} aria-live="polite" aria-busy={drawingPlace || undefined}>
-                    <h3 aria-label={drawingPlace ? PLACE_LOADING : undefined}>{drawingPlace ? <PlaceSkeleton field="name"/> : placeName(winner)}</h3>
-                    <small>{drawingPlace ? <PlaceSkeleton field="region"/> : <>{placeRegion(winner)}&ensp;{categories[winner.category]}</>}</small>
+                <div className={styles.winnerText} aria-live="polite">
+                    <h3>{placeName(winner)}</h3>
+                    <small>{<>{placeRegion(winner)}&ensp;{categories[winner.category]}</>}</small>
                     {winner.memo && <p>{winner.memo}</p>}
                 </div>
                 <div className={styles.row}>

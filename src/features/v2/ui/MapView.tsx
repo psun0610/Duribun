@@ -7,7 +7,6 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import type { Place } from '../types'
 import { PlacePhoto } from './PlaceCard'
-import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
 import { PetArt } from './pet/PetArt'
 import { PetReaction } from './pet/PetReaction'
 import { MemoryHint } from './pairMemory/MemoryHint'
@@ -20,7 +19,7 @@ import type { MapViewProps, PlaceCardProps } from './types/ui.types'
 import type { Marker } from './types/map.types'
 import { REGION_NAMES } from './const/map.const'
 import { DETAIL_ZOOM } from './const/visitMarkers.const'
-import { labelPending, placeName, visitDate } from './utils/places.utils'
+import { placeName, visitDate } from './utils/places.utils'
 import { sortVisits, type Order } from './utils/footprintSort'
 import { dayInKorea, reviewStatus } from './utils/journal.utils'
 import { district, isLocated, regionOf } from './utils/map.utils'
@@ -52,12 +51,10 @@ const PhotoPins = ({markers,session,current,select}: {
 }
 
 const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,'onOpen'> & {compact?:boolean}) => {
-    const loading=labelPending(place)
-    return <Button variant="neutral" type="button" className={s.stop} onClick={()=>onOpen(place.id)}
-        aria-busy={loading || undefined} aria-label={loading ? PLACE_LOADING : undefined}>
+    return <Button variant="neutral" type="button" className={s.stop} onClick={()=>onOpen(place.id)}>
         {!compact && <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>}
-        <span><strong>{loading ? <PlaceSkeleton field="name"/> : placeName(place)}</strong><small>
-            {loading ? <PlaceSkeleton field="date"/> : place.kind==='candidate'?'데이트 픽':visitDate(place.date,dayInKorea())}
+        <span><strong>{placeName(place)}</strong><small>
+            {place.kind==='candidate'?'데이트 픽':visitDate(place.date,dayInKorea())}
         </small></span>
         <ChevronRight size={15}/>
     </Button>
@@ -160,20 +157,17 @@ const HomeMap = (props:MapViewProps) => {
 }
 
 const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProps,'onOpen'|'onPin'>) => {
-    const loading=labelPending(place)
     const both=place.myRated && place.partnerRated
     const rating=both?place.average:place.myRated?place.myRating:null
     const {self,partner}=session.state
     return <article className={s.row}>
-        <Button variant="neutral" type="button" onClick={()=>onOpen(place.id)} aria-busy={loading || undefined}
-            aria-label={loading ? PLACE_LOADING : undefined}>
+        <Button variant="neutral" type="button" onClick={()=>onOpen(place.id)}>
             <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>
             <span>
-                <strong><span className={s.placeName}>{loading ? <PlaceSkeleton field="name"/> : placeName(place)}</span>
+                <strong><span className={s.placeName}>{placeName(place)}</span>
                     {rating!=null && <b>{!both && '내 별점 '}<Heart size={15} aria-hidden/>{rating.toFixed(1)}</b>}
                 </strong>
-                <small>{loading ? <PlaceSkeleton field="meta"/> :
-                    <>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
+                <small>{<>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
                         &ensp;{visitDate(place.date,dayInKorea())}</>}</small>
                 {place.myRated && (place.preview || place.myReview?.comment) && <span className={s.snippet}><b>{self?.displayName ?? '나'}</b> {place.preview || place.myReview?.comment}</span>}
                 {both && (place.partnerPreview || place.partnerReview?.comment) && <span className={s.snippet}><b>{partner?.displayName ?? '상대'}</b> {place.partnerPreview || place.partnerReview?.comment}</span>}
@@ -207,9 +201,8 @@ const Atlas = (props:MapViewProps) => {
     const visible=useMemo(()=>failed || country ? sorted :
         sorted.filter(p=>isLocated(p) && viewport && inView(p,viewport)),[failed,country,sorted,viewport])
     const missing=useMemo(()=>!failed && (!country || grouped) ? sorted.filter(p=>
-        p.live!=='loading' && !isLocated(p) && (country || !region || regionOf(p)===region)) : [],
+        !isLocated(p) && (country || !region || !regionOf(p) || regionOf(p)===region)) : [],
         [country,failed,grouped,region,sorted])
-    const loadingLocations = resolving || visits.some(labelPending)
     const regional=region?sorted.filter(p=>regionOf(p)===region):[]
     const towns=[...new Set(regional.map(district).filter(Boolean))]
     const close=()=>{setSheet(undefined);closeGroup()}
@@ -270,7 +263,7 @@ const Atlas = (props:MapViewProps) => {
                 {grouped?<small>방문 많은 순</small>:<FootprintSort scope={heading} order={order} setOrder={setOrder}/>}
             </div>
             {grouped ? visited.map(areaRow) : <VirtualList items={visible} estimate={115}>{row}</VirtualList>}
-            {loadingLocations ? <p role="status">위치를 확인하고 있어요.</p>
+            {resolving ? <p role="status">위치를 확인하고 있어요.</p>
                 : !visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
             {more>0 && <div className={s.filters}>
                 <Button variant="neutral" disabled={resolving} onClick={showMore}>지도에 {more}곳 더 표시</Button>

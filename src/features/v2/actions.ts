@@ -200,10 +200,16 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
                 }
             }
         }
+        const locationId = action === 'detail' && input.location === true && isId(input.id) ? input.id : undefined
+        if (action === 'detail' && 'location' in input) {
+            if (!isId(input.id) || typeof input.location !== 'boolean') return failure('invalid')
+            input = {id:input.id}
+        }
         const result = await db.call(action, input)
+        if (locationId && result.ok && result.place?.id !== locationId) return failure('conflict')
         if (result.ok && (action === 'list' || action === 'detail')) {
             const ids = Array.isArray(known) ? known.slice(0,500).filter(isId) : []
-            return await livePlaces(result, new Set(ids))
+            return await livePlaces(result, new Set(ids), locationId)
         }
         if (!read && action !== 'receipt' && result.error === 'unavailable') {
             const receipt = await db.call('receipt', { requestId: input.requestId })

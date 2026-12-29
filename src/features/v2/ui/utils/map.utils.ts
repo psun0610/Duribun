@@ -40,9 +40,9 @@ export const mapLookups = (
     limit = REGIONAL_PINS
 ) => {
     const targetIds = target?.live === 'loading' ? [target.id] : []
-    const area = region || (home && targetIds.length ? target?.userRegionCode : '')
+    const area = region || (home && target?.live === 'loading' ? regionOf(target) : '')
     if (!area || (!home && target)) return { ids: targetIds, more: 0, next: 0 }
-    const rows = visits.filter(p => p.userPlaceName && p.userRegionCode === area && p.live && p.id !== target?.id)
+    const rows = visits.filter(p => regionOf(p) === area && p.live && p.id !== target?.id)
     const count = home ? HOME_PINS - (target ? 1 : 0) : limit
     const ids = rows.slice(0, count).filter(p => p.live === 'loading').map(p => p.id)
     let more = 0

@@ -3,8 +3,7 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button, Input, Textarea } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 
-import { placeName, labelPending } from '../utils/places.utils'
-import { PlaceSkeleton } from '../Skeleton'
+import { placeName } from '../utils/places.utils'
 import { PhotoImage } from './Tiles'
 import type { DayEditProps } from './types/day.types'
 import { editNote, inTimeOrder, stepPosition } from './utils/day.utils'
@@ -67,7 +66,7 @@ export function DayEdit({day,session,close,dayNotes,reload}:DayEditProps) {
                 const name=placeName(place)
                 return <div className={s.order} key={place.id}>
                     <span className={s.copy}>
-                        <b>{labelPending(place)?<PlaceSkeleton field="name"/>:name}</b>
+                        <b>{name}</b>
                         <small>{place.visitTime?'직접 입력':'시간 미상'}</small>
                     </span>
                     <Input type="time" aria-label={name+' 시간'} value={place.visitTime ?? ''}

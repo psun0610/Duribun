@@ -7,8 +7,7 @@ import { photoUrl, type Place } from '../../types'
 import { categories } from '../const/journal.const'
 import { Gallery } from '../Gallery'
 import { PlacePhoto } from '../PlaceCard'
-import { PlaceSkeleton } from '../Skeleton'
-import { labelPending, placeName } from '../utils/places.utils'
+import { placeName } from '../utils/places.utils'
 import { DayEdit } from './DayEdit'
 import { DayQuote } from './DayQuote'
 import { Collage, PhotoImage } from './Tiles'
@@ -46,13 +45,12 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
             <h3>{!day.date?'방문 기록':timed?'오늘의 발자국':'이날 함께 간 곳'}</h3>
             {day.date && <small>{timed ? day.note?.order.length ? '직접 정한 순서' : '시간순' : '시간 미상'}</small>}
         </div>
-        {items.map(place=><Button key={place.id} variant="custom" className={s.stop} onClick={()=>detail({id:place.id})}
-            ref={session.api.demand?.watch(place)}>
+        {items.map(place=><Button key={place.id} variant="custom" className={s.stop} onClick={()=>detail({id:place.id})}>
             {timed && <time dateTime={place.visitTime ?? undefined}>{place.visitTime}</time>}
             <span className={s.dot} aria-hidden/>
             <span className={s.tile}><PlacePhoto place={place} session={session}/></span>
             <span className={s.copy}>
-                <b>{labelPending(place)?<PlaceSkeleton field="name"/>:placeName(place)}</b>
+                <b>{placeName(place)}</b>
                 <small>{categories[place.category]}{place.photos?.length ? ' 사진 '+place.photos.length+'장' : ''}</small>
             </span>
             <ChevronRight size={16}/>

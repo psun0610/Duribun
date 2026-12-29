@@ -45,14 +45,17 @@ export async function* placeFeed(kind:Kind, userId:string, coupleId:string, know
 }
 
 // A location response may never overwrite a review, a photo or an updated record.
-export const mergeLocations = (snapshot:Result, patches:Place[]) => {
+export const mergeLocations = (snapshot:Result, patches:Place[], detail=false) => {
     const updates = new Map(patches.map(p=>[p.id,p]))
     const items = snapshot.items?.map(place=>{
         const patch = updates.get(place.id)
         if (!patch || place.live !== 'loading' || place.version !== patch.version) return place
         const {live,liveName,address,latitude,longitude} = patch
+        // Provider metadata belongs to the open detail. Keep the original
+        // list, filters, and region counts independent of map navigation.
+        if (!detail) return {...place,live,latitude,longitude}
         return {...place,live,liveName,address,latitude,longitude,
-            name:place.userPlaceName || patch.name,region:place.userRegionCode || patch.region,
+            name:place.userPlaceName || place.name,region:place.userRegionCode || place.region,
             category:place.autoCategory && !place.categoryDeferred ? patch.category : place.category}
     })
     return {...snapshot,items}

@@ -4,12 +4,10 @@ import { formatDay, unavailable } from './journal.utils'
 import { isLocated } from './map.utils'
 import { categories } from '../const/journal.const'
 
-// A pending coordinate does not hide an authored place or its photos.
-export const labelPending = (place?: Place) => place?.live === 'loading' && !place.userPlaceName
 export const placeName = (place: Place) => place.userPlaceName || place.name
 export const placeRegion = (place: Place) => place.userRegionCode || place.region
 export const matchesPlace = (place: Place, term: string) => {
-    const address = place.userPlaceName && place.providerId ? '' : place.address
+    const address = place.providerId ? '' : place.address
     return [placeName(place), placeRegion(place), address, categories[place.category]]
         .filter(Boolean).join(' ').toLowerCase().includes(term)
 }
@@ -26,7 +24,7 @@ export const latestRecord = (visits:Place[], picks:Place[]) => {
         const stamp = Number.isFinite(time) ? time : -Infinity
         // Probe only the latest authored fallback. A failed pin must not
         // start a chain of lookups through every undated record.
-        if (place.userPlaceName && place.live && (!authored || stamp>authoredTime)) {
+        if (place.live && (!authored || stamp>authoredTime)) {
             authored = place
             authoredTime = stamp
         }

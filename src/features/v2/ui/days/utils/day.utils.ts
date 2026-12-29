@@ -24,7 +24,6 @@ export function dayLabel(date:string) {
 export function regionLabel(items:Place[]) {
     for (const place of items) {
         if (place.userRegionCode) return place.userRegionCode
-        if (place.live==='loading') continue
         const area = place.address?.match(/[가-힣]+(?:동|읍|면)(?= |$)/)?.[0] || placeRegion(place)
         if (area && !area.includes('미상')) return area
     }

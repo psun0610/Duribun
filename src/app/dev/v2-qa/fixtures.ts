@@ -87,7 +87,7 @@ const sample = (i:number, screen:string):Place => {
 
 export const fixtures = (screen:string,first=false):Api => {
     const switches = new URLSearchParams(typeof window==='undefined'?'':window.location.search)
-    let uploadCount=0, coverCount=0, orderCount=0
+    let uploadCount=0, coverCount=0, orderCount=0, locationReads=0
     const tracePhoto=(action:string,photoId:unknown,version:unknown)=>{
         if(typeof window!=='undefined') window.dispatchEvent(new CustomEvent('qa-photo',{detail:{action,photoId,version}}))
     }
@@ -438,6 +438,16 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             const item = places.find(p=>p.id===input.id)
             if (item) {
+                if (action==='detail' && switches.has('lazyPin')) {
+                    const requested=input.location===true
+                    if(requested) locationReads++
+                    window.dispatchEvent(new CustomEvent('qa-location',{detail:{requested,id:item.id}}))
+                    const found=requested && locationReads>1
+                    return {ok:true,tags,place:{...visiblePlace(item),live:!requested?'loading':found?'found':'missing',
+                        providerId:'101',name:'우리 식당',userPlaceName:'우리 식당',
+                        address:found?searchHit.roadAddress||'':'',latitude:found?searchHit.latitude:undefined,
+                        longitude:found?searchHit.longitude:undefined}}
+                }
                 if (action === 'detail') return {ok:true,place:{...visiblePlace(item),
                     visits:places.filter(p=>p.kind==='visited' && (p.venueId ?? p.id)===(item.venueId ?? item.id))
                         .map(visiblePlace).map(p=>({id:p.id,date:p.date,visitTime:p.visitTime,thumbnail:p.thumbnail,

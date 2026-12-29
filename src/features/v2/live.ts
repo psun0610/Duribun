@@ -98,7 +98,7 @@ export function prepareLookups(places: Place[], known: Set<string>, requested?: 
         delete place.liveQuery
         if (!query || known.has(place.id)) continue
         if (requested) {
-            // Only a visible or high-priority record may start a provider lookup.
+            // Only explicitly requested pins start journal lookups.
             place.live = 'loading'
             if (!requested.has(place.id)) continue
         }
@@ -139,8 +139,7 @@ export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, s
                     // A moved branch must not put a pin in a different user-selected region.
                     if (place.userRegionCode && province(hit.roadAddress || hit.address) !== place.userRegionCode) continue
                     if (place.autoCategory && !place.categoryDeferred) place.category = suggestedCategory(hit) ?? 'pending'
-                    if (place.userPlaceName) place.liveName = hit.name
-                    else place.name = hit.name
+                    place.liveName = hit.name
                     place.address = hit.roadAddress || hit.address
                     if (!place.userRegionCode) place.region = province(place.address) || '미상'
                 }
@@ -160,11 +159,15 @@ export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, s
     return limited
 }
 
-export async function livePlaces(result: Result, known: Set<string>) {
-    // Keep the paged fallback aligned with the stream. The user's own title
-    // is available immediately, without fetching every pin in the list.
-    if (result.items) prepareLookups(result.items.filter(p => p.userPlaceName), known, new Set())
-    const places = result.items?.filter(p => !p.userPlaceName) ?? (result.place ? [result.place] : [])
-    await resolveLookups(prepareLookups(places, known))
+export async function livePlaces(result: Result, known: Set<string>, locationId?: string) {
+    // Private search terms are never fallback titles for older entries.
+    if (result.items) prepareLookups(result.items, known, new Set())
+    if (result.place) {
+        if (locationId && locationId === result.place.id) {
+            await resolveLookups(prepareLookups([result.place], known))
+        } else {
+            prepareLookups([result.place], known, new Set())
+        }
+    }
     return result
 }

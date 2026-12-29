@@ -117,50 +117,25 @@ it('resolves an authored place only for an explicit ID and sends its current bra
     expect(JSON.stringify(patch)).not.toMatch(/visitTime|providerId|liveQuery|memo/)
 })
 
-it('streams 200 clean records but resolves only the latest one when there is no podium', async () => {
+it('streams 200 earlier records without searching or disclosing private queries', async () => {
     const records = Array.from({length:200}, (_,i) => place(i))
-    records[199].liveQuery = records[0].liveQuery
     call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(records))
-    const gate = deferred()
-    let pending = 0
-    let peak = 0
-    fetcher.mockImplementation(async (url: URL) => {
-        peak = Math.max(peak, ++pending)
-        await gate.promise
-        pending--
-        const id = url.searchParams.get('query')!.split('-')[1]
-        const ids = id === '0' ? ['0','199'] : [id]
-        return Response.json({documents:ids.map(id => ({
-            id, x:'127', y:'37', place_name:'shop' + id, address_name:'서울', category_group_code:'CE7',
-        }))})
-    })
     const output = await POST(request({known:[records[1].id]}))
     expect(output.headers.get('cache-control')).toContain('no-store')
     expect(output.headers.get('content-type')).toContain('application/x-ndjson')
-    const reader = output.body!.getReader()
-    const read = async () => new TextDecoder().decode((await reader.read()).value)
-    const text = await read()
-    const [initial] = decode(text)
+    const text = await output.text()
+    const [initial,end] = decode(text)
     expect(initial.items).toHaveLength(200)
-    expect(initial.lookupIds).toEqual([records[0].id])
+    expect(initial.lookupIds).toBeUndefined()
     expect(initial.items?.[0]).toMatchObject({live:'loading',category:'pending'})
     expect(initial.items?.[1]).not.toHaveProperty('live')
-    gate.resolve()
-    let patches = ''
-    for (let chunk = await read(); chunk; chunk = await read()) patches += chunk
-    expect(text + patches).not.toMatch(/private-|liveQuery/)
-    const updates = decode(patches)
-    expect(updates.pop()).toEqual({ok:true})
-    expect(updates[0].items?.map(item => item.name)).toEqual(['shop0'])
-    const items = updates.flatMap(update => update.items!)
-    expect(items).toHaveLength(1)
     expect(initial.items?.[199].live).toBe('loading')
-    expect(items.every(item => item.live === 'found' && item.category === 'cafe')).toBe(true)
-    expect(fetcher).toHaveBeenCalledTimes(1)
-    expect(peak).toBe(1)
+    expect(text).not.toMatch(/private-|liveQuery/)
+    expect(end).toEqual({ok:true})
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
-it('prioritizes the latest visit and the default podium without replaying private data', async () => {
+it('renders the latest visit and podium without triggering lookups', async () => {
     const records = Array.from({length:10}, (_,i) => ({
         ...place(i), category:'restaurant', autoCategory:false, date:'2026-12-01',
         recordedAt:'2026-12-0' + (i + 1), myRated:true, partnerRated:true, average:(i + 1)/2,
@@ -168,12 +143,10 @@ it('prioritizes the latest visit and the default podium without replaying privat
     }))
     call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(records))
     fetcher.mockImplementation(() => Response.json({documents:[]}))
-    const [snapshot, first, next] = await lines()
+    const [snapshot,end] = await lines()
     expect(snapshot.items?.map(item => item.id)).toEqual(records.map(item => item.id))
-    expect(first.items?.map(item => item.id)).toEqual([0,7,8,9].map(index => records[index].id))
-    expect(next).toEqual({ok:true})
-    expect(fetcher).toHaveBeenCalledTimes(4)
-    expect(JSON.stringify([first,next])).not.toMatch(/providerId|preview|partnerPreview|thumbnail|memo|average/)
+    expect(end).toEqual({ok:true})
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
 it('drops zero-pick entries and distinguishes an empty snapshot from end of stream', async () => {
@@ -192,22 +165,22 @@ it('does not fill unused initial slots after a known place or a tie', async () =
     call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(records))
     fetcher.mockImplementation(() => Response.json({documents:[]}))
     await lines(request({known:[records[0].id]}))
-    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
-it('resolves just the newest recorded candidate on the initial request', async () => {
+it('keeps the newest candidate local on the initial request', async () => {
     const records = Array.from({length:10}, (_,i) => ({
         ...place(i), kind:'candidate', mine:true, recordedAt:'2026-12-' + (10 + i),
     }))
     call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(records))
     fetcher.mockImplementation(() => Response.json({documents:[]}))
-    const [,patch,end] = await lines(request({kind:'candidate'}))
-    expect(patch.items?.map(row => row.id)).toEqual([records[9].id])
+    const [snapshot,end] = await lines(request({kind:'candidate'}))
+    expect(snapshot.items).toHaveLength(10)
     expect(end).toEqual({ok:true})
-    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
-it('delivers only changed records in current order and prioritizes their newest lookup', async () => {
+it('delivers changed records without triggering pin lookups', async () => {
     const records = Array.from({length:200}, (_,i) => ({...place(i),version:i+1}))
     const order = records.map(p => p.id)
     const versions = records.map(p => p.version)
@@ -219,15 +192,14 @@ it('delivers only changed records in current order and prioritizes their newest 
     fetcher.mockResolvedValue(Response.json({documents:[]}))
     const result = await lines(request({changedIds, known:[order[199]]}))
     expect(call).toHaveBeenCalledWith('list',{kind:'visited',filter:'all',offset:0,snapshot:true,changedIds})
-    const [data,patch,end] = result
+    const [data,end] = result
     expect(data).toMatchObject({total:200,order,versions,counts,regions:['서울'],hasMore:false})
     expect(data.items?.map(p => p.id)).toEqual([order[0],order[199]])
     expect(data.items?.[0].live).toBe('loading')
     expect(data.items?.[1]).not.toHaveProperty('live')
     expect(JSON.stringify(result)).not.toMatch(/liveQuery|private-/)
-    expect(patch.items?.map(p => p.id)).toEqual([order[0]])
     expect(end).toEqual({ok:true})
-    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).not.toHaveBeenCalled()
 })
 
 it('supports removed records and keeps location-only reads free of order and card metadata', async () => {
@@ -324,10 +296,12 @@ it('signals rate limits instead of starting further queries or clearing unresolv
 })
 
 it('stops updates if the couple is locked while a provider lookup is in progress', async () => {
-    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page([place(0)]))
+    const row = place(0)
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page([row]))
         .mockResolvedValueOnce({...active,status:'locked'})
     fetcher.mockResolvedValue(Response.json({documents:[]}))
-    const [, ...rest] = await lines()
+    const rest = await lines(request({ids:[row.id]}))
+    expect(fetcher).toHaveBeenCalledOnce()
     expect(rest).toEqual([{ok:false,error:'locked'}])
 })
 

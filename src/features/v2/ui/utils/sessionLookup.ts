@@ -6,17 +6,16 @@ import type { PlaceDelta } from '../types/ui.types'
 import { mergeDelta } from './placeDelta'
 import { unavailable } from './journal.utils'
 
-type Display = Pick<Place, 'live'|'liveName'|'name'|'address'|'region'|'latitude'|'longitude'>
-type Cached = { data:Display; providerId?:Place['providerId']; authored:boolean; suggestion?:Place['category']; until:number }
+type Display = Pick<Place, 'live'|'liveName'|'address'|'latitude'|'longitude'>
+type Cached = { data:Display; providerId?:Place['providerId']; title?:Place['userPlaceName']; province?:Place['userRegionCode']; suggestion?:Place['category']; until:number }
 type TakeVisits = (userId:string,coupleId:string)=>Promise<{snapshot:Result;priority:string[]}|null>
 type Warmup = { versions:Map<string,number>; results:Promise<Result[]>; stop:AbortController; reader:AbortSignal }
 
 // The public place ID survives edits. Never display the old branch or an old
 // manual address under a newly authored title or province.
 const matchesSource = (cached: Cached, place: Place) =>
-    cached.authored === !!place.userPlaceName && (!cached.authored ||
-        (cached.data.name === place.userPlaceName && cached.data.region === place.userRegionCode &&
-        cached.providerId === place.providerId && (!!place.providerId || cached.data.address === place.address)))
+    cached.title === place.userPlaceName && cached.province === place.userRegionCode &&
+    cached.providerId === place.providerId && (!!place.providerId || !cached.title || cached.data.address === place.address)
 
 // Reuse display fields across authorized snapshots in this visible journal only.
 // This map belongs to a single visible Journal instance. No photo, review,
@@ -83,8 +82,8 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         for (const place of result.items ?? (result.place ? [result.place] : [])) {
             const source = pending?.get(place.id) ?? place
             if (source.version !== place.version) continue
-            if (source.userPlaceName) place.name = source.userPlaceName
-            if (source.userRegionCode) place.region = source.userRegionCode
+            place.name = source.userPlaceName || source.name
+            place.region = source.userRegionCode || source.region
             const cached = known.get(place.id)
             if (cached && !place.live) {
                 if (!matchesSource(cached, source)) {
@@ -95,16 +94,21 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                     }
                     continue
                 }
+                const {live,latitude,longitude} = cached.data
+                if (!result.place) {
+                    Object.assign(place,{live,latitude,longitude})
+                    continue
+                }
                 Object.assign(place, cached.data)
                 // A newly published review overrides any live suggestion from the same session.
                 if (place.autoCategory && !place.categoryDeferred && cached.suggestion) place.category = cached.suggestion
             } else if (place.live && place.live !== 'loading') {
                 if (source.userPlaceName && (!scope?.userId || !scope.coupleId)) continue
                 if (visible.size >= 500) visible.delete(visible.keys().next().value!)
-                const { live, liveName, name, address, region, latitude, longitude } = place
+                const { live, liveName, address, latitude, longitude } = place
                 visible.set(place.id, {
-                    data:{ live, liveName, name, address, region, latitude, longitude },
-                    authored:!!source.userPlaceName, providerId:source.providerId,
+                    data:{ live, liveName, address, latitude, longitude },
+                    title:source.userPlaceName, province:source.userRegionCode, providerId:source.providerId,
                     suggestion:place.autoCategory && !source.categoryDeferred ? place.category : undefined,
                     until:live === 'found' && scope ? Infinity : Date.now() + 15000,
                 })
@@ -128,7 +132,6 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         if (active.aborted) return
         let shared = kind === 'visited' ? warmup : undefined
         if (shared) retain(shared,active)
-        let priority = seed?.priority ?? []
         let warm = !!seed
         let first = true
         const knownIds = [...new Set([...(shared?.versions.keys() ?? []), ...known.keys()])]
@@ -195,13 +198,12 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                     if (current?.version === version) {
                         if (!matched.has(id)) missing.push({...current,live:'missing'})
                         pending.delete(id)
-                    } else if (current) priority.push(id)
+                    }
                 }
                 if (missing.length && !active.aborted) yield {ok:true,items:missing}
                 continue
             }
-            const ids = await demand.next(kind,pending,active,priority)
-            priority = []
+            const ids = await demand.next(pending,active)
             if (!ids.length || active.aborted) return
             const cache = current()
             for (const id of ids) {
@@ -251,7 +253,12 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         if (action !== 'list' && action !== 'detail') return request(action, input)
         const start = generation
         const known = current()
-        if (action === 'detail' && typeof input?.id === 'string' && !known.has(input.id)) {
+        const locating = action === 'detail' && input?.location === true
+        if (locating && typeof input.id === 'string' && known.get(input.id)?.data.live === 'missing') {
+            known.delete(input.id)
+            visible.delete(input.id)
+        }
+        if (locating && typeof input.id === 'string' && !known.has(input.id)) {
             const flight = locations.get(input.id)
             if (flight) {
                 // Keep the fresh detail RPC for permissions, reviews and photos.
@@ -262,7 +269,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                 const patch = await matchingLocation(flight,detail.place)
                 if (start !== generation) return unavailable()
                 if (patch) {
-                    const merged = mergeLocations({ok:true,items:[{...detail.place,live:'loading'}]},[patch])
+                    const merged = mergeLocations({ok:true,items:[{...detail.place,live:'loading'}]},[patch],true)
                     return {...detail,place:merged.items?.[0]}
                 }
             }
@@ -271,7 +278,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         if (start !== generation) return unavailable()
         if (action === 'detail' && result.ok && result.place && !result.place.live) {
             const cached = known.get(result.place.id)
-            if (cached && !matchesSource(cached, result.place)) {
+            if (locating && cached && !matchesSource(cached, result.place)) {
                 visible.delete(result.place.id)
                 known.delete(result.place.id)
                 result = await request(action, input, [])
