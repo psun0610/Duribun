@@ -8,7 +8,7 @@ import { type Post, categories, verdict } from '../../social/model'
 import { imageUrl } from './client'
 import s from './Social.module.scss'
 
-export type Filters={who:'all'|'friends'|'following';category:keyof typeof categories|'all';vote:'all'|'yes'|'no';sort:'new'|'score'}
+export type Filters={who:'all'|'friends'|'following';category:keyof typeof categories|'all';vote:'all'|'yes'|'no';sort:'new'|'old'|'score'}
 export const initial:Filters={who:'all',category:'all',vote:'all',sort:'new'}
 export function filtered(items:Post[],text:string,f:Filters) {
     const query=text.trim().toLocaleLowerCase()
@@ -16,6 +16,7 @@ export function filtered(items:Post[],text:string,f:Filters) {
         (f.who==='all'||(f.who==='friends'?p.friend:p.following)) &&
         (f.category==='all'||p.category===f.category) &&
         (f.vote==='all'||(p.reviews.length===2&&p.reviews.every(r=>r.vote===f.vote))))
+    if(f.sort==='old') results.reverse()
     if(f.sort==='score') results.sort((a,b)=>(b.average??0)-(a.average??0))
     return results
 }
@@ -28,7 +29,7 @@ export function FilterPanel({items,text,current,close,apply,next,loading}:{
         {([['who','작성자',{all:'전체',friends:'친구',following:'팔로잉'}],
             ['category','장소 유형',{all:'전체',...categories}],
             ['vote','추천 여부',{all:'전체',yes:'둘 다 추천해요',no:'둘 다 아쉬웠어요'}],
-            ['sort','정렬',{new:'최신순',score:'별점 높은 순'}]] as const).map(([key,name,values])=>
+            ['sort','정렬',{new:'최신순',old:'오래된 순',score:'별점 높은 순'}]] as const).map(([key,name,values])=>
             <div key={key} className={s.group}><b>{name}</b><div className={s.filters}>
                 {Object.entries(values).map(([id,label])=><Button variant="custom" key={id}
                     aria-pressed={value[key]===id} onClick={()=>set({...value,[key]:id})}>{label}</Button>)}

@@ -3,6 +3,7 @@ import type { DayInput, Notes } from '../../../days/days.types'
 import type { Place } from '../../../types'
 import { formatDay } from '../../utils/journal.utils'
 import { placeRegion } from '../../utils/places.utils'
+import type { dayOrders } from '../../utils/footprintSort'
 import type { Day, DayPhoto } from '../types/day.types'
 
 export const venue = (place:Place) => place.venueId || place.providerId || place.id
@@ -64,7 +65,7 @@ export function photosFor(visits:Place[],cover?:string|null):DayPhoto[] {
     return out
 }
 
-export function daysFrom(visits:Place[], notes:Notes): Day[] {
+export function daysFrom(visits:Place[], notes:Notes, order:typeof dayOrders[number]='최신순'): Day[] {
     const byDate=new Map<string,Place[]>()
     for (const place of visits) {
         if (place.kind!=='visited') continue
@@ -73,7 +74,10 @@ export function daysFrom(visits:Place[], notes:Notes): Day[] {
         if (values) values.push(place)
         else byDate.set(key,[place])
     }
-    return [...byDate.keys()].sort().reverse().map(date=>{
+    const dates=[...byDate.keys()].filter(Boolean).sort()
+    if (order==='최신순') dates.reverse()
+    if (byDate.has('')) dates.push('')
+    return dates.map(date=>{
         const note=notes[date]
         const items=inTimeOrder(byDate.get(date) ?? [],note?.order)
         return {id:date||'unknown',date,items,note,size:uniquePlaces(items).length,photos:photosFor(items,note?.cover)}

@@ -1,6 +1,7 @@
 import type { Place } from '../../types'
 
-export const orderNames = ['최신순', '별점 높은 순', '별점 낮은 순'] as const
+export const dayOrders = ['최신순', '오래된 순'] as const
+export const orderNames = [...dayOrders, '별점 높은 순', '별점 낮은 순'] as const
 export type Order = typeof orderNames[number]
 const idOrder = new Intl.Collator('ko', { numeric: true })
 
@@ -15,14 +16,21 @@ const recordedTime = (place: Place) => {
 }
 
 export const sortVisits = (places: readonly Place[], order: Order) => {
+    const oldest = order === '오래된 순'
     const rows = places.map(place => ({
-        place, recorded: recordedTime(place), score: order === '최신순' ? null : sharedScore(place),
+        place, recorded: recordedTime(place), score: oldest || order === '최신순' ? null : sharedScore(place),
     }))
     rows.sort((a, b) => {
         if (a.score !== b.score) {
             if (a.score === null) return 1
             if (b.score === null) return -1
             return order === '별점 높은 순' ? b.score - a.score : a.score - b.score
+        }
+        if (oldest) {
+            return Number(!a.place.date) - Number(!b.place.date) ||
+                (a.place.date ?? '').localeCompare(b.place.date ?? '') ||
+                Number(b.recorded !== -Infinity) - Number(a.recorded !== -Infinity) ||
+                a.recorded - b.recorded || idOrder.compare(a.place.id, b.place.id)
         }
         return (b.place.date ?? '').localeCompare(a.place.date ?? '') ||
             b.recorded - a.recorded || idOrder.compare(b.place.id, a.place.id) || b.place.id.localeCompare(a.place.id)

@@ -6,13 +6,15 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { type Order, orderNames } from './utils/footprintSort'
 import s from './FootprintSort.module.scss'
 
-interface Props {
+interface Props<T extends string> {
     scope: string
-    order: Order
-    setOrder: (order: Order) => void
+    order: T
+    setOrder: (order: T) => void
 }
 
-export const FootprintSort = ({ scope, order, setOrder }: Props) => {
+export const FootprintSort = (props: Props<Order>) => <SortButton {...props} options={orderNames}/>
+
+export const SortButton = <T extends string,>({ scope, order, setOrder, options }: Props<T> & { options: readonly T[] }) => {
     const [open, setOpen] = useState(false)
     const trigger = useRef<HTMLButtonElement>(null)
     const changed = useRef(false)
@@ -24,7 +26,7 @@ export const FootprintSort = ({ scope, order, setOrder }: Props) => {
         }
     }
     return <>
-        <Button variant="neutral" ref={trigger} type="button" className={s.trigger} data-default={order === orderNames[0]} aria-label={scope + ' 정렬, ' + order}
+        <Button variant="neutral" ref={trigger} type="button" className={s.trigger} data-default={order === options[0]} aria-label={scope + ' 정렬, ' + order}
             aria-haspopup="dialog" aria-expanded={open} onClick={event => {
                 event.currentTarget.focus({ preventScroll: true })
                 setOpen(true)
@@ -33,7 +35,7 @@ export const FootprintSort = ({ scope, order, setOrder }: Props) => {
         </Button>
         {open && <BottomSheet title="정렬 기준" className={s.sheet} close={handleClose}>
             <div className={s.options} role="group" aria-label="정렬 기준">
-                {orderNames.map(value => <Button variant="neutral" type="button" key={value} aria-pressed={order === value}
+                {options.map(value => <Button variant="neutral" type="button" key={value} aria-pressed={order === value}
                     onClick={event => {
                         changed.current = order !== value
                         setOrder(value)

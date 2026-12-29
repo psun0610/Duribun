@@ -21,6 +21,7 @@ describe('발자국 정렬', () => {
         const expected = ['f', 'c', 'b', 'a', 'd', 'e', 'g']
         for (const input of [places, [...places].reverse()]) {
             expect(sortVisits(input, '최신순').map(p => p.id)).toEqual(expected)
+            expect(sortVisits(input, '오래된 순').map(p => p.id)).toEqual(['a','b','c','d','f','e','g'])
         }
         expect(sortVisits([visit('id-8'), visit('id-12')], '최신순').map(p => p.id)).toEqual(['id-12', 'id-8'])
     })

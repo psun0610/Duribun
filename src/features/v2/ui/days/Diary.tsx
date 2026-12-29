@@ -2,12 +2,12 @@ import { CalendarDays, Images, MapPin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
-import { FootprintSort } from '../FootprintSort'
+import { FootprintSort, SortButton } from '../FootprintSort'
 import { PlaceCard } from '../PlaceCard'
 import { Skeleton } from '../Skeleton'
 import { VirtualList } from '../VirtualList'
 import { copy } from '../const/journal.const'
-import { sortVisits, type Order } from '../utils/footprintSort'
+import { dayOrders, sortVisits, type Order } from '../utils/footprintSort'
 import { matchesPlace } from '../utils/places.utils'
 import { PhotoTile, DateCard } from './Tiles'
 import { DayDetail } from './DayDetail'
@@ -23,6 +23,7 @@ export function Diary(props:DiaryProps) {
     const [selected,setSelected] = useState<Mode>('날짜별')
     const [date,selectDate] = useState<string>()
     const [order,setOrder] = useState<Order>('최신순')
+    const [dayOrder,setDayOrder] = useState<typeof dayOrders[number]>('최신순')
     const [query,setQuery] = useState('')
     const term=search ? query.trim().toLowerCase() : ''
     const mode = search || due ? '장소별' : selected
@@ -31,7 +32,7 @@ export function Diary(props:DiaryProps) {
         if (search) closeSearch()
         if (due) setDue(false)
     }
-    const days = useMemo(()=>daysFrom(places,dayNotes.notes),[places,dayNotes.notes])
+    const days = useMemo(()=>daysFrom(places,dayNotes.notes,dayOrder),[places,dayNotes.notes,dayOrder])
     const targetDate = externalDate ?? date
     const day=targetDate===undefined ? undefined : days.find(row=>row.date===targetDate)
     const closeDay=()=>{
@@ -56,9 +57,11 @@ export function Diary(props:DiaryProps) {
                         {tab}
                     </Button>)}
             </div>
-            {mode!=='날짜별' && <div className={s.actions}>
-                <FootprintSort scope={mode} order={order} setOrder={setOrder}/>
-            </div>}
+            <div className={s.actions}>
+                {mode==='날짜별'
+                    ? <SortButton scope={mode} options={dayOrders} order={dayOrder} setOrder={setDayOrder}/>
+                    : <FootprintSort scope={mode} order={order} setOrder={setOrder}/>}
+            </div>
         </div>
 
         {(due || search) && <div className={orderUI.heading+' '+s.filters}>

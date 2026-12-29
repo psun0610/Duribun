@@ -14,6 +14,13 @@ const next: Place = {
 const unknown:Place = {...first,id:'C',venueId:'V3',visitTime:null,photos:[],thumbnail:null}
 
 describe('하루의 방문 기록',()=>{
+    it('날짜 정렬을 바꿔도 날짜 미상은 마지막에 두고 하루 안의 순서는 유지한다',()=>{
+        const visits=[first,{...unknown,date:null},next,{...next,id:'D',date:'2025-01-01'}]
+        expect(daysFrom(visits,{}).map(day=>day.date)).toEqual(['2025-01-01','2024-02-29',''])
+        const oldest=daysFrom(visits,{},'오래된 순')
+        expect(oldest.map(day=>day.date)).toEqual(['2024-02-29','2025-01-01',''])
+        expect(oldest[0].items.map(item=>item.id)).toEqual(['B','A'])
+    })
     it('사진이 없는 날은 등록 시각이 아닌 하루의 방문 순서로 장면을 고른다',()=>{
         const cafe = {...first,photos:[],thumbnail:null}
         const meal = {...next,photos:[],thumbnail:null,category:'restaurant' as const}
