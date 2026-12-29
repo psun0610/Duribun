@@ -229,3 +229,92 @@ describe('email accounts in production', () => {
         expect(recovery.signOut).toHaveBeenCalledWith({ scope: 'local' })
     })
 })
+
+describe('Android app callback', () => {
+    const site = 'https://duribun.vercel.app'
+    const code = '12345678-1234-1234-1234-123456789abc'
+    const callback = (cookie = '', suffix = '', agent = 'Android 14; Chrome/127') => {
+        vi.stubEnv('NEXT_PUBLIC_SITE_URL', site)
+        return new NextRequest(site + '/auth/callback?code=' + code + suffix, {
+            headers: { 'user-agent': agent, cookie },
+        })
+    }
+
+    it('hands off without exchanging in the external browser even with an old session', async () => {
+        const response = await GET(callback('sb-test-auth-token=old'))
+        expect(response.status).toBe(200)
+        expect(response.headers.get('cache-control')).toContain('no-store')
+        expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+        expect(response.headers.get('set-cookie')).toBeNull()
+        const html = await response.text()
+        expect(html).toContain('intent://duribun.vercel.app/auth/callback?code=' + code +
+            '#Intent;scheme=https;package=app.duribun.preview;end')
+        expect(html).toContain('두리번 앱으로 돌아가기')
+        expect(html).toContain('only light')
+        expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+    })
+
+    it('uses separate browser and WebView sessions for a Kakao return', async () => {
+        const browser = await GET(callback('sb-test-auth-token=old', '', 'Android; SamsungBrowser/27'))
+        const markup = await browser.text()
+        expect(markup).toContain('package=app.duribun.preview;end')
+        expect(markup).not.toContain('sb-test-auth-token')
+        expect(browser.headers.get('location')).toBeNull()
+        expect(browser.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
+        expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+
+        auth.exchangeCodeForSession.mockResolvedValue({
+            data: { session: {}, user: { app_metadata: { provider: 'kakao' } } },
+        })
+        const webview = await GET(callback(
+            'duribun-auth-flow=login; duribun-oauth-next=%2Fapp%2Froom; sb-test-auth-token-code-verifier=mock',
+            '', 'Android; wv',
+        ))
+        expect(auth.exchangeCodeForSession).toHaveBeenCalledTimes(1)
+        expect(auth.exchangeCodeForSession).toHaveBeenCalledWith(code)
+        expect(webview.headers.get('location')).toBe(site + '/profile/setup?next=%2Fapp%2Froom')
+        expect(webview.headers.get('cache-control')).toContain('no-store')
+    })
+
+    it.each(['https://preview.example.org', 'https://duribun.vercel.app.evil.example'])(
+        'never launches the app for a different callback origin %s', async other => {
+            vi.stubEnv('NEXT_PUBLIC_SITE_URL', site)
+            const request = new NextRequest(other + '/auth/callback?code=' + code, {
+                headers: { 'user-agent': 'Android' },
+            })
+            expect((await GET(request)).status).toBe(307)
+        },
+    )
+
+    it('retains the recovery namespace for a browser email link', async () => {
+        recovery.exchangeCodeForSession.mockResolvedValue({ data: {
+            user: { email_confirmed_at: 'confirmed', app_metadata: { provider: 'email' } },
+            session: {}, redirectType: 'recovery',
+        } })
+        const result = await GET(callback('duribun-auth-flow=recovery; duribun-recovery-code-verifier=mock'))
+        expect(recovery.exchangeCodeForSession).toHaveBeenCalledWith(code)
+        expect(result.headers.get('location')).toContain('mode=password')
+        expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+    })
+
+    it.each([
+        ['duribun-auth-flow=login; duribun-oauth-next=%2Fapp%2Fwish', 'Android; wv'],
+        ['duribun-auth-flow=login', 'Android'],
+        ['sb-test-auth-token-code-verifier.0=value', 'Android'],
+        ['', 'Android; wv'],
+        ['', 'iPhone'],
+    ])('keeps the original exchange for %s on %s', async (cookie, agent) => {
+        auth.exchangeCodeForSession.mockResolvedValue({ data: { session: {}, user: { app_metadata: { provider: 'kakao' } } } })
+        const response = await GET(callback(cookie, '', agent))
+        expect(auth.exchangeCodeForSession).toHaveBeenCalledWith(code)
+        expect(response.headers.get('location')).toContain('/profile/setup')
+        if (cookie.includes('oauth-next')) expect(response.headers.get('location')).toContain('%2Fapp%2Fwish')
+    })
+
+    it.each(['&code=other', '&next=/app', '%23Intent', '&error=access_denied'])(
+        'never creates an intent for extra or malformed input %s', async suffix => {
+            const response = await GET(callback('', suffix))
+            expect(response.status).toBe(307)
+        }
+    )
+})

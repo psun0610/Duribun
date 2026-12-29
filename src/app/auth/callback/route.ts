@@ -4,6 +4,7 @@ import { getSiteUrl } from '@/lib/env'
 import { createRecoveryClient } from '@/features/auth/recovery'
 import { createRouteHandlerSupabaseClient } from '@/lib/supabase/server'
 import { profilePath } from '@/features/auth/routing'
+import { androidAuthReturn } from '@/features/auth/androidAuthReturn'
 
 export const GET = async (request: NextRequest) => {
     const params = new URL(request.url).searchParams
@@ -14,6 +15,8 @@ export const GET = async (request: NextRequest) => {
         '/login?authError=1&next=' + encodeURIComponent(next), site
     ))
     if (!code || params.has('error') || params.has('error_code')) return failed()
+    const handoff = androidAuthReturn(request, site, code)
+    if (handoff) return handoff
     try {
         const recovery = request.cookies.get(flowCookieName)?.value === 'recovery'
         const supabase = recovery ? await createRecoveryClient() : await createRouteHandlerSupabaseClient()
