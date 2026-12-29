@@ -1,7 +1,7 @@
 import type { DayInput, Notes } from '../../../days/days.types'
 import type { Place } from '../../../types'
 import { formatDay } from '../../utils/journal.utils'
-import { placeRegion } from '../../utils/places.utils'
+import { labelPending, placeRegion } from '../../utils/places.utils'
 import type { Day, DayPhoto } from '../types/day.types'
 
 export const venue = (place:Place) => place.venueId || place.providerId || place.id
@@ -29,6 +29,17 @@ export function regionLabel(items:Place[]) {
         if (area && !area.includes('미상')) return area
     }
     return ''
+}
+
+// Preserve the order selected in the diary. Skip unclassified visits once resolved.
+export const dayScene = (items: Place[]) => {
+    for (const place of items) {
+        if (labelPending(place)) return 'loading'
+        if (place.category === 'restaurant') return 'meal'
+        if (place.category === 'cafe') return 'cafe'
+        if (place.category === 'activity') return 'play'
+    }
+    return 'park'
 }
 
 export function inTimeOrder(items:Place[],order:string[] = []) {

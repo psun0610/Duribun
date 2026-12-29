@@ -67,7 +67,7 @@ svg.art {
     @media(prefers-reduced-motion:no-preference){.figure{animation:resting 3.2s ease-in-out alternate infinite}}
 }
 @keyframes resting { to{transform:scale(1,.977) rotate(1.4deg)} }
-.art[data-eating] {
+.art[data-eating], .art[data-portrait=smile] {
     .eye {display:none;}
     .pleased {display:block;}
 }

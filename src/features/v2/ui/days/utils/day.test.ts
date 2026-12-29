@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../../../types'
-import { dayLabel, daysFrom, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
+import { dayLabel, dayScene, daysFrom, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
 
 const first: Place = {
     id:'A',venueId:'V1',name:'첫 방문',address:'서울 마포구 합정동',region:'서울 마포구',category:'cafe',
@@ -14,6 +14,21 @@ const next: Place = {
 const unknown:Place = {...first,id:'C',venueId:'V3',visitTime:null,photos:[],thumbnail:null}
 
 describe('하루의 방문 기록',()=>{
+    it('사진이 없는 날은 등록 시각이 아닌 하루의 방문 순서로 장면을 고른다',()=>{
+        const cafe = {...first,photos:[],thumbnail:null}
+        const meal = {...next,photos:[],thumbnail:null,category:'restaurant' as const}
+        expect(dayScene(inTimeOrder([cafe,meal]))).toBe('meal')
+        expect(dayScene(inTimeOrder([cafe,meal],['A','B']))).toBe('cafe')
+        expect(dayScene([{...unknown,category:'activity'}])).toBe('play')
+    })
+    it('장소 조회 중에는 대기하고 미분류만 남으면 공원에서 두리를 보여 준다',()=>{
+        const pending = {...unknown,category:'pending' as const,live:'loading' as const}
+        expect(dayScene([pending,unknown])).toBe('loading')
+        expect(dayScene([unknown,pending])).toBe('cafe')
+        expect(dayScene([{...pending,live:'missing'},unknown])).toBe('cafe')
+        expect(dayScene([{...pending,live:'missing'}])).toBe('park')
+        expect(dayScene([{...pending,category:'cafe',userPlaceName:'직접 기록'}])).toBe('cafe')
+    })
     it('방문일별로 모으고 같은 지점 방문은 장소별에서만 한 번 표시한다',()=>{
         const second={...first,id:'D',date:'2024-03-02',photos:[]}
         const records=[second,first,next,{...unknown,date:null},{...unknown,kind:'candidate' as const,id:'wish'}]

@@ -261,6 +261,7 @@ interface Props {
     count: number
     item?: Ornament
     pose?: Pose
+    portrait?: 'open' | 'smile'
     motion?: boolean
     jump?: boolean
     walker?: boolean
@@ -273,10 +274,10 @@ export const stageRibbon = (stage:number) => stage>=3 && <>
                 {stage >= 4 ? <path d="M0 6C-15 -2 -5 -10 0 -5C5 -10 15 -2 0 6Z" fill="#ff7490"/> : <circle r="4" fill="#ffdbb4"/>}
             </>
 
-export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=false,snackFrom,walker=false}: Props) => {
+export const PetArt = ({species,count,item='none',pose='none',portrait,motion=true,jump=false,snackFrom,walker=false}: Props) => {
     const [x,y] = animals[species].chest
     const stage = stageFor(count)
-    const size = [.76,.84,.92,1][stage-1] ?? .76
+    const size = portrait ? 1 : [.76,.84,.92,1][stage-1] ?? .76
     const blush = ['#ffb3a7','#ffada1','#ffa49a','#ff948e'][stage-1]
     const ribbon = !isCamera(item) && stageRibbon(stage)
     const bow = ribbon && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">{ribbon}</g>
@@ -288,7 +289,7 @@ export const PetArt = ({species,count,item='none',pose='none',motion=true,jump=f
             </g>}
     </>
     return <svg {...shared} className={motion && !snackFrom ? styles.art+' '+styles.live : styles.art}
-        data-eating={snackFrom ? true : undefined} data-stage={stage} data-walker={walker ? species : undefined} data-pose={pose} viewBox="0 0 160 160" aria-hidden="true" focusable="false" strokeWidth="3.5">
+        data-portrait={portrait} data-eating={snackFrom ? true : undefined} data-stage={stage} data-walker={walker ? species : undefined} data-pose={pose} viewBox="0 0 160 160" aria-hidden="true" focusable="false" strokeWidth="3.5">
         <g className={jump ? styles.jump : undefined}>
             <g transform={`translate(80 145) scale(${size}) translate(-80 -145)`}>
             <g className={styles.figure}>

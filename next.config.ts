@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
         // workers, auth callbacks or journal API responses here.
         const artwork = [
             '/start/:name*.webp', '/duri/:name*.webp', '/guide/:name*.webp',
-            '/pet/:name*.svg', '/auth/:name*.svg', '/maps/ux17/sido-20260201.json',
+            '/pet/:name*.svg', '/auth/:name*.svg', '/day-scenes/:name*.svg', '/maps/ux17/sido-20260201.json',
         ]
         return artwork.map(source => ({
             source,

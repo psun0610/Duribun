@@ -11,6 +11,7 @@ import { placeName, labelPending, visitDate } from '../utils/places.utils'
 import type { Session } from '../types/ui.types'
 import { dayLabel, regionLabel } from './utils/day.utils'
 import { DayQuote } from './DayQuote'
+import { DayScene } from './DayScene'
 import type { DayCardProps, DayPhoto } from './types/day.types'
 import s from './Diary.module.scss'
 
@@ -44,7 +45,7 @@ export function DateCard({day,session,show}:DayCardProps & {show:()=>void}) {
             <b>{dayLabel(day.date)}</b>
             <small>{regionLabel(day.items)} {day.size}곳 <ChevronRight size={15}/></small>
         </span>
-        <Collage day={day} session={session}/>
+        {day.photos.length ? <Collage day={day} session={session}/> : <DayScene day={day} session={session}/>}
         {note?.title && <b>{note.title}</b>}
         <span className={s.names}>{day.items.map((place,index)=><span key={place.id}
             ref={session.api.demand?.watch(place)}>
