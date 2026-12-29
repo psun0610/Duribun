@@ -1,5 +1,14 @@
 # Component Writing Rules
 
+## 공통 폼 컨트롤
+
+- 새 화면과 기존 화면 모두 `@/components/ui`에서 `Button`, `IconButton`, `Input`, `Select`, `Textarea`, `Checkbox`를 가져온다. 라벨을 함께 구성할 때는 `TextField`, `SelectField`, `TextareaField`를 쓸 수 있다. 도메인 컴포넌트는 이 요소들을 조합한다.
+- `src`의 JSX에서 네이티브 폼 컨트롤을 직접 작성하면 ESLint가 실패한다. 각 네이티브 태그는 공통 구현 파일 한 곳만 허용한다. 체크박스는 내부에서 `Input`을 사용한다.
+- 버튼의 기본 타입은 `button`이다. 폼 제출은 `type="submit"`을 적는다. 주요 행동은 `primary`, 보조 행동은 `secondary`, 기본 선택지는 `neutral`, 텍스트 행동은 `ghost`를 쓴다. 아이콘 버튼에는 접근성 이름을 제공한다.
+- 일반 폼의 테두리, 여백, 포커스, 비활성 스타일은 [공통 폼과 버튼](../DESIGN.md#공통-폼과-버튼)에서 정한다. 지도 핀, 사진 타일, 별점, 내비게이션, 브랜드 로그인 등 고유 형태만 별도로 배치한다. `variant="custom"`은 자체 표면을 가진 조작에만 사용한다.
+- 파일이나 숨김 입력에는 일반 입력창 스타일을 적용하지 않는다. 투명한 실제 입력 위로 여섯 칸을 그리는 초대 코드처럼 별도 표현이 필요할 때만 `unstyled`를 쓴다. 키보드 조작과 포커스 표시를 확인한다.
+- 변경 후 린트와 단위 테스트를 실행한다. 개발 서버를 3897 포트로 열거나 `PORT`로 해당 포트를 지정하고 `node scripts/verify-form-controls.mjs`로 Edge와 WebKit을 검사한다.
+
 ## Directory Separation
 
 Component-related code must be separated by responsibility.
@@ -117,7 +126,7 @@ export const useComponentName = () => {
 ```ts
 import { useState } from 'react';
 
-import { Button } from '@/shared/components';
+import { Button } from '@/components/ui';
 
 import type { ComponentNameProps } from './types/componentName.types';
 import { DEFAULT_VISIBLE_COUNT } from './const/componentName.const';
