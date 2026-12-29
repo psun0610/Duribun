@@ -2,8 +2,9 @@
 
 .diary {
     container-type:inline-size;
+    .heading {justify-content:space-between;}
     .modes {
-        display:grid; grid-template-columns:minmax(0,1fr) var(--touch-target); gap:var(--space-8); margin:0 0 var(--section-title-space);
+        margin:0 0 var(--section-title-space);
         >div[role=group] {
             display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4);
             padding:var(--space-4); background:$color-muted-surface; border-radius:var(--space-16);
@@ -22,12 +23,6 @@
             }
         }
     }
-    .modes .actions button[aria-haspopup] {
-        width:var(--touch-target); height:var(--touch-target); justify-content:center; padding:0; background:transparent; box-shadow:none;
-        span {display:none;}
-        svg {width:19px;height:19px;}
-        &[data-default=false] {color:var(--accent-ink);}
-    }
     .filters {
         justify-content:flex-end; margin-bottom:var(--space-6);
         small {padding:0;}
@@ -38,6 +33,9 @@
         button {flex:none;}
     }
 }
+@container (min-width: 17rem) {
+    .diary .heading button[aria-haspopup] span {display:inline;}
+}
 @container (max-width:340px) {
     .diary .modes >div[role=group] button {gap:var(--space-4);}
 }
@@ -46,7 +44,7 @@
 }
 @container (max-width:17rem) {
     .diary .modes >div[role=group] button {font-size:var(--type-caption);}
-    .diary .actions {margin-inline-start:auto;}
+
 }
 
 .dateCard {

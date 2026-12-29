@@ -47,20 +47,20 @@ export function Diary(props:DiaryProps) {
 
     const pendingStart=pending && !result
     return <section className={journal.records+' '+s.diary} data-footprints="home" aria-busy={pending}>
-        <div className={orderUI.heading+' '+s.modes}>
-            <h1 className={journal.sr}>우리의 기록</h1>
-            <div role="group" aria-label="우리의 기록">
+        <header className={orderUI.heading+' '+s.heading}>
+            <h1>우리의 발자국</h1>
+            {mode==='날짜별'
+                ? <SortButton scope={mode} options={dayOrders} order={dayOrder} setOrder={setDayOrder}/>
+                : <FootprintSort scope={mode} order={order} setOrder={setOrder}/>}
+        </header>
+        <div className={s.modes}>
+            <div role="group" aria-label="발자국 보기 방식">
                 {(['날짜별','장소별','갤러리'] as const).map(tab=>
                     <Button variant="custom" key={tab} aria-pressed={mode===tab}
                         onClick={()=>{setSelected(tab);if (tab!=='장소별') clear()}}>
                         {tab==='날짜별'?<CalendarDays size={17} aria-hidden/>:tab==='장소별'?<MapPin size={17} aria-hidden/>:<Images size={17} aria-hidden/>}
                         {tab}
                     </Button>)}
-            </div>
-            <div className={s.actions}>
-                {mode==='날짜별'
-                    ? <SortButton scope={mode} options={dayOrders} order={dayOrder} setOrder={setDayOrder}/>
-                    : <FootprintSort scope={mode} order={order} setOrder={setOrder}/>}
             </div>
         </div>
 
