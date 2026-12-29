@@ -3,11 +3,23 @@
 .diary {
     container-type:inline-size;
     .modes {
-        flex-wrap:nowrap; justify-content:space-between; gap:var(--space-4); margin:0 0 var(--space-10);
+        display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-4); margin:0 0 var(--space-10);
         >div[role=group] {
-            margin:0; flex-wrap:nowrap; gap:var(--space-4);
-            button { font-size:var(--type-body); display:grid; place-content:center; font-weight:var(--weight-semibold); border:none; }
-            button span { padding:var(--space-6) var(--space-14); }
+            display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4);
+            padding:var(--space-4); background:$color-muted-surface; border-radius:var(--space-16);
+            button {
+                display:flex; align-items:center; justify-content:center; gap:var(--space-6);
+                padding:var(--space-4); min-height:var(--touch-target); color:$color-muted;
+                font-size:var(--type-label); font-weight:var(--weight-semibold);
+                border-radius:var(--space-12); border:none; background:none;
+                transition:background-color .16s, color .16s;
+                &[aria-pressed=true] {
+                    color:$color-text; background:var(--surface);
+                    box-shadow:0 1px 3px #0001,0 0 0 1px #00000008;
+                    svg { color:var(--accent-ink); }
+                }
+                &:focus-visible {outline:2px solid var(--accent-ink);}
+            }
         }
     }
     .actions {
@@ -39,21 +51,15 @@
     .diary .actions >button[aria-haspopup][data-default=false] span { display:none; }
 }
 @container (max-width:340px) {
-    .diary .modes >div[role=group] {
-        button {font-size:var(--type-label);}
-        button span {padding:var(--space-6) var(--space-10);}
-    }
+    .diary .modes >div[role=group] button {gap:var(--space-4);}
     .diary .actions >button[aria-haspopup] {padding:0; justify-content:center;}
 }
 @container (max-width:290px) {
-    .diary .modes >div[role=group] button span {padding-inline:var(--space-6);}
+    .diary .modes >div[role=group] button svg {display:none;}
     .diary .actions >button[aria-haspopup] span {display:none;}
 }
 @container (max-width:17rem) {
-    .diary .modes {
-        flex-wrap:wrap;
-        >div[role=group] {flex-wrap:wrap;button span{padding-inline:var(--space-6);}}
-    }
+    .diary .modes >div[role=group] button {font-size:var(--type-caption);}
     .diary .actions {margin-inline-start:auto;}
 }
 

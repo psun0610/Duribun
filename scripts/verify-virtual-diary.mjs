@@ -34,7 +34,7 @@ for (const engine of [webkit,chromium]) {
         const scrolled = await page.evaluate(()=>window.scrollY)
         assert.ok(scrolled>2600, 'WebKit must continue past the first row swap, scrollY='+scrolled)
         assert.equal(await first.count(),0)
-        for (const mode of ['날짜별','장소별','사진']) {
+        for (const mode of ['날짜별','장소별','갤러리']) {
             await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
             await first.waitFor()
             await button(mode).click()

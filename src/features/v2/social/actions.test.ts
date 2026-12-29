@@ -12,7 +12,7 @@ vi.mock('../live',()=>({prepareLookups:(list:Place[])=>list,resolveLookups:resol
 const space='10000000-0000-0000-0000-000000000000'
 const post='20000000-0000-0000-0000-000000000000'
 const card:Raw={
-    id:post,_provider:'70604',_query:'서울 private-keyword',_region:'서울',
+    id:post,_provider:'70604',_query:'private-keyword',_region:'서울',
     title:'공개 프로필',intro:'',handle:'profile',scope:2,friend:false,following:false,
     followers:0,follows:0,count:1,mine:false,saved:false,photos:[],tags:[],
     reviews:[{vote:'yes'},{vote:'no'}],average:4.8,

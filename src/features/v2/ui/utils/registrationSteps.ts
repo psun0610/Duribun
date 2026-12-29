@@ -1,21 +1,16 @@
-import type { Category, Hit, Result } from '../../types'
+import type { Category, Hit } from '../../types'
 import { REGION_NAMES } from '../const/map.const'
 import { province } from './map.utils'
-import { appendPlaces, suggestedCategory } from './registration.utils'
+import { suggestedCategory } from './registration.utils'
 
 export type PlaceEntry = { region: string; name: string }
-export type PlaceChoice = { hit: Hit; query: string } | { address: string; resolved: boolean }
+export type PlaceChoice = { hit: Hit; query: string; inputKey:string } | { address: string; resolved: boolean }
 export type ManualCategory = Category | 'pending'
 
 export const keyword = (entry:PlaceEntry) => entry.region + ' ' + entry.name.trim()
 
 export function validEntry(entry:PlaceEntry) {
     return REGION_NAMES.includes(entry.region) && !!entry.name.trim() && entry.name.length <= 80
-}
-
-export function scopedResults(previous:Result|undefined, result:Result, region:string) {
-    const hits = result.hits?.filter(hit => province(hit.roadAddress || hit.address) === region)
-    return appendPlaces(previous, {...result, hits})
 }
 
 export function manualAddress(region:string, value:string) {
@@ -28,8 +23,8 @@ export function placeInput(entry:PlaceEntry, choice:PlaceChoice, manual?:ManualC
     if (!validEntry(entry)) return
     const identity = {userPlaceName:entry.name.trim(), userRegionCode:entry.region}
     if ('hit' in choice) {
-        const {query,hit} = choice
-        if (query !== keyword(entry) || query.length > 80 ||
+        const {query,hit,inputKey} = choice
+        if (inputKey !== keyword(entry) || !query || query.trim()!==query || query.length > 80 ||
             province(hit.roadAddress || hit.address) !== entry.region) return
         return {
             ...identity, query, token:hit.token, providerId:hit.providerId, providerUrl:hit.providerUrl,

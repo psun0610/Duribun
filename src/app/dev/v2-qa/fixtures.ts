@@ -15,6 +15,11 @@ const searchHit: Hit = {
     category:'restaurant', categoryHint:'음식점',
     latitude:35.8681, longitude:128.5955,
 }
+const freeSearchHits = new Map<string,Hit>(['경기 힙포','광명 힙포','힙포'].map((query,index)=>[query,{
+    ...searchHit,providerId:String(880+index),name:['힙포 본점','힙포 광명점','힙포 역앞점'][index],
+    address:'경기 광명시 일직동 '+(10+index),roadAddress:'경기 광명시 일직로 '+(10+index),
+    latitude:37.42+index*.001,longitude:126.89,
+}]))
 const building = {
     source:'address', category:null,
     latitude:35.1533, longitude:129.1186,
@@ -178,11 +183,11 @@ export const fixtures = (screen:string,first=false):Api => {
     let listFailed = false
     let listRecovered = false
     const searchName = () => lastSearch.slice(lastSearch.indexOf(' ')+1)
-    const selectedHit = (): Hit => searchName()==='분류모름'
+    const selectedHit = (): Hit => freeSearchHits.get(lastSearch) ?? (searchName()==='분류모름'
         ? {...searchHit,category:null,categoryHint:'기타'}
         : searchName()==='카페' ? {...searchHit,category:'cafe',categoryHint:'카페'}
         : searchName()==='영화관' ? {...searchHit,category:'activity',categoryHint:'영화관'}
-        : searchHit
+        : searchHit)
     const demoBranches = (name:string):Hit[] => ['',' 중앙점',' 공원점',' 시장점'].map((suffix,i)=>({
         ...searchHit,providerId:String(501+i),name:name+suffix,
         roadAddress:'대구 '+['중앙로 18','달구벌대로 42','달성로 16','수성로 27'][i],
@@ -291,6 +296,7 @@ export const fixtures = (screen:string,first=false):Api => {
         },
         search: async (query,page=1) => {
             lastSearch = query.trim()
+            if(switches.has('freeSearch'))window.dispatchEvent(new CustomEvent('qa-search',{detail:lastSearch}))
             const name = searchName()
             if (name.startsWith('중앙떡')) return {ok:true, hits:demoBranches(name),
                 matches:places.filter(p=>p.kind==='candidate' && p.providerId==='503').map(p=>({
@@ -445,6 +451,9 @@ export const fixtures = (screen:string,first=false):Api => {
                     myReview:null,myRated:false,partnerRated:false,partnerReview:null,photos:[],thumbnail:null,average:null,
                     kind,date:kind==='visited'?input.date as string|null:null,partner:false,mine:true, memo:String(input.memo??''),
                     region:userRegionCode,latitude:point?.latitude,longitude:point?.longitude})
+                if(switches.has('freeSearch'))window.dispatchEvent(new CustomEvent('qa-place-saved',{
+                    detail:{kind,userPlaceName,userRegionCode,providerId:places[0].providerId,query:input.query},
+                }))
                 return {ok:true,id,kind}
             }
             const item = places.find(p=>p.id===input.id)

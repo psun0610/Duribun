@@ -453,15 +453,16 @@ it('stores the selected region, independent title and visit time without the sig
     const fetcher = provider()
     call.mockResolvedValue(active)
     const fields = {requestId:crypto.randomUUID(),kind:'visited',memo:'기억',date:'2024-02-29',visitTime:'23:59',
-        userRegionCode:'서울',userPlaceName:'두리'}
-    const query = '서울 두리'
+        userRegionCode:'서울',userPlaceName:'둘이서 처음 간 카페'}
+    const query = '두리 합정점'
     const hit = (await searchV2(query)).hits![0]
     const input = {...hit,...fields,query,category:'pending'}
     for (const patch of [
-        {userRegionCode:'부산'},{userPlaceName:'원문 변경'},{userPlaceName:undefined},
+        {userRegionCode:'부산'},{userPlaceName:' 앞 공백'},{userPlaceName:undefined},
         {visitTime:'05:65'},{visitTime:'1:00'},{visitTime:'24:00'},{visitTime:'12:10:00'},
         {kind:'candidate'},{userRegionCode:'기타'},{userPlaceName:'  '},{category:'other'},
-        {autoCategory:true},{query:'서울 두리식당'},{providerId:'21'},{roadAddress:'서울 예시길 5'},
+        {autoCategory:true},{query:'서울 두리식당'},{query:'가'.repeat(81)},{query:''},
+        {providerId:'21'},{roadAddress:'서울 예시길 5'},
         {address:'서울 예시동 1'},{pin:{latitude:37,longitude:127}},
     ]) expect(await runV2('register',{...input,...patch})).toMatchObject({ok:false,error:'invalid'})
     expect(call.mock.calls.filter(([action])=>action==='register')).toHaveLength(0)

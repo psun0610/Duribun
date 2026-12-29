@@ -248,6 +248,48 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
       console.log('PASS 06–11 transactional upgrade: original memberships, places, reviews, photos, private defaults and ownership')
     } finally { await db.exec('rollback') }
   }
+  if(file==='20270212000000_independent_lookup.sql') {
+    await db.exec('begin')
+    try {
+      await as(A)
+      await ok('create',{name:'test'})
+      const {code}=await ok('state')
+      await as(B)
+      await ok('join',{code})
+      const input={kind:'visited',userPlaceName:'우리의 기록',userRegionCode:'서울',providerId:'98121',
+        liveQuery:'두리 합정점',category:'pending',date:'2024-03-02',visitTime:'13:45'}
+      await fails('register',input,'invalid')
+      const old=await ok('register',{...input,providerId:'98120',liveQuery:'서울 우리의 기록'})
+      const read=async id=>(await ok('detail',{id})).place
+      const before=await read(old.id)
+      await db.exec('reset role')
+      const definition=async()=>sql("select pg_get_functiondef(oid) body, proacl::text acl from pg_proc where oid='duribun.register_authored(jsonb,uuid,uuid)'::regprocedure")
+      const prior=await definition()
+      const migration=readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n')
+      await db.exec('savepoint previous_lookup')
+      await db.exec(migration)
+      assert.equal((await definition()).acl,prior.acl)
+      await db.exec('rollback to previous_lookup')
+      assert.deepEqual(await definition(),prior)
+      await db.exec(migration)
+      await as(B)
+      assert.deepEqual(await read(old.id),before)
+      for(const liveQuery of [undefined,null,42,'',' ',' 앞','뒤 ','가'.repeat(81)])
+        await fails('register',{...input,liveQuery},'invalid')
+      await fails('register',{...input,providerId:undefined,address:'서울'},'invalid')
+      const saved=await ok('register',input)
+      const pick=await ok('register',{kind:'candidate',userRegionCode:'서울',userPlaceName:'후보',category:'cafe',
+        providerId:'98122',liveQuery:'가'.repeat(80)})
+      await as(A)
+      const item=await read(saved.id)
+      for (const key of ['userRegionCode','userPlaceName','liveQuery','visitTime','date']) assert.equal(item[key],input[key])
+      assert.equal(item.name,input.userPlaceName)
+      assert.equal((await read(pick.id)).liveQuery,'가'.repeat(80))
+      await as(E)
+      await fails('detail',{id:saved.id},'not_found')
+      console.log('PASS independent signed lookup storage contract, permissions, existing records and rollback')
+    } finally { await db.exec('rollback') }
+  }
   if(file==='20270206000000_authored_registration.sql') {
     const {verifyAuthoredRegistration} = await import('./authored-registration.mjs')
     await verifyAuthoredRegistration(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),

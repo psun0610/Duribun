@@ -111,7 +111,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         if (stage==='entry') return previous()
         if (stage==='record') {
             go(hit ? 'search' : 'manual')
-            if (hit && !lookup.result) void lookup.search(entry)
+            if (choice && 'hit' in choice && !lookup.result) void lookup.search(entry,choice.query)
             return
         }
         go(stage==='manual' && viaList ? 'search' : 'entry')
@@ -131,17 +131,23 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         go(direct ? 'manual' : 'search')
         if (!direct) void lookup.search(value)
     }
-    const choose = (item:Hit) => {
+    const choose = (item:Hit,query:string,region:string) => {
+        const identity={...entry,region}
+        if (region!==entry.region) {
+            setStreet('')
+            setVerified(false)
+            setEntry(identity)
+        }
         setPoint(undefined)
-        setChoice({hit:item,query:keyword(entry)})
+        setChoice({hit:item,query,inputKey:keyword(identity)})
         go('record')
     }
     const openExisting = (id:string,visit:boolean) => detail({id,visit,
         ...(visit ? {visitDraft:{date,time:date?time:''}} : {})})
-    const existing = (match: Match) => {
+    const existing = (match: Match,query=lookup.query,region=entry.region) => {
         if (!visiting || match.kind!=='visited') return openExisting(match.id,visiting)
         const branch = match.providerId && lookup.result?.hits?.find(row=>row.providerId===match.providerId)
-        if (branch) choose(branch)
+        if (branch) choose(branch,query,region)
         else setShowMap(false)
         setRevisit(match)
         setSameDay(undefined)

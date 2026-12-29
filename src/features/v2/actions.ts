@@ -175,7 +175,7 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
                 if (typeof query !== 'string' || !query.trim() || query.length > 80 ||
                     typeof providerId !== 'string' || !/^\d+$/.test(providerId) ||
                     !isVerified(automatic || deferred ? {...input,category:null} : input) ||
-                    (authored && (query !== userRegionCode + ' ' + userPlaceName ||
+                    (authored && (query !== query.trim() ||
                         province(String(input.roadAddress || address)) !== userRegionCode))) {
                     return failure('invalid')
                 }

@@ -87,7 +87,7 @@ for (const engine of [chromium, webkit]) {
         await page.locator('dialog').waitFor({state:'hidden'})
         assert.ok(await card.evaluate(el=>el.getBoundingClientRect().height)>before)
         await capture('note')
-        for (const mode of ['장소별','사진']) {
+        for (const mode of ['장소별','갤러리']) {
             await button(mode).click()
             assert.equal(await home.locator('[data-scene]').count(),0)
         }

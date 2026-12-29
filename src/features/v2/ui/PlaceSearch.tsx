@@ -2,12 +2,14 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, MapPin, Search } from 'lucide-react'
 
 import { Button } from '@/components/ui/Button'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Input, Select } from '@/components/ui/Field'
 import type { Hit, Match } from '../types'
 import { REGION_NAMES } from './const/map.const'
 import { copy } from './const/journal.const'
 import type { useRegistrationSearch } from './hooks/useRegistrationSearch'
 import { keyword, validEntry, type PlaceEntry } from './utils/registrationSteps'
+import { province } from './utils/map.utils'
 import { Skeleton } from './Skeleton'
 import r from './Register.module.scss'
 
@@ -57,32 +59,49 @@ interface SearchProps {
     lookup:ReturnType<typeof useRegistrationSearch>
     revise:()=>void
     direct:()=>void
-    choose:(item:Hit)=>void
+    choose:(item:Hit,query:string,region:string)=>void
     visiting?:boolean
-    existing:(match:Match)=>void
+    existing:(match:Match,query:string,region:string)=>void
 }
 
 export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting}:SearchProps) {
-    const {result,error,loading,search,scroll:scrollRef} = lookup
+    const {result,error,loading,search,more,query,draft,setDraft,scroll:scrollRef} = lookup
     const list = useRef<HTMLDivElement>(null)
-    const hits = result?.hits ?? []
+    const [change,setChange]=useState<{hit:Hit;region:string;match?:Match}>()
+    const submitted=draft.trim()===query
+    const hits = submitted ? result?.hits ?? [] : []
+    const select=(hit:Hit,region:string,match?:Match)=>{
+        setChange(undefined)
+        if(match) existing(match,query,region)
+        else choose(hit,query,region)
+    }
     useLayoutEffect(()=>{
-        if (list.current) list.current.scrollTop = scrollRef.current
-    },[scrollRef])
+        if (submitted && list.current) list.current.scrollTop = scrollRef.current
+    },[query,submitted,scrollRef])
     return <div className={r.search}>
-        <Button variant="neutral" className={r.query} onClick={revise} aria-label="수정">
-            <Search size={17} aria-hidden/><span>{keyword(entry)}</span><b>수정</b>
-        </Button>
-        <div ref={list} className={r.results} role="region" aria-label="장소 검색 결과" aria-busy={loading}
+        <form role="search" className={r.visitDate} onSubmit={event=>{
+            event.preventDefault()
+            event.currentTarget.querySelector('input')?.blur()
+            void search(entry,draft)
+        }}>
+            <Input type="search" value={draft} aria-label="검색어" autoComplete="off" enterKeyHint="search"
+                maxLength={80} placeholder="지역이나 장소명 검색" onChange={e=>setDraft(e.target.value)}/>
+            <Button variant="primary" type="submit" aria-label="검색" disabled={!draft.trim() || (submitted && loading)}>
+                <Search size={19} aria-hidden/>
+            </Button>
+        </form>
+        <div ref={list} className={r.results} role="region" aria-label="장소 검색 결과" aria-busy={submitted && loading}
             onScroll={({currentTarget:node})=>{
+                if(!submitted) return
                 scrollRef.current=node.scrollTop
                 if (node.scrollTop>0 && !loading && !error && result?.nextPage &&
-                    node.scrollHeight-node.scrollTop-node.clientHeight<72) void search(entry,true)
+                    node.scrollHeight-node.scrollTop-node.clientHeight<72) void more()
             }}>
             {hits.map(item=>{
                 const match = result?.matches?.find(row=>row.providerId===item.providerId)
+                const region=province(item.roadAddress || item.address)
                 return <Button variant="neutral" key={item.providerId} className={r.place}
-                    onClick={()=>match ? existing(match) : choose(item)}>
+                    disabled={!region} onClick={()=>region!==entry.region ? setChange({hit:item,region,match}) : select(item,region,match)}>
                     <span className={r.pin}><MapPin size={21} aria-hidden/></span>
                     <span className={r.placeText}>
                         <b>{item.name}</b>
@@ -93,13 +112,23 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting
                     <ChevronRight size={18} aria-hidden/>
                 </Button>
             })}
-            {loading && <Skeleton variant="results" label={hits.length?'다음 검색 결과':'장소 검색 중'}/>}
-            {error && <p role="alert">{error}</p>}
-            {!loading && !error && !hits.length && <p role="status">일치하는 장소가 없어요. 지역이나 장소명을 확인해 주세요.</p>}
-            {!loading && (error || result?.nextPage) &&
-                <Button variant="ghost" onClick={()=>void search(entry,true)}>{error ? '다시 검색하기' : '더 보기'}</Button>}
+            {submitted && loading && <Skeleton variant="results" label={hits.length?'다음 검색 결과':'장소 검색 중'}/>}
+            {submitted && error && <p role="alert">{error}</p>}
+            {submitted && !loading && !error && !hits.length && <p role="status">일치하는 장소가 없어요. 다른 검색어를 입력해 보세요.</p>}
+            {submitted && !loading && (error || result?.nextPage) &&
+                <Button variant="ghost" onClick={()=>void more()}>{error ? '다시 검색하기' : '더 보기'}</Button>}
             {!!hits.length && <small className={r.source}>카카오맵 검색 결과</small>}
         </div>
+        <Button variant="neutral" className={r.query} onClick={revise} aria-label="수정">
+            <span>{keyword(entry)}</span><b>장소명 수정</b>
+        </Button>
         <Button variant="ghost" onClick={direct}>주소 직접 입력<ChevronRight size={16} aria-hidden/></Button>
+        {change && <BottomSheet title="지역을 변경할까요?" close={()=>setChange(undefined)}>
+            <p>선택한 {change.hit.name}의 주소는 {change.region}에 있어요. 기존 지역은 {entry.region}이에요.</p>
+            <div className={r.actions}>
+                <Button variant="neutral" onClick={()=>setChange(undefined)}>취소</Button>
+                <Button variant="primary" onClick={()=>select(change.hit,change.region,change.match)}>지역 변경</Button>
+            </div>
+        </BottomSheet>}
     </div>
 }

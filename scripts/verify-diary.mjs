@@ -68,7 +68,7 @@ try {
     await btn('별점 높은 순').click()
     await widths('places')
     await shot('places')
-    await btn('사진').click()
+    await btn('갤러리').click()
     await diary.locator('[class*="photoTile"]').first().waitFor()
     await shot('album')
     await btn('장소 검색').click()

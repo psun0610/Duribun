@@ -1,4 +1,4 @@
-import { LayoutGrid, List } from 'lucide-react'
+import { CalendarDays, Images, MapPin, LayoutGrid, List } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
@@ -50,17 +50,18 @@ export function Diary(props:DiaryProps) {
         (!due || !place.myRated) && (!term || matchesPlace(place,term))
     ), order),[places,order,due,term])
     const rows = useMemo(()=>uniquePlaces(sorted),[sorted])
-    const photos = useMemo(()=>mode==='사진' ? photosFor(sorted) : [],[mode,sorted])
+    const photos = useMemo(()=>mode==='갤러리' ? photosFor(sorted) : [],[mode,sorted])
 
     const pendingStart=pending && !result
     return <section className={journal.records+' '+s.diary} data-footprints="home" aria-busy={pending}>
         <div className={orderUI.heading+' '+s.modes}>
             <h1 className={journal.sr}>우리의 기록</h1>
-            <div className={journal.pickTabs} role="group" aria-label="우리의 기록">
-                {(['날짜별','장소별','사진'] as const).map(tab=>
+            <div role="group" aria-label="우리의 기록">
+                {(['날짜별','장소별','갤러리'] as const).map(tab=>
                     <Button variant="custom" key={tab} aria-pressed={mode===tab}
                         onClick={()=>{setSelected(tab);if (tab!=='장소별') clear()}}>
-                        <span>{tab}</span>
+                        {tab==='날짜별'?<CalendarDays size={17} aria-hidden/>:tab==='장소별'?<MapPin size={17} aria-hidden/>:<Images size={17} aria-hidden/>}
+                        {tab}
                     </Button>)}
             </div>
             {mode!=='날짜별' && <div className={s.actions}>
@@ -100,7 +101,7 @@ export function Diary(props:DiaryProps) {
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
                 {entry=><DateCard key={entry.id} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
-            : mode==='사진' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
+            : mode==='갤러리' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
                 : <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
                     {(photo,index)=><PhotoTile key={photo.id} item={photo} session={session} number={index+1}
                         show={()=>detail({id:photo.visit.id})}/>}

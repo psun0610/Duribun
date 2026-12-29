@@ -22,7 +22,7 @@ export interface DiaryProps extends CollectionProps {
     dayNotes: DayNotes
 }
 
-export type Mode = '날짜별' | '장소별' | '사진'
+export type Mode = '날짜별' | '장소별' | '갤러리'
 export interface DayPhoto extends Photo {
     visit: Place
 }
