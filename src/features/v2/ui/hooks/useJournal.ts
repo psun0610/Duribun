@@ -48,7 +48,7 @@ export const useJournal = (api: Api) => {
         const current = ++sequence.current
         const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
         if (!next || current !== sequence.current) return
-        if (background && next.error === 'unavailable') return
+        if (background && (next.error === 'unavailable' || next.error === 'rate_limit')) return
         if (next.error === 'unauthorized') {
             window.location.replace('/login?next=' + encodeURIComponent(location.pathname))
         }
