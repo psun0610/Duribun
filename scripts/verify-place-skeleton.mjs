@@ -71,7 +71,6 @@ try {
     release()
     await page.waitForTimeout(500)
     await ready(row(home,1),0)
-    await button(home,'장소별 격자 보기').tap()
     await button(home,'장소별 정렬, 최신순').tap()
     await button(page,'별점 낮은 순').tap()
     await button(home,'장소별 정렬, 별점 낮은 순').waitFor()

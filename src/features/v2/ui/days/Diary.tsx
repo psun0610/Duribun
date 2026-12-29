@@ -1,4 +1,4 @@
-import { CalendarDays, Images, MapPin, LayoutGrid, List } from 'lucide-react'
+import { CalendarDays, Images, MapPin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
@@ -23,10 +23,6 @@ export function Diary(props:DiaryProps) {
     const [selected,setSelected] = useState<Mode>('날짜별')
     const [date,selectDate] = useState<string>()
     const [order,setOrder] = useState<Order>('최신순')
-    const storageKey = 'duribun.diary-grid.'+session.state.self?.id
-    const [grid,setGrid] = useState(()=>{
-        try {return localStorage.getItem(storageKey)==='grid'} catch {return false}
-    })
     const [query,setQuery] = useState('')
     const term=search ? query.trim().toLowerCase() : ''
     const mode = search || due ? '장소별' : selected
@@ -34,10 +30,6 @@ export function Diary(props:DiaryProps) {
         setQuery('')
         if (search) closeSearch()
         if (due) setDue(false)
-    }
-    const changeView = () => {
-        setGrid(!grid)
-        try { localStorage.setItem(storageKey,grid ? 'list' : 'grid') } catch { /* session only */ }
     }
     const days = useMemo(()=>daysFrom(places,dayNotes.notes),[places,dayNotes.notes])
     const targetDate = externalDate ?? date
@@ -66,10 +58,6 @@ export function Diary(props:DiaryProps) {
             </div>
             {mode!=='날짜별' && <div className={s.actions}>
                 <FootprintSort scope={mode} order={order} setOrder={setOrder}/>
-                {mode==='장소별' && <Button variant="custom" className={s.gridButton} onClick={changeView}
-                    aria-label={grid?'장소별 목록 보기':'장소별 격자 보기'}>
-                    {grid ? <List size={18}/> : <LayoutGrid size={17}/>}
-                </Button>}
             </div>}
         </div>
 
@@ -92,7 +80,7 @@ export function Diary(props:DiaryProps) {
             <Button variant="ghost" onClick={dayNotes.reload}>다시 시도하기</Button>
         </div>}
         {pendingStart || (mode==='날짜별' && dayNotes.loading)
-            ? <Skeleton variant={mode==='장소별'&&!grid?'list':'album'}/>
+            ? <Skeleton variant={mode==='장소별'?'list':'album'}/>
             : result?.ok && !rows.length ? <section className={journal.empty}>
                 <p>{term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':'아직 발자국이 없어요.'}</p>
                 {due || search ? <Button variant="neutral" onClick={clear}>전체 보기</Button> :
@@ -106,9 +94,9 @@ export function Diary(props:DiaryProps) {
                     {(photo,index)=><PhotoTile key={photo.id} item={photo} session={session} number={index+1}
                         show={()=>detail({id:photo.visit.id})}/>}
                 </VirtualList>
-            : <VirtualList items={rows} columns={grid?3:1} estimate={grid?165:97}
-                className={grid ? journal.album : journal.list}>
-                {place=><PlaceCard key={place.id} place={place} session={session} list={!grid} detail={detail}/>}
+            : <VirtualList items={rows} estimate={97}
+                className={journal.list}>
+                {place=><PlaceCard key={place.id} place={place} session={session} list detail={detail}/>}
             </VirtualList>}
         {day && <DayDetail startEditing={!!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
             detail={detail} reload={data.reload} addOnDate={addOnDate}/>}

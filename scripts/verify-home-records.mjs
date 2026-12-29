@@ -40,8 +40,6 @@ try {
     assert.equal(await page.getByRole('heading',{name:'날짜 모름',exact:true}).count(),0)
     const sameList=()=>unknown.evaluate(el=>el.parentElement.querySelectorAll(':scope > button').length)
     assert.equal(await sameList(),24)
-    await button('장소별 격자 보기').tap()
-    await button('장소별 목록 보기').waitFor()
     assert.equal(await sameList(),24)
     await button('장소 검색').tap()
     await page.getByRole('searchbox').fill('연남 책방')

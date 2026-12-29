@@ -189,7 +189,7 @@ async function verify(width,blocked=false){
         await selected(theme,'지도')
         await selected(theme,'전국')
         await neutral('region labels',page.locator('[data-atlas=region] span'))
-        await button('3개 지역 보기').click()
+        await button('지역별 보기').click()
         await neutral('region counts',page.locator('button[aria-label$="곳 보기"] > span'))
         await button('장소별 보기').click()
         assert.equal(await page.getByRole('button',{name:/^지도 (확대|축소)$/}).count(),0)

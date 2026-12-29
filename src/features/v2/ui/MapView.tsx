@@ -256,7 +256,7 @@ const Atlas = (props:MapViewProps) => {
                 <h2>{heading} <small aria-live="polite">{visible.length}</small></h2>
                 {country && !failed && visited.length>0 && <Button variant="neutral" type="button" className={orderUI.segment}
                     onClick={()=>setByArea(!byArea)}>
-                    <span>{grouped?'장소별 보기':visited.length+'개 지역 보기'}</span>
+                    <span>{grouped?'장소별 보기':'지역별 보기'}</span>
                 </Button>}
                 {grouped?<small>방문 많은 순</small>:<FootprintSort scope={heading} order={order} setOrder={setOrder}/>}
             </div>

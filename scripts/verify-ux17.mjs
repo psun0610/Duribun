@@ -147,7 +147,7 @@ try {
         await settled()
         assert.equal(await groups.count(),0)
         assert.equal(await page.locator('button[data-region][data-lng]').count(),0)
-        if(await button('3개 지역 보기').isVisible()) await button('3개 지역 보기').tap()
+        if(await button('지역별 보기').isVisible()) await button('지역별 보기').tap()
         for(const [region,n] of [['서울',12],['경북',3],['대구',9]]) await button(region+' '+n+'곳 보기').waitFor()
     }
     if(regionsOnly) await labels.first().waitFor()

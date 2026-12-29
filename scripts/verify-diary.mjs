@@ -62,8 +62,6 @@ try {
     await current().getByRole('button',{name:'닫기',exact:true}).click()
     await diary.getByText('둘이서 그 길을 다시 걸었다.').waitFor()
     await btn('장소별').click()
-    await btn('장소별 격자 보기').click()
-    await btn('장소별 목록 보기').waitFor()
     await diary.locator('[aria-label*="정렬"]').click()
     await btn('별점 높은 순').click()
     await widths('places')

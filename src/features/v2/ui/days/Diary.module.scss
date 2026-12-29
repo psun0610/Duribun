@@ -3,7 +3,7 @@
 .diary {
     container-type:inline-size;
     .modes {
-        display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-4); margin:0 0 var(--space-10);
+        display:grid; grid-template-columns:minmax(0,1fr) var(--touch-target); gap:var(--space-8); margin:0 0 var(--space-10);
         >div[role=group] {
             display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4);
             padding:var(--space-4); background:$color-muted-surface; border-radius:var(--space-16);
@@ -22,17 +22,11 @@
             }
         }
     }
-    .actions {
-        display:flex; align-items:center; gap:0; justify-content:flex-end;
-        >button[aria-haspopup] { gap:var(--space-6); font-size:var(--type-caption); padding-inline:var(--space-4); }
-        >button[aria-haspopup]:has(+button) { padding-right:var(--space-8); position:relative; }
-        >button[aria-haspopup]:has(+button)::after {
-            content:''; position:absolute; right:0; height:15px; width:1px; background:$color-line;
-        }
-        .gridButton {
-            display:grid; place-content:center; min-width:var(--touch-target); min-height:var(--touch-target); padding:0;
-            border:0; background:none; color:$color-text; border-radius:12px;
-        }
+    .modes .actions button[aria-haspopup] {
+        width:var(--touch-target); height:var(--touch-target); justify-content:center; padding:0; background:transparent; box-shadow:none;
+        span {display:none;}
+        svg {width:19px;height:19px;}
+        &[data-default=false] {color:var(--accent-ink);}
     }
     .filters {
         justify-content:flex-end; margin-bottom:var(--space-6);
@@ -44,19 +38,11 @@
         button {flex:none;}
     }
 }
-@container (min-width:350px) {
-    .diary .actions >button[aria-haspopup][data-default=false] span { display:block; }
-}
-@container (max-width:349px) {
-    .diary .actions >button[aria-haspopup][data-default=false] span { display:none; }
-}
 @container (max-width:340px) {
     .diary .modes >div[role=group] button {gap:var(--space-4);}
-    .diary .actions >button[aria-haspopup] {padding:0; justify-content:center;}
 }
-@container (max-width:290px) {
+@container (max-width:335px) {
     .diary .modes >div[role=group] button svg {display:none;}
-    .diary .actions >button[aria-haspopup] span {display:none;}
 }
 @container (max-width:17rem) {
     .diary .modes >div[role=group] button {font-size:var(--type-caption);}
