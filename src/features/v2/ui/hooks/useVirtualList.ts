@@ -7,9 +7,15 @@ import { placeKey, sameEntries, virtualEntries } from '../utils/virtualList.util
 export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: number) => {
     const list = useRef<HTMLOListElement>(null)
     const [entries, setEntries] = useState<VirtualEntry[]>([])
+    const scheduled = useRef<VirtualEntry[]>([])
     const sizes = useRef(new Map<string, number>())
     const width = useRef(0)
     const enabled = items.length > VIRTUAL_THRESHOLD
+
+    useLayoutEffect(() => {
+        // New rows and spacers are in place. Restore natural height before paint.
+        list.current?.style.removeProperty('min-height')
+    }, [entries, enabled])
 
     useLayoutEffect(() => {
         const node = list.current
@@ -47,7 +53,12 @@ export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: n
                 heights: keys.map(key => cache.get(key) || estimate + albumPhoto),
                 top: top - OVERSCAN_PX, bottom: top + (dialog?.clientHeight ?? window.innerHeight) + OVERSCAN_PX,
             })
-            setEntries(previous => sameEntries(previous, next) ? previous : next)
+            if (sameEntries(scheduled.current, next)) return
+            // WebKit can clamp scrollY while old rows are removed, before their
+            // replacement spacers mount. Reserve the previous height just for that swap.
+            if (box.height) node.style.minHeight = box.height + 'px'
+            scheduled.current = next
+            setEntries(next)
         }
         let frame = 0
         const schedule = () => {
@@ -66,6 +77,7 @@ export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: n
         window.addEventListener('resize', schedule)
         node.addEventListener('focusout', schedule)
         return () => {
+            node.style.removeProperty('min-height')
             observer.disconnect()
             cancelAnimationFrame(frame)
             scroller.removeEventListener('scroll', schedule)
