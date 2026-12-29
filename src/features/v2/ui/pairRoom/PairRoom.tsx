@@ -15,7 +15,7 @@ import {History} from '../TreatShelf'
 import {TrialSnackOffer} from '../TrialSnackOffer'
 import {GrowthActivity} from '../GrowthActivity'
 import {GrowthGauge} from '../GrowthGauge'
-import {Modal} from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import {Ball} from '../SnackTable'
 import {FoodIcon} from '../pet/FoodIcon'
 import {Details, Events, PairBooks, SkyLetter, useHouse, useMoment} from '../pairBooks/PairBooks'
@@ -338,13 +338,13 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     return <PairBooks session={session} stale={stale} notify={notify} onPanel={reading}>
         {outside?<dialog className="pairOuting" ref={outing} aria-label="산책" data-closing={homeward||undefined}
             onCancel={e=>{e.preventDefault();leave()}}>{scene}</dialog>:scene}
-        {layer==='history'&&<Modal title="돌봄 기록" className={shelf.dialog} close={()=>open(undefined)}>
+        {layer==='history'&&<BottomSheet title="돌봄 기록" className={shelf.dialog} close={()=>open(undefined)}>
             <History care={care} trial={trial} names={[self?.displayName??'나',partner?.displayName??'상대']}/>
-        </Modal>}
+        </BottomSheet>}
         {layer==='special'&&<TrialSnackOffer snack={snack} date={care.date}/>}
-        {layer==='growth'&&<Modal title="경험치 모으기" close={()=>open(undefined)}>
+        {layer==='growth'&&<BottomSheet title="경험치 모으기" close={()=>open(undefined)}>
             <GrowthActivity growth={growth} hasTrial={!!trial}/>
-        </Modal>}
+        </BottomSheet>}
     </PairBooks>
 }
 export function PairRoom({session,...props}:Props){

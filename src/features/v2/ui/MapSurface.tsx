@@ -5,7 +5,7 @@ import { Info, LocateFixed, Minus, Plus } from 'lucide-react'
 
 import type { MapSurfaceProps } from './types/map.types'
 import { Skeleton } from './Skeleton'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import credit from './HomeCredits.module.scss'
 import { VisitMarkers } from './VisitMarkers'
 import s from './MapView.module.scss'
@@ -56,14 +56,14 @@ function HomeCredits({live,ready,boundaries}:{live:boolean;ready:boolean;boundar
                 <Info size={16} aria-hidden/>
             </Button>
         </aside>
-        {show && <Modal title="지도 출처" close={()=>setShow(false)}>
+        {show && <BottomSheet title="지도 출처" close={()=>setShow(false)}>
             <div className={credit.links}>
                 {live && <a href="https://map.kakao.com" target="_blank" rel="noreferrer">장소 위치 카카오맵</a>}
                 {boundaries && <a href="/maps/ux17/credits.txt" target="_blank" rel="noreferrer">행정 경계 SGIS / vuski 가공</a>}
                 {providers}
                 {osm}
             </div>
-        </Modal>}
+        </BottomSheet>}
     </>
 }
 

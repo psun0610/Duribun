@@ -1,4 +1,3 @@
-@use 'sass:string';
 @use '../../../styles/variables' as *;
 
 .field {
@@ -54,21 +53,6 @@
 
     @media (prefers-contrast: more) {
         border-color: var(--foreground);
-    }
-}
-
-// Keep the native picker and use one arrow across engines.
-select.control:not([multiple]):is(:not([size]), [size='1'], [size='0']) {
-    appearance: none;
-    padding-inline-end: var(--space-40);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpath d='m4 7 5 5 5-5' fill='none' stroke='%23#{string.slice('#{$color-muted}', 2)}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-position: right var(--space-12) center;
-    background-repeat: no-repeat;
-
-    @media (forced-colors: active) {
-        appearance: auto;
-        background-image: none;
-        padding-inline-end: var(--space-12);
     }
 }
 

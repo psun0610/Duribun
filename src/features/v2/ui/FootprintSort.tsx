@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/Button'
 import { useRef, useState } from 'react'
 import { Check, SlidersHorizontal } from 'lucide-react'
 
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { type Order, orderNames } from './utils/footprintSort'
 import s from './FootprintSort.module.scss'
 
@@ -31,7 +31,7 @@ export const FootprintSort = ({ scope, order, setOrder }: Props) => {
             }}>
             <span aria-live="polite">{order}</span><SlidersHorizontal size={16} strokeWidth={1.9} aria-hidden/>
         </Button>
-        {open && <Modal title="정렬 기준" className={s.sheet} close={handleClose}>
+        {open && <BottomSheet title="정렬 기준" className={s.sheet} close={handleClose}>
             <div className={s.options} role="group" aria-label="정렬 기준">
                 {orderNames.map(value => <Button variant="neutral" type="button" key={value} aria-pressed={order === value}
                     onClick={event => {
@@ -43,6 +43,6 @@ export const FootprintSort = ({ scope, order, setOrder }: Props) => {
                     {order === value && <Check size={21} strokeWidth={2.6} aria-hidden/>}
                 </Button>)}
             </div>
-        </Modal>}
+        </BottomSheet>}
     </>
 }

@@ -154,11 +154,16 @@ export const fixtures = (screen:string,first=false):Api => {
     let displayName = '윤서'
     let listFailed = false
     let listRecovered = false
-    const selectedHit = (): Hit => lastSearch==='분류모름'
+    const searchName = () => lastSearch.slice(lastSearch.indexOf(' ')+1)
+    const selectedHit = (): Hit => searchName()==='분류모름'
         ? {...searchHit,category:null,categoryHint:'기타'}
-        : lastSearch==='카페' ? {...searchHit,category:'cafe',categoryHint:'카페'}
-        : lastSearch==='영화관' ? {...searchHit,category:'activity',categoryHint:'영화관'}
+        : searchName()==='카페' ? {...searchHit,category:'cafe',categoryHint:'카페'}
+        : searchName()==='영화관' ? {...searchHit,category:'activity',categoryHint:'영화관'}
         : searchHit
+    const demoBranches = (name:string):Hit[] => ['',' 중앙점',' 공원점',' 시장점'].map((suffix,i)=>({
+        ...searchHit,providerId:String(501+i),name:name+suffix,
+        roadAddress:'대구 '+['중앙로 18','달구벌대로 42','달성로 16','수성로 27'][i],
+    }))
     // Local-only search scenarios for pagination, overlaps and failed requests.
     let pageFailed = false
     const pageHit = (id: number): Hit => ({
@@ -256,17 +261,20 @@ export const fixtures = (screen:string,first=false):Api => {
         },
         search: async (query,page=1) => {
             lastSearch = query.trim()
-            if (['페이지목록','앞장없음','재시도목록','느린목록','병원'].includes(lastSearch)) return searchPages(lastSearch,page)
-            return {ok:true, hits:lastSearch === '없음' ? [] : [selectedHit()]}
+            const name = searchName()
+            if (name.startsWith('중앙떡')) return {ok:true, hits:demoBranches(name)}
+            if (['페이지목록','앞장없음','재시도목록','느린목록','병원'].includes(name)) return searchPages(name,page)
+            return {ok:true, hits:name === '없음' ? [] : [selectedHit()]}
         },
         locate:async input => {
             if (Object.keys(input).length !== 1) return {ok:false,error:'invalid'}
-            if (input.address === '재시도 12' && !lookupFailed) {
+            const street = input.address.replace(/^대구 /,'')
+            if (street === '재시도 12' && !lookupFailed) {
                 lookupFailed=true
                 return {ok:false,error:'unavailable'}
             }
-            if (input.address === '동명 12') return {ok:false,error:'ambiguous'}
-            if (input.address === '지연') await new Promise(resolve=>setTimeout(resolve,600))
+            if (street === '동명 12') return {ok:false,error:'ambiguous'}
+            if (street === '지연') await new Promise(resolve=>setTimeout(resolve,600))
             else if (!/\d/.test(input.address)) return {ok:false,error:'invalid'}
             checkedAddress=input.address
             return {ok:true,location:{...building,address:checkedAddress}}
@@ -343,12 +351,14 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             if (action === 'register') {
                 const selected = 'providerId' in input
-                const hit = lastSearch==='페이지목록' && selected ? pageHit(Number(input.providerId)-1000) : selectedHit()
+                const hit = searchName().startsWith('중앙떡') && selected
+                    ? demoBranches(searchName()).find(row=>row.providerId===input.providerId) ?? searchHit
+                    : searchName()==='페이지목록' && selected ? pageHit(Number(input.providerId)-1000) : selectedHit()
                 const autoCategory = selected && input.autoCategory === true
                 const category = autoCategory ? hit.category : input.category
                 if ('pin' in input || 'userAddress' in input || 'userName' in input ||
                     (autoCategory && 'category' in input) || (!selected && 'autoCategory' in input) ||
-                    (category !== 'restaurant' && category !== 'activity' && category !== 'cafe')) {
+                    (category !== 'restaurant' && category !== 'activity' && category !== 'cafe' && category !== 'pending')) {
                     return {ok:false,error:'invalid'}
                 }
                 if (selected) {
@@ -356,18 +366,21 @@ export const fixtures = (screen:string,first=false):Api => {
                         Object.entries(hit).some(([key,value])=>!['category','latitude','longitude'].includes(key) && input[key] !== value)) {
                         return {ok:false,error:'invalid'}
                     }
-                } else if (input.resolved !== true || !checkedAddress || input.address !== checkedAddress || !input.name ||
+                } else if ((input.resolved === false ? input.address !== input.userRegionCode :
+                    input.resolved !== true || !checkedAddress || input.address !== checkedAddress) || !input.name ||
                     'query' in input || 'latitude' in input || 'longitude' in input) return {ok:false,error:'invalid'}
-                const point = selected ? searchHit : building
+                const point = selected ? hit : input.resolved ? building : undefined
+                const userPlaceName = String(input.userPlaceName ?? input.name)
+                const userRegionCode = String(input.userRegionCode ?? '')
                 const kind = input.kind==='visited' ? 'visited' : 'candidate'
                 const id = crypto.randomUUID()
                 places.unshift({...sample(0,'detail'),id,recordedAt:new Date().toISOString(),
-                    name:selected ? hit.name : String(input.name),address:selected ? searchHit.roadAddress : checkedAddress,
-                    category,autoCategory,providerId:selected?hit.providerId:undefined,live:'found',
+                    name:userPlaceName,userPlaceName,userRegionCode,visitTime:input.visitTime as string|undefined,
+                    liveName:selected ? hit.name : undefined,address:selected ? hit.roadAddress : String(input.address),
+                    category,autoCategory,categoryDeferred:category==='pending',providerId:selected?hit.providerId:undefined,live:'found',
                     myReview:null,myRated:false,partnerRated:false,partnerReview:null,photos:[],thumbnail:null,average:null,
                     kind,date:kind==='visited'?input.date as string|null:null,partner:false,mine:true, memo:String(input.memo??''),
-                    region:selected ? '대구 중구' : '부산 수영구',
-                    latitude:point.latitude,longitude:point.longitude})
+                    region:userRegionCode,latitude:point?.latitude,longitude:point?.longitude})
                 return {ok:true,id,kind}
             }
             const item = places.find(p=>p.id===input.id)

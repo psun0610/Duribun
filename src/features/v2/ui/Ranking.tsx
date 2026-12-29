@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from '
 import { ChevronLeft, Info } from 'lucide-react'
 
 import { ListState } from './Collection'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { RankingList } from './RankingList'
 import { RankingPeriodMenu } from './RankingPeriodMenu'
 import { Skeleton } from './Skeleton'
@@ -74,6 +74,6 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
                 </div>
             </div>
         </>}
-        {isInfoOpen && <Modal title={copy.by} close={() => setInfoOpen(false)}><p>{copy.rules}</p></Modal>}
+        {isInfoOpen && <BottomSheet title={copy.by} close={() => setInfoOpen(false)}><p>{copy.rules}</p></BottomSheet>}
     </section>
 }

@@ -19,7 +19,7 @@ const Editor = ({value,address,onChange}: PinPickerProps) => {
     const isValid=candidate && hasPin(candidate)
     return <>
         <label>지도에서 찾을 지역
-            <Select value={region} onChange={event=>{setMoved(true);setRegion(event.target.value)}}>
+            <Select aria-label="지도에서 찾을 지역" value={region} onChange={event=>{setMoved(true);setRegion(event.target.value)}}>
                 <option value="">전국</option>
                 {REGION_NAMES.map(name=><option key={name}>{name}</option>)}
             </Select>

@@ -12,7 +12,7 @@ import { copy, categories } from './const/journal.const'
 import { dayInKorea, message, formatDay } from './utils/journal.utils'
 import { isLocated } from './utils/map.utils'
 import { useQuery } from './hooks/useJournal'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Art } from './Art'
 import { PhotoCarousel } from './PhotoCarousel'
 import { Photos } from './Photos'
@@ -32,12 +32,12 @@ interface Props {
 export const Detail = (props:Props) => {
     const {session,target,close}=props
     const {result,pending}=useQuery(session,'detail',{id:target.id})
-    if(!result?.ok||!result.place) return <Modal title="장소 기록" close={close}>
+    if(!result?.ok||!result.place) return <BottomSheet title="장소 기록" close={close}>
         {!result?<Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/>:<>
             <p role="alert">{message(result)}</p>
             <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
         </>}
-    </Modal>
+    </BottomSheet>
     return <RecordView {...props} place={result.place} pending={pending} tags={result.tags??[]}/>
 }
 
@@ -86,7 +86,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         !edit && !write && !target.done ? detailActivity(place) : 0, id)
     const stop=()=>{setConfirm(false);setUndo(false);setEdit(null);setError('')}
     const visiting=!visited && (target.visit||kind==='legacy') && !pinOpen
-    if(edit) return <Modal steps={2} title={name} close={stop} busy={busy}>
+    if(edit) return <BottomSheet steps={2} title={name} close={stop} busy={busy}>
         <small>{categories[category]}&ensp;{address}</small>
         {(visited||visiting)&&<VisitDate value={date} change={setDate}/>}
         {!visiting&&<>
@@ -95,14 +95,14 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
         </>}
         {error&&<p role="alert">{error}</p>}
         {edit.version!==place.version&&<Button variant="neutral" onClick={()=>begin(pinOpen)}>최신 기록 다시 확인하기</Button>}
-        <Button variant="primary" disabled={waiting || edit.version!==place.version ||
+        <div data-sheet-actions><Button variant="primary" disabled={waiting || edit.version!==place.version ||
             ((visited||visiting)&&(date===''||!!date&&date>dayInKorea()))}
-            onClick={()=>process(visiting?'visit':'updatePlace')}>{visiting?'방문 저장하기':'변경 저장하기'}</Button>
+            onClick={()=>process(visiting?'visit':'updatePlace')}>{visiting?'방문 저장하기':'변경 저장하기'}</Button></div>
         {visited && (canUndo || place.myReview) && <div className={s.danger}>
             {canUndo && <Button variant="neutral" disabled={waiting} onClick={()=>setUndo(true)}>방문 취소</Button>}
             {place.myReview && <Button variant="neutral" disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</Button>}
         </div>}
-        {confirm&&<Modal title="내 후기를 지울까요?" close={()=>setConfirm(false)} busy={waiting}>
+        {confirm&&<BottomSheet title="내 후기를 지울까요?" close={()=>setConfirm(false)} busy={waiting}>
             <p>둘의 후기와 평균이 다시 가려져요. 방문 기록과 장소 사진은 남지만 서로 올린 사진은 볼 수 없어요.</p>
             {error&&<p role="alert">{error}</p>}
             <Button variant="neutral" disabled={waiting} onClick={()=>setConfirm(false)}>그대로 두기</Button>
@@ -111,26 +111,26 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                 if(response.ok)stop()
                 else setError(message(response))
             }}>삭제하기</Button>
-        </Modal>}
-        {undo&&<Modal title="방문을 취소할까요?" busy={busy} close={()=>setUndo(false)}>
+        </BottomSheet>}
+        {undo&&<BottomSheet title="방문을 취소할까요?" busy={busy} close={()=>setUndo(false)}>
             <p>{fromCandidate?'홈에서 빠지고 이전 픽이 그대로 돌아와요.':'홈에서 방문 기록이 지워져요. 데이트 픽에는 추가되지 않아요.'}</p>
             <Button variant="neutral" disabled={waiting} onClick={()=>setUndo(false)}>방문 유지하기</Button>
             <Button variant="neutral" disabled={waiting} onClick={()=>process('undo')}>방문 취소하기</Button>
-        </Modal>}
-    </Modal>
+        </BottomSheet>}
+    </BottomSheet>
     if (write && target.write && visited) return <Writer fromDetail place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>
-    if (target.done && visited && !place.myRated) return <Modal title="방문 기록을 남겼어요" close={close}>
+    if (target.done && visited && !place.myRated) return <BottomSheet title="방문 기록을 남겼어요" close={close}>
         <div className={s.identity}>
             <Art category={category}/>
             <div><strong>{name}</strong><small>{formatDay(place.date)}</small></div>
         </div>
         <Button variant="primary" onClick={()=>setWrite(true)}>후기 남기기</Button>
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
-    </Modal>
+    </BottomSheet>
     const complete=place.myRated&&place.partnerRated&&place.average!=null
     const reading=visited && (place.myRated || place.partnerRated)
     const layout=[photos.length?s.coverSheet:'',reading?s.reading:''].filter(Boolean).join(' ')
-    return <Modal title={name} close={close} busy={busy||uploading} className={layout}>
+    return <BottomSheet title={name} close={close} busy={busy||uploading} className={layout}>
         {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
             placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
         <div ref={seen} className={s.info}>
@@ -140,14 +140,14 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
             {!photos.length&&complete&&<strong>둘의 평균 ♥ {place.average?.toFixed(1)}</strong>}
             <div className={s.facts}>
                 <small>{categories[category]}</small>
-                {visited&&<span><CalendarDays size={15} aria-hidden/>{formatDay(place.date)}</span>}
+                {visited&&<span><CalendarDays size={15} aria-hidden/>{formatDay(place.date)}{place.visitTime && ' '+place.visitTime}</span>}
                 <Button variant="neutral" disabled={waiting} onClick={()=>begin()}><Pencil size={15} aria-hidden/>수정</Button>
             </div>
             {complete && !write && <TwoLines key={place.id} session={session} place={place}/>}
             {location ? <div className={s.location}>
                 <LocationPreview location={location} address={address} live={!!live} sourceUrl={kakaoUrl}
                     onExpand={onMap?()=>onMap(id):undefined}/>
-                {address&&<small>{address}</small>}
+                {address&&<small>{place.liveName && place.liveName!==name ? place.liveName+' ' : ''}{address}</small>}
             </div> : <div className={s.between}>
                 <small>{address || '위치 미확인'}</small>
                 {manual && <Button variant="neutral" className={s.link} onClick={()=>begin(true)}><MapPin size={16}/>위치 지정</Button>}
@@ -168,5 +168,5 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags}:P
                         onClick={()=>kind==='legacy'?begin():process('visit')}>다녀왔어요</Button>
                 </>}
         </div>
-    </Modal>
+    </BottomSheet>
 }

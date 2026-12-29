@@ -15,7 +15,7 @@ import { isLocated, latestVisit, visitsByDate } from './utils/map.utils'
 import { latestRecord } from './utils/places.utils'
 import { growthMoment, type Progress } from './utils/growth.utils'
 import { petName } from './utils/petName'
-import { useModalDismiss } from './hooks/useModalDismiss'
+import { useModalDismiss } from '@/components/ui/BottomSheet/useModalDismiss'
 import { useJournal } from './hooks/useJournal'
 import { useIdleRelease } from './hooks/useIdleRelease'
 import { useNavigation } from './hooks/useNavigation'
@@ -26,7 +26,7 @@ import { hasNew } from './utils/push.utils'
 import { PUSH_COPY } from './const/push.const'
 import { PushReviews, ReviewBell } from './PushReviews'
 import pushStyles from './Push.module.scss'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SaveProgress } from './SaveProgress'
 import { ReviewTransfer, useReviewTransfer } from './hooks/useReviewTransfer'
 import { PhotoDatePrompt } from './PhotoDatePrompt'
@@ -38,7 +38,7 @@ import { MapView } from './MapView'
 import { GrowthMoment } from './GrowthMoment'
 import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
-import motion from './Modal.module.scss'
+import motion from '@/components/ui/BottomSheet/BottomSheet.module.scss'
 
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <Skeleton variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <Skeleton variant="wardrobe"/>})
@@ -286,7 +286,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <section className={styles.panels}>
                 <div className={styles.side}>
                     {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
-                    {visits.result?.ok && !waitingForMap && <MapView {...map} home recentRecord={recentRecord}/>}
+                    {visits.result?.ok && !waitingForMap && <MapView {...map} home active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
                 </div>
                 <div className={styles.feed}>
                     {visits.result?.ok && <Podium session={session} data={visits} detail={setTarget}
@@ -301,7 +301,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </div>}
         {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
-            <MapView {...map} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
+            <MapView {...map} active={atlasVisible && !ranking && !sheet && !target} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
         </div>}
         {tab === 'me' && <Account wardrobe={openWardrobe} choose={() => setJourney('choose')} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
@@ -313,36 +313,36 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </Button>
         </nav>
         </div>
-        {sheet==='couple' && <Suspense fallback={<Modal title="커플 정보" close={close}><Skeleton variant="couple"/></Modal>}>
+        {sheet==='couple' && <Suspense fallback={<BottomSheet title="커플 정보" close={close}><Skeleton variant="couple"/></BottomSheet>}>
             <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/></Suspense>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
-        <Suspense fallback={<Modal title={sheet==='book'?petName(session.state)+'의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
-            <Skeleton variant="notebook"/></Modal>}>
+        <Suspense fallback={<BottomSheet title={sheet==='book'?petName(session.state)+'의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
+            <Skeleton variant="notebook"/></BottomSheet>}>
         <Notebook wardrobe={() => { close(); openRoom() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
             }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/></Suspense>}
-        {sheet === 'add' && !addChoice && <Modal title="어디에 남길까요?" close={close}>
+        {sheet === 'add' && !addChoice && <BottomSheet placement="bottom" title="어디에 남길까요?" close={close}>
             {addChoices.map((purpose,index) => <Button key={purpose} variant={index === 0 ? 'primary' : 'neutral'}
                 onClick={() => setAddChoice(purpose)}>{copy[purpose]}</Button>)}
-        </Modal>}
+        </BottomSheet>}
         {registration &&
-            <Suspense fallback={<Modal steps={sheet==='add'?2:1} title="장소 찾기"
-                close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></Modal>}>
+            <Suspense fallback={<BottomSheet placement="bottom" multiStep steps={sheet==='add'?2:1} title={registration === 'visited' ? '다녀온 곳 남기기' : copy.candidate}
+                close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></BottomSheet>}>
             <Register session={session} initial={registration} steps={sheet === 'add' ? 2 : 1}
-                close={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
+                close={close} previous={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
                 if (record.kind === 'visited') saved(record.id)
                 else show('wish','데이트 픽에 저장했어요.')
             }}/></Suspense>}
-        {sheet === 'legacy' && <Modal title={copy.legacy} close={close} busy={busy}>
+        {sheet === 'legacy' && <BottomSheet title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
-        </Modal>}
-        {target && <Suspense fallback={<Modal title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
-            <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></Modal>}>
+        </BottomSheet>}
+        {target && <Suspense fallback={<BottomSheet title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
+            <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></BottomSheet>}>
             <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
             close={() => {
                 setTarget(undefined)

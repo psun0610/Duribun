@@ -5,7 +5,7 @@ import type { Place } from '../types'
 import type { Session } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { formatDay, message, unavailable } from './utils/journal.utils'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import s from './Memory.module.scss'
 
 interface Props {
@@ -26,7 +26,7 @@ export const PhotoDatePrompt = ({date,place,session,pending,close}:Props) => {
         if (result.ok) close()
         else setError(message(result))
     }
-    return <Modal title={copy.visitDateTitle} className={s.datePrompt} close={close} busy={session.busy}>
+    return <BottomSheet title={copy.visitDateTitle} className={s.datePrompt} close={close} busy={session.busy}>
         <p><CalendarDays aria-hidden size={22}/>{formatDay(date)}{place.date?'로 방문일을 변경할까요?':'에 방문하셨나요?'}</p>
         {error && <p role="alert">{error}</p>}
         <Button variant="primary" type="button" disabled={busy} onClick={confirm}>
@@ -35,5 +35,5 @@ export const PhotoDatePrompt = ({date,place,session,pending,close}:Props) => {
         <Button variant="neutral" type="button" disabled={session.busy} className={s.keepDate} onClick={close}>
             {place.date?'기존 날짜 유지':copy.keepDateUnknown}
         </Button>
-    </Modal>
+    </BottomSheet>
 }

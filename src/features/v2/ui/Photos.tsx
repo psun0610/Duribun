@@ -9,6 +9,7 @@ import { message } from './utils/journal.utils'
 import { preparePhoto } from './utils/photo.utils'
 import { readCaptureDate } from './utils/photoDate.utils'
 import { SkeletonImage } from './SkeletonImage'
+import { PendingThumbnail } from './PendingThumbnail'
 import { PhotoPreview } from './PhotoPreview'
 import { SaveProgress } from './SaveProgress'
 import { type PhotoDraft, visibilityLabel, photoConsents } from './utils/photoVisibility.utils'
@@ -31,21 +32,6 @@ interface Props {
     }
     uploading:boolean
     setUploading:(value:boolean)=>void
-}
-
-// Object URLs belong to this view. Restored drafts provide Files, never stale URLs.
-const PendingThumbnail = ({file,index}:{file:File;index:number}) => {
-    const [src,setSrc]=useState('')
-    useEffect(()=>{
-        const url=URL.createObjectURL(file)
-        const frame=requestAnimationFrame(()=>setSrc(url))
-        return ()=>{
-            cancelAnimationFrame(frame)
-            URL.revokeObjectURL(url)
-        }
-    },[file])
-    return src ? <SkeletonImage src={src} width={120} height={120} unoptimized alt={'새 사진 '+(index+1)}/> :
-        <Skeleton variant="image"/>
 }
 
 export const Photos = ({session, place, review, uploading, setUploading}: Props) => {

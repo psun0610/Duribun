@@ -1,9 +1,10 @@
 import { Button } from '@/components/ui/Button'
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, X, ChevronRight } from 'lucide-react'
-import { Modal } from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { lookup, type Memory } from './lookup'
 import { createOffer } from './offer'
+import { labelPending, placeName } from '../utils/places.utils'
 import { dayInKorea } from '../utils/journal.utils'
 import type { Session } from '../types/ui.types'
 import type { Place } from '../../types'
@@ -84,7 +85,7 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
     const trend=story?.type==='taste' || story?.type==='mood'
     const showStory=!hide && story && (perfect || (trend && story.evidence?.every(row=>!!locate(row.id))))
     const folds=target?[]:value?.folds?.filter(id=>!!locate(id))
-    const name=(place:Place)=>place.live==='loading'?'장소 확인 중':place.name
+    const name=(place:Place)=>labelPending(place)?'장소 확인 중':placeName(place)
     if (!showStory && !folds?.length && !notice) return <aside ref={anchor} hidden/>
     const close=()=>{setHide(true);setConfirm(false)}
     return <aside ref={anchor} className={s.hint} aria-label="두리의 기억">
@@ -106,10 +107,10 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
         {!!folds?.length && <Button variant="neutral" type="button" onClick={()=>void open('bookmarks')}>
             <Bookmark size={16}/>접어 둔 문장 {folds.length}
         </Button>}
-        {confirm && <Modal title="두리의 기억" close={()=>setConfirm(false)}>
+        {confirm && <BottomSheet title="두리의 기억" close={()=>setConfirm(false)}>
             <Button variant="neutral" onClick={close}>이 이야기 그만 보기</Button>
-        </Modal>}
-        {list && <Modal title={list==='story'?'점수를 남긴 곳':'접어 둔 문장'} close={()=>setList(undefined)}>
+        </BottomSheet>}
+        {list && <BottomSheet title={list==='story'?'점수를 남긴 곳':'접어 둔 문장'} close={()=>setList(undefined)}>
             <div className={s.evidence}>
                 {(list==='story'?story?.evidence?.filter(r=>story.type==='taste'?r.taste>r.mood:r.mood>r.taste).map(row=>row.id):folds||[])?.map(id=>{
                     const place=locate(id)
@@ -120,6 +121,6 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
                     </Button>
                 })}
             </div>
-        </Modal>}
+        </BottomSheet>}
     </aside>
 }

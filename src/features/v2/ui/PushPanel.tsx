@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { BellOff, Info } from 'lucide-react'
 import type { Session } from './types/ui.types'
 import { ALL_PUSH_KINDS, PUSH_COPY, PUSH_GROUPS } from './const/push.const'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import styles from './Push.module.scss'
 
 export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; close: () => void}) => {
@@ -24,7 +24,7 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
         const migrate = !!canPair && !value.android?.bound && on && next.length > active.length
         void save(next.length > 0, next, migrate)
     }
-    return <Modal title={PUSH_COPY.settings} close={close} className={styles.page} back="뒤로 가기">
+    return <BottomSheet title={PUSH_COPY.settings} close={close} className={styles.page} back="뒤로 가기">
         {!value && !error && <p role="status">알림 설정을 불러오고 있어요.</p>}
         {value && <div className={styles.options} aria-busy={saving}>
             <Button variant="neutral" type="button" role="switch" aria-checked={all} disabled={saving || unsupported}
@@ -57,12 +57,12 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
         {error && !dismissed && !retryAndroid && <p role="alert">{error}</p>}
         {(error === PUSH_COPY.loadError || error === PUSH_COPY.saveError) &&
             <Button variant="neutral" type="button" disabled={saving} onClick={reload}>다시 확인하기</Button>}
-        {help && <Modal title="기기에서 알림 켜기" close={() => setHelp(false)}>
+        {help && <BottomSheet title="기기에서 알림 켜기" close={() => setHelp(false)}>
             {blocked ? <>
                 <p>기기 설정 → 앱 → 두리번 → 알림에서 알림을 허용해 주세요.</p>
                 <p>Chrome에서 열었다면 주소창 옆 사이트 정보 → 권한 → 알림을 확인해 주세요.</p>
                 <Button variant="neutral" type="button" onClick={reload}>다시 확인하기</Button>
             </> : <Button variant="neutral" type="button" onClick={() => setHelp(false)}>확인</Button>}
-        </Modal>}
-    </Modal>
+        </BottomSheet>}
+    </BottomSheet>
 }

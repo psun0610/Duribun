@@ -11,7 +11,7 @@ import { categories, categoryKeys, copy } from './const/journal.const'
 import { petName } from './utils/petName'
 import { message } from './utils/journal.utils'
 import { SkeletonImage } from './SkeletonImage'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PairForm } from './guide/PairForm'
 import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
@@ -147,29 +147,29 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
         {sheet === 'pair' && <PairForm session={session} editing onContinue={close}/>}
         {sheet === 'push' && session.push && <PushPanel push={session.push} close={close}/>}
         {sheet === 'theme' && <ThemePanel close={close}/>}
-        {sheet === 'profile' && <Modal title={copy.profile} busy={busy} close={close}>
+        {sheet === 'profile' && <BottomSheet title={copy.profile} busy={busy} close={close}>
             <form className={styles.stack} onSubmit={event => {
                 event.preventDefault()
                 void edit(new FormData(event.currentTarget))
             }}>
                 <label>닉네임<Input name="displayName" maxLength={20} required defaultValue={state.self?.displayName}/></label>
                 <label>내 이메일<Input disabled value={state.self?.email ?? ''}/></label>
-                <label>프로필 사진<Select name="avatar">
+                <label>프로필 사진<Select aria-label="프로필 사진" name="avatar">
                     <option value="keep">지금 사진 유지하기</option>
                     <option value="default">기본 사진으로 바꾸기</option>
                     {state.providerAvatar && <option value="provider">로그인한 계정 사진으로 바꾸기</option>}
                 </Select></label>
                 {error && <p role="alert">{error}</p>}
-                <Button type="submit" variant="primary" disabled={busy}>저장하기</Button>
+                <div data-sheet-actions><Button type="submit" variant="primary" disabled={busy}>저장하기</Button></div>
             </form>
-        </Modal>}
-        {sheet === 'disconnect' && <Modal steps={confirm ? 2 : 1} title={copy.disconnect} close={confirm ? () => setConfirm(false) : close} busy={busy}>
+        </BottomSheet>}
+        {sheet === 'disconnect' && <BottomSheet steps={confirm ? 2 : 1} title={copy.disconnect} close={confirm ? () => setConfirm(false) : close} busy={busy}>
             <h2>{confirm ? '지금 연결 끊기를 신청할까요?' : '신청 즉시 둘 다 기록을 볼 수 없어요'}</h2>
             <p>{copy.expire}</p>
             <p>{copy.scope}</p>
             {error && <p role="alert">{error}</p>}
             <Button variant="dark" onClick={close} disabled={busy}>연결 유지하기</Button>
             <Button variant="neutral" onClick={disconnect} disabled={busy}>{busy ? <Skeleton variant="action" label={copy.busy}/> : confirm ? '연결 끊기 신청하기' : '다음'}</Button>
-        </Modal>}
+        </BottomSheet>}
     </section>
 }

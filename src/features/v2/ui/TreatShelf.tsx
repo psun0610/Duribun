@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/Button'
 import { useRef } from 'react'
 import { BookHeart, Check, Hand, Moon, Play, Sun, Volleyball } from 'lucide-react'
 
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { TrialSnackOffer } from './TrialSnackOffer'
 import { SnackTable } from './SnackTable'
 import { FoodIcon } from './pet/FoodIcon'
@@ -78,8 +78,8 @@ export const TreatShelf = ({care,asleep,blocked,name,names,buddy,onFeed,onHistor
             </Button>}
         </div>
         {trial?.isOpen && <TrialSnackOffer snack={snack} date={care.date}/>}
-        {historyOpen && <Modal title="돌봄 기록" className={s.dialog} close={close}>
+        {historyOpen && <BottomSheet title="돌봄 기록" className={s.dialog} close={close}>
             <History care={care} names={names} trial={trial}/>
-        </Modal>}
+        </BottomSheet>}
     </section>
 }

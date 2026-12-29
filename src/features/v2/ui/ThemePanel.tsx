@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/Field'
 import { Check, ChevronRight, Palette } from 'lucide-react'
 import { useTheme } from '@/components/ThemeProvider'
 import { THEMES, themeNames } from '@/lib/themes'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import styles from './ThemePanel.module.scss'
 import journal from './Journal.module.scss'
 
@@ -20,7 +20,7 @@ export const ThemeMenu=({open}:{open:()=>void})=>{
 
 export const ThemePanel=({close}:{close:()=>void})=>{
     const {theme,setTheme,unsaved}=useTheme()
-    return <Modal title="강조 색상" close={close}>
+    return <BottomSheet title="강조 색상" close={close}>
         <fieldset className={styles.options}>
             <legend className={journal.sr}>강조 색상</legend>
             {themeNames.map(key=>{
@@ -38,5 +38,5 @@ export const ThemePanel=({close}:{close:()=>void})=>{
         </fieldset>
         {unsaved && <p role="status">이 브라우저에서는 새로고침하면 선택한 색이 초기화돼요.</p>}
         <Button variant="neutral" type="button" className={journal.primary} onClick={close}>완료</Button>
-    </Modal>
+    </BottomSheet>
 }

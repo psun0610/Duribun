@@ -3,7 +3,7 @@ import { Input, Select } from '@/components/ui/Field'
 import { CalendarDays, ChevronDown, Heart } from 'lucide-react'
 import { useId, useState } from 'react'
 
-import { Modal } from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, message } from '../utils/journal.utils'
 import { GuideHeader } from './GuideHeader'
@@ -20,7 +20,7 @@ function DatePicker({date, close, choose}: {date:string; close:()=>void; choose:
     const {months, days} = dateLimits(year, month, today)
     const earliest = Math.min(1900, Number((date || today).slice(0,4)))
 
-    return <Modal title="사귀기 시작한 날" close={close}>
+    return <BottomSheet title="사귀기 시작한 날" close={close}>
         <div className={p.picker}>
             <strong aria-live="polite">D+{togetherDays(draft, today)}</strong>
             <div>
@@ -38,7 +38,7 @@ function DatePicker({date, close, choose}: {date:string; close:()=>void; choose:
             <Button variant="neutral" type="button" className={s.primary} onClick={() => choose(draft)}>이 날짜로 정하기</Button>
             {date && <Button variant="neutral" type="button" className={s.text} onClick={() => choose('')}>날짜 지우기</Button>}
         </div>
-    </Modal>
+    </BottomSheet>
 }
 
 export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
@@ -80,7 +80,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
                 {date && <strong>D+{togetherDays(date, dayInKorea())}</strong>}<ChevronDown size={18}/>
             </Button>
         </div>
-        <footer>
+        <footer data-sheet-actions={editing||undefined}>
             {conflict ? <>
                 <span role="alert">커플 정보가 바뀌었어요.</span>
                 <Button variant="neutral" type="button" className={s.text} onClick={() => {
@@ -98,7 +98,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
         </footer>
     </form>
     return <>
-        {editing ? <Modal steps={2} title="커플 정보" close={onContinue} busy={busy}>{fields}</Modal> :
+        {editing ? <BottomSheet steps={2} title="커플 정보" close={onContinue} busy={busy}>{fields}</BottomSheet> :
             <section className={s.page}>
                 <GuideHeader step={1} skip={onSkip} busy={busy}/>
                 <div><h1>반가워요!</h1><p>{state.partner?.displayName}님과 연결됐어요.</p></div>

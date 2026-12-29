@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { LayoutGrid, List } from 'lucide-react'
 
 import type { CollectionProps } from './types/ui.types'
-import { categories, copy } from './const/journal.const'
+import { copy } from './const/journal.const'
+import { labelPending, matchesPlace } from './utils/places.utils'
 import { message } from './utils/journal.utils'
 import { type Order, sortVisits } from './utils/footprintSort'
 import { usePlaces } from './hooks/usePlaces'
@@ -58,11 +59,11 @@ export const Collection = ({session,data,open,detail,search,closeSearch,due,setD
     const [order,setOrder] = useState<Order>('최신순')
     const filtered = useMemo(() => {
         const matches = !due && !term ? places : places.filter(p => (!due || !p.myRated) &&
-            (!term || [p.name,p.address,p.region,categories[p.category]].join(' ').toLowerCase().includes(term)))
+            (!term || matchesPlace(p, term)))
         return sortVisits(matches, order)
     }, [places,due,term,order])
     const dueCount = places.filter(p => !p.myRated).length
-    const searching = !!term && places.some(p => p.live === 'loading')
+    const searching = !!term && places.some(labelPending)
     useEffect(()=>{
         if (!searching) return
         let stop:(()=>void) | undefined

@@ -1,47 +1,7 @@
 @use '../../../../styles/variables' as *;
 
-.overlay {
-    align-items: center;
-    display: flex;
-    inset: 0;
-    justify-content: center;
-    padding: var(--space-16);
-    position: fixed;
-    z-index: 45;
-}
-
-.backdrop {
-    animation: modalBackdropIn 0.24s ease-out both;
-    background: rgba(0, 0, 0, 0.42);
-    inset: 0;
-    position: absolute;
-}
-
-.panel {
-    animation: modalPanelIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    background: $color-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-photo-card;
-    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
-    display: flex;
-    flex-direction: column;
-    max-height: min(92dvh, calc(100dvh - 2rem));
-    max-width: 28rem;
-    overflow: hidden;
-    position: relative;
-    width: 100%;
-    z-index: 1;
-}
-
-.closing {
-    .backdrop {
-        animation: modalBackdropOut 0.22s ease-in both;
-    }
-
-    .panel {
-        animation: modalPanelOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
-    }
-}
+.panel[open] { padding-inline: 0; }
+.panel > header { padding-inline: var(--gutter, var(--space-16)); }
 
 .hero {
     align-items: center;
@@ -65,19 +25,6 @@
 
 .heroPlaceholder {
     color: rgba(255, 255, 255, 0.75);
-}
-
-.heroClose {
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow: $shadow-soft;
-    left: 1rem;
-    position: absolute;
-    top: 1rem;
-}
-
-.content {
-    min-height: 0;
-    overflow-y: auto;
 }
 
 .contentBody {
@@ -390,16 +337,6 @@
 }
 
 @media (max-width: $breakpoint-sm) {
-    .overlay {
-        align-items: flex-end;
-        padding: 0;
-    }
-
-    .panel {
-        border-radius: $radius-surface $radius-surface 0 0;
-        max-height: 94dvh;
-    }
-
     .shareBox {
         grid-template-columns: auto 1fr;
 
@@ -411,56 +348,5 @@
 
     .photoGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@keyframes modalBackdropIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes modalBackdropOut {
-    from {
-        opacity: 1;
-    }
-
-    to {
-        opacity: 0;
-    }
-}
-
-@keyframes modalPanelIn {
-    from {
-        opacity: 0;
-        transform: translateY(1rem) scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@keyframes modalPanelOut {
-    from {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateY(1rem) scale(0.98);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .backdrop,
-    .panel {
-        animation: none;
     }
 }

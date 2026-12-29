@@ -1,0 +1,59 @@
+.bridge { display:none; }
+.trigger.trigger {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--button-icon-gap);
+    cursor:pointer;
+    text-align:left;
+    span {overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+    svg {color:var(--muted-foreground); flex:none;}
+    &[aria-expanded=true] {
+        outline:var(--focus-width) solid var(--field-focus);
+        outline-offset:calc(-1 * var(--focus-width));
+        svg {transform:rotate(180deg);}
+    }
+    @media(prefers-reduced-motion:no-preference) {
+        svg {transition:transform .16s ease-out;}
+    }
+}
+.menu {
+    position:fixed;
+    inset:auto;
+    z-index:1001;
+    box-sizing:border-box;
+    padding:var(--space-4);
+    margin:0;
+    overflow:auto;
+    overscroll-behavior:contain;
+    background:var(--surface);
+    color:var(--foreground);
+    border:var(--field-border);
+    border-radius:var(--field-radius);
+    box-shadow:0 6px 20px rgb(30 25 28 / 12%);
+    font:inherit;
+    font-size:var(--type-field);
+    font-weight:var(--weight-regular);
+    [role=option] {
+        min-height:var(--touch-target);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:var(--button-icon-gap);
+        padding:var(--space-8) var(--space-12);
+        border-radius:calc(var(--field-radius) - var(--space-4));
+        cursor:pointer;
+        overflow-wrap:anywhere;
+        svg {flex:none;}
+        &[data-active], &:hover {background:var(--muted);}
+        &[aria-selected=true] {background:var(--primary-tint);color:var(--choice-text);font-weight:var(--weight-bold);}
+        &[aria-disabled] {color:var(--muted-foreground); background:transparent; cursor:default;font-weight:var(--weight-regular);}
+    }
+    @media(prefers-reduced-motion:no-preference) {
+        animation:reveal .14s ease-out;
+    }
+    @media(forced-colors:active) {
+        [data-active] { outline:2px solid Highlight; outline-offset:-2px; }
+    }
+}
+@keyframes reveal {from { opacity:0; transform:translateY(-3px); }}

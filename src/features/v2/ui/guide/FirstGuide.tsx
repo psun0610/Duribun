@@ -3,7 +3,7 @@ import { Heart, LockKeyhole, Map, MapPin } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
-import { Modal } from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PetArt } from '../pet/PetArt'
 import { GuideHeader } from './GuideHeader'
 import type { GuideProps } from './types/guide.types'
@@ -65,10 +65,10 @@ export function FirstGuide({session, onFinish, onBack}: GuideProps) {
                 {pet}
             </div>
             <Examples names={names}/>
-            {open && <Modal title="소담 케이크" close={() => setOpen(false)}>
+            {open && <BottomSheet title="소담 케이크" close={() => setOpen(false)}>
                 <span className={g.location}><MapPin size={16}/>서울 마포구 4월 12일</span>
                 <Examples names={names} large/>
-            </Modal>}
+            </BottomSheet>}
         </> : <>
             <div className={g.art} aria-hidden>
                 <Heart size={32} fill="currentColor"/>

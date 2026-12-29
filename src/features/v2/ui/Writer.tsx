@@ -10,7 +10,7 @@ import type { PendingPhoto, Session } from './types/ui.types'
 import { copy, categories, categoryKeys } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { meanScore } from './utils/ratings'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Art } from './Art'
 import { Photos } from './Photos'
 import { consentChanged, photoConsents } from './utils/photoVisibility.utils'
@@ -26,11 +26,11 @@ export const Writer = (props:Props) => {
     const queue = useContext(ReviewTransfer)
     if (queue?.transfer) {
         const {job,error} = queue.transfer
-        return <Modal steps={props.fromDetail?2:1} back close={props.close}
+        return <BottomSheet steps={props.fromDetail?2:1} back close={props.close}
             title={error?'저장하지 못한 후기가 있어요':'후기 저장 중'}>
             <p role="status">{job.place.name}</p>
             {error && <Button variant="primary" onClick={queue.edit}>이어서 수정</Button>}
-        </Modal>
+        </BottomSheet>
     }
     return <Editor {...props}/>
 }
@@ -97,7 +97,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
         if (response.ok) finish()
         else setError({category,text:message(response)})
     }
-    return <Modal steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
+    return <BottomSheet steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'후기 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
         <div ref={seen} className={s.identity}>
             <Art category={category}/>
             <div><strong>{place.name}</strong><small>{!canChoose && categories[category]+'\u2002'}{place.region}</small></div>
@@ -154,7 +154,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                     setError(undefined)
                 }}>{sharingChanged ? '최신 공유 설정으로 이어가기' : '확인하고 작성 이어가기'}</Button>
             </section>}
-            <footer className={s.save}>
+            <footer className={s.save} data-sheet-actions>
                 {changed && !drafts[rubric.category] && <p role="status">
                     상대가 먼저 {categories[category]} 후기를 남겼어요. 별점과 태그를 확인해 주세요.
                 </p>}
@@ -169,5 +169,5 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 </Button>
             </footer>
         </>}
-    </Modal>
+    </BottomSheet>
 }

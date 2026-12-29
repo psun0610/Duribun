@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, PawPrint, Shirt, Sprout } from 'lucide-react
 
 import { GrowthActivity } from './GrowthActivity'
 import { GrowthGauge } from './GrowthGauge'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PlayBall } from './PlayBall'
 import { RoomIllustration } from './RoomIllustration'
 import { Ball, Pendant } from './SnackTable'
@@ -145,9 +145,9 @@ const CareStage = ({session,growth,care}:CareStageProps) => {
             <Sprout size={19}/>{stage}단계<GrowthGauge xp={growth.xp}/><ChevronRight size={15}/>
         </Button>
         <div className={shelf.notice} role="status">{notice}</div>
-        {overlay==='growth' && <Modal title="경험치 모으기" close={()=>setOverlay(undefined)}>
+        {overlay==='growth' && <BottomSheet title="경험치 모으기" close={()=>setOverlay(undefined)}>
             <GrowthActivity growth={growth} hasTrial={!!trial}/>
-        </Modal>}
+        </BottomSheet>}
     </section>
 }
 

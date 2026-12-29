@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { Play } from 'lucide-react'
 
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { FoodIcon } from './pet/FoodIcon'
 import type { TrialSnackOfferProps } from './types/careRoom.types'
 import { TRIAL_SNACK_COPY as copy } from './const/careRoom.const'
@@ -13,7 +13,7 @@ export const TrialSnackOffer = ({snack,date}:TrialSnackOfferProps) => {
     const {food,label}=careDate(date)
     const isPending=stage==='pending'
     const isComplete=snack.done || !snack.isEligible
-    return <Modal title={copy.title} className={s.dialog} close={handleClose}
+    return <BottomSheet title={copy.title} className={s.dialog} close={handleClose}
         canDismiss={()=>{cancel();return true}}>
         <div className={s.offer}>
             <span className={s.snack}><FoodIcon food={food}/></span>
@@ -32,5 +32,5 @@ export const TrialSnackOffer = ({snack,date}:TrialSnackOfferProps) => {
                 {isPending ? copy.stop : copy.later}
             </Button>
         </div>
-    </Modal>
+    </BottomSheet>
 }

@@ -93,7 +93,7 @@ const Shape = ({variant}:SkeletonProps) => {
             <Portrait/><Heading/><List count={4}/><List count={3}/>
         </span>
         case 'register': return <span className={s.find}>
-            <Controls count={2}/><Action/><Portrait/><Action/>
+            <Heading/><Lines/><Action/><Lines/><Action/><Action/>
         </span>
         case 'notebook': return <><Portrait/><Lines/><Rack/><Action/><Action/></>
         case 'couple': return <span className={s.couple}>

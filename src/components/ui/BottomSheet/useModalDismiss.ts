@@ -73,7 +73,7 @@ export const useModalDismiss = (
             return
         }
         // The native dialog keeps its backdrop and focus boundary until the exit ends.
-        const travel = matchMedia('(max-width: 719px)').matches
+        const travel = node.dataset.placement === 'bottom' || matchMedia('(max-width: 719px)').matches
             ? Math.max(0, innerHeight - node.getBoundingClientRect().top)
             : 48
         node.dataset.closing = ''

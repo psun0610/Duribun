@@ -1,13 +1,13 @@
 import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Image as Picture, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
-import { useModalDismiss } from './hooks/useModalDismiss'
+import { useModalDismiss } from '@/components/ui/BottomSheet/useModalDismiss'
 import { SkeletonImage } from './SkeletonImage'
 import { setVisibility, visibilityLabel, type PhotoDraft } from './utils/photoVisibility.utils'
 import { PhotoStrip, OrderButtons } from './PhotoStrip'
 import { movePhoto } from './utils/photoOrder'
 import s from './PhotoPreview.module.scss'
-import motion from './Modal.module.scss'
+import motion from '@/components/ui/BottomSheet/BottomSheet.module.scss'
 
 interface Props {
     initial:number

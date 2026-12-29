@@ -21,6 +21,14 @@
     section {scroll-margin:80px 0 148px}
     section h3 {font-size:var(--type-body);}
 }
+.writer[data-keyboard] textarea:focus {
+    max-height:max(80px, calc(var(--sheet-visible-height) - 250px));
+    overflow-y:auto;
+}
+.writer.writer[data-compact] {
+    .save {position:static;}
+    textarea:focus {max-height:max(80px, calc(var(--sheet-visible-height) - 72px));}
+}
 .metric {
     min-height:var(--touch-target); font-size:var(--type-label); font-weight:var(--weight-semibold); gap:var(--space-2);
     >span {width:64px}
@@ -265,6 +273,8 @@
 @media(max-height:500px){.save {position:static}}
 @media(max-width:380px){.scale svg{width:23px;height:23px}}
 .facts {
+    small,button,svg {flex:none;white-space:nowrap;}
+    >span { min-width:0; word-break:keep-all; }
     display:flex; align-items:center; gap:var(--row-gap); min-height:var(--touch-target);
     color:var(--muted-foreground); font-size:var(--type-label);
     span {display:inline-flex; align-items:center; gap:var(--button-icon-gap);}

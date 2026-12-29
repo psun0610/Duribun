@@ -56,7 +56,7 @@ export const SelectField = ({
     return (
         <label className={getClassName(styles.field, className)}>
             <span>{label}</span>
-            <Select className={selectClassName} {...selectProps}>
+            <Select aria-label={typeof label === "string" ? label : undefined} className={selectClassName} {...selectProps}>
                 {children}
             </Select>
             {helpText ? <p className={styles.helpText}>{helpText}</p> : null}

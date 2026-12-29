@@ -1,0 +1,97 @@
+@use '../../../styles/variables' as *;
+
+.sheet {
+    position:fixed; inset:auto 0 0; margin:0 auto; width:min(100%, 480px); max-width:none;
+    max-height:min(90dvh, 100dvh - env(safe-area-inset-top));
+    background:var(--surface); color:inherit; padding:0 var(--gutter, var(--space-16)) max(var(--space-24), env(safe-area-inset-bottom));
+    border:0; border-radius:27px 27px 0 0; overscroll-behavior:contain;
+    &::backdrop { background:rgba(18,10,18,.31); }
+    >header {
+        position:sticky; top:0; background:var(--surface); z-index:3; display:flex; justify-content:space-between;
+        align-items:center; gap:var(--control-gap); padding:var(--section-inset) 0 var(--heading-gap);
+
+        button { flex:0 0 39px; padding:0; min-height:39px; background:$color-muted-surface; border:none; border-radius:50%; }
+        h2 { font-size:var(--type-title); overflow-wrap:anywhere; &:focus {outline:none;} }
+    }
+    progress { width:100%; accent-color:var(--choice-mark); }
+}
+:global(body):has(.sheet[open]) { overflow:hidden; }
+.stack { display:flex; flex-direction:column; gap:$space-group; min-width:0; }
+.stack > [data-virtual-list] { display:grid; gap:$space-group; }
+@media(min-width:720px) {
+    .sheet:where([data-placement=adaptive]) { margin:auto; inset:0; border-radius:27px; max-height:90dvh; }
+}
+.sheet.sheet[data-keyboard] {
+    inset:auto 0 var(--sheet-obstruction);
+    margin:0 auto;
+    max-height:min(var(--sheet-visible-height) * .9, var(--sheet-visible-height) - env(safe-area-inset-top));
+    scroll-padding-block:var(--space-12);
+}
+.sheet[data-multi-step] {
+    padding-bottom:0;
+    >header { padding-block:var(--space-12); }
+}
+.sheet [data-sheet-actions] {
+    position:sticky;
+    bottom:0;
+    z-index:3;
+    background:var(--surface);
+}
+.sheet [data-sheet-actions] >button:only-child {width:100%;}
+.sheet[data-multi-step] [data-sheet-actions] {
+    padding-block:var(--space-12) max(var(--space-16),env(safe-area-inset-bottom));
+    &::before {
+        content:'';
+        position:absolute;
+        inset:auto 0 100%;
+        height:var(--space-12);
+        background:linear-gradient(transparent,var(--surface));
+        pointer-events:none;
+    }
+}
+.sheet[data-keyboard] [data-sheet-actions] { padding-bottom:var(--space-12); }
+.sheet[data-compact] >header { padding-block:var(--space-8); }
+@keyframes slide { from { transform:translateY(28px); opacity:.7; } to { transform:none; opacity:1; } }
+@media(prefers-reduced-motion:no-preference) {
+    .sheet[open] { animation:slide .26s $ease-journal; }
+}
+
+// Keep a single grip above the normal, photo-cover and full-screen headers.
+.handle {
+    display:block;
+    position:sticky;
+    top:0;
+    z-index:7;
+    width:min(132px, 45%);
+    --grip-height:28px;
+    height:var(--grip-height);
+    margin:0 auto calc(-1 * var(--grip-height));
+    touch-action:none;
+    user-select:none;
+    cursor:grab;
+
+    &::before {
+        content:'';
+        position:absolute;
+        top:8px;
+        left:50%;
+        transform:translateX(-50%);
+        width:38px;
+        height:5px;
+        border-radius:5px;
+        background:$color-field-line;
+        box-shadow:0 0 0 1px rgba(white,.72);
+    }
+    &:active { cursor:grabbing; }
+    &[data-busy] { opacity:.45; cursor:default; }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+    .dialog {
+        &:not([data-dragging], [data-closing]) {
+            transition:translate .3s cubic-bezier(.2,1.26,.32,1);
+        }
+        &::backdrop { transition:opacity .2s ease-out; }
+        &[data-closing]::backdrop { opacity:0; }
+    }
+}

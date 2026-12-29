@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from './types/ui.types'
 import { formatDay, dayInKorea, message } from './utils/journal.utils'
 import { Heart, Pencil } from 'lucide-react'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Companion } from './Companion'
 import { SkeletonImage } from './SkeletonImage'
 import { PairForm } from './guide/PairForm'
@@ -67,7 +67,7 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
     },[pair?.startedOn,today])
     if (editing && pair) return <PairForm session={session} editing onContinue={()=>setEditing(false)}/>
     const {pet,startedOn} = pair ?? {}
-    return <Modal title="커플 정보" close={close}>
+    return <BottomSheet title="커플 정보" close={close}>
         <div className={styles.together}>
             <div className={styles.portraits}>
                 {[self,partner].map((person,i)=><div key={i}>
@@ -91,5 +91,5 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
             <span aria-hidden><Companion state={session.state}/></span>두리 이름<b>{pet.name}</b>
         </div> : pet && <Button variant="neutral" onClick={choose}>두리 고르기</Button>}
         {pair && <Button variant="neutral" onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden/>커플 정보 수정</Button>}
-    </Modal>
+    </BottomSheet>
 }

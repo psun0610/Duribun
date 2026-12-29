@@ -9,7 +9,7 @@ import { reviewBatch, unreadReviews } from './utils/push.utils'
 import { PlaceCard } from './PlaceCard'
 import { VirtualList } from './VirtualList'
 import { ListState } from './Collection'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Skeleton } from './Skeleton'
 import styles from './Push.module.scss'
 
@@ -45,7 +45,7 @@ export const PushReviews = ({session, data, batch, detail, close}: PushReviewsPr
         : unreadReviews(data.places, push?.fresh.reviews, batch?.targets)
     const failed = !write && push?.error === PUSH_COPY.loadError
     const loading = !data.result || (!write && push && !push.value && !failed)
-    return <Modal className={styles.batch} title={write ? PUSH_COPY.pending : PUSH_COPY.opened} close={close}>
+    return <BottomSheet className={styles.batch} title={write ? PUSH_COPY.pending : PUSH_COPY.opened} close={close}>
         <ListState session={session} data={data}/>
         {loading && <Skeleton variant="list"/>}
         {failed && <div>
@@ -62,5 +62,5 @@ export const PushReviews = ({session, data, batch, detail, close}: PushReviewsPr
                     detail={() => detail({id:place.id, write, fromPush:!!batch})}/>}
             </VirtualList>
         </div>}
-    </Modal>
+    </BottomSheet>
 }

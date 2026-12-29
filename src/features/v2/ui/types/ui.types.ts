@@ -56,6 +56,7 @@ export interface Saved { id: string; kind: Kind }
 export interface MapViewProps {
     session: Session
     places: Place[]
+    active?: boolean
     home?: boolean
     recentRecord?: Place
     walking: boolean

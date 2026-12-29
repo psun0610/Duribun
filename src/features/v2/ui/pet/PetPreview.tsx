@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
-import { Modal } from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { OrnamentIcon, PetArt, type Species } from './PetArt'
 import { animals, ornaments, stages, type Ornament } from './const/pet.const'
 import styles from './PetChooser.module.scss'
@@ -16,7 +16,7 @@ interface Props {
 export const PetPreview = ({mode,species,item,change,close}:Props) => {
     const [step,setStep] = useState(0)
     const growth = mode === 'growth'
-    return <Modal title={growth ? '성장 미리보기' : '꾸며보기'} close={close}>
+    return <BottomSheet title={growth ? '성장 미리보기' : '꾸며보기'} close={close}>
         <div className={styles.preview} role="img" aria-label={animals[species].label}>
             <PetArt species={species} count={stages[step]} item={item} key={step+item} jump/>
         </div>
@@ -33,5 +33,5 @@ export const PetPreview = ({mode,species,item,change,close}:Props) => {
         </div>
         {!growth && <small>받은 소품은 성장 여행에서 착용할 수 있어요.</small>}
         <Button variant="neutral" type="button" className={styles.primary} onClick={close}>확인</Button>
-    </Modal>
+    </BottomSheet>
 }

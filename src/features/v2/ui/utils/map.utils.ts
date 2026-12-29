@@ -7,7 +7,7 @@ export const province = (address: string) => {
     const short = Object.hasOwn(PROVINCES, first) ? PROVINCES[first] : first.replace(/(특별자치시|광역시|특별시|시|도)$/, '')
     return REGION_NAMES.includes(short) ? short : ''
 }
-export const regionOf = (p: Place) => province(p.address) || province(p.region)
+export const regionOf = (p: Place) => p.userRegionCode || province(p.address) || province(p.region)
 
 export const district = (p: Place) => {
     const parts = p.address.trim().replace(/^대한민국\s+/, '').split(/\s+/)
@@ -29,6 +29,31 @@ export const lngLat = (p: Pin): Point => [p.longitude, p.latitude]
 
 export const visitsByDate = (places: Place[]) => places.filter(p => p.kind === 'visited')
     .sort((a,b) => (b.date ?? '').localeCompare(a.date ?? ''))
+
+const HOME_PINS = 3
+const REGIONAL_PINS = 6
+
+// Select a stable prefix before filtering out completed lookups. Taking the
+// first six pending rows on each render would silently fetch a whole region.
+export const mapLookups = (
+    visits: Place[], target: Place | undefined, home: boolean, region: string,
+    limit = REGIONAL_PINS
+) => {
+    const targetIds = target?.live === 'loading' ? [target.id] : []
+    const area = region || (home && targetIds.length ? target?.userRegionCode : '')
+    if (!area || (!home && target)) return { ids: targetIds, more: 0, next: 0 }
+    const rows = visits.filter(p => p.userPlaceName && p.userRegionCode === area && p.live && p.id !== target?.id)
+    const count = home ? HOME_PINS - (target ? 1 : 0) : limit
+    const ids = rows.slice(0, count).filter(p => p.live === 'loading').map(p => p.id)
+    let more = 0
+    let next = count
+    if (!home) for (let i = count; i < rows.length && more < REGIONAL_PINS; i++) {
+        if (rows[i].live !== 'loading') continue
+        more++
+        next = i + 1
+    }
+    return { ids: [...targetIds, ...ids], more, next }
+}
 
 // Never borrow another record's coordinates if the latest dated visit lacks a position.
 export const latestVisit = (visits: Place[], today: string) =>

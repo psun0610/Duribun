@@ -1,3 +1,5 @@
+export { BottomSheet } from './BottomSheet'
+export type { BottomSheetProps } from './BottomSheet'
 export { Badge } from './Badge'
 export type { BadgeProps, BadgeSize, BadgeVariant } from './Badge'
 export { Button } from './Button'
