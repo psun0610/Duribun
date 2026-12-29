@@ -192,8 +192,8 @@ async function verify(width,blocked=false){
         await button('3개 지역 보기').click()
         await neutral('region counts',page.locator('button[aria-label$="곳 보기"] > span'))
         await button('장소별 보기').click()
-        await neutral('zoom in',button('지도 확대').locator('svg'))
-        await neutral('zoom out',button('지도 축소').locator('svg'))
+        assert.equal(await page.getByRole('button',{name:/^지도 (확대|축소)$/}).count(),0)
+        await neutral('map help',button('지도 안내').locator('svg'))
         if (!blocked) await daegu(theme)
     }
     await page.reload()

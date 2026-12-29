@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 const regions='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ')
 const site='http://127.0.0.1:'+(process.env.PORT || 3236)+'/dev/v2-qa?screen=map'
 
-// Only read the mounted dev map. Use actual taps, drags and pinches for camera changes.
+// Only read the mounted dev map. Use actual taps, drags, pinches and keys for camera changes.
 const instance=node=>{
     const key=Object.keys(node).find(k=>k.startsWith('__reactFiber'))
     for(let owner=node[key];owner;owner=owner.return) {
@@ -233,7 +233,7 @@ try {
     // The exact same intermediate zoom must preserve the mode we came from.
     await nationwide()
     await settled()
-    await button('지도 확대').tap()
+    await canvas.locator('canvas').press('Equal')
     await settled()
     const [dx,dy]=await map.evaluate(m=>{
         const city=m.project([127.3845,36.3504]),center=m.project(m.getCenter())
@@ -247,12 +247,12 @@ try {
     assert.ok(mid.zoom>=6.5 && mid.zoom<6.98 && mid.error<3)
     await overview()
     await capture('daejeon-wide')
-    await button('지도 확대').tap()
+    await canvas.locator('canvas').press('Equal')
     await checked('대전')
     await settled()
     assert.ok(await map.evaluate(m=>m.getZoom())>=6.98)
     assert.equal(await labels.count(),0)
-    await button('지도 축소').tap()
+    await canvas.locator('canvas').press('Minus')
     await settled()
     await checked('대전')
     assert.ok(Math.abs(await map.evaluate(m=>m.getZoom())-mid.zoom)<.01)
@@ -263,7 +263,7 @@ try {
     console.log('Daejeon regional',visible,total)
     assert.equal(total,visible)
     assert.ok(total>0)
-    await button('지도 축소').tap()
+    await canvas.locator('canvas').press('Minus')
     await settled()
     await overview()
     console.log('PASS same Daejeon center and zoom, tab and markers follow direction')

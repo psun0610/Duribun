@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 import { chooseRegion } from './choose-option.mjs'
 
-// WebKit uses pointer drags and the map controls. Only Chromium exposes CDP multi-touch.
+// WebKit uses pointer drags and the map keyboard. Only Chromium exposes CDP multi-touch.
 const useWebKit=process.argv.includes('--webkit')
 const browser=useWebKit?await webkit.launch():await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge'})
 const point=[128.5955,35.8681]
@@ -92,6 +92,7 @@ try {
     const send=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
     const inspect=async screen=>{
         await canvas.locator('canvas').waitFor()
+        assert.equal(await dialog.getByRole('button',{name:/^지도 (확대|축소)$/}).count(),0)
         await canvas.scrollIntoViewIfNeeded()
         const map=await canvas.evaluateHandle(mapRef)
         const settled=async()=>{
@@ -128,7 +129,7 @@ try {
                     await probe.evaluate(p=>p.release())
                     await page.mouse.up()
                 } else {
-                    await dialog.getByRole('button',{name:gesture==='zoomIn'?'지도 확대':'지도 축소',exact:true}).tap()
+                    await canvas.locator('canvas').press(gesture==='zoomIn'?'Equal':'Minus')
                 }
                 await page.waitForTimeout(400)
             } else {
