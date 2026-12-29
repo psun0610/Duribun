@@ -53,7 +53,7 @@ export function Friends({session,received,close,profile,update}:Props) {
         } catch(e) {if((e as Error).name!=='AbortError')setError('코드를 직접 선택해서 복사해 주세요.')}
     }
     const label={friends:'친구 관리',input:'받은 친구 코드 입력',code:'우리 친구 코드',preview:'친구가 될까요?',invite:'친구 커플을 초대해요',remove:'친구를 해제할까요?'}[page]
-    return <BottomSheet className={page!=='friends'&&page!=='remove'?s.invite:''}
+    return <BottomSheet pagePath="/app/journal/friends" className={page!=='friends'&&page!=='remove'?s.invite:''}
         title={label} close={close} back={page!=='friends'?'이전':false} onBack={page!=='friends'?back:undefined}
         busy={busy} multiStep={page!=='friends'}>
         {page==='friends'?<>

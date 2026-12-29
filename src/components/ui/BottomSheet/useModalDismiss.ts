@@ -73,6 +73,7 @@ export const useModalDismiss = (
             return
         }
         // The native dialog keeps its backdrop and focus boundary until the exit ends.
+        const page = !!node.dataset.pagePath
         const travel = node.dataset.placement === 'bottom' || matchMedia('(max-width: 719px)').matches
             ? Math.max(0, innerHeight - node.getBoundingClientRect().top)
             : 48
@@ -82,7 +83,8 @@ export const useModalDismiss = (
         const animation = node.animate(
             [
                 { transform: current.transform, opacity: current.opacity },
-                { transform: 'translateY(' + travel + 'px)', opacity: 0 },
+                page ? { transform: 'translateX(100%)', opacity: 1 }
+                    : { transform: 'translateY(' + travel + 'px)', opacity: 0 },
             ],
             { duration: 205, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' }
         )

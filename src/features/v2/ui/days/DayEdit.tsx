@@ -36,7 +36,7 @@ export function DayEdit({day,session,close,dayNotes,reload}:DayEditProps) {
         setManual(true)
         setItems(stepPosition(items,index,delta))
     }
-    return <BottomSheet title="하루 꾸미기" className={s.detail} back close={close} busy={busy}>
+    return <BottomSheet pagePath={`/app/journal/day/${day.date}/edit`} title="하루 꾸미기" className={s.detail} back close={close} busy={busy}>
         {!!day.photos.length && <section className={s.picker}>
             <h3>대표 사진</h3>
             <div className={s.strip}>

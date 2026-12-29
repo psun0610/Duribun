@@ -36,7 +36,7 @@ export const Writer = (props:Props) => {
     const queue = useContext(ReviewTransfer)
     if (queue?.transfer) {
         const {job,error} = queue.transfer
-        return <BottomSheet steps={props.fromDetail?2:1} back close={props.close}
+        return <BottomSheet pagePath={`/app/journal/place/${props.place.id}/write`} steps={props.fromDetail?2:1} back close={props.close}
             title={error?'저장하지 못한 후기가 있어요':'후기 저장 중'}>
             <p role="status">{job.place.name}</p>
             {error && <Button variant="primary" onClick={queue.edit}>이어서 수정</Button>}
@@ -119,7 +119,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
         if (response.ok) finish()
         else setError({category,text:message(response)})
     }
-    return <BottomSheet steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'별점 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
+    return <BottomSheet pagePath={`/app/journal/place/${place.id}/write`} steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'별점 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
         <div ref={seen} className={w.heading}>
             {place.thumbnail ? <SkeletonImage width={46} height={46} src={(session.api.photo ?? photoUrl)(place.thumbnail,true)}
                 unoptimized alt=""/> : <Art category={category}/>}

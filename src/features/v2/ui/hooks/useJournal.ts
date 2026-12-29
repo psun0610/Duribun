@@ -48,7 +48,7 @@ export const useJournal = (api: Api) => {
         const current = ++sequence.current
         const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
         if (!next || current !== sequence.current) return
-        if (background && (next.error === 'unavailable' || next.error==='rate_limit')) return false
+        if (background && next.error === 'unavailable') return
         if (next.error === 'unauthorized') {
             window.location.replace('/login?next=' + encodeURIComponent(location.pathname))
         }
@@ -68,10 +68,8 @@ export const useJournal = (api: Api) => {
         if (!needsFullRefresh.current && next.status === 'active') return
         needsFullRefresh.current = false
         setRevision(value => value + 1)
-        return next.ok
     }, [api,commits])
-    const refresh = useCallback(async () => { await readState(false) }, [readState])
-    const pullRefresh = useCallback(() => readState(true), [readState])
+    const refresh = useCallback(() => readState(false), [readState])
     const delivery=useRef<ReturnType<typeof wardrobeDelivery>|undefined>(undefined)
     const coupleId = state?.coupleId
     useEffect(()=>{commits.rendered('state',applied)},[commits,applied])
@@ -146,7 +144,7 @@ export const useJournal = (api: Api) => {
             },
         })
         delivery.current=channel
-        const stop=watchJournal(api.subscribe, coupleId, async () => {await readState(true)},
+        const stop=watchJournal(api.subscribe, coupleId, () => readState(true),
             events => {
                 const epoch = batching.current ? -1 : commits.version()
                 setUpdates(current => invalidate(current,events,epoch))
@@ -223,7 +221,7 @@ export const useJournal = (api: Api) => {
         }
     }
     const push = useJournalPush(api.push, state, revision, updates)
-    return { state, push, commits, refresh, pullRefresh, busy, savingForm, revision, updates, api, save, check, restored,
+    return { state, push, commits, refresh, busy, savingForm, revision, updates, api, save, check, restored,
         detailRecovery, recoverDetail, acknowledge: () => setRestored(false) }
 }
 

@@ -241,7 +241,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         stage==='search' ? (visiting?'다녀온 지점을 골라 주세요':'가고 싶은 지점을 골라 주세요') :
         visiting ? '방문 정보' : '후보 정보'
 
-    return <BottomSheet placement="bottom" multiStep steps={depth} title={title} className={r.sheet} busy={locked}
+    return <BottomSheet placement="bottom" pagePath={`/app/journal/add/${initial}`} multiStep steps={depth} title={title} className={r.sheet} busy={locked}
         back={step>1 && !receipt && '뒤로'} onBack={back} close={()=>receipt ? saved(receipt) : close()}>
         <div className={r.progress} role="progressbar" aria-label="기록 단계" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
             <span style={{width:(step/3)*100+'%'}}/>

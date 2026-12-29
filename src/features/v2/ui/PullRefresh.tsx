@@ -1,18 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Spinner } from '@/components/ui/Spinner'
-import type { Session, Tab } from './types/ui.types'
+
 import s from './PullRefresh.module.scss'
 
-type Props = {
-    tab: Tab
-    revision: Session['revision']
-    pending: boolean
-    failed: boolean
-    blocked: boolean
-    refresh: Session['pullRefresh']
-    discover: RefObject<null | (()=>Promise<boolean>)>
-}
-
+type Props = { blocked:boolean; pending:boolean }
+const marker='duribun.pull.reload'
 const threshold=84
 const excluded='dialog,nav,input,textarea,select,[contenteditable=true],[role=slider],[data-pull-ignore],canvas,video'
 function canPull(target:EventTarget|null,root:HTMLElement) {
@@ -26,6 +18,7 @@ function canPull(target:EventTarget|null,root:HTMLElement) {
 
 export function PullRefresh(props:Props) {
     const indicator=useRef<HTMLSpanElement>(null)
+    const resumed=useRef(false)
     const latest=useRef(props)
     const settle=useRef<(()=>void)|null>(null)
     useLayoutEffect(()=>{
@@ -39,7 +32,7 @@ export function PullRefresh(props:Props) {
         const node=element,root=workspace
         const status=node.querySelector('[role=status]')!
         let start:Touch|undefined
-        let pulling=false, ready=false, refreshing=false, disposed=false
+        let pulling=false, ready=false, refreshing=false
         let timer=0, hide=0, minimum=0
         const reset=()=>{
             start=undefined
@@ -47,46 +40,51 @@ export function PullRefresh(props:Props) {
             if(!refreshing)node.dataset.phase='idle'
         }
         const blocked=()=>latest.current.blocked || !!document.querySelector('dialog[open]')
-        function run(){
-            const initial=latest.current
-            if(refreshing || blocked())return reset()
+        // Only the next document can complete a real page reload.
+
+        try {
+            const at=Number(sessionStorage.getItem(marker))
+            sessionStorage.removeItem(marker)
+            const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined
+            if (nav?.type==='reload' && Date.now()-at<30000) resumed.current=true
+        } catch { /* Storage may be disabled. Reload still works. */ }
+        function finish(ok:boolean){
+            settle.current=null
+            clearTimeout(timer)
+            refreshing=false
+            node.dataset.phase=ok?'idle':'failed'
+            status.textContent=ok?'새로고침 완료':'새로고침하지 못했어요. 다시 시도해 주세요.'
+            hide=window.setTimeout(()=>{node.dataset.phase='idle';status.textContent=''},ok?500:2400)
+        }
+        function loading(){
             clearTimeout(hide)
             refreshing=true
             reset()
             node.dataset.phase='loading'
             status.textContent='새로고침 중'
-            const began=performance.now()
-            let finished=false
-            const finish=(ok:boolean)=>{
-                if(disposed || finished)return
-                finished=true
-                settle.current=null
-                clearTimeout(timer)
-                minimum=window.setTimeout(()=>{
-                    refreshing=false
-                    node.dataset.phase=ok?'idle':'failed'
-                    status.textContent=ok?'새로고침 완료':'새로고침하지 못했어요. 다시 시도해 주세요.'
-                    hide=window.setTimeout(()=>{node.dataset.phase='idle';status.textContent=''},ok?500:2400)
-                },Math.max(0,420-(performance.now()-began)))
-            }
             timer=window.setTimeout(()=>finish(false),20000)
-            if(initial.tab==='discover'){
-                const request=initial.discover.current
-                if(!request)return finish(false)
-                void request().then(finish,()=>finish(false))
-                return
-            }
-            if(!initial.refresh)return finish(false)
-            void initial.refresh().then(ok=>{
-                if(disposed || finished)return
-                if(ok===false)return finish(false)
-                // State and list commits can arrive in separate React renders.
-                settle.current=()=>{
-                    const now=latest.current
-                    if(now.revision!==initial.revision && !now.pending)finish(!now.failed)
-                }
+        }
+        if(resumed.current){
+            loading()
+            minimum=window.setTimeout(()=>{
+                settle.current=()=>{if(!latest.current.pending)finish(true)}
                 settle.current()
-            },()=>finish(false))
+            },300)
+        }
+        function run(){
+            if(refreshing || blocked())return reset()
+            loading()
+            minimum=window.setTimeout(()=>{
+                if(blocked() || document.activeElement?.matches('input,textarea,[contenteditable=true]')){
+                    clearTimeout(timer)
+                    refreshing=false
+                    status.textContent=''
+                    return reset()
+                }
+                if(navigator.onLine===false)return finish(false)
+                try { sessionStorage.setItem(marker,String(Date.now())) } catch { /* Optional animation handoff. */ }
+                window.location.reload()
+            },220)
         }
         function begin(e:TouchEvent){
             reset()
@@ -125,7 +123,6 @@ export function PullRefresh(props:Props) {
         window.addEventListener('blur',reset)
         document.addEventListener('visibilitychange',reset)
         return ()=>{
-            disposed=true
             settle.current=null
             clearTimeout(timer);clearTimeout(minimum);clearTimeout(hide)
             root.removeEventListener('touchstart',begin)

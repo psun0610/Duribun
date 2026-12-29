@@ -1,3 +1,4 @@
+import {entryPath,pageUrl} from './pagePath'
 type Watcher = EventTarget & { destroy():void }
 type Browser = Window & { CloseWatcher?:new () => Watcher }
 
@@ -82,6 +83,12 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
     // A reload may retain the old entry without its in-memory editor.
     // Reconcile in place. Traversing here can skip out of the app on remount.
     const initialDepth = layers()
+    const direct=entryPath()
+    if(direct && !depth())history.replaceState({...history.state},'',pageUrl(''))
+    const syncPath=()=>{
+        const path=Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open][data-page-path]')).at(-1)?.dataset.pagePath
+        if(path && depth() && path!==('/app/journal/'+entryPath()))history.replaceState({...history.state},'',pageUrl(path))
+    }
     const initialIndex = window.navigation?.currentEntry?.index
     if (depth() > initialDepth) {
         history.replaceState({...history.state,journalRestoredFrom:depth(),journalDialog:initialDepth},'')
@@ -111,9 +118,11 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
             history.go(count - stored)
         } else if (opened) {
             for (let level=stored+1;level<=count;level++) {
-                history.pushState({journalDialog:level,journalTab:history.state?.journalTab},'')
+                const path=activeDialog()?.dataset.pagePath
+                history.pushState({journalDialog:level,journalTab:history.state?.journalTab},'',path?pageUrl(path):location.href)
             }
         }
+        if(!moving && !returning && count===depth())syncPath()
     }
     function dismiss() {
         const dialog = activeDialog()
@@ -177,7 +186,7 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
         } else if (!dialog) restorePage(event.state)
     }
     const observer = new MutationObserver(track)
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-back-steps']})
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-back-steps','data-page-path']})
     window.addEventListener('popstate',back)
     track()
     return {

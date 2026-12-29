@@ -109,7 +109,7 @@ export function Diary(props:DiaryProps) {
                 className={grid ? journal.album : journal.list}>
                 {place=><PlaceCard key={place.id} place={place} session={session} list={!grid} detail={detail}/>}
             </VirtualList>}
-        {day && <DayDetail key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
+        {day && <DayDetail startEditing={!!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
             detail={detail} reload={data.reload} addOnDate={addOnDate}/>}
     </section>
 }

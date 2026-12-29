@@ -11,6 +11,7 @@ export interface DayNotes {
 }
 
 export interface DiaryProps extends CollectionProps {
+    editDate?:string
     addOnDate: (date:string) => void
     search: boolean
     closeSearch: () => void
@@ -41,6 +42,7 @@ export interface DayCardProps {
 }
 
 export interface DayDetailProps extends DayCardProps {
+    startEditing?:boolean
     detail: (target:Target) => void
     close: () => void
     addOnDate: (date:string) => void

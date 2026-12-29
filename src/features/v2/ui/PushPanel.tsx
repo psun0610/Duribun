@@ -24,7 +24,7 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
         const migrate = !!canPair && !value.android?.bound && on && next.length > active.length
         void save(next.length > 0, next, migrate)
     }
-    return <BottomSheet title={PUSH_COPY.settings} close={close} className={styles.page} back="뒤로 가기">
+    return <BottomSheet pagePath="/app/journal/push" title={PUSH_COPY.settings} close={close} className={styles.page} back="뒤로 가기">
         {!value && !error && <p role="status">알림 설정을 불러오고 있어요.</p>}
         {value && <div className={styles.options} aria-busy={saving}>
             <Button variant="neutral" type="button" role="switch" aria-checked={all} disabled={saving || unsupported}

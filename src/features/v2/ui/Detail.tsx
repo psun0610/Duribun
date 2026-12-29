@@ -92,14 +92,14 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
     const visited=kind==='visited'
     const manual=!live
     const kakaoUrl=providerId && /^\d+$/.test(providerId) ? 'https://place.map.kakao.com/'+providerId : null
-    const [write,setWrite]=useState(!!target.write && (!target.fromPush || !place.myRated))
+    const [write,setWrite]=useState(target.startPanel==='write' || !!target.write && (!target.fromPush || !place.myRated))
     const [edit,setEdit]=useState((manual && target.pin) || (target.visit && !visited) ? place : null)
     const [date,setDate]=useState<string|null>(visited ? place.date : target.visitDraft ? target.visitDraft.date : dayInKorea())
     const [time,setTime]=useState(visited ? place.visitTime ?? '' : target.visitDraft?.time ?? '')
     const [options,more]=useState(false)
     const [sharing,share]=useState(false)
     const [mapOpen,setMapOpen]=useState(false)
-    const [addPhotos,setAddPhotos]=useState(false)
+    const [addPhotos,setAddPhotos]=useState(()=>target.startPanel==='photos' && visited)
     const [showReceipt,setShowReceipt]=useState(!!target.done)
     const [confirm,setConfirm]=useState(false)
     const [undo,setUndo]=useState(false)
@@ -185,7 +185,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </BottomSheet>
     const showPhotos=()=>setAddPhotos(true)
-    return <BottomSheet title="장소 상세" heading={name} fullMobile={visited && (place.myRated || place.partnerRated)} close={close} busy={busy||uploading} className={v.detail}
+    return <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={name} fullMobile={visited && (place.myRated || place.partnerRated)} close={close} busy={busy||uploading} className={v.detail}
         headerAction={<Button variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
             onClick={()=>more(!options)}><Ellipsis size={20} aria-hidden/></Button>}>
         <div ref={seen} className={v.place}>

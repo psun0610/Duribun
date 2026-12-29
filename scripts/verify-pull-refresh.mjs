@@ -15,7 +15,19 @@ async function drag(dy,dx=0,y=32){
 }
 const phase=()=>p.locator('[data-pull-refresh]').getAttribute('data-phase')
 const wait=state=>p.locator('[data-pull-refresh][data-phase='+state+']').waitFor({state:'attached',timeout:7000})
-const reads=()=>p.evaluate(()=>Number(document.documentElement.dataset.stateReads))
+let documents=0
+p.on('request',r=>{if(r.isNavigationRequest() && r.frame()===p.mainFrame())documents++})
+const reads=()=>documents
+async function reload(){
+    const previous=await p.evaluate(()=>performance.timeOrigin)
+    const navigation=p.waitForNavigation({waitUntil:'domcontentloaded',timeout:30000})
+    await end()
+    await wait('loading')
+    await navigation
+    await wait('idle')
+    assert.ok(await p.evaluate(()=>performance.timeOrigin)>previous)
+    assert.equal(await p.evaluate(()=>performance.getEntriesByType('navigation')[0].type),'reload')
+}
 const shot=async key=>{if(out)await p.screenshot({path:out+'/pull-'+key+'.png'})}
 const button=name=>p.getByRole('button',{name,exact:true}).first()
 const load=async mode=>{
@@ -90,12 +102,7 @@ try{
     await p.evaluate(()=>scrollTo(0,0))
     await p.waitForTimeout(420)
     await drag(124)
-    await end()
-    await wait('loading')
-    await p.waitForTimeout(230)
-    await shot('loading')
-    if(await phase()==='loading'){await drag(115);await end()}
-    await wait('idle')
+    await reload()
     assert.equal(await reads(),before+1)
     console.log('PASS short, horizontal, map, scrolled, released, duplicate')
     for(const tab of ['데이트 픽','발견','지도','마이']){
@@ -104,21 +111,23 @@ try{
         await target.tap()
         await p.waitForTimeout(600)
         await drag(125)
-        await end()
-        await wait('loading')
-        await wait('idle')
+        await reload()
         assert.equal(await target.getAttribute('aria-current'),'page')
         console.log('PASS',tab)
     }
-    await load('error')
+    const my=p.locator('header').getByRole('button',{name:'마이',exact:true})
+    const previous=documents
+    await p.context().setOffline(true)
     await drag(120)
     await end()
     await wait('failed')
-    await button('날짜별').waitFor()
+    assert.equal(await my.getAttribute('aria-current'),'page')
+    assert.equal(documents,previous)
+    await p.context().setOffline(false)
     await drag(120)
-    await end()
-    await wait('loading')
-    await wait('idle')
+    await reload()
+    assert.equal(documents,previous+1)
+    assert.equal(await my.getAttribute('aria-current'),'page')
     console.log('PASS transient error and retry')
 } catch(e){console.log(await p.evaluate(()=>[scrollY,document.documentElement.dataset.stateReads,document.querySelector('[data-pull-refresh]')?.outerHTML.slice(0,260),document.querySelector('nav')?.innerText]));throw e}
 finally{await browser.close()}

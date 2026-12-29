@@ -38,7 +38,6 @@ export interface Session {
     updates?: { visited:number; candidate:number; all:number; details:Map<string,number>
         local?: { visited?:number; candidate?:number; id:string; stamp:number }
         patches?: Partial<Record<Purpose,ChangeSet>> }
-    pullRefresh?: () => Promise<boolean | undefined>
     refresh: () => void
     save: (action: Action | 'upload', input: Input, file?: File, background?:boolean) => Promise<Result>
     check: (result: Result) => Result
@@ -51,7 +50,7 @@ export interface Picked {
 }
 export type Sheet = 'pair' | 'couple' | 'add' | 'monthly' | 'taste' | 'sharing' | 'sharedPosts' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
     | 'settings' | 'book' | 'legend' | 'theme' | 'push' | 'pushReviews' | 'unreadReviews'
-export type Target = { id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; visitDraft?: {date:string|null; time:string}; pin?: boolean }
+export type Target = { startPanel?:string; id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; visitDraft?: {date:string|null; time:string}; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
 
 export interface MapViewProps {

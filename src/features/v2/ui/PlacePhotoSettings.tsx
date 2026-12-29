@@ -74,7 +74,7 @@ export function PlacePhotoSettings({place,session,close}: Props) {
             setSaving(false)
         }
     }
-    return <BottomSheet title="장소 사진" back close={close} busy={locked}
+    return <BottomSheet pagePath={`/app/journal/place/${place.id}/photos`} title="장소 사진" back close={close} busy={locked}
         canDismiss={()=>!dirty || window.confirm('저장하지 않은 사진과 변경 사항을 버릴까요?')}>
         <Photos session={session} place={place} uploading={uploading || saving} setUploading={setUploading}
             review={{pending,setPending,draft,selectionError,setSelectionError,

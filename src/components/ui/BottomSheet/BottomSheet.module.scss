@@ -66,6 +66,40 @@
     .sheet[open] { animation:slide .26s $ease-journal; }
 }
 
+// Route surfaces share the dialog focus boundary, but fill the viewport.
+// Keep the reading column narrow on desktop, including sticky actions.
+.sheet.dialog[data-page-path] {
+    inset:0;
+    margin:0;
+    width:100%;
+    height:100dvh;
+    max-height:none;
+    border-radius:0;
+    padding-inline:max(var(--gutter), (100% - 600px) / 2, env(safe-area-inset-left), env(safe-area-inset-right));
+    overflow-y:auto;
+    &::backdrop { background:transparent; }
+    &[data-keyboard] {
+        inset:auto 0 var(--sheet-obstruction);
+        height:var(--sheet-visible-height);
+    }
+    >header {
+        gap:var(--space-8);
+        padding-block:calc(env(safe-area-inset-top) + var(--space-8)) var(--space-8);
+        margin-inline:calc(-1 * var(--gutter));
+        padding-inline:var(--gutter);
+        h2 { flex:1; min-width:0; margin:0; text-align:left; }
+        >button {
+            background:transparent;
+            &:first-child {margin-inline-start:calc(-1 * var(--space-8));}
+        }
+    }
+    &[data-compact] >header {padding-block:env(safe-area-inset-top) 0;}
+}
+@keyframes page-enter { from { transform:translateX(100%); } to { transform:none; } }
+@media(prefers-reduced-motion:no-preference) {
+    .sheet[open][data-page-path] { animation:page-enter var(--motion-panel) var(--ease-journal); }
+}
+
 // Keep a single grip above the normal, photo-cover and full-screen headers.
 .handle {
     display:block;

@@ -60,12 +60,12 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
     </section>
 }
 
-export function DayDetail({day,session,detail,close,addOnDate,dayNotes,reload}:DayDetailProps) {
-    const [editing,setEditing]=useState(false)
+export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNotes,reload}:DayDetailProps) {
+    const [editing,setEditing]=useState(!!startEditing)
     const editable=!!day.date && !dayNotes.failed && !dayNotes.loading
     const edit=()=>setEditing(true)
     return <>
-        <BottomSheet title={dayLabel(day.date)} className={s.detail} close={close}>
+        <BottomSheet pagePath={`/app/journal/day/${day.date}`} title={dayLabel(day.date)} className={s.detail} close={close}>
             <div className={s.row}>
                 <div>
                     <h3>{day.note?.title || (day.date ? regionLabel(day.items) || '함께한 하루' : '날짜를 모르는 기록')}</h3>

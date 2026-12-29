@@ -49,6 +49,16 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
     const slides=carouselPhotos(photos,index,requested)
     if (slides!==requested) setRequested(slides)
     const signature=photos.map(photo=>photo.id).join(',')
+    const thumbs=useRef<HTMLDivElement>(null)
+    useLayoutEffect(()=>{
+        const strip=thumbs.current
+        const selected=strip?.children[index]
+        if (!strip || !selected) return
+        const item=selected.getBoundingClientRect()
+        const bounds=strip.getBoundingClientRect()
+        if (item.left<bounds.left) strip.scrollLeft+=item.left-bounds.left
+        else if (item.right>bounds.right) strip.scrollLeft+=item.right-bounds.right
+    },[index,signature])
     const lastOrder=useRef(signature)
     useLayoutEffect(()=>{
         if(lastOrder.current===signature) return
@@ -106,17 +116,15 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></Button>
             </>}
         </div>
-        {manage && managing && count>1 && <>
-        <div className={s.thumbs} role="group" aria-label="사진 선택">
+        {count>1 && <div ref={thumbs} className={s.thumbs} role="group" aria-label="사진 선택">
             {photos.map((photo,i)=><Button key={photo.id} aria-pressed={index===i} aria-label={(i+1)+'번째 사진'} variant="custom"
                 onClick={()=>select(i,true)}>
                 <SkeletonImage src={url(photo.path,true)} width={48} height={48} unoptimized alt=""/>
             </Button>)}
-        </div>
-        <Button variant="neutral" type="button" onClick={manage} disabled={locked}>
+        </div>}
+        {manage && managing && count>1 && <Button variant="neutral" type="button" onClick={manage} disabled={locked}>
             <Images size={16} aria-hidden/>사진 추가 및 공개 설정
-        </Button>
-        </>}
+        </Button>}
         {edit && count>1 && <PhotoOrderEditor photos={ordered} locked={locked} session={session} selected={photos[index].id}
             placeId={placeId} version={version} url={url} close={()=>setEdit(false)}/>}
         {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)} coverAction={action}

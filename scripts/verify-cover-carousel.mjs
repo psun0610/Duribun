@@ -23,7 +23,7 @@ try {
             await Promise.all(el.getAnimations().map(animation=>animation.finished))
             const box=el.getBoundingClientRect()
             return {full:box.top===0 && box.left===0 && Math.abs(box.height-innerHeight)<1 && Math.abs(box.width-innerWidth)<1,
-                radius:parseFloat(getComputedStyle(el).borderTopLeftRadius),grip:el.firstElementChild.offsetHeight>0}
+                radius:parseFloat(getComputedStyle(el).borderTopLeftRadius),grip:!!el.querySelector(':scope > span[aria-hidden]')}
         })
         const selected=async n=>{
             await group.getByText(n+'/2',{exact:true}).waitFor()
@@ -37,26 +37,37 @@ try {
         }
         await selected(1)
         const thumbnails=page.getByRole('group',{name:'사진 선택'})
-        assert.equal(await thumbnails.count(),0)
+        await thumbnails.waitFor()
+        assert.equal(await thumbnails.getByRole('button').count(),2)
+        await button('2번째 사진').click()
+        await selected(2)
+        assert.equal(await button('2번째 사진').getAttribute('aria-pressed'),'true')
+        await button('1번째 사진').click()
+        await selected(1)
+        assert.equal(await button('사진 추가 및 공개 설정').count(),0)
         assert.equal(await button('대표 사진').count()+await button('사진 순서 변경').count(),0)
         await button('사진 관리').click()
         await thumbnails.waitFor()
         await button('사진 추가 및 공개 설정').waitFor()
         await button('관리 닫기').click()
-        await thumbnails.waitFor({state:'hidden'})
-        const viewports=mobile?[[390,844],[719,844],[360,640],[360,844]]:[720,768,1024,1440,1920].map(width=>[width,950])
+        await button('사진 추가 및 공개 설정').waitFor({state:'hidden'})
+        assert.ok(await thumbnails.isVisible())
+        const viewports=mobile?[[320,720],[390,844],[719,844],[360,640],[360,844]]:[720,768,1024,1440,1920].map(width=>[width,950])
         for (const [width,height] of viewports) {
             await page.setViewportSize({width,height})
             await selected(1)
             const state=await frame()
-            assert.equal(state.full,false)
-            assert.equal(state.radius,27)
+            assert.deepEqual(state,{radius:0,full:true,grip:false})
+            assert.ok(await dialog.getAttribute('data-page-path'))
+            assert.ok(await dialog.locator(':scope > header').getByRole('button',{name:'뒤로',exact:true}).isVisible())
             const geometry=await group.evaluate(el=>{
                 const info=el.nextElementSibling, dialog=el.closest('dialog')
                 const photo=el.getBoundingClientRect()
                 return {width:photo.width,height:photo.height,gap:info.getBoundingClientRect().top-photo.bottom,
                     overflow:dialog.scrollWidth-dialog.clientWidth}
             })
+            const gutter=width>=400?20:16
+            assert.ok(Math.abs(geometry.width-Math.min(600,width-2*gutter))<1,width+' '+JSON.stringify(geometry))
             const expected=Math.max(158,geometry.width/1.92)
             assert.ok(Math.abs(geometry.height-expected)<1,`${width}×${height}: expected ${expected}, got ${geometry.height}`)
             assert.ok(geometry.gap>=0 && geometry.overflow<=1,width+' '+JSON.stringify(geometry))
@@ -105,7 +116,7 @@ try {
                         return el!==target && el.contains(target)
                     }
                     const filled=[box.left+30,box.right-30].every(x=>edge(x,box.top+15))
-                    if (!filled || style.borderTopLeftRadius!=='27px' || style.borderTopRightRadius!=='27px'
+                    if (!filled || style.borderTopLeftRadius!=='0px' || style.borderTopRightRadius!=='0px'
                         || getComputedStyle(photo).transform!=='none') failures.push(frame)
                 }
                 return {moved,failures}
@@ -144,7 +155,7 @@ try {
                 await page.goto(url.replace('screen=compare','screen='+screen))
                 await page.getByText(/둘 다 후기를 남기면 함께 볼 수 있어요|의 후기 대기 중|내 별점을 저장하면/).first().waitFor()
                 const state=await frame()
-                assert.deepEqual(state,{radius:27,full:false,grip:true})
+                assert.deepEqual(state,{radius:0,full:true,grip:false})
                 if (screen==='photo') {
                     assert.equal(await group.count(),0)
                     assert.equal(await dialog.locator('article').count(),0)

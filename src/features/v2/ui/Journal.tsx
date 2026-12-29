@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui/Button'
 import dynamic from 'next/dynamic'
-import { lazy, Suspense, useRef, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { entryPath } from './hooks/pagePath'
 import { PullRefresh } from './PullRefresh'
 import { JournalLoading } from './JournalLoading'
 import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
@@ -120,6 +121,7 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
 }
 
 const Workspace = ({session, route}: { session: Session; route: Entry }) => {
+    const [[screen,record,panel]]=useState(()=>entryPath().split('/'))
     const batch = route.push
     const [journey, setJourney] = useState<Journey>(() => {
         const pair = session.state.pair
@@ -130,9 +132,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [sheet,setSheet] = useState<Sheet | undefined>(() => {
         if (batch?.kind === 6) return 'couple'
         if (batch && [2, 3].includes(batch.kind) && batch.targets.length > 1) return 'pushReviews'
+        if(screen==='monthly'||screen==='taste'||screen==='book'||screen==='sharing'||screen==='push')return screen
+        if(screen==='add')return record==='candidate'?'candidate':'visited'
         return route.add ? 'add' : undefined
     })
-    const [target,setTarget] = useState<Target | undefined>(route.id ? {id:route.id,write:route.write,fromPush:!!batch} : undefined)
+    const [target,setTarget] = useState<Target | undefined>(screen==='place'?{id:record,startPanel:panel}:route.id ? {id:route.id,write:route.write,fromPush:!!batch} : undefined)
     const queue = useReviewTransfer(session,()=>{setTarget(undefined);setSheet(undefined)},id=>setTarget({id,write:true}))
     const {transfer,suggestion} = queue
     const [seen,setSeen] = useState<Progress | undefined>(session.state.growth)
@@ -162,10 +166,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         if (history.state?.journalSearch) history.back()
         else setSearch(false)
     }
-    const discoverRefresh=useRef<()=>Promise<boolean>>(null)
     const [due,setDue] = useState(false)
     const dayNotes=useDayNotes(session)
-    const [externalDate,setExternalDate]=useState<string>()
+    const [externalDate,setExternalDate]=useState<string|undefined>(screen==='day'?record:undefined)
     const [initialDate,setInitialDate]=useState<string>()
     const addOnDate=(date:string)=>{
         setTarget(undefined)
@@ -296,10 +299,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                     })
                 }}><Search size={21}/></Button>
             </div>
-            <PullRefresh key={tab} tab={tab} revision={session.revision} refresh={session.pullRefresh}
-                discover={discoverRefresh} blocked={!!(busy||ranking||wardrobe||journey||target||sheet||transfer)}
-                pending={visits.pending || (tab==='wish' && candidates.pending) || (tab==='home' && dayNotes.loading)}
-                failed={!visits.result?.ok || !!visits.interrupted || (tab==='wish' && (!candidates.result?.ok || !!candidates.interrupted)) || (tab==='home' && dayNotes.failed)}/>
+            <PullRefresh key={tab} blocked={!!(busy||ranking||wardrobe||journey||target||sheet||transfer)}
+                pending={visits.pending || (tab==='wish' && candidates.pending) || (tab==='home' && dayNotes.loading)}/>
         </header>
         {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
         {error && <p role="alert">{error}</p>}
@@ -318,7 +319,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 </div>
                 <div className={styles.feed}>
                     <Diary {...common} data={visits} dayNotes={dayNotes} search={search && tab==='home'} closeSearch={closeSearch}
-                        due={due} setDue={setDue} addOnDate={addOnDate} externalDate={externalDate} clearDate={()=>setExternalDate(undefined)}/>
+                        due={due} setDue={setDue} addOnDate={addOnDate} editDate={panel==='edit'?record:undefined} externalDate={externalDate} clearDate={()=>setExternalDate(undefined)}/>
                 </div>
             </section>}
         </div>}
@@ -326,7 +327,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} visit={visit} batch={batch}/>
         </div>}
         {mounted.includes('discover') && <div hidden={tab!=='discover'}>
-            <Discover refreshRef={discoverRefresh} session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
+            <Discover session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
         </div>}
         {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
@@ -366,7 +367,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 onClick={() => setAddChoice(purpose)}>{copy[purpose]}</Button>)}
         </BottomSheet>}
         {registration &&
-            <Suspense fallback={<BottomSheet placement="bottom" multiStep steps={sheet==='add'?2:1} title={registration === 'visited' ? '다녀온 곳 남기기' : copy.candidate}
+            <Suspense fallback={<BottomSheet placement="bottom" multiStep pagePath={`/app/journal/add/${registration}`} onBack={sheet==='add'?()=>setAddChoice(undefined):close} steps={sheet==='add'?2:1} title={registration === 'visited' ? '다녀온 곳 남기기' : copy.candidate}
                 close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></BottomSheet>}>
             <Register session={session} initialDate={initialDate} initial={registration} steps={sheet === 'add' ? 2 : 1}
                 close={close} previous={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
@@ -376,7 +377,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {sheet === 'legacy' && <BottomSheet title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
         </BottomSheet>}
-        {target && <Suspense fallback={<BottomSheet title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
+        {target && <Suspense fallback={<BottomSheet onBack={()=>setTarget(undefined)} title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
             <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></BottomSheet>}>
             <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session} onSameDay={addOnDate}
             close={() => {

@@ -103,9 +103,9 @@ try {
                 return nav.entries()[nav.currentEntry.index-3].key
             })
             if (reload) await page.reload()
-            else await page.goto(base+'add')
+            else await page.goto(page.url())
             await check('home',1)
-            assert.equal(page.url(),base+'add')
+            assert.equal(page.url(),base+'add&page=add%2Fvisited')
             if (duringRender) {
                 // Trigger an unrelated childList mutation before the app handles
                 // popstate. Do not fake history or dispatch a synthetic Back.

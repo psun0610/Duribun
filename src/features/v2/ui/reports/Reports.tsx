@@ -215,7 +215,7 @@ function Taste({rows,session,onDetail,rank,onDue}:Props) {
 
 export function Reports(props:Props){
     const [busy,setBusy]=useState(false)
-    return <BottomSheet title={props.kind==='monthly'?'월간 리포트':'우리 취향'} back="홈으로" busy={busy}
+    return <BottomSheet pagePath={`/app/journal/${props.kind}`} title={props.kind==='monthly'?'월간 리포트':'우리 취향'} back="홈으로" busy={busy}
         close={props.close} className={s.sheet}>
         {props.kind==='monthly'?<Monthly {...props} setBusy={setBusy} busy={busy}/>:<Taste {...props}/>}
     </BottomSheet>

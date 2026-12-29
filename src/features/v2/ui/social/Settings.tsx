@@ -33,7 +33,7 @@ export function Settings({session,close,placeId}:Props) {
         else if(placeId) void run('exclude',{entry:placeId,excluded:data.excluded},close)
         else void run('configure',{scope:data.scope,fields:data.fields},close)
     }
-    return <BottomSheet title={profile?'공개 프로필':placeId?'추천 카드 미리보기':'추천 공유 설정'} close={close} back={profile}
+    return <BottomSheet pagePath={placeId?undefined:"/app/journal/sharing"} title={profile?'공개 프로필':placeId?'추천 카드 미리보기':'추천 공유 설정'} close={close} back={profile}
         onBack={profile?()=>setProfile(false):undefined} busy={busy}>
         {!data && !error && <Skeleton variant="account"/>}
         {data && <div className={s.settings}>

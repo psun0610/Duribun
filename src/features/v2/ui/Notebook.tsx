@@ -39,7 +39,7 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
     </BottomSheet>
     if (sheet !== 'book') return null
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'
-    return <BottomSheet title={name+'의 수첩'} close={close}>
+    return <BottomSheet pagePath="/app/journal/book" title={name+'의 수첩'} close={close}>
         <div className={styles.pose}>{!stamp ? <span className={styles.pet}><Companion state={session.state}/></span> : <Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt={name} width={138} height={145}/>}</div>
         <div className={styles.row}><h3>{current?.[1]}</h3><small>도장 {places.length}개</small></div>
         {session.state.growth && <GrowthGauge xp={xp}/>}

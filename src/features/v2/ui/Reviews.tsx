@@ -29,17 +29,12 @@ const hearts = (score?:number) => score==null ? '–' : (
 
 const ReviewText = ({comment}:{comment:string}) => {
     const [expanded,setExpanded]=useState(false)
-    const split = comment.search(/^\[예전 후기[^\]\n]*\]/m)
-    const text = (split<0 ? comment : comment.slice(0,split)).trim()
+    const text = comment.trim()
     const excerpt = Array.from(text.split('\n').slice(0,3).join('\n')).slice(0,84).join('').trimEnd()
     return <>
         {text && <p>{text===excerpt || expanded ? text : excerpt+'…'}</p>}
         {text!==excerpt && <Button className={s.more} variant="ghost" aria-expanded={expanded}
             onClick={()=>setExpanded(!expanded)}>{expanded?'접기':'더 보기'}</Button>}
-        {split>=0 && <details className={s.previous}>
-            <summary>예전 후기 보기<ChevronDown size={14} aria-hidden/></summary>
-            <p>{comment.slice(split)}</p>
-        </details>}
     </>
 }
 
