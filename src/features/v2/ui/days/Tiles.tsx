@@ -45,10 +45,12 @@ export function DateCard({day,session,show}:DayCardProps & {show:()=>void}) {
             <small>{regionLabel(day.items)} {day.size}곳 <ChevronRight size={15}/></small>
         </span>
         {day.photos.length ? <Collage day={day} session={session}/> : <DayScene day={day} session={session}/>}
-        {note?.title && <b>{note.title}</b>}
-        <span className={s.names}>{day.items.map((place,index)=><span key={place.id}>
-            {index>0?', ':''}{placeName(place)}
-        </span>)}</span>
+        <span className={s.caption}>
+            {note?.title && <b>{note.title}</b>}
+            <span className={s.names}>{day.items.map((place,index)=><span key={place.id}>
+                {index>0?', ':''}{placeName(place)}
+            </span>)}</span>
+        </span>
         {note?.line && <span className={s.brief}><DayQuote>{note.line}</DayQuote></span>}
     </Button>
 }
