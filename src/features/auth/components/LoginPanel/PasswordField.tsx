@@ -9,12 +9,11 @@ import styles from './EmailPanel.module.scss'
 
 export const PasswordField = ({ name, label, newPassword, invalid, busy }: PasswordFieldProps) => {
     const [visible, setVisible] = useState(false)
-    const [value, setValue] = useState('')
     return (
         <div className={styles.field}>
             <label htmlFor={name}>{label}</label>
             <div>
-                <Input id={name} name={name} required value={value} onChange={event => setValue(event.target.value)}
+                <Input id={name} name={name} required
                     readOnly={busy} type={visible ? 'text' : 'password'} spellCheck={false} autoCapitalize="none"
                     autoComplete={newPassword ? 'new-password' : 'current-password'}
                     placeholder={newPassword && name === 'password' ? copy.passwordHint : undefined}

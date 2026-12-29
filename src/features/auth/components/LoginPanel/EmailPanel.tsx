@@ -49,7 +49,6 @@ const EmailOutcome = ({ next, mode, result, deliveryLimited, restart }: EmailOut
 }
 
 const Credentials = ({ mode, next, initialError, deliveryLimited, action, pending, result }: CredentialsProps) => {
-    const [email, setEmail] = useState('')
     const [issue, setIssue] = useState<FieldIssue>()
     const [edited, setEdited] = useState(false)
     const error = useRef<HTMLParagraphElement>(null)
@@ -61,7 +60,9 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
         if (result.error) error.current?.focus()
     }, [result])
     return (
+        // Keep early input and autofill in the DOM. A failed action also requests a reset.
         <form className={styles.form} action={action} aria-busy={pending} noValidate
+            onReset={event => event.preventDefault()}
             onInput={() => { setIssue(undefined); setEdited(true) }}
             onSubmit={event => {
                 if (pending) return event.preventDefault()
@@ -84,8 +85,7 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
                 {!reset && (
                     <div className={styles.field}>
                         <label htmlFor="email">{copy.email}</label>
-                        <Input type="email" id="email" name="email" required value={email}
-                            onChange={event => setEmail(event.target.value)} readOnly={pending}
+                        <Input type="email" id="email" name="email" required readOnly={pending}
                             autoComplete={forgot ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
                             maxLength={254} aria-invalid={issue?.field === 'email'}
                             aria-describedby={issue?.field === 'email' ? 'email-problem' : undefined} />
@@ -120,6 +120,7 @@ const EmailStep = (props: EmailStepProps) => {
     const heading = useRef<HTMLHeadingElement>(null)
     const outcome = result.screen
     useEffect(() => {
+        if (!outcome && document.activeElement instanceof HTMLInputElement) return
         heading.current?.focus({ preventScroll: true })
         window.scrollTo(0, 0)
     }, [outcome])
