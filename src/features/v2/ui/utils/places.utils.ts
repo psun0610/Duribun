@@ -64,6 +64,12 @@ export const loadPlaces = async (api:Api, kind:Kind, cancelled = () => false): P
 
 export const picks = (place:Place) => place.mine ? place.partner ? 'both' : 'mine' : 'partner'
 
+export const matchesPick = (place:Place, segment:'all' | 'both' | 'mine' | 'partner') => {
+    if (segment === 'all') return place.mine || place.partner
+    if (segment === 'both') return place.mine && place.partner
+    return place[segment]
+}
+
 export const drawPool = (places:Place[]) => {
     const candidates = places.filter(p => p.kind === 'candidate' && (p.mine || p.partner))
     const both = candidates.filter(p => p.mine && p.partner)

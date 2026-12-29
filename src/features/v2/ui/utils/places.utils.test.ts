@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Place } from '../../types'
 import type { Api } from '../types/ui.types'
-import { chooseDate, drawPool, latestRecord, loadPlaces, visitDate } from './places.utils'
+import { chooseDate, drawPool, latestRecord, loadPlaces, matchesPick, visitDate } from './places.utils'
 
 it('shows the year for older visits and keeps undated visits visible',() => {
     expect(visitDate('2025-12-31','2026-01-01')).toBe('2025. 12. 31')
@@ -13,6 +13,16 @@ it('shows the year for older visits and keeps undated visits visible',() => {
 const candidate = (id:number, bits:number):Place => ({
     id:String(id), name:'장소', mine:!!(bits & 1), partner:!!(bits & 2), kind:'candidate', version:1,
     category:'cafe', address:'', region:'', thumbnail:null, date:null, myRated:false, partnerRated:false,
+})
+
+it('includes shared picks in both personal filters and lists each candidate only once', () => {
+    const places = [0,1,2,3].map(bits => candidate(bits,bits))
+    const ids = (segment:Parameters<typeof matchesPick>[1]) =>
+        places.filter(p => matchesPick(p,segment)).map(p => p.id)
+    expect(ids('all')).toEqual(['1','2','3'])
+    expect(ids('both')).toEqual(['3'])
+    expect(ids('mine')).toEqual(['1','3'])
+    expect(ids('partner')).toEqual(['2','3'])
 })
 
 const stub = (run:Api['run']):Api => ({

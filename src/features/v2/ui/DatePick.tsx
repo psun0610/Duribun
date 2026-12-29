@@ -7,11 +7,11 @@ import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { Check, ChevronLeft, ChevronRight, Dices, Ellipsis, Heart, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
 
-import type { Filter, Place } from '../types'
+import type { Place } from '../types'
 import type { PickProps } from './types/ui.types'
 import { categories, categoryKeys, copy, interests } from './const/journal.const'
 import { message } from './utils/journal.utils'
-import { chooseDate, drawPool, picks, placeName, placeRegion, shortRegion } from './utils/places.utils'
+import { chooseDate, drawPool, matchesPick, picks, placeName, placeRegion, shortRegion } from './utils/places.utils'
 import { MemoryHint } from './pairMemory/MemoryHint'
 import { ListState } from './Collection'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -22,7 +22,7 @@ import styles from './Journal.module.scss'
 
 export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}:PickProps) => {
     const {places,pending,result} = data
-    const [segment,setSegment] = useState<Filter>(batch?.kind === 1 && batch.targets.length > 1 ? 'both' : 'all')
+    const [segment,setSegment] = useState<(typeof interests)[number]>(batch?.kind === 1 && batch.targets.length > 1 ? 'both' : 'all')
     const [region,setRegion] = useState('')
     const [category,setCategory] = useState('')
     const [filters,setFilters] = useState(false)
@@ -39,7 +39,7 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
     const disabled = pending || session.busy || drawing
     const pool = drawPool(places)
     const winner = pool.find(p => p.id === draw?.id)
-    const items = places.filter(p => (segment === 'all' || picks(p) === segment) &&
+    const items = places.filter(p => matchesPick(p,segment) &&
         (!region || region === placeRegion(p)) && (!category || category === p.category))
     const place = items.find(p => p.id === active) ?? items[0]
     const direct = (segment === 'both' && batch?.kind === 1 && batch.targets.length > 1)
@@ -76,7 +76,6 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
         }
         if (!response.ok) return setError(message(response))
         setConfirm(undefined)
-        if (segment !== 'all' && p.partner) setSegment(p.mine ? 'partner' : 'both')
         setActive(p.id)
     }
 
