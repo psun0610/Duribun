@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useEffect, useRef, useState } from 'react'
 
@@ -37,7 +39,7 @@ export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFo
                     {!join && <span className={invalid ? shared.invalid : shared.count} aria-hidden>{length} / 20</span>}
                 </div>
                 <div className={join && !invalid ? styles.code : undefined}>
-                    <input className={shared.control} id="invite-field" ref={field} value={value} readOnly={busy}
+                    <Input unstyled={join && !invalid} id="invite-field" ref={field} value={value} readOnly={busy}
                         required autoComplete="off" autoCorrect="off" placeholder={join ? undefined : COPY.namePlaceholder}
                         aria-invalid={!!message} aria-describedby={message ? 'hint problem' : 'hint'}
                         autoCapitalize={join ? 'characters' : 'off'} spellCheck={false}
@@ -58,9 +60,9 @@ export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFo
             {message && <p id="problem" role="alert">{message}</p>}
         </div>
         <div className={shared.footer}>
-            <button className={shared.submit} disabled={busy || !ready}>
+            <Button type="submit" variant="primary" size="lg" disabled={busy || !ready}>
                 {busy ? <Skeleton variant="action" label={COPY.pending}/> : join ? COPY.enter : COPY.create}
-            </button>
+            </Button>
         </div>
     </form>
 }

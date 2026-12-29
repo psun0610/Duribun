@@ -1,7 +1,8 @@
+import { Button } from '@/components/ui/Button'
 import { Star } from 'lucide-react'
 
 import type { Result } from '../types'
-import { useModalDismiss } from './hooks/useModalDismiss'
+import { useModalDismiss } from '@/components/ui/BottomSheet/useModalDismiss'
 import { GrowthGauge } from './GrowthGauge'
 import { Companion } from './Companion'
 import map from './MapView.module.scss'
@@ -30,6 +31,6 @@ export const GrowthMoment = ({state,previous,title,close}:Props) => {
         </div>
         <p><GrowthGauge xp={state.growth?.xp ?? 0}/></p>
         <h2 id="growth-name" tabIndex={-1}>{title}</h2>
-        <button className={shared.primary} onClick={dismiss}>확인</button>
+        <Button variant="neutral" className={shared.primary} onClick={dismiss}>확인</Button>
     </dialog>
 }

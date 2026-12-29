@@ -1,4 +1,5 @@
 @use '../../../../styles/variables' as *;
+@use '../../../../components/ui/Field/search';
 
 .overlay {
     align-items: center;
@@ -36,8 +37,6 @@
     z-index: 1;
 
     button,
-    input,
-    select,
     label {
         font-size: var(--type-badge);
     }
@@ -140,45 +139,7 @@
 }
 
 .searchField {
-    align-items: center;
-    background: $color-muted-surface;
-    border: var(--field-border);
-    border-radius: $radius-control;
-    color: $color-muted;
-    display: flex;
-    gap: var(--button-icon-gap);
-    min-width: 0;
-    min-height: $height-field;
-    padding: var(--field-padding);
-    transition:
-        border-color 0.15s,
-        box-shadow 0.35s ease;
-
-    &:focus-within {
-        border-color: var(--ring);
-        box-shadow: 0 0 0 4px rgba($color-primary, 0.14);
-    }
-
-    input {
-        background: transparent;
-        border: 0;
-        color: $color-text;
-        flex: 1;
-        font-size: var(--type-badge);
-        font-weight: var(--weight-bold);
-        min-width: 0;
-        padding: 0;
-        width: 100%;
-
-        &::placeholder {
-            color: $color-muted;
-            font-weight: var(--weight-medium);
-        }
-
-        &:focus {
-            outline: 0;
-        }
-    }
+    @include search.icons(18px);
 }
 
 .content {

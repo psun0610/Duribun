@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {useState,useEffect,useRef,type CSSProperties} from 'react'
 import {Heart} from 'lucide-react'
 import {useHouse} from './hooks/house'
@@ -26,7 +27,7 @@ function Surprise({kind,name}:{kind:string;name:string}){
  const cake=kind==='birthday'
  return <div className="cakeTime">
   <b>{cake?name+' 생일 축하해!':'우리의 기념일을 축하해!'}</b>
-  <button onPointerDown={e=>e.stopPropagation()} aria-label={cake?'촛불 끄기':'꽃다발 펼치기'} onClick={()=>toggle(false)}>
+  <Button variant="neutral" onPointerDown={e=>e.stopPropagation()} aria-label={cake?'촛불 끄기':'꽃다발 펼치기'} onClick={()=>toggle(false)}>
     {cake?<svg viewBox="0 0 140 132" stroke="#9b543c" strokeLinejoin="round" strokeWidth="2.5" aria-hidden>
      <ellipse cx="70" cy="111" rx="64" ry="15" fill="#f7ffef"/>
      <path d="M19 67Q70 93 121 67V104C121 126 19 126 19 104Z" fill="#ffb2ac"/>
@@ -42,7 +43,7 @@ function Surprise({kind,name}:{kind:string;name:string}){
       <path d="M77 99Q27 81 47 111L75 101Q115 113 103 87Z" fill="#f57c97"/>
     </svg>}
     {!lit&&Array.from({length:12},(_,n)=><Heart key={n} className="petalBurst" style={{'--dx':Math.sin(n*2)*94+'px','--dy':-40-n*9+'px',animationDelay:n*.06+'s'} as CSSProperties}/>)}
-  </button>
+  </Button>
  </div>
 }
 

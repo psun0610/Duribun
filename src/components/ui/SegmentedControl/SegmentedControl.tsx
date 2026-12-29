@@ -1,3 +1,4 @@
+import { Button } from '../Button'
 import type { SegmentedControlProps } from './types/segmentedControl.types'
 
 import styles from './SegmentedControl.module.scss'
@@ -17,7 +18,7 @@ export const SegmentedControl = ({
                 const isActive = option.value === value
 
                 return (
-                    <button
+                    <Button variant="custom"
                         aria-pressed={isActive}
                         className={`${styles.item} ${
                             isActive ? styles.active : ''
@@ -28,7 +29,7 @@ export const SegmentedControl = ({
                     >
                         {option.icon}
                         <span>{option.label}</span>
-                    </button>
+                    </Button>
                 )
             })}
         </div>

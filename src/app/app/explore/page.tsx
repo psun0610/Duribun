@@ -1,3 +1,5 @@
-import { Retired } from '@/features/v2/ui/Retired'
+import { ProductionJournal } from '@/features/v2/ui/ProductionJournal'
 
-export default Retired
+export default function Page() {
+    return <ProductionJournal tab="discover" />
+}

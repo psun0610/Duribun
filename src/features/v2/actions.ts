@@ -5,6 +5,8 @@ import { getProfileInitialValues } from '@/features/profile/utils/profileMetadat
 import { failure, gateway, isId } from './gateway'
 import { isVerified } from './kakao'
 import { addressLocation, livePlaces, maxKeywordPage, searchKakao } from './live'
+import { REGION_NAMES } from './ui/const/map.const'
+import { province } from './ui/utils/map.utils'
 import { savePart } from './photos'
 import { actions, careActions, petReactions, roomItems, type Action, type Input, type Result } from './types'
 
@@ -91,7 +93,9 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
         }
         if ('photoConsents' in input) {
             const choices = input.photoConsents
-            if (action !== 'review' || !choices || typeof choices !== 'object' || Array.isArray(choices) ||
+            if (action === 'updatePlace' && (!isId(input.id) || !version(input.version) ||
+                ('photoId' in input && !isId(input.photoId)))) return failure('invalid')
+            if ((action !== 'review' && action !== 'updatePlace') || !choices || typeof choices !== 'object' || Array.isArray(choices) ||
                 Object.keys(choices).length > 10 ||
                 Object.entries(choices).some(([id, value]) => !isId(id) || typeof value !== 'boolean')) {
                 return failure('invalid')
@@ -135,31 +139,65 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
             return db.call(action, fields)
         }
         if (action === 'receipt') input = { requestId: input.requestId }
-        if (action === 'register') {
+        if (action === 'register' && 'revisitId' in input) {
+            const {requestId,kind,revisitId,version:revision,date,visitTime,memo}=input
+            if (kind!=='visited' || !isId(revisitId) || !version(revision) ||
+                (date!==null && (typeof date!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(date))) ||
+                (visitTime!==undefined && (!date || typeof visitTime!=='string' ||
+                    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(visitTime))) ||
+                (memo!==undefined && (typeof memo!=='string' || [...memo.trim()].length>200))) return failure('invalid')
+            input={requestId,kind,revisitId,version:revision,date,visitTime,memo}
+        } else if (action === 'register') {
             const { requestId, kind, category, memo, providerId, name, address, query } = input
+            const { userPlaceName, userRegionCode, visitTime } = input
+            const authored = 'userPlaceName' in input || 'userRegionCode' in input || 'visitTime' in input
+            if (authored && (typeof userPlaceName !== 'string' || !userPlaceName ||
+                userPlaceName.trim() !== userPlaceName || userPlaceName.length > 80 ||
+                typeof userRegionCode !== 'string' || !REGION_NAMES.includes(userRegionCode) ||
+                (visitTime !== undefined && (kind !== 'visited' || typeof visitTime !== 'string' ||
+                    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(visitTime))))) return failure('invalid')
+            const deferred = authored && category === 'pending'
             const automatic = input.autoCategory === true
             if ('autoCategory' in input && (!automatic || !providerId || 'category' in input)) return failure('invalid')
-            if (input.pin != null || (memo !== undefined && typeof memo !== 'string') ||
+            if (input.pin != null || (memo !== undefined && (typeof memo !== 'string' || [...memo.trim()].length > 200)) ||
                 (input.date != null && typeof input.date !== 'string') ||
                 (kind !== 'visited' && kind !== 'candidate') ||
-                (!automatic && category !== 'cafe' && category !== 'restaurant' && category !== 'activity')) return failure('invalid')
-            const fields = { requestId, kind, ...(automatic ? {autoCategory:true} : {category}), memo, ...('date' in input ? { date: input.date } : {}) }
+                (!automatic && !deferred && category !== 'cafe' && category !== 'restaurant' && category !== 'activity')) return failure('invalid')
+            const fields = {
+                requestId, kind, ...(automatic ? {autoCategory:true} : {category}), memo,
+                ...('date' in input ? { date: input.date } : {}),
+                ...(authored ? {userPlaceName, userRegionCode} : {}),
+                ...(visitTime !== undefined ? {visitTime} : {}),
+            }
             if (providerId != null || 'token' in input) {
                 // The signature binds the typed query to the selected result, not the
                 // user's independent review rubric. No provider response goes to RPC.
                 if (typeof query !== 'string' || !query.trim() || query.length > 80 ||
-                    typeof providerId !== 'string' || !/^\d+$/.test(providerId) || !isVerified(automatic ? {...input,category:null} : input)) {
+                    typeof providerId !== 'string' || !/^\d+$/.test(providerId) ||
+                    !isVerified(automatic || deferred ? {...input,category:null} : input) ||
+                    (authored && (query !== userRegionCode + ' ' + userPlaceName ||
+                        province(String(input.roadAddress || address)) !== userRegionCode))) {
                     return failure('invalid')
                 }
-                input = { ...fields, providerId, userName:'카카오맵 장소', userAddress:'미상', liveQuery:query }
+                // Omit the legacy placeholders on the new contract. An older RPC
+                // must reject this write instead of silently losing the title.
+                input = authored ? { ...fields, providerId, liveQuery:query } :
+                    { ...fields, providerId, userName:'카카오맵 장소', userAddress:'미상', liveQuery:query }
             } else {
                 if (typeof name !== 'string' || !name.trim() || name.length > 80 ||
-                    typeof address !== 'string' || address.length > 150 || input.resolved !== true) {
+                    typeof address !== 'string' || address.length > 150 ||
+                    (authored && (name !== userPlaceName || province(address) !== userRegionCode))) {
                     return failure('invalid')
                 }
-                const result = await active(db) ?? await addressLocation(address.trim())
-                if (!result.ok) return result
-                input = { ...fields, name:name.trim(), address:address.trim(), liveQuery:address.trim() }
+                if (authored && input.resolved === false && address === userRegionCode) {
+                    input = { ...fields, address }
+                } else {
+                    if (input.resolved !== true) return failure('invalid')
+                    const result = await active(db) ?? await addressLocation(address.trim())
+                    if (!result.ok) return result
+                    input = { ...fields, ...(!authored ? {name:name.trim()} : {}),
+                        address:address.trim(), liveQuery:address.trim() }
+                }
             }
         }
         const result = await db.call(action, input)

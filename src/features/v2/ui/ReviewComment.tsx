@@ -1,3 +1,4 @@
+import { Textarea } from '@/components/ui/Field'
 import { useLayoutEffect, useRef } from 'react'
 import { COMMENT_LIMIT } from './utils/writer.utils'
 import s from './Memory.module.scss'
@@ -20,23 +21,29 @@ export function ReviewComment({value,count,change}:{
         const el=field.current
         if (!el) return
         let width=el.clientWidth
+        let frame = 0
         const observer=new ResizeObserver(()=>{
             if (width===el.clientWidth) return
             width=el.clientWidth
-            fit(el)
+            // Changing the observed height synchronously can loop in WebKit.
+            cancelAnimationFrame(frame)
+            frame = requestAnimationFrame(() => fit(el))
         })
         observer.observe(el)
-        return ()=>observer.disconnect()
+        return () => {
+            observer.disconnect()
+            cancelAnimationFrame(frame)
+        }
     },[])
     const update=(next:string)=>{
         // Do not interrupt a Korean syllable while it is being composed.
         change(composing.current ? next : Array.from(next).slice(0,COMMENT_LIMIT).join(''))
     }
     return <label>
-        <span className={s.between}><span id="line-label">후기</span>
+        <span className={s.between}><span id="line-label">한 줄 후기</span>
             <small id="line-count">{count} / {COMMENT_LIMIT}</small>
         </span>
-        <textarea ref={field} className={w.comment} id="line" rows={2} value={value}
+        <Textarea ref={field} className={w.comment} id="line" rows={2} value={value} placeholder="기억에 남는 순간이 있나요?"
             aria-labelledby="line-label" aria-describedby="line-count"
             autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
             onCompositionStart={()=>{composing.current=true}}

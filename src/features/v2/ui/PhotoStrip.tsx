@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, UsersRound } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { usePhotoDrag } from './hooks/usePhotoDrag'
@@ -9,10 +10,10 @@ type Move = (from:number,to:number)=>void
 type Order = {index:number;count:number;first?:number;move:Move;disabled:boolean}
 
 export const OrderButtons=({index,count,first=0,move,disabled}:Order)=><div className={s.arrows}>
-    <button type="button" disabled={disabled||index<=first} aria-label="사진 앞으로 이동"
-        onClick={()=>move(index,index-1)}><ArrowLeft size={18}/></button>
-    <button type="button" disabled={disabled||index<first||index+1>=count} aria-label="사진 뒤로 이동"
-        onClick={()=>move(index,index+1)}><ArrowRight size={18}/></button>
+    <Button variant="neutral" type="button" disabled={disabled||index<=first} aria-label="사진 앞으로 이동"
+        onClick={()=>move(index,index-1)}><ArrowLeft size={18}/></Button>
+    <Button variant="neutral" type="button" disabled={disabled||index<first||index+1>=count} aria-label="사진 뒤로 이동"
+        onClick={()=>move(index,index+1)}><ArrowRight size={18}/></Button>
 </div>
 
 export const PhotoStrip=({items,index,select,move,first=0,cover,disabled}:{
@@ -35,7 +36,7 @@ export const PhotoStrip=({items,index,select,move,first=0,cover,disabled}:{
         }}>
         {items.map((item,i)=>{
             const label=item.included===undefined ? (item.id===cover?', 대표 사진':'') : ', '+visibilityLabel(item.included)
-            return <button type="button" key={item.id} aria-label={(i+1)+'번째 사진'+label}
+            return <Button variant="neutral" type="button" key={item.id} aria-label={(i+1)+'번째 사진'+label}
                 {...(move?bind(i):{})} data-fixed={i<first||undefined} aria-current={index===i?'true':undefined}
                 disabled={disabled} onClick={e=>{if(!e.detail||!swallow.current) select(i)}}
                 onKeyDown={e=>{
@@ -48,7 +49,7 @@ export const PhotoStrip=({items,index,select,move,first=0,cover,disabled}:{
                 {item.id===cover && <span className={s.chosen} aria-hidden><Check size={12} strokeWidth={3}/></span>}
                 {item.included!==undefined && <span data-shared={item.included}>
                     {item.included?<UsersRound size={12}/>:<LockKeyhole size={11}/>}</span>}
-            </button>
+            </Button>
         })}
     </div>
 }

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import {useState,useEffect,useRef,type PointerEvent,type Dispatch,type SetStateAction} from 'react'
 import {Check,ChevronLeft,ChevronRight,PenLine,Heart} from 'lucide-react'
 import {PetArt} from '../pet/PetArt'
@@ -26,7 +27,7 @@ function SavedPage({page}:{page:Page}) {
      .catch(()=>{if(!abort.signal.aborted)fail(true)})
    return ()=>abort.abort()
  },[url,page.id,epoch])
- if(!entry)return <div className="waitingPaper">{failure?<button onClick={()=>retry(v=>v+1)}>다시 불러오기</button>:'읽어 오는 중'}</div>
+ if(!entry)return <div className="waitingPaper">{failure?<Button variant="neutral" onClick={()=>retry(v=>v+1)}>다시 불러오기</Button>:'읽어 오는 중'}</div>
  return <PicturePage entry={{...entry,date:page.date,redo:[]}} update={()=>{}}/>
 }
 
@@ -63,9 +64,9 @@ export function Journal({pending,setDraft}:{pending:{draft:Draft;id:string};setD
  }
  return <div className="journalShell" data-owner={owner}>
    <div className="bookTabs" role="group" aria-label="일기장 선택">
-    {([0,1] as const).map(i=><button key={i} data-person={i} disabled={saving} aria-label={people[i]+'의 일기장'} aria-pressed={owner===i} onClick={()=>choose(i)}>
+    {([0,1] as const).map(i=><Button variant="neutral" key={i} data-person={i} disabled={saving} aria-label={people[i]+'의 일기장'} aria-pressed={owner===i} onClick={()=>choose(i)}>
       <span><Pet i={i}/></span><b className="bookmarkName">{people[i]}</b>
-    </button>)}
+    </Button>)}
    </div>
    <Volume key={owner} owner={owner} pages={snapshot?.pages.filter(n=>n.owner===owner)??[]} draft={draft} update={update} save={submit}/>
  </div>
@@ -177,16 +178,16 @@ function Volume({owner,pages,draft,update,save}:BookProps){
    </div>
    {shape&&<Curl shape={shape}/>}
   </div>
-  {index>=0&&<button aria-label="왼쪽 모서리 넘기기" className="foldCorner prev" onClick={()=>glide(index-1)}><ChevronRight/></button>}
-  {index<last&&<button aria-label="오른쪽 모서리 넘기기" className="foldCorner next" onClick={()=>glide(index+1)}><ChevronRight/></button>}
-  <div className="turnPage"><button aria-label="이전 일기" disabled={index<0} onClick={()=>glide(index-1)}><ChevronLeft/></button>
+  {index>=0&&<Button variant="neutral" aria-label="왼쪽 모서리 넘기기" className="foldCorner prev" onClick={()=>glide(index-1)}><ChevronRight/></Button>}
+  {index<last&&<Button variant="neutral" aria-label="오른쪽 모서리 넘기기" className="foldCorner next" onClick={()=>glide(index+1)}><ChevronRight/></Button>}
+  <div className="turnPage"><Button variant="neutral" aria-label="이전 일기" disabled={index<0} onClick={()=>glide(index-1)}><ChevronLeft/></Button>
     <span aria-live="polite">{index<0?'표지':writing?'새 페이지':!pages.length?'첫 장':(index+1)+' / '+pages.length}</span>
-    <button aria-label="다음 일기" disabled={index>=last} onClick={()=>glide(index+1)}><ChevronRight/></button>
+    <Button variant="neutral" aria-label="다음 일기" disabled={index>=last} onClick={()=>glide(index+1)}><ChevronRight/></Button>
   </div>
   <div className="bookTools">
-   {index<0?<button onClick={()=>glide(0)}>펼치기<ChevronRight/></button>:writing?
-     <button disabled={!canSave||saving} onClick={leave} aria-label="일기 남기기" aria-describedby={!pages.length?"diary-sharing":undefined}><Check/>일기 남기기{!pages.length && <small id="diary-sharing">둘이 함께 읽어요</small>}</button>:mine?
-       <button onClick={()=>glide(pages.length)}><PenLine/>새 일기 쓰기</button>:null}
+   {index<0?<Button variant="neutral" onClick={()=>glide(0)}>펼치기<ChevronRight/></Button>:writing?
+     <Button variant="neutral" disabled={!canSave||saving} onClick={leave} aria-label="일기 남기기" aria-describedby={!pages.length?"diary-sharing":undefined}><Check/>일기 남기기{!pages.length && <small id="diary-sharing">둘이 함께 읽어요</small>}</Button>:mine?
+       <Button variant="neutral" onClick={()=>glide(pages.length)}><PenLine/>새 일기 쓰기</Button>:null}
   </div>
  </div>
 }

@@ -70,13 +70,14 @@ try {
         assert.equal(await page.locator('dialog article').count(),0)
     }
     const reopen=async date=>{
+        await press('장소별')
         await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
         const entry=page.locator('[data-footprints="home"]').getByRole('button',{
             name:new RegExp('^소담, 서울 마포구, '+date+', 둘의 평균'),
         })
         await entry.click()
         await page.locator('dialog article').getByText('봄 산책',{exact:true}).waitFor()
-        await page.locator('dialog').getByText(date,{exact:true}).waitFor()
+        await page.locator('dialog').getByText(date,{exact:true}).first().waitFor()
     }
     const caption=async(scope,day)=>{
         const labels=scope.locator('time')

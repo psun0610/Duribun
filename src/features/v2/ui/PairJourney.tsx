@@ -1,9 +1,10 @@
+import { Button } from '@/components/ui/Button'
 import { useAnniversaryView } from './hooks/useAnniversaryView'
 import { useEffect, useState } from 'react'
 import type { Session } from './types/ui.types'
 import { formatDay, dayInKorea, message } from './utils/journal.utils'
 import { Heart, Pencil } from 'lucide-react'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Companion } from './Companion'
 import { SkeletonImage } from './SkeletonImage'
 import { PairForm } from './guide/PairForm'
@@ -66,7 +67,7 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
     },[pair?.startedOn,today])
     if (editing && pair) return <PairForm session={session} editing onContinue={()=>setEditing(false)}/>
     const {pet,startedOn} = pair ?? {}
-    return <Modal title="커플 정보" close={close}>
+    return <BottomSheet title="커플 정보" close={close}>
         <div className={styles.together}>
             <div className={styles.portraits}>
                 {[self,partner].map((person,i)=><div key={i}>
@@ -83,12 +84,12 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
                 <time dateTime={startedOn}>{formatDay(startedOn)}부터</time>
             </>}
         </div>
-        {session.state.growth?.pet ? <button className={styles.ourPet} onClick={choose}>
+        {session.state.growth?.pet ? <Button variant="neutral" className={styles.ourPet} onClick={choose}>
             <span aria-hidden><Companion state={session.state}/></span>내가 키우는 두리<b>{session.state.growth.pet.name}</b>
             <Pencil size={16} aria-label="수정"/>
-        </button> : pet?.accepted ? <div className={styles.ourPet}>
+        </Button> : pet?.accepted ? <div className={styles.ourPet}>
             <span aria-hidden><Companion state={session.state}/></span>두리 이름<b>{pet.name}</b>
-        </div> : pet && <button onClick={choose}>두리 고르기</button>}
-        {pair && <button onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden/>커플 정보 수정</button>}
-    </Modal>
+        </div> : pet && <Button variant="neutral" onClick={choose}>두리 고르기</Button>}
+        {pair && <Button variant="neutral" onClick={()=>setEditing(true)}><Pencil size={16} aria-hidden/>커플 정보 수정</Button>}
+    </BottomSheet>
 }

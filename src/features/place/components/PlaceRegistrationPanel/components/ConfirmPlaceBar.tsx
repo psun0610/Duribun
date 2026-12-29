@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/Field'
 import { Button, FieldMessage } from '@/components/ui'
 
 import { PLACE_REGISTRATION_COPY } from '../const/placeRegistrationPanel.const'
@@ -14,43 +15,43 @@ export const ConfirmPlaceBar = ({
 }: ConfirmPlaceBarProps) => {
     return (
         <form action={registerKakaoAction} className={styles.confirmBar}>
-            <input
+            <Input
                 name="providerPlaceId"
                 type="hidden"
                 value={confirmedPlace.id}
             />
-            <input name="name" type="hidden" value={confirmedPlace.name} />
-            <input
+            <Input name="name" type="hidden" value={confirmedPlace.name} />
+            <Input
                 name="category"
                 type="hidden"
                 value={confirmedPlace.category}
             />
-            <input
+            <Input
                 name="providerCategoryName"
                 type="hidden"
                 value={confirmedPlace.providerCategoryName}
             />
-            <input
+            <Input
                 name="address"
                 type="hidden"
                 value={confirmedPlace.address}
             />
-            <input
+            <Input
                 name="roadAddress"
                 type="hidden"
                 value={confirmedPlace.roadAddress}
             />
-            <input
+            <Input
                 name="latitude"
                 type="hidden"
                 value={confirmedPlace.latitude ?? ''}
             />
-            <input
+            <Input
                 name="longitude"
                 type="hidden"
                 value={confirmedPlace.longitude ?? ''}
             />
-            <input
+            <Input
                 name="placeUrl"
                 type="hidden"
                 value={confirmedPlace.placeUrl}

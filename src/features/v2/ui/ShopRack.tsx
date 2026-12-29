@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Check, CircleSlash, LockKeyhole } from 'lucide-react'
 import type { RackProps } from './types/wardrobe.types'
 import { OrnamentIcon } from './pet/PetArt'
@@ -18,7 +19,7 @@ export const ShopRack = ({section,item,growth,select,busy}:RackProps) => {
                 const locked=unlockLabel(id,growth)
                 const available=unclaimed(id,growth)
                 const active=growth.item===id
-                return <button type="button" key={id} disabled={busy} aria-pressed={item===id}
+                return <Button variant="neutral" type="button" key={id} disabled={busy} aria-pressed={item===id}
                     aria-description={active && id==='none' ? '현재 저장된 선택' : undefined}
                     onClick={()=>select(owned && item===id?'none':id)}>
                     <span className={s.icon} data-item={id}>
@@ -30,7 +31,7 @@ export const ShopRack = ({section,item,growth,select,busy}:RackProps) => {
                         locked ? <small><LockKeyhole size={12} aria-hidden/>{locked}</small> :
                         active ? id!=='none' && <small>착용 중</small> :
                         !owned && <small>보유</small>}
-                </button>
+                </Button>
             })}
         </div>
     </section>

@@ -1,8 +1,5 @@
-export const MODAL_CLOSE_ANIMATION_MS = 220
-
 export const REVIEW_DETAIL_COPY = {
     averageRating: '우리 평점',
-    close: '닫기',
     myReview: '내가 남긴 말',
     myReviewShort: '나',
     noDetail: '내용을 불러오지 못했어요.',

@@ -66,12 +66,12 @@ describe('friend relationships and filters', () => {
         )
     })
 
-    it('keeps the legacy projection off the retired friends route', () => {
+    it('keeps the legacy projection off the new friends route', () => {
         expect(initialSchemaSql).toContain('public.friend_couple_place_summaries')
         expect(initialSchemaSql).toContain('public.is_couple_place_public_ready(cp.id)')
         expect(initialSchemaSql).toContain('c.name as couple_name')
         expect(appDataSource).toContain('getFriendCouplePlaceSummaries')
-        expect(friendsPageSource).toContain('export default Retired')
+        expect(friendsPageSource).toContain('<ProductionJournal tab="discover"')
         expect(friendsPageSource).not.toMatch(/FriendRecommendationsPanel|getProtectedAppData/)
         expect(friendPanelSource).toContain('recommendation.coupleName')
     })

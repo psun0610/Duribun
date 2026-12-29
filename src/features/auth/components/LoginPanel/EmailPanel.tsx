@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -28,18 +30,18 @@ const EmailOutcome = ({ next, mode, result, deliveryLimited, restart }: EmailOut
             <div className={styles.footer}>
                 {!updated && (
                     <form action={resend} aria-busy={pending}>
-                        <input type="hidden" name="mode" value={verify ? 'resend' : 'forgot'} />
-                        <input type="hidden" name="next" value={next} />
-                        <input type="hidden" name="email" value={result.email} />
+                        <Input type="hidden" name="mode" value={verify ? 'resend' : 'forgot'} />
+                        <Input type="hidden" name="next" value={next} />
+                        <Input type="hidden" name="email" value={result.email} />
                         {repeat.error && !pending && <p role="alert">{repeat.error}</p>}
                         <span role="status">{!pending && repeat.screen && copy.sentAgain}</span>
-                        <button className={styles.retry} disabled={pending}>
+                        <Button type="submit" variant="ghost" className={styles.retry} disabled={pending}>
                             {pending ? <Skeleton variant="action" label={copy.pending}/> : copy.retry}
-                        </button>
+                        </Button>
                     </form>
                 )}
                 {mode === 'email'
-                    ? <button type="button" onClick={restart} className={styles.submit}>{copy.returnToLogin}</button>
+                    ? <Button variant="primary" size="lg" type="button" onClick={restart}>{copy.returnToLogin}</Button>
                     : <Link href={loginPath(next, 'email')} className={styles.submit}>{copy.returnToLogin}</Link>}
             </div>
         </>
@@ -74,15 +76,15 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
                     setEdited(false)
                 }
             }}>
-            <input type="hidden" name="mode" value={mode} />
-            <input type="hidden" name="next" value={next} />
+            <Input type="hidden" name="mode" value={mode} />
+            <Input type="hidden" name="next" value={next} />
             {deliveryLimited && (signup || forgot) &&
                 <p className={styles.summary}>{signup ? copy.limited : copy.resetLimited}</p>}
             <div className={styles.fields}>
                 {!reset && (
                     <div className={styles.field}>
                         <label htmlFor="email">{copy.email}</label>
-                        <input type="email" id="email" name="email" required value={email}
+                        <Input type="email" id="email" name="email" required value={email}
                             onChange={event => setEmail(event.target.value)} readOnly={pending}
                             autoComplete={forgot ? 'email' : 'username'} autoCapitalize="none" spellCheck={false}
                             maxLength={254} aria-invalid={issue?.field === 'email'}
@@ -98,9 +100,9 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
                     <Link href={loginPath(next, 'forgot')} className={styles.retry}>{copy.requestAgain}</Link>}
             </div>
             <div className={styles.footer}>
-                <button type="submit" className={styles.submit} disabled={pending}>
+                <Button variant="primary" size="lg" type="submit" disabled={pending}>
                     {pending ? <Skeleton variant="action" label={copy.pending}/> : EMAIL_SUBMIT[mode]}
-                </button>
+                </Button>
                 {mode === 'email' && (
                     <div className={styles.links}>
                         <Link href={loginPath(next, 'forgot')}>{copy.forgot}</Link>
@@ -125,7 +127,7 @@ const EmailStep = (props: EmailStepProps) => {
         <main className={layout.login}>
             <header className={styles.header}>
                 {outcome && outcome !== 'updated'
-                    ? <button onClick={restart} aria-label="뒤로"><ChevronLeft size={20} /></button>
+                    ? <Button variant="ghost" size="icon" onClick={restart} aria-label="뒤로"><ChevronLeft size={20} /></Button>
                     : outcome !== 'updated' && (
                         <Link href={loginPath(next, mode === 'email' ? undefined : 'email')} aria-label="뒤로">
                             <ChevronLeft size={20} />

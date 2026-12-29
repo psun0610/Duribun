@@ -75,6 +75,17 @@ it('streams state independently, rechecks membership, strips the query and never
         expect(network).not.toHaveBeenCalled()
     } finally { vi.unstubAllGlobals() }
 })
+it('leaves authored latest and ranked visits unqueried without replacing them with older records',async()=>{
+    const items = [0,1,2,3].map(index => ({...visit,id:crypto.randomUUID(),category:'restaurant',
+        userPlaceName:index===3 ? null : '직접 쓴 제목',myRated:true,partnerRated:true,average:5-index}))
+    rpc.mockResolvedValueOnce({data:state}).mockResolvedValueOnce({data:{
+        ...list,items,total:items.length,counts:{visited:items.length},
+    }})
+    const visits = await initialJournal().visits
+    expect(visits?.priority).toEqual([])
+    expect(visits?.snapshot.items?.every(p=>p.live==='loading')).toBe(true)
+    expect(JSON.stringify(visits)).not.toContain('PRIVATE_QUERY')
+})
 it('never embeds a partial, locked, changed-couple or onboarding list',async()=>{
     for (const last of [{...state,coupleId:'other'},{...state,status:'locked'},{...state,self:{id:'other'}}]){
         rpc.mockResolvedValueOnce({data:state}).mockResolvedValueOnce({data:list}).mockResolvedValueOnce({data:last})

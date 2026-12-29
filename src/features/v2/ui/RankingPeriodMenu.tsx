@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { CalendarDays, Check, ChevronDown } from 'lucide-react'
 
@@ -76,19 +77,19 @@ export const RankingPeriodMenu = ({ value, onChange }: RankingPeriodProps) => {
     }
 
     return <div className={styles.period} onKeyDown={handleKey}>
-        <button className={styles.trigger} ref={trigger} aria-haspopup="menu"
+        <Button variant="neutral" className={styles.trigger} ref={trigger} aria-haspopup="menu"
             aria-controls={isOpen ? id : undefined} aria-expanded={isOpen}
             aria-label={'기간 ' + RANKING_PERIODS[value]} onClick={() => setOpen(!isOpen)}>
             <CalendarDays size={16} aria-hidden/>{RANKING_PERIODS[value]}<ChevronDown size={15} aria-hidden/>
-        </button>
+        </Button>
         {isOpen && <div id={id} ref={menu} role="menu" className={styles.menu} aria-label={RANKING_COPY.period}>
-            {RANKING_OPTIONS.map(option => <button key={option} role="menuitemradio" tabIndex={-1}
+            {RANKING_OPTIONS.map(option => <Button variant="neutral" key={option} role="menuitemradio" tabIndex={-1}
                 aria-checked={value === option} onClick={() => {
                     handleClose()
                     onChange(option)
                 }}>
                 {RANKING_PERIODS[option]}{value === option && <Check size={17} aria-hidden/>}
-            </button>)}
+            </Button>)}
         </div>}
     </div>
 }

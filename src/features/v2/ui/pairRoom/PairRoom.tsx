@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
 import Image from 'next/image'
 import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
 import {BookHeart,ChevronLeft,Hand,Heart,House,PawPrint,Play,Shirt,X} from 'lucide-react'
@@ -14,7 +15,7 @@ import {History} from '../TreatShelf'
 import {TrialSnackOffer} from '../TrialSnackOffer'
 import {GrowthActivity} from '../GrowthActivity'
 import {GrowthGauge} from '../GrowthGauge'
-import {Modal} from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import {Ball} from '../SnackTable'
 import {FoodIcon} from '../pet/FoodIcon'
 import {Details, Events, PairBooks, SkyLetter, useHouse, useMoment} from '../pairBooks/PairBooks'
@@ -75,14 +76,14 @@ function Outdoor({busy,linked,sketch,watch,sunset,toggle}:{
     const showStars=special.event?.kind==='sky'
     return <>
         <River sunset={!showStars&&sunset} night={showStars||night&&!sunset}/>
-        <button type="button" className="sun" disabled={busy||showStars}
+        <Button variant="neutral" type="button" className="sun" disabled={busy||showStars}
             aria-label={sunset?(night?'밤으로':'낮으로'):'노을 보기'} onClick={toggle}/>
         <div className="twinLetter" onPointerDown={e=>e.stopPropagation()}>
             <Letter dual={linked} locked={busy} onSketch={sketch} onWatch={watch} sunset={sunset}/>
         </div>
-        <button className="print" type="button" aria-label="우리 사진 보기" disabled={busy} onClick={()=>open({kind:'frame',i:0})}>
+        <Button variant="neutral" className="print" type="button" aria-label="우리 사진 보기" disabled={busy} onClick={()=>open({kind:'frame',i:0})}>
             <span>{pic?.src?<Image src={pic.src} width={100} height={100} unoptimized alt=""/>:<Heart size={24} fill="#ff91a0" aria-hidden/>}</span>
-        </button>
+        </Button>
     </>
 }
 
@@ -98,7 +99,7 @@ function Pets({pets,people,names,frame,seat,act,food,locked}:{
         {frame.prints.map((p,i)=>p.stamp?<span key={i+'-'+p.stamp} className="twinTrack" style={at(p)}>
             <PawPrint fill="currentColor" aria-hidden/></span>:null)}
         {frame.target!==null&&<i className="twinLanding" style={at({x:frame.target,y:.64*H})}/>}
-        {frame.pets.map((p,i)=><button key={i} type="button" className="twinBuddy" data-use="rub" data-pet={i}
+        {frame.pets.map((p,i)=><Button variant="neutral" key={i} type="button" className="twinBuddy" data-use="rub" data-pet={i}
             data-meet={frame.bond??undefined} data-watching={frame.watching&&p.motion==='idle'?(p.x<W/2?'left':'right'):undefined}
             data-mine={i===seat}
             aria-label={names[i]+(i===seat?' 인사':' 안기 또는 뽀뽀')+', 길게 눌러 쓰다듬기'}
@@ -111,7 +112,7 @@ function Pets({pets,people,names,frame,seat,act,food,locked}:{
                 {p.motion==='rub'&&<span className="twinRub"><Hand fill="#fff1de"/><Heart fill="#ff729b"/></span>}
                 {p.motion==='sleep'&&<span className="dream">z Z</span>}
             </span>
-        </button>)}
+        </Button>)}
         {frame.bond&&<span key={frame.heart} data-bond={frame.bond} style={mid}><Heart fill="#ff729b"/></span>}
         {frame.twoHands&&<span className="ourHeart" style={mid}><Heart fill="#ff6295"/></span>}
         {frame.snacks.map((meal,i)=>{
@@ -294,42 +295,42 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                             <Pet {...pets[i]} motion="walk" face="left"/>
                         </div>)}
                     </div>:<Pets {...{pets,people,names,seat,act,food}} frame={s} locked={walking||paused}/>}
-                    {care.kind&&!s.snacks[seat]&&<button data-use="cookie" type="button" className="twinCookie twinThing"
+                    {care.kind&&!s.snacks[seat]&&<Button variant="neutral" data-use="cookie" type="button" className="twinCookie twinThing"
                         aria-label={care.kind==='cookie'?'쿠키 주기':'우유 주기'} disabled={!canOffer}
                         onClick={async e=>{if(!e.detail&&care.kind&&await record(care.kind)&&alive.current){
                             act({type:'feed',...tray,meal:care.kind});gleam(true)
                         }}}
-                        style={at(input.drag?.kind==='cookie'?input.drag:tray)}><FoodIcon food={care.kind}/></button>}
-                    <button data-use="ball" type="button" className="twinBall twinThing" aria-label="공 던지기"
+                        style={at(input.drag?.kind==='cookie'?input.drag:tray)}><FoodIcon food={care.kind}/></Button>}
+                    <Button variant="neutral" data-use="ball" type="button" className="twinBall twinThing" aria-label="공 던지기"
                         disabled={busy&&s.holder!==seat||!!s.ball||blocked}
                         onClick={e=>{if(!e.detail)input.toss()}}
                         style={{...at(input.drag?.kind==='ball'?input.drag:s.ballAt),rotate:s.ballAt.angle+'rad'}}
-                        data-held={s.holder!==-1}><Ball/></button>
-                    {input.player&&<button type="button" className="twinHug" onClick={()=>{
+                        data-held={s.holder!==-1}><Ball/></Button>
+                    {input.player&&<Button variant="neutral" type="button" className="twinHug" onClick={()=>{
                         if(s.ball){pending.current='';act({type:'leave',round:s.ball.round})}
-                    }}><X/>그만하기</button>}
+                    }}><X/>그만하기</Button>}
                     <div className="twinNote" role="status">
                         {burst&&burst===s.ball?.round&&<Confetti key={burst}/>}
                         {callout?<span>{callout}</span>:s.combo>0?<span className="twinCombo" key={s.combo}><strong>{s.combo} COMBO</strong></span>:null}
                     </div>
                 </div>
                 <header className="roomTop">
-                    <button type="button" aria-label={outside?'방으로 돌아가기':'뒤로 가기'} onClick={leave} disabled={sketch||homeward}>
+                    <Button variant="neutral" type="button" aria-label={outside?'방으로 돌아가기':'뒤로 가기'} onClick={leave} disabled={sketch||homeward}>
                         {outside?<House/>:<ChevronLeft/>}
-                    </button>
+                    </Button>
                     <h1 ref={title} id="pair-heading" tabIndex={-1}>{name}</h1>
                     <RoomPresence name={partner?.displayName||"상대"} linked={linked} outside={outside} greeted={greeted}/>
-                    <button type="button" onClick={wardrobe} disabled={busy||sketch}><Shirt/>옷장</button>
+                    <Button variant="neutral" type="button" onClick={wardrobe} disabled={busy||sketch}><Shirt/>옷장</Button>
                 </header>
                 <footer className="roomBottom">
-                    <button type="button" className="gain" data-spark={spark} aria-label="경험치 모으기"
+                    <Button variant="neutral" type="button" className="gain" data-spark={spark} aria-label="경험치 모으기"
                         disabled={busy||sketch} onClick={()=>open('growth')}>
                         <span>{name}</span><GrowthGauge xp={growth.xp} label={name+' 성장'}/>
-                    </button>
-                    {snack.isEligible&&trial&&<button type="button" ref={trialButton} className="treat"
+                    </Button>
+                    {snack.isEligible&&trial&&<Button variant="neutral" type="button" ref={trialButton} className="treat"
                         disabled={busy||sketch||snack.done} onClick={trial.open} aria-label={label+' 특별 간식'}>
-                        <Play size={14}/>{snack.done?'완료':'광고'}</button>}
-                    {!s.ball&&<button type="button" disabled={busy||sketch} onClick={()=>open('history')}><BookHeart/>돌봄 기록</button>}
+                        <Play size={14}/>{snack.done?'완료':'광고'}</Button>}
+                    {!s.ball&&<Button variant="neutral" type="button" disabled={busy||sketch} onClick={()=>open('history')}><BookHeart/>돌봄 기록</Button>}
                 </footer>
             </div>
         </main>
@@ -337,19 +338,19 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     return <PairBooks session={session} stale={stale} notify={notify} onPanel={reading}>
         {outside?<dialog className="pairOuting" ref={outing} aria-label="산책" data-closing={homeward||undefined}
             onCancel={e=>{e.preventDefault();leave()}}>{scene}</dialog>:scene}
-        {layer==='history'&&<Modal title="돌봄 기록" className={shelf.dialog} close={()=>open(undefined)}>
+        {layer==='history'&&<BottomSheet title="돌봄 기록" className={shelf.dialog} close={()=>open(undefined)}>
             <History care={care} trial={trial} names={[self?.displayName??'나',partner?.displayName??'상대']}/>
-        </Modal>}
+        </BottomSheet>}
         {layer==='special'&&<TrialSnackOffer snack={snack} date={care.date}/>}
-        {layer==='growth'&&<Modal title="경험치 모으기" close={()=>open(undefined)}>
+        {layer==='growth'&&<BottomSheet title="경험치 모으기" close={()=>open(undefined)}>
             <GrowthActivity growth={growth} hasTrial={!!trial}/>
-        </Modal>}
+        </BottomSheet>}
     </PairBooks>
 }
 export function PairRoom({session,...props}:Props){
     const {growth,self,coupleId}=session.state
     if(!growth?.care)return <main><p role="alert">돌봄 기록을 불러오지 못했어요.</p>
-        <button type="button" onClick={session.refresh}>다시 불러오기</button>
-        <button type="button" onClick={props.back}>뒤로 가기</button></main>
+        <Button variant="neutral" type="button" onClick={session.refresh}>다시 불러오기</Button>
+        <Button variant="neutral" type="button" onClick={props.back}>뒤로 가기</Button></main>
     return <PlaySpace key={self?.id+'-'+coupleId} session={session} {...props} growth={growth} care={growth.care}/>
 }

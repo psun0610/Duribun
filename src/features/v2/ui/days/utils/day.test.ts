@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import type { Place } from '../../../types'
+import { dayLabel, daysFrom, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
+
+const first: Place = {
+    id:'A',venueId:'V1',name:'첫 방문',address:'서울 마포구 합정동',region:'서울 마포구',category:'cafe',
+    kind:'visited',date:'2024-02-29',visitTime:'15:05',version:2,thumbnail:'a.webp',
+    myRated:false,partnerRated:false,mine:false,partner:false,photos:[{path:'a.webp',id:'a',mine:true}],
+}
+const next: Place = {
+    ...first,id:'B',venueId:'V2',visitTime:'12:30',name:'가게',thumbnail:'b.webp',
+    photos:[{path:'b.webp',id:'b',mine:false},{path:'c.webp',id:'c',mine:true}],
+}
+const unknown:Place = {...first,id:'C',venueId:'V3',visitTime:null,photos:[],thumbnail:null}
+
+describe('하루의 방문 기록',()=>{
+    it('방문일별로 모으고 같은 지점 방문은 장소별에서만 한 번 표시한다',()=>{
+        const second={...first,id:'D',date:'2024-03-02',photos:[]}
+        const records=[second,first,next,{...unknown,date:null},{...unknown,kind:'candidate' as const,id:'wish'}]
+        const days=daysFrom(records,{})
+        expect(days.map(d=>d.date)).toEqual(['2024-03-02','2024-02-29',''])
+        expect(days[1].size).toBe(2)
+        expect(uniquePlaces(days.flatMap(d=>d.items)).map(p=>p.id)).toEqual(['D','B','C'])
+        expect(dayLabel(days[1].date)).toBe('2024년 2월 29일 목요일')
+        expect(dayLabel('')).toBe('날짜 미상')
+    })
+    it('직접 정한 순서, 시각 없는 기록, 보이지 않는 과거 표지의 대체를 분리한다',()=>{
+        const visits=[unknown,first,next]
+        expect(inTimeOrder(visits).map(p=>p.id)).toEqual(['B','A','C'])
+        expect(inTimeOrder(visits,['C','X','A','B']).map(p=>p.id)).toEqual(['A','B','C'])
+        expect(photosFor(visits,'c').map(p=>p.id)).toEqual(['c','a','b'])
+        expect(photosFor(visits,'hidden').map(p=>p.id)).toEqual(['a','b','c'])
+        expect(regionLabel([{...first,userRegionCode:'서울'}])).toBe('서울')
+        expect(regionLabel([first])).toBe('합정동')
+    })
+    it('다시 저장할 때 방문 시각과 순서만 갱신하고 메모·주소·카카오 응답은 복제하지 않는다',()=>{
+        const day=daysFrom([first,next,unknown],{})[0]
+        const changed=stepPosition(day.items,1,-1)
+        const save=editNote(day,'날','한 줄',undefined,true,changed)
+        expect(save.order).toEqual(['A','B','C'])
+        expect(save.visits[0]).toEqual({id:'A',version:2,time:'15:05'})
+        expect(save.visits.at(-1)?.time).toBeNull()
+        expect(JSON.stringify(save)).not.toContain('마포구')
+        expect(day.items[0].id).toBe('B')
+        expect(editNote(day,'','',null,false,changed).order).toEqual([])
+    })
+})

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
+import { chooseRegion } from './choose-option.mjs'
 
 const origin = 'http://127.0.0.1:' + (process.env.PORT || 3236)
 const isWebkit = process.argv.includes('--webkit')
@@ -13,11 +14,12 @@ const intercept = async page => {
         const {origin:host,pathname} = new URL(route.request().url())
         if (host !== origin) return route.abort()
         if (pathname.startsWith('/api/')) return route.fulfill({status:204})
-        if (!/\/_next\/static\/chunks\/src_[^/]+\.js$/.test(pathname) ||
+        if (!/\/_next\/static\/chunks\/(?:src_[^/]+|app\/dev\/v2-qa\/page)\.js$/.test(pathname) ||
             pathname.includes('src_features_')) return route.continue()
         const response = await route.fetch()
         const source = await response.text()
-        const marker = /run:\s*async\s*\(action,\s*input\s*=\s*\{\}\)\s*=>\s*\{(?=\s*if\s*\(action === 'state' && listFailed\))/
+        // Webpack's development chunk embeds the fixture in a quoted string.
+        const marker = /run:\s*async\s*\(action,\s*input\s*=\s*\{\}\)\s*=>\s*\{(?=(?:\\n)?\s*if\s*\(action === 'state' && listFailed\))/
         const body = source.replace(marker, `$&
             if (window.saveProbe?.action === action) {
                 const probe = window.saveProbe;
@@ -25,7 +27,7 @@ const intercept = async page => {
                 const outcome = await new Promise(done=>{probe.finish = done});
                 if (outcome === 'throw') throw Error('QA offline');
                 if (outcome === 'error') return {ok:false,error:'invalid'};
-            }`)
+            }`.replace(/\s+/g,' '))
         await route.fulfill({response,body})
     })
 }
@@ -119,8 +121,9 @@ const verify = async (width,height,mobile) => {
     const line = page.locator('#line')
     const write = '저장하고 함께 보기'
     const update = '변경 저장하기'
-    await button(write).waitFor()
-    assert.ok(await button(write).isDisabled())
+    const unrated=button('별점을 골라 주세요')
+    await unrated.waitFor()
+    assert.ok(await unrated.isDisabled())
     await idle()
     for (const star of await page.getByRole('slider').all()) await star.press('End')
     await click('조용해요')
@@ -138,27 +141,32 @@ const verify = async (width,height,mobile) => {
 
     await open('add')
     await click('다녀온 곳 기록')
-    await click('장소 직접 등록하기')
-    const name = page.getByLabel('장소 이름',{exact:true})
+    const name = page.getByRole('textbox',{name:'장소명',exact:true})
+    await chooseRegion(page,'대구')
     await name.fill('테스트 기록')
-    assert.ok(await button('방문 저장하기').isDisabled())
+    await click('주소 직접 입력')
+    await page.getByRole('textbox',{name:'주소',exact:true}).fill('대구 중구 동성로 12')
+    assert.ok(await button('방문 정보 입력하기').isDisabled())
     await idle()
-    await page.getByLabel('도로명 또는 지번 주소').fill('부산 수영구 광안해변로 219')
-    await click('주소 확인')
-    await page.locator('dialog[open]').getByRole('button',{name:'음식점',exact:true}).click()
-    await submit('방문 저장하기','match','error')
-    assert.equal(await name.inputValue(),'테스트 기록')
-    await submit('방문 저장하기','register','ok','register')
+    await page.getByRole('checkbox',{name:'입력한 주소를 확인했어요'}).check()
+    await click('방문 정보 입력하기')
+    const category = page.getByRole('group',{name:'장소 분류'}).getByRole('button',{name:'음식점',exact:true})
+    await category.click()
+    await submit('기록 저장','match','error')
+    await page.getByRole('dialog',{name:'다녀온 곳 남기기'}).getByText('테스트 기록',{exact:true}).waitFor()
+    assert.equal(await category.getAttribute('aria-pressed'),'true')
+    await submit('기록 저장','register','ok','register')
     await success.waitFor()
 
     await open('add')
     await click('데이트 후보 추가')
-    const search = page.getByRole('searchbox')
-    await search.fill('페이지목록')
-    await button('검색').locator('span[aria-hidden=true]').waitFor()
+    await chooseRegion(page,'대구')
+    await name.fill('페이지목록')
+    await click('주소 검색하기')
     await idle()
-    await page.getByText('산책길 카페 1',{exact:true}).click()
-    const memo = page.getByLabel('메모 (선택)')
+    await page.getByRole('region',{name:'장소 검색 결과'}).getByText('산책길 카페 1',{exact:true}).click()
+    await page.getByText('메모 추가',{exact:true}).click()
+    const memo = page.getByLabel('둘만의 메모',{exact:true})
     await memo.fill('나중에 만나기')
     await submit('데이트 후보 추가','register','throw')
     assert.equal(await memo.inputValue(),'나중에 만나기')
@@ -179,7 +187,7 @@ const verify = async (width,height,mobile) => {
     await submit('다녀왔어요','visit')
     await success.waitFor()
     await open('detail')
-    await click('수정')
+    await click('방문 수정')
     const date = page.getByLabel('방문 날짜')
     await date.fill('2025-04-02')
     await submit(update,'updatePlace','error')

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
+import { chooseRegion } from './choose-option.mjs'
 
 const isWebKit=process.argv.includes('--webkit')
 const browser=isWebKit ? await webkit.launch() : await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge'})
@@ -93,11 +94,14 @@ try {
     }
     await open('add')
     await button('다녀온 곳 기록').tap()
-    const search=page.getByRole('searchbox')
+    await chooseRegion(page,'대구')
+    const search=page.getByRole('textbox',{name:'장소명',exact:true})
     await search.tap()
-    await search.fill('대구')
+    await search.fill('골목 식당')
     assert.ok(await search.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16))
-    await page.getByText('골목 식당',{exact:true}).tap()
+    await button('주소 검색하기').tap()
+    await page.getByRole('region',{name:'장소 검색 결과'}).getByText('골목 식당',{exact:true}).tap()
+    await button('지도 보기').tap()
     await page.locator('dialog[open] canvas').waitFor()
     await verify('focus and register')
     await open('compare')

@@ -2,20 +2,41 @@ import type { Kind, Place, Result } from '../../types'
 import type { Api } from '../types/ui.types'
 import { formatDay, unavailable } from './journal.utils'
 import { isLocated } from './map.utils'
+import { categories } from '../const/journal.const'
+
+// A pending coordinate does not hide an authored place or its photos.
+export const labelPending = (place?: Place) => place?.live === 'loading' && !place.userPlaceName
+export const placeName = (place: Place) => place.userPlaceName || place.name
+export const placeRegion = (place: Place) => place.userRegionCode || place.region
+export const matchesPlace = (place: Place, term: string) => {
+    const address = place.userPlaceName && place.providerId ? '' : place.address
+    return [placeName(place), placeRegion(place), address, categories[place.category]]
+        .filter(Boolean).join(' ').toLowerCase().includes(term)
+}
 
 // Compare registration and visible review times, never the order of hearts or edits.
 export const latestRecord = (visits:Place[], picks:Place[]) => {
     let found:Place|undefined
+    let authored:Place|undefined
     let newest = -Infinity
+    let authoredTime = -Infinity
     for (const place of [...visits,...picks]) {
-        if (!isLocated(place) || place.kind==='legacy') continue
+        if (place.kind==='legacy') continue
         const time = Date.parse(place.recordedAt ?? '')
-        if (!found || (Number.isFinite(time) && time>newest)) {
+        const stamp = Number.isFinite(time) ? time : -Infinity
+        // Probe only the latest authored fallback. A failed pin must not
+        // start a chain of lookups through every undated record.
+        if (place.userPlaceName && place.live && (!authored || stamp>authoredTime)) {
+            authored = place
+            authoredTime = stamp
+        }
+        if (!isLocated(place)) continue
+        if (!found || stamp>newest) {
             found = place
-            newest = Number.isFinite(time) ? time : -Infinity
+            newest = stamp
         }
     }
-    return found
+    return authored?.live==='loading' && (!found || authoredTime > newest) ? authored : found
 }
 
 // Do not draw or aggregate a partial list. A concurrent deletion or insertion
@@ -63,4 +84,4 @@ export const shortDate = (day:string | null) => day
 export const visitDate = (day:string | null, today:string) => day && day.slice(0,4) === today.slice(0,4)
     ? shortDate(day) : day?.replaceAll('-', '. ') ?? formatDay(null)
 
-export const shortRegion = (place:Place) => place.region?.replace(/^서울(?:특별시)? (.+)구$/, '$1') || '지역 미상'
+export const shortRegion = (place:Place) => placeRegion(place)?.replace(/^서울(?:특별시)? (.+)구$/, '$1') || '지역 미상'

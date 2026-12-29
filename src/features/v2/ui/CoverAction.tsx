@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Check, Image as Picture } from 'lucide-react'
 import { useState } from 'react'
 import type { Photo } from '../types'
@@ -28,13 +29,13 @@ export function CoverAction({session,placeId,version,photo,selected,locked}:Prop
     }
     const label=selected?'대표 사진':'대표 사진으로 설정'
     return <div className={s.coverAction}>
-        <button type="button" onClick={setCover} aria-label={label} aria-pressed={selected}
+        <Button variant="neutral" type="button" onClick={setCover} aria-label={label} aria-pressed={selected}
             aria-disabled={selected || locked || saving} disabled={saving}>
             <span>
                 {selected ? <Check size={15} aria-hidden/> : <Picture size={15} aria-hidden/>}
                 {label}
             </span>
-        </button>
+        </Button>
         {error && <span role="alert">{error}</span>}
         {saving && <SaveProgress/>}
     </div>

@@ -40,4 +40,4 @@ button.primary { background:var(--primary); color:var(--primary-foreground); }
 button.secondary { @include buttons.secondary; }
 button.primary:disabled { background:#ecefee; color:var(--muted-foreground); }
 button.text { width:100%; min-height:var(--touch-target); color:var(--muted-foreground); text-decoration:underline; background:none; font-size:var(--type-body); }
-.page button:focus-visible, .page input:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }
+.page button:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }

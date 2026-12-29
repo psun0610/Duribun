@@ -1,4 +1,5 @@
 @use '../../../../../styles/variables' as *;
+@use '../../../../../components/ui/Field/search';
 
 .panel {
     cursor: grab;
@@ -32,33 +33,7 @@
 }
 
 .searchInput {
-    align-items: center;
-    background: $color-surface;
-    border: var(--field-border);
-
-    &:focus-within { border-color: var(--ring); }
-    border-radius: $radius-control;
-    color: $color-muted;
-    display: grid;
-    font-size: var(--type-badge);
-    font-weight: var(--weight-bold);
-    gap: var(--button-icon-gap);
-    grid-template-columns: auto 1fr auto;
-    min-height: 2.75rem;
-    padding: var(--field-padding);
-
-    input {
-        background: transparent;
-        border: 0;
-        color: $color-text;
-        font: inherit;
-        min-width: 0;
-        outline: 0;
-
-        &::placeholder {
-            color: $color-muted;
-        }
-    }
+    @include search.icons(17px, $trailing: true);
 }
 
 .chipRow,

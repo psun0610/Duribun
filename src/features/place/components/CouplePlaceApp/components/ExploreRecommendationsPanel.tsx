@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import Image from 'next/image'
 import { useState } from 'react'
 import {
@@ -124,7 +126,7 @@ export const ExploreRecommendationsPanel = ({
             <section className={styles.searchPanel} aria-label="탐색 필터">
                 <label className={styles.searchInput}>
                     <Search size={17} />
-                    <input
+                    <Input
                         aria-label={COUPLE_PLACE_APP_COPY.exploreSearchPlaceholder}
                         onChange={event => setQuery(event.target.value)}
                         placeholder={COUPLE_PLACE_APP_COPY.exploreSearchPlaceholder}
@@ -141,7 +143,7 @@ export const ExploreRecommendationsPanel = ({
                     shouldStopPropagation
                 >
                     {EXPLORE_SORT_OPTIONS.map(option => (
-                        <button
+                        <Button variant="custom"
                             className={
                                 sort === option.value
                                     ? styles.filterChipActive
@@ -152,7 +154,7 @@ export const ExploreRecommendationsPanel = ({
                             type="button"
                         >
                             {option.label}
-                        </button>
+                        </Button>
                     ))}
                 </DragScrollArea>
 
@@ -163,7 +165,7 @@ export const ExploreRecommendationsPanel = ({
                     shouldStopPropagation
                 >
                     {EXPLORE_CATEGORY_OPTIONS.map(option => (
-                        <button
+                        <Button variant="custom"
                             className={
                                 category === option.value
                                     ? styles.iconChipActive
@@ -177,7 +179,7 @@ export const ExploreRecommendationsPanel = ({
                                 <option.icon size={17} />
                             </span>
                             {option.label}
-                        </button>
+                        </Button>
                     ))}
                 </DragScrollArea>
 
@@ -187,15 +189,15 @@ export const ExploreRecommendationsPanel = ({
                     label="지역 필터"
                     shouldStopPropagation
                 >
-                    <button
+                    <Button variant="custom"
                         className={!region ? styles.filterChipActive : styles.filterChip}
                         onClick={() => setRegion('')}
                         type="button"
                     >
                         {COUPLE_PLACE_APP_COPY.exploreRegionAll}
-                    </button>
+                    </Button>
                     {EXPLORE_REGION_OPTIONS.map(regionOption => (
-                        <button
+                        <Button variant="custom"
                             className={
                                 region === regionOption
                                     ? styles.filterChipActive
@@ -206,7 +208,7 @@ export const ExploreRecommendationsPanel = ({
                             type="button"
                         >
                             {regionOption}
-                        </button>
+                        </Button>
                     ))}
                 </DragScrollArea>
             </section>
@@ -243,13 +245,13 @@ export const ExploreRecommendationsPanel = ({
                                             <h3>{recommendation.placeName}</h3>
                                             <p>{recommendation.coupleName}의 공개 추천</p>
                                         </div>
-                                        <button
+                                        <Button variant="custom"
                                             aria-label="추천 저장"
                                             className={styles.bookmarkButton}
                                             type="button"
                                         >
                                             <Bookmark size={17} />
-                                        </button>
+                                        </Button>
                                     </div>
 
                                     <div className={styles.metaRow}>

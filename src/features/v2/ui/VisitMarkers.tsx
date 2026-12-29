@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useMemo } from 'react'
 
 import type { MapSurfaceProps } from './types/map.types'
@@ -16,10 +17,10 @@ export const VisitMarkers = ({map:{viewport,pins,names,areas},atlas}:Pick<MapSur
     const {camera,width,height} = viewport
     const {onRegion,onGroup,counts} = atlas
     if (atlas.wide) return regionLabels(camera,width,height).map(({text,point,x,y,dx,dy})=>
-        <button key={text} type="button" className={s.region} data-atlas="region" data-visited={!!counts[text]}
+        <Button variant="neutral" key={text} type="button" className={s.region} data-atlas="region" data-visited={!!counts[text]}
             data-lng={point[0]} data-lat={point[1]} data-dx={dx} data-dy={dy}
             style={{translate:x+'px '+y+'px',left:dx,top:dy}}
-            aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}><span>{text}</span></button>)
+            aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}><span>{text}</span></Button>)
 
     const compact = camera.zoom<COMPACT_ZOOM
     const detailed = camera.zoom>=DETAIL_ZOOM
@@ -30,19 +31,19 @@ export const VisitMarkers = ({map:{viewport,pins,names,areas},atlas}:Pick<MapSur
             .map(n=><span key={n.text} className={mapStyles.street} aria-hidden
                 data-lng={n.point[0]} data-lat={n.point[1]} style={{translate:n.x+'px '+n.y+'px'}}>{n.text}</span>)}
         {provinces.map(({text,point,x,y})=>
-            <button key={text} type="button" className={s.province} data-atlas="province"
+            <Button variant="neutral" key={text} type="button" className={s.province} data-atlas="province"
                 data-lng={point[0]} data-lat={point[1]} style={{translate:x+'px '+y+'px'}}
-                aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}>{text}</button>)}
+                aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}>{text}</Button>)}
         {districts.map(({text,point,x,y,dx,dy})=>
-            <button key={text} type="button" className={s.district} data-atlas="district"
+            <Button variant="neutral" key={text} type="button" className={s.district} data-atlas="district"
                 data-lng={point[0]} data-lat={point[1]} data-dx={dx} data-dy={dy}
                 style={{translate:x+'px '+y+'px',left:dx,top:dy}}
-                aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}><span>{text}</span></button>)}
+                aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}><span>{text}</span></Button>)}
         {markers.filter(m=>m.places.length>1).map(m=>
-            <button key={m.places[0].id} type="button" className={s.group} data-atlas="group" data-compact={compact}
+            <Button variant="neutral" key={m.places[0].id} type="button" className={s.group} data-atlas="group" data-compact={compact}
                 data-lng={m.places[0].longitude} data-lat={m.places[0].latitude} data-dx={m.dx} data-dy={m.dy}
                 style={{translate:m.x+'px '+m.y+'px',left:m.dx,top:m.dy}}
                 aria-label={(groupName(m) || '모인 핀')+' '+m.places.length+'곳 확대'}
-                onClick={()=>onGroup(m)}>{m.places.length}</button>)}
+                onClick={()=>onGroup(m)}>{m.places.length}</Button>)}
     </>
 }

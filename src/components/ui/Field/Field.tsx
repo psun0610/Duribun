@@ -1,13 +1,14 @@
+import { Input } from './Input'
+import { Select } from './Select'
+import { Textarea } from './Textarea'
 import type {
     SelectFieldProps,
     TextareaFieldProps,
     TextFieldProps,
 } from './types/field.types'
+import { getClassName } from './utils/field.utils'
 
 import styles from './Field.module.scss'
-
-const getClassName = (...classNames: Array<string | undefined>) =>
-    classNames.filter(Boolean).join(' ')
 
 export const TextField = ({
     className,
@@ -19,10 +20,7 @@ export const TextField = ({
     return (
         <label className={getClassName(styles.field, className)}>
             <span>{label}</span>
-            <input
-                className={getClassName(styles.control, inputClassName)}
-                {...inputProps}
-            />
+            <Input className={inputClassName} {...inputProps} />
             {helpText ? <p className={styles.helpText}>{helpText}</p> : null}
         </label>
     )
@@ -38,12 +36,8 @@ export const TextareaField = ({
     return (
         <label className={getClassName(styles.field, className)}>
             <span>{label}</span>
-            <textarea
-                className={getClassName(
-                    styles.control,
-                    styles.textarea,
-                    textareaClassName
-                )}
+            <Textarea
+                className={getClassName(styles.textarea, textareaClassName)}
                 {...textareaProps}
             />
             {helpText ? <p className={styles.helpText}>{helpText}</p> : null}
@@ -62,12 +56,9 @@ export const SelectField = ({
     return (
         <label className={getClassName(styles.field, className)}>
             <span>{label}</span>
-            <select
-                className={getClassName(styles.control, selectClassName)}
-                {...selectProps}
-            >
+            <Select aria-label={typeof label === "string" ? label : undefined} className={selectClassName} {...selectProps}>
                 {children}
-            </select>
+            </Select>
             {helpText ? <p className={styles.helpText}>{helpText}</p> : null}
         </label>
     )

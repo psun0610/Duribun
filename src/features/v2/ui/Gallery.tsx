@@ -1,7 +1,8 @@
+import { Button } from '@/components/ui/Button'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { SkeletonImage } from './SkeletonImage'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
 import loadingStyle from './Skeleton.module.scss'
@@ -21,7 +22,7 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
         setId(photos[next].id)
         onChange?.(next)
     }
-    return <Modal title="사진 크게 보기" className={s.gallery} close={close}>
+    return <BottomSheet title="사진 크게 보기" className={s.gallery} close={close}>
         <div className={`${s.viewer} ${loadingStyle.dark}`} tabIndex={0} role="group" aria-label="사진 보기"
             onKeyDown={e=>{
                 if (e.key==='ArrowRight'||e.key==='ArrowLeft') {
@@ -40,15 +41,15 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
             <SkeletonImage src={url(current.path)} fill unoptimized alt={'방문 사진 '+(index+1)} />
             <span aria-live="polite">{index+1} / {photos.length}</span>
             <CapturedOn date={current.capturedOn}/>
-            <button ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
+            <Button variant="neutral" ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
                 aria-label="사진 닫기" onClick={event => {
                     event.currentTarget.closest('dialog')?.dispatchEvent(new Event('cancel', {cancelable:true}))
-                }}><X/></button>
+                }}><X/></Button>
             {photos.length>1 && <>
-                <button aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></button>
-                <button aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></button>
+                <Button variant="neutral" aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></Button>
+                <Button variant="neutral" aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></Button>
                 {coverAction?.(current)}
             </>}
         </div>
-    </Modal>
+    </BottomSheet>
 }

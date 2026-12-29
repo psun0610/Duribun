@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { PushPanel } from './PushPanel'
 import { PUSH_COPY } from './const/push.const'
 import { useState } from 'react'
@@ -31,11 +32,11 @@ export const Access = ({session}: {session:Session}) => {
                 <p>{copy.expire}</p>
             </article>
             <p>{copy.restore}</p>
-            <button disabled={busy} className={styles.dark} onClick={restore}>{busy ? <Skeleton variant="action" label={copy.busy}/> : '연결 끊기 취소하기'}</button>
+            <Button variant="dark" disabled={busy} onClick={restore}>{busy ? <Skeleton variant="action" label={copy.busy}/> : '연결 끊기 취소하기'}</Button>
         </> : state.status === 'deleting' ? <>
             <h1>기록을 지우고 있어요</h1>
             <p>취소 기한이 지났어요. 파일까지 모두 정리되면 다시 연결할 수 있어요.</p>
-            <button onClick={refresh}>정리 상태 확인하기</button>
+            <Button variant="neutral" onClick={refresh}>정리 상태 확인하기</Button>
         </> : <>
             <h1>연결된 상대가 없어요</h1>
             <p>내 계정과 프로필은 그대로예요.</p>
@@ -43,9 +44,9 @@ export const Access = ({session}: {session:Session}) => {
         </>}
         {error && <p role="alert">{error}</p>}
         {state.status === 'locked' && session.push && <>
-            <button disabled={busy} onClick={() => setSettings(true)}>{PUSH_COPY.settings}</button>
+            <Button variant="neutral" disabled={busy} onClick={() => setSettings(true)}>{PUSH_COPY.settings}</Button>
             {settings && <PushPanel push={session.push} close={() => setSettings(false)}/>}
         </>}
-        <button disabled={busy} onClick={() => void api.logout()}>로그아웃</button>
+        <Button variant="neutral" disabled={busy} onClick={() => void api.logout()}>로그아웃</Button>
     </section>
 }

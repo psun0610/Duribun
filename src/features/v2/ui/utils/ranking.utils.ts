@@ -23,13 +23,21 @@ export const rankPlaces = (
         const score = rankingScore(place, by)
         return score === null ? [] : [{ place, score }]
     })
-    rows.sort((a, b) => b.score - a.score || (b.place.date ?? '').localeCompare(a.place.date ?? '')
+    const seen=new Set<string>()
+    rows.sort((a,b)=>(b.place.date??'').localeCompare(a.place.date??'') || (b.place.visitTime??'').localeCompare(a.place.visitTime??''))
+    const unique=rows.filter(({place})=>{
+        const key=place.venueId || place.providerId || place.id
+        if(seen.has(key)) return false
+        seen.add(key)
+        return true
+    })
+    unique.sort((a, b) => b.score - a.score || (b.place.date ?? '').localeCompare(a.place.date ?? '')
         || a.place.id.localeCompare(b.place.id))
 
     // Rank on the displayed precision. Joint first places are followed by third place.
     let rank = 0
-    return rows.map(({ place, score }, index) => {
-        if (score !== rows[index - 1]?.score) rank = index + 1
+    return unique.map(({ place, score }, index) => {
+        if (score !== unique[index - 1]?.score) rank = index + 1
         return { place, rank, score }
     })
 }

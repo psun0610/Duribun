@@ -1,5 +1,7 @@
+import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
+import { chooseRegion } from './choose-option.mjs'
 
 // WebKit uses pointer drags and the map controls. Only Chromium exposes CDP multi-touch.
 const useWebKit=process.argv.includes('--webkit')
@@ -65,6 +67,22 @@ const trace=(map,point)=>{
 
 try {
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    // Exercise real MapLibre rendering on a deterministic local street grid when the upstream is offline.
+    if(process.argv.includes('--offline')){
+        const {fromGeojsonVt}=createRequire(createRequire(import.meta.url).resolve('maplibre-gl'))('@maplibre/vt-pbf')
+        await page.route('**/api/tiles/**',async route=>{
+            const [tx,ty]=route.request().url().split('/').slice(-2).map(Number)
+            const place={features:[]},transportation={features:[]}
+            for(let i=0;i<10;i++){
+                const y=i*410+205
+                transportation.features.push({type:2,tags:{class:'primary'},geometry:[[[0,y],[4096,y]]]})
+                for(let j=0;j<10;j++){
+                    place.features.push({type:1,tags:{name:'테스트'+(tx%10)+j+(ty%10)+i},geometry:[[j*410+205,y]]})
+                }
+            }
+            await route.fulfill({contentType:'application/x-protobuf',body:Buffer.from(fromGeojsonVt({place,transportation}))})
+        })
+    }
     const session=useWebKit?null:await page.context().newCDPSession(page)
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
@@ -138,15 +156,20 @@ try {
     }
     await page.goto('http://127.0.0.1:'+(process.env.PORT || 3236)+'/dev/v2-qa?screen=add')
     await button('다녀온 곳 기록').tap()
-    await page.getByRole('searchbox').fill('대구')
-    await page.getByText('골목 식당',{exact:true}).tap()
+    await chooseRegion(page,'대구')
+    await page.getByRole('textbox',{name:'장소명',exact:true}).fill('골목 식당')
+    await button('주소 검색하기').tap()
+    await page.getByRole('region',{name:'장소 검색 결과'}).getByText('골목 식당',{exact:true}).tap()
+    await button('지도 보기').tap()
     await inspect('등록')
     // Save with the camera deliberately off-center. Detail must reopen on the original restaurant.
-    await button('방문 저장하기').tap()
+    await button('기록 저장').tap()
     await page.getByRole('dialog',{name:'방문 기록을 남겼어요'}).waitFor()
     await button('닫기').tap()
     await dialog.waitFor({state:'hidden'})
+    await button('장소별').tap()
     await page.getByRole('button',{name:/^골목 식당, /}).first().tap()
+    await page.getByRole('dialog',{name:'장소 상세'}).getByRole('button',{name:'지도',exact:true}).tap()
     await inspect('상세')
     assert.deepEqual(errors,[])
 } finally {

@@ -1,5 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import { chooseRegion } from './choose-option.mjs'
 
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'})
 const capture=process.argv.includes('--capture')
@@ -48,13 +49,15 @@ try {
         assert.equal(await duri.getAttribute('data-reaction'),'pet')
         await page.goto(root+'add')
         await button('다녀온 곳 기록').click()
-        await page.getByRole('searchbox').fill('대구')
-        await page.getByText('골목 식당',{exact:true}).click()
-        await button('방문 저장하기').waitFor()
-        assert.equal(await page.getByLabel('후기 종류').getByRole('button',{name:'음식점',exact:true}).getAttribute('aria-pressed'),'true')
+        await chooseRegion(page,'대구')
+        await page.getByRole('textbox',{name:'장소명',exact:true}).fill('골목 식당')
+        await button('주소 검색하기').click()
+        await page.getByRole('region',{name:'장소 검색 결과'}).getByText('골목 식당',{exact:true}).click()
+        await button('기록 저장').waitFor()
+        assert.equal(await page.getByRole('group',{name:'장소 분류'}).getByRole('button',{name:'음식점',exact:true}).getAttribute('aria-pressed'),'true')
         await page.waitForTimeout(590)
         await shot('auto')
-        await button('방문 저장하기').click()
+        await button('기록 저장').click()
         await page.getByRole('dialog',{name:'방문 기록을 남겼어요'}).waitFor()
         await button('닫기').click()
         await page.locator('dialog[open]').waitFor({state:'hidden'})

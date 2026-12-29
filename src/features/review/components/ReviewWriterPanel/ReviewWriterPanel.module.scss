@@ -330,10 +330,16 @@
         background 0.15s;
 
     input {
+        border: 0;
         height: 1px;
         opacity: 0;
         position: absolute;
         width: 1px;
+    }
+
+    &:has(input:focus-visible) {
+        outline: var(--focus-width) solid var(--field-focus);
+        outline-offset: 2px;
     }
 
     &:has(input:checked) {
@@ -350,27 +356,9 @@
 }
 
 .oneLineInput {
-    background: $color-surface;
-    border: 1px solid $color-line;
-    border-radius: $radius-control;
-    color: $color-text;
-    font-family: inherit;
-    font-size: var(--type-label);
     line-height: 1.65;
     min-height: 4.375rem;
-    padding: var(--field-padding);
     resize: none;
-    width: 100%;
-
-    &::placeholder {
-        color: $color-muted-light;
-    }
-
-    &:focus-visible {
-        border-color: $color-primary;
-        box-shadow: 0 0 0 4px rgba($color-primary, 0.12);
-        outline: none;
-    }
 }
 
 // 저장은 폼 끝에 붙여 두고, 아래 안내로 무슨 일이 생기는지 알립니다.
@@ -482,6 +470,11 @@
         opacity: 0;
         position: absolute;
         width: 1px;
+    }
+
+    &:has(input:focus-visible) {
+        outline: var(--focus-width) solid var(--field-focus);
+        outline-offset: calc(-1 * var(--focus-width));
     }
 }
 

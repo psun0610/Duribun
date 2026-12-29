@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { useRef, useState } from 'react'
 import { Check, ChevronLeft, Heart } from 'lucide-react'
 import type { PairState } from '../../types'
@@ -80,9 +82,9 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
 
     return <div className={styles.screen}>
         {guide ? <GuideHeader step={2} back={onBack} skip={onSkip} busy={busy}/> :
-            onBack && <button className={styles.back} disabled={busy} type="button" onClick={onBack}>
+            onBack && <Button variant="neutral" className={styles.back} disabled={busy} type="button" onClick={onBack}>
                 <ChevronLeft size={20}/>이전
-            </button>}
+            </Button>}
         <h1 aria-live="polite">{title}</h1>
         <p>{note}</p>
         <div className={styles.garden}>
@@ -90,32 +92,32 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
                 <PetArt key={species} species={species} item={item} count={0} jump/>
             </div>
             <span aria-hidden="true"><Heart/><Heart/></span>
-            <button type="button" onClick={()=>setPreview('growth')}>성장 미리보기</button>
+            <Button variant="neutral" type="button" onClick={()=>setPreview('growth')}>성장 미리보기</Button>
         </div>
         {editing && <div role="group" aria-label="두리 선택" className={styles.picker}>
             {(Object.keys(animals) as Species[]).map(id =>
-                <button type="button" disabled={busy} key={id} aria-pressed={species===id} onClick={()=>setKind(id)}>
+                <Button variant="neutral" type="button" disabled={busy} key={id} aria-pressed={species===id} onClick={()=>setKind(id)}>
                     <span><PetArt species={id} count={0} motion={false}/>
                         {species===id && <Check strokeWidth={3.5} aria-hidden="true"/>}
                     </span>
                     {animals[id].label}
-                </button>)}
+                </Button>)}
         </div>}
         <form onSubmit={event=>{event.preventDefault();void submit()}}>
             <div className={styles.naming}>
                 {editing ? <label htmlFor="petName">두리 이름</label> :
                     <strong>{pet?.name} <small>{animals[species].label}</small></strong>}
-                {!guide && <button type="button" onClick={()=>setPreview('dress')}>꾸며보기</button>}
+                {!guide && <Button variant="neutral" type="button" onClick={()=>setPreview('dress')}>꾸며보기</Button>}
             </div>
-            {editing && <input id="petName" autoComplete="off" value={name} disabled={busy} maxLength={20}
+            {editing && <Input id="petName" autoComplete="off" value={name} disabled={busy} maxLength={20}
                 placeholder="이름을 지어 주세요" aria-describedby="petWarning" aria-invalid={!!error && invalid}
                 onChange={event=>{setName(event.target.value);setError('')}}/>}
             <div role="alert" id="petWarning">{error}</div>
-            <button type="submit" className={styles.primary} disabled={busy}>{primary}</button>
-            {(editing || !accepted) && <button type="button" className={styles.secondary}
+            <Button variant="neutral" type="submit" className={styles.primary} disabled={busy}>{primary}</Button>
+            {(editing || !accepted) && <Button variant="neutral" type="button" className={styles.secondary}
                 disabled={busy} onClick={pet ? toggle : onContinue}>
                 {!pet ? '나중에 정하기' : editing ? '제안으로 돌아가기' : '다른 두리 제안하기'}
-            </button>}
+            </Button>}
         </form>
         {preview && <PetPreview mode={preview} species={species} item={item} change={setItem} close={()=>setPreview(undefined)}/>}
     </div>
@@ -154,31 +156,31 @@ function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
     }
     return <div className={styles.screen}>
         {onSkip ? <GuideHeader step={2} back={onBack} skip={onSkip} busy={busy}/> :
-            onBack && <button className={styles.back} disabled={busy} type="button" onClick={onBack}>
+            onBack && <Button variant="neutral" className={styles.back} disabled={busy} type="button" onClick={onBack}>
                 <ChevronLeft size={20}/>이전
-            </button>}
+            </Button>}
         <h1>{pet.configured || !onSkip ? pet.name+'의 이름과 모습':'내가 키울 캐릭터를 골라요'}</h1>
         <p>{session.state.partner?.displayName}님을 닮은 두리를 골라 주세요.</p>
         <div className={styles.garden}>
             <div role="img" aria-label={animals[kind].label}><PetArt key={kind} species={kind} item={growth.item} count={growth.xp} jump/></div>
             <span aria-hidden><Heart/><Heart/></span>
-            <button type="button" onClick={()=>setPreview(true)}>성장 미리보기</button>
+            <Button variant="neutral" type="button" onClick={()=>setPreview(true)}>성장 미리보기</Button>
         </div>
         <div role="group" aria-label="두리 선택" className={styles.picker}>
             {(Object.keys(animals) as Species[]).map(id=>
-                <button type="button" disabled={busy} key={id} aria-pressed={kind===id} onClick={()=>setKind(id)}>
+                <Button variant="neutral" type="button" disabled={busy} key={id} aria-pressed={kind===id} onClick={()=>setKind(id)}>
                     <span><PetArt species={id} count={0} motion={false}/>{kind===id && <Check strokeWidth={3.5} aria-hidden/>}</span>
                     {animals[id].label}
-                </button>)}
+                </Button>)}
         </div>
         <form onSubmit={event=>{event.preventDefault();void save()}}>
             <div className={styles.naming}><label htmlFor="petName">두리 이름</label></div>
-            <input id="petName" autoComplete="off" value={name} disabled={busy} maxLength={20}
+            <Input id="petName" autoComplete="off" value={name} disabled={busy} maxLength={20}
                 aria-describedby="petWarning" aria-invalid={invalid} onChange={e=>setName(e.target.value)}/>
             <div role="alert" id="petWarning">{invalid?'이름을 1~10자로 입력해 주세요.':stale?'다른 화면에서 두리가 바뀌었어요.':error}</div>
-            {stale && <button type="button" onClick={()=>{setVersion(growth.outfitVersion);setName(pet.name);setKind(pet.species);setError('')}}>최신 모습 불러오기</button>}
-            <button type="submit" className={styles.primary} disabled={busy||invalid||stale}>{pet.configured?'저장하기':'함께 시작하기'}</button>
-            {onSkip && <button type="button" className={styles.secondary} disabled={busy} onClick={onContinue}>나중에 정하기</button>}
+            {stale && <Button variant="neutral" type="button" onClick={()=>{setVersion(growth.outfitVersion);setName(pet.name);setKind(pet.species);setError('')}}>최신 모습 불러오기</Button>}
+            <Button variant="neutral" type="submit" className={styles.primary} disabled={busy||invalid||stale}>{pet.configured?'저장하기':'함께 시작하기'}</Button>
+            {onSkip && <Button variant="neutral" type="button" className={styles.secondary} disabled={busy} onClick={onContinue}>나중에 정하기</Button>}
         </form>
         {preview && <PetPreview mode="growth" species={kind} item={growth.item} change={()=>{}} close={()=>setPreview(false)}/>}
     </div>

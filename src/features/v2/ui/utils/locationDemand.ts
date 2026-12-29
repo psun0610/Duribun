@@ -1,9 +1,11 @@
 import type { Kind, Place } from '../../types'
+import { labelPending } from './places.utils'
 
 // One queue per journal. Multiple visible copies (map card, podium, album)
 // of a place still produce one id, and scrolling past it cancels queued work.
 export const locationDemand = () => {
     const targets = new Map<Element,string>()
+    const pinSets = new Set<readonly string[]>()
     const whole = new Set<Kind>()
     const listeners = new Set<() => void>()
     const changed = () => listeners.forEach(notify => notify())
@@ -43,7 +45,7 @@ export const locationDemand = () => {
         return () => events.abort()
     }
     const watch = (place:Place) => {
-        if (place.live !== 'loading') return
+        if (!labelPending(place)) return
         return (element:HTMLElement | null) => {
             if (!element) return
             const mark = (visible:boolean) => {
@@ -71,8 +73,18 @@ export const locationDemand = () => {
         changed()
         return () => { whole.delete(kind) }
     }
-    const next = (kind:Kind, pending:Set<string>, signal:AbortSignal, priority:string[] = []) =>
+    // Cards and broad filters may resolve missing legacy labels only. A map
+    // explicitly claims the bounded set of coordinates it is displaying.
+    const pins = (ids: readonly string[]) => {
+        pinSets.add(ids)
+        changed()
+        return () => { pinSets.delete(ids) }
+    }
+    const next = (kind:Kind, pending:ReadonlyMap<string,Place>, signal:AbortSignal, priority:string[] = []) =>
         new Promise<string[]>(resolve => {
+            const labels = new Set<string>()
+            for (const [id,place] of pending) if (labelPending(place)) labels.add(id)
+            const first = priority.filter(id=>labels.has(id))
             let timer:ReturnType<typeof setTimeout> | undefined
             const finish = (ids:string[]) => {
                 clearTimeout(timer)
@@ -86,26 +98,27 @@ export const locationDemand = () => {
                 timer = setTimeout(()=>{
                     timer = undefined
                     if (document.hidden) return
-                    if (!whole.has(kind) && !priority.length) {
+                    const ids = new Set<string>()
+                    for (const group of pinSets) for (const id of group) if (pending.has(id)) ids.add(id)
+                    if (!ids.size && !whole.has(kind) && !first.length) {
                         if (passiveJump && kind==='visited') return
                         if (Date.now()<settleAt) { schedule(); return }
                     }
-                    // The most recent visit may be off-screen but still anchors the map.
-                    const ids = new Set(priority.filter(id=>pending.has(id)))
+                    for (const id of first) ids.add(id)
                     if (kind!=='visited' || !passiveJump) {
-                        for (const id of targets.values()) if (pending.has(id)) ids.add(id)
+                        for (const id of targets.values()) if (labels.has(id)) ids.add(id)
                     }
-                    if (whole.has(kind)) for (const id of pending) {
+                    if (whole.has(kind)) for (const id of labels) {
                         if (ids.size >= 20) break
                         ids.add(id)
                     }
                     if (ids.size) finish([...ids].slice(0,20))
-                },priority.length || whole.has(kind) ? 80 : Math.max(80,settleAt-Date.now()))
+                },first.length || whole.has(kind) ? 80 : Math.max(80,settleAt-Date.now()))
             }
             if (signal.aborted) return stop()
             signal.addEventListener('abort',stop,{once:true})
             listeners.add(schedule)
             schedule()
         })
-    return {watch,expand,next,connect}
+    return {watch,expand,pins,next,connect}
 }

@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/Field'
 import { Mail } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -31,7 +32,7 @@ export const LoginPanel = ({ hasAuthError = false, mode, next = '/app' }: LoginP
                     <h1 className={styles.title} id="login-title">{copy.title}</h1>
                     <form action={signInWithProvider} className={styles.providerList}>
                         {hasAuthError && <p role="alert">{copy.authErrorMessage}</p>}
-                        <input name="next" type="hidden" value={next} />
+                        <Input name="next" type="hidden" value={next} />
                         {getLoginProviders().map(provider => (
                             <Submit key={provider.value} name="provider" value={provider.value} disabled={provider.disabled}
                                 className={[styles.providerButton, styles[provider.value]].join(' ')}>

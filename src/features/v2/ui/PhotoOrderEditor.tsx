@@ -1,14 +1,14 @@
+import { Button } from '@/components/ui/Button'
 import { useRef, useState } from 'react'
 import type { Photo } from '../types'
 import type { Session } from './types/ui.types'
 import { unavailable } from './utils/journal.utils'
 import { movePhoto } from './utils/photoOrder'
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { OrderButtons, PhotoStrip } from './PhotoStrip'
 import { SaveProgress } from './SaveProgress'
 import { SkeletonImage } from './SkeletonImage'
 import s from './PhotoOrderEditor.module.scss'
-import styles from './Journal.module.scss'
 
 type Props={
     photos:Photo[];version:number;placeId:string;session:Session;url:(path:string,thumb?:boolean)=>string
@@ -46,7 +46,7 @@ export function PhotoOrderEditor({photos,version,placeId,session,url,selected,cl
                 ? '사진이 바뀌었어요. 닫고 다시 확인해 주세요.' : '순서를 저장하지 못했어요. 다시 시도해 주세요.')
         }finally{saving.current=false;setBusy(false)}
     }
-    return <Modal title="사진 순서 변경" busy={busy} close={close} className={s.sheet}>
+    return <BottomSheet title="사진 순서 변경" busy={busy} close={close} className={s.sheet}>
         {changed ? <p role="alert">장소 정보가 바뀌었어요. 닫고 다시 확인해 주세요.</p> : <>
             <div className={s.preview}>
                 <SkeletonImage src={items[index].src} fill unoptimized alt={'선택한 사진 '+(index+1)}/>
@@ -58,8 +58,8 @@ export function PhotoOrderEditor({photos,version,placeId,session,url,selected,cl
             <PhotoStrip items={items} index={index} first={first} cover={first?ids[0]:undefined}
                 move={move} disabled={busy} select={i=>select(ids[i])}/>
             {error && <p role="alert">{error}</p>}
-            <button type="button" className={styles.primary} onClick={save} disabled={!dirty||busy||locked}>순서 저장</button>
+            <Button variant="primary" type="button" onClick={save} disabled={!dirty||busy||locked}>순서 저장</Button>
         </>}
         {busy && <SaveProgress/>}
-    </Modal>
+    </BottomSheet>
 }

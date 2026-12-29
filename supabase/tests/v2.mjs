@@ -197,6 +197,62 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     const {verifyPairGrowth} = await import('./pair-growth.mjs')
     await verifyPairGrowth(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings})
   }
+  if(file==='20270207000000_visits.sql') {
+    const {verifyVisits} = await import('./visits.mjs')
+    await verifyVisits(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),
+      {db,A,B,E,as,ok,fails,ratings,addPhoto})
+  }
+  if(file==='20270206000000_authored_registration.sql') {
+    // Rehearse the complete six-file upgrade on the previous production schema.
+    // The normal migration loop subsequently runs once on the untouched fixture.
+    await db.exec('begin')
+    try {
+      await as(A)
+      await ok('create',{name:'test'})
+      const {code}=await ok('state')
+      await as(B)
+      await ok('join',{code})
+      await as(A)
+      const {id}=await ok('register',{name:'기존 기록',address:'대구',category:'cafe',kind:'visited',date:'2024-03-02'})
+      const path=await addPhoto(A,id)
+      const detail=await ok('detail',{id})
+      await ok('review',{id,version:detail.place.version,metrics:ratings(4),comment:'유지',tagIds:[detail.tags[0].id]})
+      await db.exec('reset role')
+      const snapshot=async()=>{
+        const state={}
+        for(const table of ['public.profiles','public.couples','public.places','public.couple_places','public.reviews','duribun.photos','storage.objects']){
+          const rows=await db.query('select jsonb_strip_nulls(to_jsonb(t)) as item from '+table+' t')
+          state[table]=rows.rows.map(({item})=>{
+            if(table==='public.reviews') delete item.share_comment
+            return JSON.stringify(item)
+          }).sort()
+        }
+        return state
+      }
+      const before=await snapshot()
+      const batch=readdirSync(base).filter(n=>n>=file && n<='20270211000000_couple_invitation.sql' && n.endsWith('.sql')).sort()
+      assert.equal(batch.length,6)
+      for(const name of batch) await db.exec(readFileSync(new URL(name,base),'utf8').replaceAll('\r\n','\n'))
+      assert.deepEqual(await snapshot(),before)
+      assert.equal((await sql('select count(*)::int n from duribun.social_post')).n,0)
+      assert.equal((await sql('select bool_and(not share_comment) as hidden from public.reviews')).hidden,true)
+      await as(E)
+      await fails('detail',{id},'not_found')
+      await as(B)
+      assert.equal((await ok('detail',{id})).place.partnerReview,undefined)
+      await as(A)
+      const place=(await ok('detail',{id})).place
+      assert.equal(place.myReview.comment,'유지')
+      assert.equal(place.photos[0].path,path)
+      assert.equal(place.date,'2024-03-02')
+      console.log('PASS 06–11 transactional upgrade: original memberships, places, reviews, photos, private defaults and ownership')
+    } finally { await db.exec('rollback') }
+  }
+  if(file==='20270206000000_authored_registration.sql') {
+    const {verifyAuthoredRegistration} = await import('./authored-registration.mjs')
+    await verifyAuthoredRegistration(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),
+      {db,sql,A,B,C,E,as,ok,fails,ratings})
+  }
   if(file==='20270118000000_travel_items.sql') {
     await verifyTravelItems(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails})
   }

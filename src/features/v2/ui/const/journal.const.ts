@@ -9,6 +9,7 @@ export const interests: [Filter, string][] = [
 ]
 export const errors: Record<string, string> = {
     invalid: '입력한 내용을 다시 확인해 주세요.',
+    same_day: '같은 날 방문한 기록이 있어요. 다른 날짜를 선택해 주세요.',
     forbidden: '이 기록을 열 수 없어요. 목록에서 다시 확인해 주세요.',
     unauthorized: '다시 로그인해 주세요.',
     locked: '연결 상태가 바뀌었어요.',
@@ -24,7 +25,7 @@ export const errors: Record<string, string> = {
     unavailable: '연결 상태를 확인하고 다시 시도해 주세요.',
 }
 export const copy = {
-    home: '홈', wish: '데이트 픽', map: '지도', me: '마이',
+    home: '홈', wish: '데이트 픽', discover:'발견', map: '지도', me: '마이',
     add: '장소 추가', candidate: '데이트 후보 추가', visited: '다녀온 곳 기록',
     profile: '내 프로필', disconnect: '연결 끊기', legacy: '방문 확인이 필요한 이전 기록',
     placePhoto: '장소 사진',

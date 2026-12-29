@@ -83,7 +83,7 @@ $border: rgba(41,61,49,.11);
 .home {
     container:home-map / inline-size;
     .cover { border-radius:16px; }
-    @media(max-width:719.98px) { .cover { height:auto; aspect-ratio:358/264; } }
+    @media(max-width:719.98px) { .cover { height:auto; aspect-ratio:358/207; } }
     .surface :is(.region,.nation) {gap:var(--button-icon-gap); min-height:var(--touch-target);}
     .zoom button {width:44px; min-height:var(--touch-target);}
     .meta {position:relative; display:flex; align-items:center; gap:var(--control-gap); padding:var(--space-8) 0; letter-spacing:-.03rem;}
@@ -335,7 +335,7 @@ svg.duri {
     .frame {min-height:440px; max-height:78dvh;}
 }
 @media(min-width:871px) {
-    .cover {height:clamp(278px,26vw,334px);}
+    .cover {height:clamp(215px,23vw,315px);}
 }
 
 .snackStatus {

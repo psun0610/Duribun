@@ -30,7 +30,7 @@ describe('date search pages', () => {
         const cafe=place('1','음식점 > 카페')
         const park=place('2','여행 > 관광,명소 > 공원')
         const gallery=place('3','문화,예술 > 미술관')
-        const match={providerId:'1',id:'found',kind:'visited' as const,name:'카페',address:''}
+        const match={providerId:'1',id:'found',version:1,kind:'visited' as const,name:'카페',address:''}
         const first=appendPlaces(undefined,{ok:true,hits:[cafe,park],matches:[match],nextPage:2})
         const last=appendPlaces(first,{ok:true,hits:[park,gallery,gallery]})
         expect(last.hits).toEqual([cafe,park,gallery])

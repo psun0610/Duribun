@@ -1,5 +1,22 @@
 # Component Writing Rules
 
+## 공통 폼 컨트롤
+
+- 새 화면과 기존 화면 모두 `@/components/ui`에서 `Button`, `IconButton`, `Input`, `Select`, `Textarea`, `Checkbox`를 가져온다. 라벨을 함께 구성할 때는 `TextField`, `SelectField`, `TextareaField`를 쓸 수 있다. 도메인 컴포넌트는 이 요소들을 조합한다.
+- `src`의 JSX에서 네이티브 폼 컨트롤을 직접 작성하면 ESLint가 실패한다. 각 네이티브 태그는 공통 구현 파일 한 곳만 허용한다. 체크박스는 내부에서 `Input`을 사용한다.
+- 버튼의 기본 타입은 `button`이다. 폼 제출은 `type="submit"`을 적는다. 주요 행동은 `primary`, 보조 행동은 `secondary`, 기본 선택지는 `neutral`, 텍스트 행동은 `ghost`를 쓴다. 아이콘 버튼에는 접근성 이름을 제공한다.
+- 일반 폼의 테두리, 여백, 포커스, 비활성 스타일은 [공통 폼과 버튼](../DESIGN.md#공통-폼과-버튼)에서 정한다. 지도 핀, 사진 타일, 별점, 내비게이션, 브랜드 로그인 등 고유 형태만 별도로 배치한다. `variant="custom"`은 자체 표면을 가진 조작에만 사용한다.
+- 파일이나 숨김 입력에는 일반 입력창 스타일을 적용하지 않는다. 투명한 실제 입력 위로 여섯 칸을 그리는 초대 코드처럼 별도 표현이 필요할 때만 `unstyled`를 쓴다. 키보드 조작과 포커스 표시를 확인한다.
+- 변경 후 린트와 단위 테스트를 실행한다. 개발 서버를 3897 포트로 열거나 `PORT`로 해당 포트를 지정하고 `node scripts/verify-form-controls.mjs`로 Edge와 WebKit을 검사한다.
+
+## 공통 바텀시트
+
+- 가져오는 경로는 `@/components/ui/BottomSheet`로 통일한다. BottomSheet가 손잡이, 제목, 닫기, 뒤로 가기, 포커스 복원, 하단 여백, 배경 클릭과 드래그 닫기, 종료 애니메이션을 담당한다. 각 화면에서는 내용과 필요한 높이만 조정한다.
+- 기본값은 모바일 하단, 720px 이상에서는 가운데다. 내용에 맞춰 너비 최대 480px, 높이 최대 가용 공간의 90%로 구성한다. 장소 추가와 등록의 모든 단계는 `placement="bottom"`으로 고정한다. 여러 단계를 거치는 등록은 `multiStep`으로 손잡이를 생략한다. 본문에서 단계만 전환하고 새 시트를 중첩하지 않는다. 키보드와 함께 움직이는 하단 버튼 영역은 `data-sheet-actions`로 표시한다. 저장 중에는 `busy`로 닫기와 연속 제출을 막는다.
+- 전체 화면 사진 뷰어, 일기장, 산책, 옷장 등 별도 표현이 필요한 화면은 유지한다. 새로 직접 대화상자를 만들 때는 공통 바텀시트를 쓸 수 없는 이유를 검토하고 [회귀 검사](../src/components/ui/BottomSheet/BottomSheet.test.ts)에 대상과 이유를 반영한다.
+- 단일 선택은 `Select` 또는 `SelectField`를 사용한다. 선택지마다 고유한 값을 사용하고 라벨, 키보드 이동, 선택 상태, 닫기와 폼 전송을 함께 검증한다. 펼친 목록은 `listbox`이며 선택한 항목에는 체크 표시와 `aria-selected`를 쓴다. 네이티브 필드는 폼 전송과 검증에 사용한다. 다중 선택과 여러 줄을 한 번에 보여 주는 목록은 기존 네이티브 동작을 유지한다.
+- 장소 기록과 후보 저장은 `node scripts/verify-register-steps.mjs`와 같은 명령의 `--webkit` 옵션으로 점검한다. 선택 조작은 `verify-picker.mjs`, 키보드에 따른 화면 변화는 `verify-keyboard-sheets.mjs`로 대조한다.
+
 ## Directory Separation
 
 Component-related code must be separated by responsibility.
@@ -117,7 +134,7 @@ export const useComponentName = () => {
 ```ts
 import { useState } from 'react';
 
-import { Button } from '@/shared/components';
+import { Button } from '@/components/ui';
 
 import type { ComponentNameProps } from './types/componentName.types';
 import { DEFAULT_VISIBLE_COUNT } from './const/componentName.const';

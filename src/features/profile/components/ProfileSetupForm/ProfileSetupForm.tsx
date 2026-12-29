@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import Image from 'next/image'
 import { useActionState, useEffect, useRef, useState } from 'react'
@@ -49,27 +51,27 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
     return <SetupFrame busy={pending} back={preview ? () => setPreview(false) : undefined}>
         <h1 ref={title} tabIndex={-1}>{preview ? copy.choose : copy.title}</h1>
         {photo && !preview && !broken
-            ? <button className={styles.photo} aria-label={copy.edit} disabled={pending} onClick={() => setPreview(true)}>
+            ? <Button variant="custom" className={styles.photo} aria-label={copy.edit} disabled={pending} onClick={() => setPreview(true)}>
                 {avatar}
                 <span className={styles.camera}><Camera aria-hidden size={17}/></span>
-            </button>
+            </Button>
             : <div className={styles.photo}>{avatar}</div>}
         {broken && <p className={styles.failed} role="status">{copy.failedPreview}</p>}
         {preview
             ? <div className={shared.footer}>
-                {!broken && <button className={shared.submit} onClick={() => handleChoice(true)}>{copy.accept}</button>}
-                <button className={shared.secondary} onClick={() => handleChoice(false)}>{copy.default}</button>
+                {!broken && <Button variant="primary" size="lg" onClick={() => handleChoice(true)}>{copy.accept}</Button>}
+                <Button variant="secondary" size="lg" onClick={() => handleChoice(false)}>{copy.default}</Button>
             </div>
             : <form className={shared.form} action={submit} ref={form} aria-busy={pending}>
-                <input type="hidden" name="owner" value={owner}/>
-                <input type="hidden" name="photo" value={selected ? 'provider' : 'default'}/>
+                <Input type="hidden" name="owner" value={owner}/>
+                <Input type="hidden" name="photo" value={selected ? 'provider' : 'default'}/>
                 <div className={shared.inputs}>
                     <div className={shared.field}>
                         <div className={shared.fieldTop}>
                             <label htmlFor="nickname">{copy.nameLabel}</label>
                             <span aria-hidden className={tooLong ? shared.invalid : shared.count}>{length} / 20</span>
                         </div>
-                        <input className={shared.control} id="nickname" name="name" autoComplete="nickname"
+                        <Input id="nickname" name="name" autoComplete="nickname"
                             required placeholder={copy.namePlaceholder} readOnly={pending} value={name}
                             onChange={event => setName(event.target.value)}
                             aria-invalid={isNameError} aria-describedby={isNameError ? 'problem' : 'name-hint'}/>
@@ -78,7 +80,7 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                     <div className={shared.field}>
                         <label htmlFor="profile-email">{copy.emailLabel}</label>
                         <div className={styles.email}>
-                            <input className={shared.control} id="profile-email" name="email" type="email"
+                            <Input id="profile-email" name="email" type="email"
                                 required placeholder={copy.emailPlaceholder} autoComplete="email"
                                 readOnly={initialValues.isEmailDisabled || pending} value={email}
                                 onChange={event => setEmail(event.target.value)} maxLength={254}
@@ -92,7 +94,7 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                     </div>
                     <div className={shared.field}>
                         <label htmlFor="birth-date">생년월일</label>
-                        <input className={shared.control} id="birth-date" type="date" autoComplete="bday" name="birthDate"
+                        <Input id="birth-date" type="date" autoComplete="bday" name="birthDate"
                             required min="1900-01-01" max={todayKST()} value={birthDate} readOnly={pending}
                             aria-invalid={state.error==='birthDate'} aria-describedby={state.error==='birthDate'?'problem':'birthday-privacy'}
                             onChange={event=>setBirthDate(event.target.value)}/>
@@ -102,9 +104,9 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                 </div>
                 <div className={shared.footer}>
                     {state.error === 'session' ? <a className={shared.submit} href="/profile/setup">{copy.retry}</a> :
-                        <button className={shared.submit} disabled={pending || !length || tooLong || !email.trim() || !validBirthday(birthDate)}>
+                        <Button type="submit" variant="primary" size="lg" disabled={pending || !length || tooLong || !email.trim() || !validBirthday(birthDate)}>
                             {pending ? <Skeleton variant="action" label={copy.pending}/> : copy.next}
-                        </button>}
+                        </Button>}
                 </div>
             </form>}
     </SetupFrame>

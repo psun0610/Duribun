@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Bookmark, ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Place, Review } from '../../types'
@@ -54,11 +55,11 @@ export function TwoLines({session,place}:{session:Session;place:Place}) {
         <div className={s.roll} aria-hidden={!open} style={{height:progress*168}} data-moving={moving}>
             <div><b>{session.state.self?.displayName}</b><span>{a.comment}</span></div>
             <div><b>{session.state.partner?.displayName}</b><span>{b.comment}</span>
-                {open && <button type="button" aria-label="상대 문장 책갈피" aria-pressed={!!mark}
-                    disabled={busy} onClick={fold}><Bookmark size={20} fill={mark?'currentColor':'none'}/></button>}
+                {open && <Button variant="neutral" type="button" aria-label="상대 문장 책갈피" aria-pressed={!!mark}
+                    disabled={busy} onClick={fold}><Bookmark size={20} fill={mark?'currentColor':'none'}/></Button>}
             </div>
         </div>
-        <button className={s.pull} type="button" aria-expanded={open} aria-label="그날의 두 줄"
+        <Button variant="neutral" className={s.pull} type="button" aria-expanded={open} aria-label="그날의 두 줄"
             onPointerDown={e=>{
                 if (!e.isPrimary || e.button!==0) return
                 e.currentTarget.setPointerCapture(e.pointerId)
@@ -87,9 +88,9 @@ export function TwoLines({session,place}:{session:Session;place:Place}) {
                 <PetArt species={pet.pet?.species??'hamster'} count={pet.xp} item={pet.item} motion={false}/>
             </span>)}
             {open?'접기':'그날의 두 줄'}<ChevronDown size={16}/>
-        </button>
+        </Button>
         {open && text && <p>{text}</p>}
         {error && <p role="alert">책갈피를 바꾸지 못했어요. 다시 시도해 주세요.</p>}
-        <button type="button" onClick={original}>둘의 후기 보기</button>
+        <Button variant="neutral" type="button" onClick={original}>둘의 후기 보기</Button>
     </section>
 }

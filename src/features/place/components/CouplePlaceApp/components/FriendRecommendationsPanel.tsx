@@ -1,5 +1,6 @@
 'use client'
 
+import { Input } from '@/components/ui/Field'
 import Image from 'next/image'
 import { useActionState, useState } from 'react'
 import { Check, Copy, Lock, RefreshCw, Star, Users } from 'lucide-react'
@@ -120,17 +121,17 @@ export const FriendRecommendationsPanel = ({
                             action={updateFriendCoupleFilter}
                             key={friendCouple.friendCoupleId}
                         >
-                            <input
+                            <Input
                                 name="friendCoupleId"
                                 type="hidden"
                                 value={friendCouple.friendCoupleId}
                             />
-                            <input
+                            <Input
                                 name="enabled"
                                 type="hidden"
                                 value={friendCouple.enabled ? 'false' : 'true'}
                             />
-                            <button
+                            <Button variant="custom"
                                 className={
                                     friendCouple.enabled
                                         ? styles.filterChipActive
@@ -140,7 +141,7 @@ export const FriendRecommendationsPanel = ({
                             >
                                 <Users size={14} />
                                 {friendCouple.friendCoupleName}
-                            </button>
+                            </Button>
                         </form>
                     ))}
                 </section>

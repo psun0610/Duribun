@@ -11,7 +11,7 @@ export const useNavigation = (initial:Tab, journey:boolean) => {
     const stack = useRef<ReturnType<typeof trackLayers> | null>(null)
     const [tab,setTab] = useState<Tab>(() => {
         const saved = history.state?.journalTab
-        return ['home','wish','map','me'].includes(saved) ? saved : initial
+        return ['home','wish','discover','map','me'].includes(saved) ? saved : initial
     })
     const [mounted,setMounted] = useState<Tab[]>([tab])
     const [wardrobe,setWardrobe] = useState(() => !!history.state?.journalWardrobe)
@@ -24,9 +24,10 @@ export const useNavigation = (initial:Tab, journey:boolean) => {
     const opener = useRef<HTMLElement | null>(null)
     const trigger = useRef('')
     const returning = useRef(false)
-    const positions = useRef({home:0,wish:0,map:0,me:0})
+    const positions = useRef({home:0,wish:0,discover:0,map:0,me:0})
     const previous = useRef(tab)
-    const openRanking = () => {
+    const openRanking = ():void => {
+        if (history.state?.journalDialog) return stack.current?.leave(openRanking)
         trigger.current = ''
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
         positions.current[tab] = window.scrollY

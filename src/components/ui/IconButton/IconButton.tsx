@@ -1,3 +1,4 @@
+import { Button } from '../Button'
 import type { IconButtonProps } from './types/iconButton.types'
 
 import styles from './IconButton.module.scss'
@@ -14,8 +15,8 @@ export const IconButton = ({
         .join(' ')
 
     return (
-        <button className={classNames} type={type} {...buttonProps}>
+        <Button variant="custom" size="icon" className={classNames} type={type} {...buttonProps}>
             {children}
-        </button>
+        </Button>
     )
 }

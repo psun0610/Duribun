@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { Check, MapPin } from 'lucide-react'
 
 import type { KakaoPlaceResultCardProps } from '../types/placeRegistrationPanel.types'
@@ -10,7 +11,7 @@ export const KakaoPlaceResultRow = ({
     place,
 }: KakaoPlaceResultCardProps) => {
     return (
-        <button
+        <Button variant="custom"
             aria-pressed={isSelected}
             className={`${styles.resultRow} ${
                 isSelected ? styles.selectedResultRow : ''
@@ -35,6 +36,6 @@ export const KakaoPlaceResultRow = ({
                     <Check aria-hidden="true" size={15} strokeWidth={3} />
                 ) : null}
             </span>
-        </button>
+        </Button>
     )
 }

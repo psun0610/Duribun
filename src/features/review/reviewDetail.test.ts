@@ -169,9 +169,11 @@ describe('review detail', () => {
         )
     })
 
-    it('keeps the detail modal mounted while fade-out animation runs', () => {
-        expect(reviewDetailPanelSource).toContain('isClosing')
-        expect(reviewDetailPanelSource).toContain('MODAL_CLOSE_ANIMATION_MS')
-        expect(reviewDetailPanelSource).toContain('handleClosePanel')
+    it('closes through the shared sheet only after the exit animation', () => {
+        const dismiss = readFileSync(path.resolve(process.cwd(), 'src/components/ui/BottomSheet/useModalDismiss.ts'), 'utf8')
+        expect(reviewDetailPanelSource).toContain('<BottomSheet')
+        expect(reviewDetailPanelSource).toContain('close={onClose}')
+        expect(dismiss).toMatch(/animation\.onfinish[\s\S]*?complete\(\)/)
+        expect(dismiss).toContain('node.dataset.closing')
     })
 })

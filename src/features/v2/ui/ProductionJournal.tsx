@@ -22,10 +22,10 @@ export const ProductionJournal = ({firstState: first, firstVisits, ...initialRou
     const api = useMemo(() => ({
         run: lookup.run, list: lookup.list, demand: lookup.demand,
         search: searchV2, locate: locateV2, upload: uploadV2,
-        logout: async () => { await detachPush(); await signOut() },
+        logout: async () => { initial.discard(); lookup.clear(); await detachPush(); await signOut() },
         push: { getPushState, markPushRead, openPush, savePushSettings, viewAnniversary },
         subscribe: subscribeJournal,
-    }), [lookup])
+    }), [initial, lookup])
     useEffect(() => {
         const discard = () => { initial.discard(); lookup.clear() }
         const clear = () => { if (document.hidden) discard() }

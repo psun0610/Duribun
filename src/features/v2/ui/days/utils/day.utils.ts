@@ -1,0 +1,83 @@
+import type { DayInput, Notes } from '../../../days/days.types'
+import type { Place } from '../../../types'
+import { formatDay } from '../../utils/journal.utils'
+import { placeRegion } from '../../utils/places.utils'
+import type { Day, DayPhoto } from '../types/day.types'
+
+export const venue = (place:Place) => place.venueId || place.providerId || place.id
+
+export function uniquePlaces(visits:Place[]) {
+    const seen = new Set<string>()
+    return visits.filter(place=>{
+        const id=venue(place)
+        if (seen.has(id)) return false
+        seen.add(id)
+        return true
+    })
+}
+
+export function dayLabel(date:string) {
+    if (!date) return formatDay(null)
+    return formatDay(date)+' '+'일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()]+'요일'
+}
+
+export function regionLabel(items:Place[]) {
+    for (const place of items) {
+        if (place.userRegionCode) return place.userRegionCode
+        if (place.live==='loading') continue
+        const area = place.address?.match(/[가-힣]+(?:동|읍|면)(?= |$)/)?.[0] || placeRegion(place)
+        if (area && !area.includes('미상')) return area
+    }
+    return ''
+}
+
+export function inTimeOrder(items:Place[],order:string[] = []) {
+    const positions = new Map(order.map((id,i)=>[id,i]))
+    return [...items].sort((a,b)=>
+        Number(!a.visitTime)-Number(!b.visitTime) ||
+        (positions.get(a.id) ?? Infinity)-(positions.get(b.id) ?? Infinity) ||
+        (a.visitTime || '').localeCompare(b.visitTime || '') ||
+        a.id.localeCompare(b.id, 'ko', {numeric:true}))
+}
+
+export function photosFor(visits:Place[],cover?:string|null):DayPhoto[] {
+    const out:DayPhoto[]=[]
+    for (const place of visits) {
+        for (const photo of place.photos ?? []) {
+            if (photo.id===cover) out.unshift({...photo,visit:place})
+            else out.push({...photo,visit:place})
+        }
+    }
+    return out
+}
+
+export function daysFrom(visits:Place[], notes:Notes): Day[] {
+    const byDate=new Map<string,Place[]>()
+    for (const place of visits) {
+        if (place.kind!=='visited') continue
+        const key=place.date ?? ''
+        const values=byDate.get(key)
+        if (values) values.push(place)
+        else byDate.set(key,[place])
+    }
+    return [...byDate.keys()].sort().reverse().map(date=>{
+        const note=notes[date]
+        const items=inTimeOrder(byDate.get(date) ?? [],note?.order)
+        return {id:date||'unknown',date,items,note,size:uniquePlaces(items).length,photos:photosFor(items,note?.cover)}
+    })
+}
+
+export function editNote(day:Day, title:string, line:string, cover:string|null|undefined, manual:boolean, items:Place[]):DayInput {
+    return {
+        date:day.date, revision:day.note?.revision ?? 0,
+        title:title.trim(),line:line.trim(),cover,
+        order:manual ? items.map(p=>p.id) : [],
+        visits:items.map(p=>({id:p.id,version:p.version,time:p.visitTime || null})),
+    }
+}
+
+export function stepPosition(items:Place[],index:number,delta:number) {
+    const next=[...items]
+    next.splice(index+delta,0,...next.splice(index,1))
+    return next
+}

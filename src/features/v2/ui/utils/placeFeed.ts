@@ -50,9 +50,10 @@ export const mergeLocations = (snapshot:Result, patches:Place[]) => {
     const items = snapshot.items?.map(place=>{
         const patch = updates.get(place.id)
         if (!patch || place.live !== 'loading' || place.version !== patch.version) return place
-        const {live,name,address,region,latitude,longitude} = patch
-        return {...place,live,name,address,region,latitude,longitude,
-            category:place.autoCategory ? patch.category : place.category}
+        const {live,liveName,address,latitude,longitude} = patch
+        return {...place,live,liveName,address,latitude,longitude,
+            name:place.userPlaceName || patch.name,region:place.userRegionCode || patch.region,
+            category:place.autoCategory && !place.categoryDeferred ? patch.category : place.category}
     })
     return {...snapshot,items}
 }

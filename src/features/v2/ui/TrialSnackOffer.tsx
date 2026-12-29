@@ -1,6 +1,7 @@
+import { Button } from '@/components/ui/Button'
 import { Play } from 'lucide-react'
 
-import { Modal } from './Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { FoodIcon } from './pet/FoodIcon'
 import type { TrialSnackOfferProps } from './types/careRoom.types'
 import { TRIAL_SNACK_COPY as copy } from './const/careRoom.const'
@@ -12,7 +13,7 @@ export const TrialSnackOffer = ({snack,date}:TrialSnackOfferProps) => {
     const {food,label}=careDate(date)
     const isPending=stage==='pending'
     const isComplete=snack.done || !snack.isEligible
-    return <Modal title={copy.title} className={s.dialog} close={handleClose}
+    return <BottomSheet title={copy.title} className={s.dialog} close={handleClose}
         canDismiss={()=>{cancel();return true}}>
         <div className={s.offer}>
             <span className={s.snack}><FoodIcon food={food}/></span>
@@ -23,13 +24,13 @@ export const TrialSnackOffer = ({snack,date}:TrialSnackOfferProps) => {
                     <p>{copy[stage]}</p>}
             </div>
             {!isComplete && !isPending && stage!=='expired' &&
-                <button type="button" className={s.start} onClick={handlePlay}>
+                <Button variant="neutral" type="button" className={s.start} onClick={handlePlay}>
                     <Play size={16} fill="currentColor" aria-hidden/>
                     {stage==='idle' ? copy.start : copy.retry}
-                </button>}
-            <button type="button" className={s.cancel} onClick={handleClose}>
+                </Button>}
+            <Button variant="neutral" type="button" className={s.cancel} onClick={handleClose}>
                 {isPending ? copy.stop : copy.later}
-            </button>
+            </Button>
         </div>
-    </Modal>
+    </BottomSheet>
 }

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button'
 import { useEffect, useState, type MouseEvent } from 'react'
 import type { Session } from './types/ui.types'
 import { Biscuit, type SnackOrigin } from './pet/Biscuit'
@@ -25,10 +26,10 @@ export function GrowthSnack({session,onFed}:{session:Session;onFed:(origin:Snack
         else setError(result.error === 'conflict' ? '간식 상태가 바뀌었어요.' : '잠시 후 다시 시도해 주세요.')
     }
     return <>
-        {growth?.snack && (!growth.care || food) && <button type="button" className={s.feed} aria-label={label} title={label} disabled={busy} onClick={feed}>
+        {growth?.snack && (!growth.care || food) && <Button variant="neutral" type="button" className={s.feed} aria-label={label} title={label} disabled={busy} onClick={feed}>
             {food==='milk' ? <span className={s.milk}><FoodIcon food="milk"/></span> :
                 <svg viewBox="-27 -27 54 54" width="23" height="23" aria-hidden><Biscuit/></svg>}
-        </button>}
+        </Button>}
         {error && <span role="status" className={s.feedback}>{error}</span>}
     </>
 }

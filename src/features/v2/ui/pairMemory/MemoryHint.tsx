@@ -1,8 +1,10 @@
+import { Button } from '@/components/ui/Button'
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, X, ChevronRight } from 'lucide-react'
-import { Modal } from '../Modal'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { lookup, type Memory } from './lookup'
 import { createOffer } from './offer'
+import { labelPending, placeName } from '../utils/places.utils'
 import { dayInKorea } from '../utils/journal.utils'
 import type { Session } from '../types/ui.types'
 import type { Place } from '../../types'
@@ -83,13 +85,13 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
     const trend=story?.type==='taste' || story?.type==='mood'
     const showStory=!hide && story && (perfect || (trend && story.evidence?.every(row=>!!locate(row.id))))
     const folds=target?[]:value?.folds?.filter(id=>!!locate(id))
-    const name=(place:Place)=>place.live==='loading'?'장소 확인 중':place.name
+    const name=(place:Place)=>labelPending(place)?'장소 확인 중':placeName(place)
     if (!showStory && !folds?.length && !notice) return <aside ref={anchor} hidden/>
     const close=()=>{setHide(true);setConfirm(false)}
     return <aside ref={anchor} className={s.hint} aria-label="두리의 기억">
         {notice && <small role="status">{notice}</small>}
         {showStory && <div>
-            <button type="button" onPointerDown={e=>{
+            <Button variant="neutral" type="button" onPointerDown={e=>{
                 start.current=e.clientY
                 timer.current=window.setTimeout(()=>setConfirm(true),600)
             }} onPointerCancel={()=>clearTimeout(timer.current)} onPointerLeave={()=>clearTimeout(timer.current)}
@@ -99,26 +101,26 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
                     partner?.displayName+'님은 최근 음식점 5곳 중 '+story.count+'곳에서 '+
                     (story.type==='taste'?'분위기보다 맛':'맛보다 분위기')+'에 더 높은 점수를 줬어요.'}
                 <ChevronRight size={16}/>
-            </button>
-            <button type="button" aria-label="이 이야기 그만 보기" onClick={close}><X size={16}/></button>
+            </Button>
+            <Button variant="neutral" type="button" aria-label="이 이야기 그만 보기" onClick={close}><X size={16}/></Button>
         </div>}
-        {!!folds?.length && <button type="button" onClick={()=>void open('bookmarks')}>
+        {!!folds?.length && <Button variant="neutral" type="button" onClick={()=>void open('bookmarks')}>
             <Bookmark size={16}/>접어 둔 문장 {folds.length}
-        </button>}
-        {confirm && <Modal title="두리의 기억" close={()=>setConfirm(false)}>
-            <button onClick={close}>이 이야기 그만 보기</button>
-        </Modal>}
-        {list && <Modal title={list==='story'?'점수를 남긴 곳':'접어 둔 문장'} close={()=>setList(undefined)}>
+        </Button>}
+        {confirm && <BottomSheet title="두리의 기억" close={()=>setConfirm(false)}>
+            <Button variant="neutral" onClick={close}>이 이야기 그만 보기</Button>
+        </BottomSheet>}
+        {list && <BottomSheet title={list==='story'?'점수를 남긴 곳':'접어 둔 문장'} close={()=>setList(undefined)}>
             <div className={s.evidence}>
                 {(list==='story'?story?.evidence?.filter(r=>story.type==='taste'?r.taste>r.mood:r.mood>r.taste).map(row=>row.id):folds||[])?.map(id=>{
                     const place=locate(id)
                     const scores=story?.evidence?.find(row=>row.id===id)
-                    return place && <button key={id} type="button" onClick={()=>{setList(undefined);show(id)}}>
+                    return place && <Button variant="neutral" key={id} type="button" onClick={()=>{setList(undefined);show(id)}}>
                         <span>{name(place)}</span>
                         <small>{list==='story' && scores?'맛 '+scores.taste+' / 분위기 '+scores.mood:'원문 보기'}</small>
-                    </button>
+                    </Button>
                 })}
             </div>
-        </Modal>}
+        </BottomSheet>}
     </aside>
 }
