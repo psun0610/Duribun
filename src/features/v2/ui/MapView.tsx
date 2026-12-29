@@ -85,7 +85,7 @@ const HomeMap = (props:MapViewProps) => {
         onOpen(id)
     }
     return <section className={s.home} aria-label={latest?label:'방문 지도'}>
-        <div className={s.cover}>
+        <div data-pull-ignore className={s.cover}>
             <MapSurface map={map} home={latest?label:'방문'}
                 onTap={hasWalk && (map.viewport?.camera.zoom ?? 0)>=DETAIL_ZOOM?call:undefined}
                 atlas={{wide:country,counts,onRegion:map.choose,onGroup:selectGroup}}
@@ -224,7 +224,7 @@ const Atlas = (props:MapViewProps) => {
     </Button>
     return <section className={s.atlas}>
         <div>
-            <div className={s.frame}>
+            <div data-pull-ignore className={s.frame}>
                 <MapSurface map={map} atlas={{wide:country,counts,onRegion:choose,onGroup:selectGroup}}
                     placePins={<PhotoPins markers={map.pins} session={session} current={focus?.id}
                         select={m=>onOpen(m.places[0].id)}/>}>

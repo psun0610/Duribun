@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useImperativeHandle, useCallback, useEffect, useRef, useState } from 'react'
 import { Search, SlidersHorizontal, UserPlus } from 'lucide-react'
 import { Button, Input } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -13,10 +13,10 @@ import { Friends } from './Friends'
 import { Settings } from './Settings'
 import s from './Social.module.scss'
 
-type Props={session:Session;active:boolean;mine?:boolean}
+type Props={session:Session;active:boolean;mine?:boolean;refreshRef?:React.Ref<()=>Promise<boolean>>}
 type Dialog='friends'|'filter'|'profile'|'detail'|'pick'|'menu'|'block'|'withdraw'|'report'
 
-export function Discover({session,active,mine=false}:Props) {
+export function Discover({session,active,mine=false,refreshRef}:Props) {
     const {request,run,busy,error,setError}=useSocial(session)
     const [rows,setRows]=useState<Post[]>([])
     const [dialog,show]=useState<Dialog>()
@@ -43,28 +43,31 @@ export function Discover({session,active,mine=false}:Props) {
     const close=()=>{show(undefined);setError('');setReceived('')}
     const profile=(who:PublicPair)=>{setPerson(who);show('profile')}
     const open=(post:Post,page:Dialog)=>{choose(post.id);show(page);notify('');setError('')}
-    const fetchPage=useCallback(async(append:boolean)=>{
-        if (append && lock.current) return
+    const fetchPage=useCallback(async(append:boolean,pull=false)=>{
+        if ((append || pull) && lock.current) return false
         const current=++requestId.current
         lock.current=true
-        pending(true)
+        if(!pull)pending(true)
         fail(false)
         const offset=append?cursor.current:0
         const response=await request('feed',{offset,mine})
-        if (current!==requestId.current) return
+        if (current!==requestId.current) return false
         lock.current=false
         pending(false)
         if (!response.ok) {
+            if(pull && response.error==='unavailable')return false
             setRows([])
             setMore(false)
             fail(true)
-            return
+            return false
         }
         const batch=response.cards||[]
         cursor.current=offset+6
         setRows(prev=>append?[...prev,...batch.filter(row=>!prev.some(p=>p.id===row.id))]:batch)
         setMore(!!response.more)
+        return true
     },[request,mine])
+    useImperativeHandle(refreshRef,()=>()=>fetchPage(false,true),[fetchPage])
     useEffect(()=>{
         const change=()=>mark(!document.hidden)
         document.addEventListener('visibilitychange',change)

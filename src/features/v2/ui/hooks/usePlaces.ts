@@ -38,7 +38,15 @@ export const usePlaces = ({api,revision,check,updates,commits,recoverDetail}:Ses
             return first.value
         },()=>!cancelled())
         if (cancelled() || !result) return
-        setData({revision,version,result:check(result),epoch})
+        const checked=check(result)
+        setData(prior=>{
+            // Only keep the last authorized rows for transient transport failures.
+            if (prior?.result.ok && prior.epoch===epoch && prior.version===version && !checked.ok &&
+                (checked.error==='unavailable'||checked.error==='rate_limit')) {
+                return {revision,version,result:prior.result,epoch,interrupted:true}
+            }
+            return {revision,version,result:checked,epoch}
+        })
         if (!result.ok) return
         // Commit a complete authorized list immediately. Coordinates are optional
         // and must not delay draw eligibility, counts, or the realtime receipt.

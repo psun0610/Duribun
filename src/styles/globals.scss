@@ -165,3 +165,5 @@ a {
     border: 0;
     gap: var(--button-icon-gap);
 }
+
+html:has([data-journal-workspace]:not([hidden]) [data-pull-refresh]) { overscroll-behavior-y:none; }

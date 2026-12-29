@@ -87,6 +87,7 @@ const sample = (i:number, screen:string):Place => {
 
 export const fixtures = (screen:string,first=false):Api => {
     const switches = new URLSearchParams(typeof window==='undefined'?'':window.location.search)
+    let refreshReads=0
     let uploadCount=0, coverCount=0, orderCount=0, locationReads=0
     const tracePhoto=(action:string,photoId:unknown,version:unknown)=>{
         if(typeof window!=='undefined') window.dispatchEvent(new CustomEvent('qa-photo',{detail:{action,photoId,version}}))
@@ -312,6 +313,12 @@ export const fixtures = (screen:string,first=false):Api => {
             return {ok:true,location:{...building,address:checkedAddress}}
         },
         run:async (action,input={}) => {
+            if(action==='state' && switches.has('pullTest')){
+                const count=++refreshReads
+                document.documentElement.dataset.stateReads=String(count)
+                if(count>1)await new Promise(resolve=>setTimeout(resolve,750))
+                if(count===2 && switches.get('pullTest')==='error')return {ok:false,error:'rate_limit'}
+            }
             if (action === 'state' && listFailed) listRecovered = true
             if (action === 'state') return {
                 ok:true,status,coupleId:'qa',name:coupleName,pair,growth,

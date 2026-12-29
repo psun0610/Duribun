@@ -38,6 +38,7 @@ export interface Session {
     updates?: { visited:number; candidate:number; all:number; details:Map<string,number>
         local?: { visited?:number; candidate?:number; id:string; stamp:number }
         patches?: Partial<Record<Purpose,ChangeSet>> }
+    pullRefresh?: () => Promise<boolean | undefined>
     refresh: () => void
     save: (action: Action | 'upload', input: Input, file?: File, background?:boolean) => Promise<Result>
     check: (result: Result) => Result

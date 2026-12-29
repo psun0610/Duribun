@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui/Button'
 import dynamic from 'next/dynamic'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useRef, useEffect, useMemo, useState } from 'react'
+import { PullRefresh } from './PullRefresh'
 import { JournalLoading } from './JournalLoading'
 import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
@@ -161,6 +162,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         if (history.state?.journalSearch) history.back()
         else setSearch(false)
     }
+    const discoverRefresh=useRef<()=>Promise<boolean>>(null)
     const [due,setDue] = useState(false)
     const dayNotes=useDayNotes(session)
     const [externalDate,setExternalDate]=useState<string>()
@@ -294,6 +296,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                     })
                 }}><Search size={21}/></Button>
             </div>
+            <PullRefresh key={tab} tab={tab} revision={session.revision} refresh={session.pullRefresh}
+                discover={discoverRefresh} blocked={!!(busy||ranking||wardrobe||journey||target||sheet||transfer)}
+                pending={visits.pending || (tab==='wish' && candidates.pending) || (tab==='home' && dayNotes.loading)}
+                failed={!visits.result?.ok || !!visits.interrupted || (tab==='wish' && (!candidates.result?.ok || !!candidates.interrupted)) || (tab==='home' && dayNotes.failed)}/>
         </header>
         {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
         {error && <p role="alert">{error}</p>}
@@ -320,7 +326,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} visit={visit} batch={batch}/>
         </div>}
         {mounted.includes('discover') && <div hidden={tab!=='discover'}>
-            <Discover session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
+            <Discover refreshRef={discoverRefresh} session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
         </div>}
         {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
