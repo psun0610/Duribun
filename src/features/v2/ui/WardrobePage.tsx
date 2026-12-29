@@ -113,14 +113,14 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                     error ? <p role="alert">{error}</p> :
                     notice ? <p role="status">{notice}</p> :
                     locked ? <p role="status"><LockKeyhole size={14} aria-hidden/>{locked}</p> : null}
-                <Button variant="neutral" type="button" disabled={busy || !changed} onClick={()=>{stop();reset()}}>
+                <Button variant="neutral" size="lg" type="button" disabled={busy || !changed} onClick={()=>{stop();reset()}}>
                     {conflict ? '최신 모습 보기' : '원래대로'}
                 </Button>
                 {!conflict && (gift ?
-                    <Button variant="neutral" type="button" className={s.save} disabled={busy || !growth.care} onClick={claim}>
+                    <Button variant="primary" size="lg" type="button" className={s.save} disabled={busy || !growth.care} onClick={claim}>
                         {claiming ? '받는 중…' : '무료로 받기'}
                     </Button> :
-                    <Button variant="neutral" type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
+                    <Button variant="primary" size="lg" type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
                         우리 두리에 적용
                     </Button>)}
             </div>

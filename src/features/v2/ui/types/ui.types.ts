@@ -16,6 +16,7 @@ export type Tab = 'home' | 'wish' | 'discover' | 'map' | 'me'
 export type PendingPhoto = {id:string;file:File;included:boolean;cover:boolean;capturedOn?:string}
 export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
+    journalPath?: string
     push?: import('./push.types').PushDestination
     wardrobe?: boolean
     room?: boolean

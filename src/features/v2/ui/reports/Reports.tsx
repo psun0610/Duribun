@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Camera, ChevronLeft, ChevronRight, Info, MapPin, Star } from 'lucide-react'
+import { Camera, ChevronLeft, ChevronRight, MapPin, Star } from 'lucide-react'
 import { Button, Select } from '@/components/ui'
-import { BottomSheet } from '@/components/ui/BottomSheet'
 import type { Notes } from '../../days/days.types'
 import type { Place } from '../../types'
 import type { Session } from '../types/ui.types'
@@ -16,7 +15,7 @@ import { categories } from '../const/journal.const'
 import { SkeletonImage } from '../SkeletonImage'
 import s from './Reports.module.scss'
 
-interface Props {
+export interface ReportProps {
     kind:'monthly'|'taste'
     rows:Place[]
     notes:Notes
@@ -58,7 +57,7 @@ function PaperPet({pose}:{pose:string}) {
     </div>
 }
 
-function PlaceLine({place,session,onDetail,rank,score,label}:{place:Place;session:Session;onDetail:Props['onDetail'];rank?:number;score?:number;label?:string}){
+function PlaceLine({place,session,onDetail,rank,score,label}:{place:Place;session:Session;onDetail:ReportProps['onDetail'];rank?:number;score?:number;label?:string}){
     return <Button variant="custom" className={s.place} onClick={()=>onDetail(place.id)}>
         {rank && <b>{rank}</b>}
         <span className={s.photo}><PlacePhoto session={session} place={place}/></span>
@@ -68,7 +67,7 @@ function PlaceLine({place,session,onDetail,rank,score,label}:{place:Place;sessio
     </Button>
 }
 
-function Memory({days,notes,session,onDate}:{days:ReturnType<typeof monthly>['days'];notes:Notes;session:Session;onDate:Props['onDate']}){
+function Memory({days,notes,session,onDate}:{days:ReturnType<typeof monthly>['days'];notes:Notes;session:Session;onDate:ReportProps['onDate']}){
     const [page,go]=useState(0)
     const [touch,setTouch]=useState<number>()
     const index=Math.min(page,days.length-1)
@@ -104,7 +103,7 @@ function Memory({days,notes,session,onDate}:{days:ReturnType<typeof monthly>['da
     </section>
 }
 
-function Monthly({rows,notes,session,onDate,onDetail,setBusy,busy}:Props & {busy:boolean;setBusy:(v:boolean)=>void}){
+function Monthly({rows,notes,session,onDate,onDetail,setBusy,busy}:ReportProps & {busy:boolean;setBusy:(v:boolean)=>void}){
     const today=dayInKorea().slice(0,7)
     const months=fromMonth(rows,today)
     const [month,setMonth]=useState(today)
@@ -157,9 +156,8 @@ function Monthly({rows,notes,session,onDate,onDetail,setBusy,busy}:Props & {busy
     </>
 }
 
-function Taste({rows,session,onDetail,rank,onDue}:Props) {
+function Taste({rows,session,onDetail,rank,onDue}:ReportProps) {
     const [chapter,setChapter]=useState(0)
-    const [help,setHelp]=useState(false)
     const data=taste(rows)
     const {percent,pairs,perfect,different,cafes,frequent,due}=data
     const tabs=[perfect.length?'둘 다 만점':'닮은 취향','다른 취향','최애 카페','자주 간 곳']
@@ -172,13 +170,11 @@ function Taste({rows,session,onDetail,rank,onDue}:Props) {
             <div className={s.hero}>
                 <strong>{pairName(session)}의 취향 리포트</strong>
                 <h3>{percent===null?'취향을 알아가는 중':percent===100?'고른 별까지 똑같아':percent>=75?'우리, 꽤 닮았네':'닮은 듯 다른 우리'}</h3>
-                {percent!==null && <b className={s.big}><Count value={percent}/>%</b>}
+                {percent!==null && <div className={s.match}><b className={s.big}><Count value={percent}/>%</b><small>취향 일치도</small></div>}
                 <PaperPet pose={pose}/>
             </div>
-            <Button variant="custom" aria-expanded={help} className={s.help} onClick={()=>setHelp(!help)}>취향 일치도 <Info size={14}/></Button>
-            {help && <p>지점마다 둘 다 평가한 마지막 방문을 골라 별점 차이의 평균을 구해요. 차이가 없으면 100%, 4.5점이면 0%예요.</p>}
             <p>{percent===null?'같은 곳에 둘 다 별점을 남기면 리포트가 열려요.':<>
-                함께 평가한 <b>{pairs.length}곳 중 {data.alike}곳</b>에서<br/>별점이 같거나 반 개만큼 달랐어요.</>}</p>
+                함께 평가한 <b>{pairs.length}곳 중 {data.alike}곳</b>에서<br/>별점이 비슷했어요.</>}</p>
         </div>
         <div className={s.chapters} role="group" aria-label="취향별 추억">
             {tabs.map((name,i)=><Button variant="custom" key={name} aria-pressed={i===chapter} onClick={()=>setChapter(i)}>{name}</Button>)}
@@ -213,10 +209,6 @@ function Taste({rows,session,onDetail,rank,onDue}:Props) {
     </>
 }
 
-export function Reports(props:Props){
-    const [busy,setBusy]=useState(false)
-    return <BottomSheet pagePath={`/app/journal/${props.kind}`} title={props.kind==='monthly'?'월간 리포트':'우리 취향'} back="홈으로" busy={busy}
-        close={props.close} className={s.sheet}>
-        {props.kind==='monthly'?<Monthly {...props} setBusy={setBusy} busy={busy}/>:<Taste {...props}/>}
-    </BottomSheet>
+export function Reports(props:ReportProps & {busy:boolean;setBusy:(v:boolean)=>void}){
+    return props.kind==='monthly'?<Monthly {...props}/>:<Taste {...props}/>
 }

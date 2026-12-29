@@ -32,6 +32,6 @@ export const PetPreview = ({mode,species,item,change,close}:Props) => {
             )}
         </div>
         {!growth && <small>받은 소품은 성장 여행에서 착용할 수 있어요.</small>}
-        <Button variant="neutral" type="button" className={styles.primary} onClick={close}>확인</Button>
+        <Button variant="primary" size="lg" type="button" className={styles.primary} onClick={close}>확인</Button>
     </BottomSheet>
 }

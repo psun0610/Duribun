@@ -50,6 +50,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .wall,.furniture,.land,.room,.room button {transition:filter .46s ease,opacity .46s ease,background .46s ease}
   .clouds {animation:drift 21s ease-in-out alternate infinite}
+  .room button {scale:none;}
   .room button svg {transition:scale .17s ease}
   .room button:active svg {scale:.91}
   .room .lamp:active svg {transform-origin:50% 10%;rotate:6deg}

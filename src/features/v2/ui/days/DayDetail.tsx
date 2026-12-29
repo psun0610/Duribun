@@ -5,6 +5,7 @@ import { Button } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { photoUrl, type Place } from '../../types'
 import { categories } from '../const/journal.const'
+import { ViewedPhotos } from '../ViewedPhotos'
 import { Gallery } from '../Gallery'
 import { PlacePhoto } from '../PlaceCard'
 import { placeName } from '../utils/places.utils'
@@ -24,7 +25,9 @@ function DayRoll({day,session}:DayCardProps) {
     if (!current) return <div className={s.roll}><div className={s.preview}><DayScene day={day} session={session}/></div></div>
     return <div className={s.roll}>
         <Button variant="custom" className={s.preview} aria-label="하루 사진 크게 보기" onClick={()=>show(true)}>
-            <PhotoImage session={session} item={current} full/>
+            <ViewedPhotos photos={day.photos} current={current}>
+                {item=><PhotoImage session={session} item={item} full/>}
+            </ViewedPhotos>
             <span className={s.count}><Images size={14}/>{index+1} / {day.photos.length}</span>
         </Button>
         {day.photos.length>1 && <div className={s.strip}>

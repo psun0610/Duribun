@@ -13,6 +13,25 @@ dialog.pairOuting {
 }
 
 .pairRoom {
+        // The engine supplies the final coordinates, including the peer's current position.
+        .doorScene[data-phase=entering] .doorPet {
+            scale:1;
+            animation-name:duriPair_enterLeft;
+            animation-timing-function:cubic-bezier(.32,0,.56,1);
+            &:nth-child(2) { animation-name:duriPair_enterRight; }
+        }
+        @keyframes duriPair_enterLeft {
+            0%,8% {left:13%;top:32%;scale:.36;opacity:0}
+            26% {left:12%;top:39%;scale:.58;opacity:1}
+            46% {left:15%;top:48%;scale:.8}
+            100% {scale:1}
+        }
+        @keyframes duriPair_enterRight {
+            0% {left:19%;top:32%;scale:.36;opacity:0}
+            18% {left:20%;top:39%;scale:.58;opacity:1}
+            36% {left:29%;top:48%;scale:.8}
+            100% {scale:1}
+        }
         .doorScene[data-phase=homeward] .doorPet{
             scale:1;
             animation-name:duriPair_walkHome;

@@ -33,11 +33,9 @@
     & i { width:7px; height:7px; border-radius:8px; background:#e0e4e2; }
     & i[data-current=true] { width:22px; background:var(--primary); }
 }
-button.primary, button.secondary {
+button.secondary {
     @include buttons.action;
 }
-button.primary { background:var(--primary); color:var(--primary-foreground); text-shadow:var(--primary-label-shadow); }
 button.secondary { @include buttons.secondary; }
-button.primary:disabled { text-shadow:none; background:#ecefee; color:var(--muted-foreground); }
 button.text { width:100%; min-height:var(--touch-target); color:var(--muted-foreground); text-decoration:underline; background:none; font-size:var(--type-body); }
 .page button:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }

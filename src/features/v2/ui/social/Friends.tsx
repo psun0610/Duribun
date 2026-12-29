@@ -58,7 +58,7 @@ export function Friends({session,received,close,profile,update}:Props) {
         busy={busy} multiStep={page!=='friends'}>
         {page==='friends'?<>
             <Button variant="primary" leftIcon={<UserPlus size={18}/>} onClick={()=>go('invite')}>친구 초대 또는 코드 입력</Button>
-            {!people && !error && <Skeleton variant="list"/>}
+            {!people && !error && <Skeleton variant="friendList"/>}
             {!people && error && <Button variant="neutral" onClick={()=>{setError('');load(n=>n+1)}}>다시 시도하기</Button>}
             {people && (['friend','follow','block'] as const).map(kind=>{
                 const group=people.filter(p=>p.kind===kind)

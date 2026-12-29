@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { entryPath } from './hooks/pagePath'
 import { PullRefresh } from './PullRefresh'
+import { placeLoading, PageLoading } from './PageLoading'
+import { ReportPage } from './reports/ReportPage'
 import { JournalLoading } from './JournalLoading'
 import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
@@ -45,8 +47,7 @@ import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 import motion from '@/components/ui/BottomSheet/BottomSheet.module.scss'
 
-const Reports = dynamic(() => import('./reports/Reports').then(m=>m.Reports),{loading:()=> <Skeleton variant="ranking"/>})
-const Discover = dynamic(() => import('./social/Discover').then(m=>m.Discover),{loading:()=> <Skeleton variant="ranking"/>})
+const Discover = dynamic(() => import('./social/Discover').then(m=>m.Discover),{loading:()=> entryPath()==='friends'? <PageLoading variant="friends"/>:<Skeleton variant="deck"/>})
 const Sharing = lazy(async()=>({default:(await import('./social/Discover')).Sharing}))
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <Skeleton variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <Skeleton variant="wardrobe"/>})
@@ -235,6 +236,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     }
     const addChoices = ['visited','candidate'] as const
     const [addChoice,setAddChoice] = useState<typeof addChoices[number]>()
+    const targetLoading=target && placeLoading(target)
     const registration = sheet === 'add' ? addChoice :
         sheet === 'candidate' || sheet === 'visited' ? sheet : undefined
     const nav = (key:Tab, Icon:typeof Home) => {
@@ -343,10 +345,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </Button>
         </nav>
         </div>
-        {(sheet==='monthly' || sheet==='taste') && <Reports kind={sheet} rows={visits.places} session={session}
+        {(sheet==='monthly' || sheet==='taste') &&
+            <ReportPage kind={sheet} rows={visits.places} session={session}
             notes={dayNotes.notes} close={close} onDate={selectDate} onDue={onDue} onDetail={id=>setTarget({id})}
             rank={()=>{close();setCategory('restaurant');openRanking()}}/>}
-        {(sheet==='sharing' || sheet==='sharedPosts') && <Suspense fallback={<BottomSheet title="추천 공유" close={close}><Skeleton variant="account"/></BottomSheet>}>
+        {(sheet==='sharing' || sheet==='sharedPosts') && <Suspense fallback={<BottomSheet pagePath={sheet==='sharing'?'/app/journal/sharing':undefined} title={sheet==='sharing'?'추천 공유 설정':'우리가 공유한 후기'} close={close}><Skeleton variant={sheet==='sharing'?'sharing':'deck'}/></BottomSheet>}>
             <Sharing session={session} close={close} sharedList={sheet==='sharedPosts'}/>
         </Suspense>}
         {sheet==='couple' && <Suspense fallback={<BottomSheet title="커플 정보" close={close}><Skeleton variant="couple"/></BottomSheet>}>
@@ -354,7 +357,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
-        <Suspense fallback={<BottomSheet title={sheet==='book'?petName(session.state)+'의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
+        <Suspense fallback={<BottomSheet pagePath={sheet==='book'?'/app/journal/book':undefined} title={sheet==='book'?petName(session.state)+'의 수첩':sheet==='settings'?'홈 지도 설정':'도장 읽는 법'} close={close}>
             <Skeleton variant="notebook"/></BottomSheet>}>
         <Notebook wardrobe={() => { close(); openRoom() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
@@ -377,8 +380,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {sheet === 'legacy' && <BottomSheet title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
         </BottomSheet>}
-        {target && <Suspense fallback={<BottomSheet onBack={()=>setTarget(undefined)} title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
-            <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></BottomSheet>}>
+        {target && targetLoading && <Suspense fallback={<BottomSheet pagePath={targetLoading.pagePath} title={targetLoading.title} close={()=>setTarget(undefined)}>
+            <Skeleton variant={targetLoading.variant}/></BottomSheet>}>
             <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session} onSameDay={addOnDate}
             close={() => {
                 setTarget(undefined)

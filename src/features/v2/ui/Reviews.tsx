@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
-import { useState } from 'react'
 import { ChevronDown, LockKeyhole, Heart, Pencil, Star } from 'lucide-react'
 import type { Place, Review, Tag } from '../types'
 import type { Session } from './types/ui.types'
@@ -27,17 +26,6 @@ const hearts = (score?:number) => score==null ? '–' : (
     </span>
 )
 
-const ReviewText = ({comment}:{comment:string}) => {
-    const [expanded,setExpanded]=useState(false)
-    const text = comment.trim()
-    const excerpt = Array.from(text.split('\n').slice(0,3).join('\n')).slice(0,84).join('').trimEnd()
-    return <>
-        {text && <p>{text===excerpt || expanded ? text : excerpt+'…'}</p>}
-        {text!==excerpt && <Button className={s.more} variant="ghost" aria-expanded={expanded}
-            onClick={()=>setExpanded(!expanded)}>{expanded?'접기':'더 보기'}</Button>}
-    </>
-}
-
 export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
     const {myReview:mine,partnerReview:other} = place
     const open = !!(place.myRated && place.partnerRated && mine && other)
@@ -57,7 +45,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
             </header>
             {review.incomplete&&<p>저장이 끝나지 않아 평균에서 제외했어요.</p>}
             {review.reason&&review.reason!==review.comment&&<small>{review.reason}</small>}
-            {review.comment&&<ReviewText key={review.comment} comment={review.comment}/>}
+            {review.comment?.trim() && <p>{review.comment}</p>}
             {selected.length>0&&<small>{selected.map(t=>'#'+t.label).join(' ')}</small>}
         </article>
     }

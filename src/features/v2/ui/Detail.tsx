@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { usePushSeen } from './hooks/usePushSeen'
 import { detailActivity } from './utils/push.utils'
+import { placeLoading } from './PageLoading'
 import { useEffect, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
@@ -39,8 +40,9 @@ export const Detail = (props:Props) => {
     const {session,target,close}=props
     const [selected,select]=useState(target.id)
     const {result,pending}=useQuery(session,'detail',{id:selected})
-    if(!result?.ok||!result.place) return <BottomSheet title="장소 기록" close={close}>
-        {!result?<Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/>:<>
+    const loading=placeLoading(selected===target.id?target:{id:selected})
+    if(!result?.ok||!result.place) return <BottomSheet pagePath={loading.pagePath} title={loading.title} close={close}>
+        {!result?<Skeleton variant={loading.variant}/>:<>
             <p role="alert">{message(result)}</p>
             <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
         </>}

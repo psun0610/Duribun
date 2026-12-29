@@ -46,7 +46,6 @@
 .brand { width:88px; height:24px; }
 .pair { width:108px; height:18px; }
 .heading { width:132px; height:18px; margin:var(--space-16) 0 var(--space-20); }
-.shapes .photo { height:clamp(94px,19dvh,170px); margin-top:$space-group; border-radius:$radius-control; }
 .shapes .button { height:48px; border-radius:$radius-control; margin-top:var(--space-12); }
 .shapes .card { aspect-ratio:1.13; border-radius:$radius-surface; margin-top:var(--space-12); }
 [data-skeleton=receipt] .row>i { width:46px; }
@@ -196,10 +195,6 @@
     .lines i { width:42%; }
     .lines i+i { display:none; }
 }
-.shapes .find {
-    .portrait { margin-top:clamp(36px,15dvh,174px); }
-    .button:last-child { width:min(100%,186px); margin-inline:auto; }
-}
 .shapes .couple {
     >span:first-child { display:flex; justify-content:center; gap:var(--space-32); }
     .portrait { width:68px; margin-inline:0; }
@@ -210,12 +205,56 @@
     .heading { width:66%; height:24px; }
     .card { height:clamp(188px,42dvh,404px); aspect-ratio:auto; }
 }
-.shapes .writer {
-    .row:not(:first-child) { padding:var(--space-10) 0; justify-content:space-between; }
-    .row:not(:first-child)>i { width:22%; height:14px; border-radius:6px; }
-    .row:not(:first-child) .lines { flex:none; width:48%; }
-    .row:not(:first-child) .lines i { width:100%; height:24px; }
-    .row:not(:first-child) .lines i+i { display:none; }
+.shapes {
+    .stack,.entry,.formField {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        gap:var(--space-group);
+        .heading,.button,.rack,.portrait { margin:0; }
+        .button { height:var(--button-height-lg); }
+        .portrait { justify-self:center; }
+        .row { padding:0; min-height:var(--touch-target); }
+        .row>i { width:46px; }
+    }
+    .entry {
+        gap:var(--space-20);
+        >.heading { height:24px; width:64%; }
+        .controls i { height:var(--button-height-lg); }
+        .controls i:first-child { flex:.65; }
+    }
+    .formField {
+        gap:var(--space-label);
+        .heading { height:16px; width:24%; }
+        .area { height:78px; border-radius:$radius-control; }
+    }
+    .progress { height:4px; }
+    .strip {
+        display:flex; gap:var(--control-gap);
+        i { width:min(28%,72px); aspect-ratio:1; border-radius:$radius-control; }
+    }
+    .dayPhoto { width:100%; aspect-ratio:1.93; border-radius:var(--space-16); }
+    .photo {
+        width:100%; aspect-ratio:10/9; max-height:max(180px,50svh); border-radius:0;
+        @media(min-width:720px) { max-height:max(180px,45svh); }
+    }
+    .caption {
+        display:flex; align-items:center; gap:var(--control-gap); min-height:var(--touch-target);
+        >i { width:56px; height:16px; }
+    }
+    .settings .caption {
+        min-height:68px;
+        >i { width:46px; height:28px; border-radius:$radius-pill; }
+    }
+    .stars {
+        width:min(100%,240px); justify-self:center;
+        .controls i { height:auto; aspect-ratio:1; border-radius:50%; }
+    }
+    .report {
+        display:flex; align-items:center; gap:var(--control-gap); min-height:208px;
+        padding:var(--space-20); border-radius:$radius-surface; background:$color-muted-surface;
+        .portrait { width:39%; }
+        .lines i+i { height:44px; }
+    }
 }
 @media(min-width:720px) {
     .shapes .card { aspect-ratio:1/1.04; }

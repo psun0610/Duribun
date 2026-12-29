@@ -1,5 +1,18 @@
 @use 'variables' as *;
 
+// Shared press feedback for controls, independent of positioning transforms.
+@mixin press {
+    @media (prefers-reduced-motion: no-preference) {
+        --press-transition: scale var(--motion-panel) var(--ease-journal);
+        transition: var(--press-transition), background-color var(--motion-press), color var(--motion-press);
+
+        &:active:where(:not(:disabled, [aria-disabled=true], [aria-busy=true], [data-lng], [data-walker], [data-held], [data-use])) {
+            --press-transition: scale var(--motion-press) cubic-bezier(.25,.65,.3,1);
+            scale: .98;
+        }
+    }
+}
+
 // Shared shell for the sign-in, email, profile and invitation flows.
 @mixin auth-layout {
     --auth-intro: clamp(var(--space-28), 8svh, 90px);

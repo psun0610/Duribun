@@ -55,9 +55,6 @@ $separator: $color-line;
     :where(small) { font-size:var(--type-caption); color:$quiet; }
     :where(a) { @include buttons.control; }
     :where(button, a) { scroll-margin-block:95px 110px; }
-    @media (prefers-reduced-motion:no-preference) {
-        :where(button:active:not(:disabled):not([data-lng])) { transform:scale(.985); }
-    }
     :where(svg) { flex-shrink:0; }
     :where(label) { display:grid; gap:$space-label; font-size:var(--type-label); font-weight:var(--weight-bold); }
     :focus-visible:not(:where(button,input,select,textarea)),.upload:focus-within { outline:var(--focus-width) solid var(--field-focus); outline-offset:2px; }
@@ -149,7 +146,7 @@ $separator: $color-line;
         --add-size:max(57px,3.75em);
         flex:0 0 var(--add-size); height:var(--add-size); border-radius:50%; background:var(--primary); color:var(--primary-foreground);
         box-shadow:0 3px 12px rgba($color-text,.12);
-        text-shadow:0 1px 2px color-mix(in srgb,var(--accent-ink) 45%,transparent); font-weight:var(--weight-strong);
+        text-shadow:var(--primary-label-shadow); font-weight:var(--weight-strong);
         svg { stroke-width:2.35; }
     }
 }
@@ -476,7 +473,6 @@ $separator: $color-line;
 @media(prefers-reduced-motion:reduce) {
     .app :where(button,input,select,a) { transition:none; }
     // Map controls use transform to anchor the hit area to geographic coordinates.
-    .app button:active:not(:disabled):where(:not([data-lng])) { transform:none; }
 }
 @media(prefers-contrast:more) {
     .nav .add,.deck .like[aria-pressed=false] { background:$ink; color:var(--primary-foreground); }

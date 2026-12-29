@@ -1,6 +1,7 @@
 import { CalendarDays, Images, MapPin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button, Input } from '@/components/ui'
 import { FootprintSort, SortButton } from '../FootprintSort'
 import { PlaceCard } from '../PlaceCard'
@@ -101,6 +102,11 @@ export function Diary(props:DiaryProps) {
                 className={journal.list}>
                 {place=><PlaceCard key={place.id} place={place} session={session} list detail={detail}/>}
             </VirtualList>}
+        {!day && externalDate && pendingStart && <BottomSheet
+            pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}
+            title={props.editDate?'하루 꾸미기':'데이트 기록'} close={closeDay}>
+            <Skeleton variant={props.editDate?'dayEdit':'day'}/>
+        </BottomSheet>}
         {day && <DayDetail startEditing={!!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
             detail={detail} reload={data.reload} addOnDate={addOnDate}/>}
     </section>

@@ -17,6 +17,8 @@
     color: var(--choice-text, var(--pine));
 }
 
+:where(.button) { @include buttons.press; }
+
 .label {
     min-width: 0;
     overflow: hidden;
@@ -67,6 +69,14 @@
 .lg {
     @include buttons.action;
     font-size: var(--type-control);
+}
+
+.button.primary.lg {
+    @include buttons.primary;
+    @include buttons.action;
+    font-size:var(--type-control);
+    font-weight:var(--weight-bold);
+    @media (max-width:359px) {padding:var(--button-padding-pill); font-size:var(--type-label);}
 }
 
 .icon {

@@ -13,7 +13,6 @@
                 padding:var(--button-padding-tight); min-height:var(--touch-target); color:$color-muted;
                 font-size:var(--type-label); font-weight:var(--weight-semibold);
                 border-radius:var(--space-12); border:none; background:none;
-                transition:background-color .16s, color .16s;
                 &[aria-pressed=true] {
                     color:$color-text; background:var(--surface);
                     box-shadow:0 1px 3px #0001,0 0 0 1px #00000008;

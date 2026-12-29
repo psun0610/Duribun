@@ -12,7 +12,6 @@ $selected: var(--foreground);
     max-width:620px; margin:auto; font-size:var(--type-control); color:$ink;
     letter-spacing:var(--tracking-heading); line-height:normal; font-kerning:normal; font-synthesis:none;
     button { background:none; min-height:var(--touch-target); padding:0; font-weight:var(--weight-semibold); }
-    button:active { opacity:.74; }
 }
 .sticky {
     position:sticky; top:0; z-index:2; padding-top:env(safe-area-inset-top); background:$color-surface;
@@ -61,7 +60,7 @@ $selected: var(--foreground);
     button:focus-visible { outline-offset:-3px; }
 }
 .page:has(.menu) :is(.categories,.window) { pointer-events:none; }
-.page[style*="--drag"] :is(.categories,.window) button:active { opacity:1; transform:none; }
+.page[style*="--drag"] :is(.categories,.window) button:active { opacity:1; transform:none; scale:none; }
 .filters,.people { display:flex; align-items:center; gap:var(--control-gap); }
 .filters { justify-content:space-between; flex-wrap:wrap; padding:var(--space-10) 0; }
 .people button, .period .trigger {
@@ -199,9 +198,7 @@ $selected: var(--foreground);
     .page:not([style*="--drag"]) :is(.indicator,.track) { transition:transform .26s $ease-journal; }
     .people button::before { transition:background-color .16s; }
     .trigger svg:last-child { transition:transform .16s; }
-    .page button:active:not(:disabled) { transform:scale(.978); }
 }
 @media(prefers-reduced-motion:reduce) {
     .indicator,.track { --drag:0px; }
-    .page button:active:not(:disabled) { transform:none; }
 }

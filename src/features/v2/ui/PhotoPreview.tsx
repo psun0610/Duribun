@@ -155,7 +155,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
                     })}
                 </div>
                 {error && <p role="alert">{error}</p>}
-                <Button variant="neutral" className={s.submit} type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
+                <Button variant="primary" size="lg" className={s.submit} type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
                     {editing || reopen?'수정 완료':items.length+'장 추가'}
                 </Button>
             </div>

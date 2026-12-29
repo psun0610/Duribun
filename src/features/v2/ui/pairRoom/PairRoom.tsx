@@ -43,6 +43,7 @@ const River=memo(RiverArt)
 const Decoration=memo(Events)
 const Letter=memo(SkyLetter)
 const HOME_WALK_MS=1480
+const ENTER_MS=1320
 const Confetti=memo(function Confetti(){
     return <div aria-hidden className="twinConfetti">
         {Array.from({length:28},(_,i)=><i key={i}/>)}
@@ -143,6 +144,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     const night=useNight()
     const {notice,record}=useRoomCare({session,growth,care})
     const {food,label}=careDate(care.date)
+    const entering=homeward&&!outside
     const paused=!!(suspended||books||layer||homeward)
     const pending=useRef('')
     const round=useRef<{id:string;started:number;ready:Promise<boolean>;claimed:boolean}|null>(null)
@@ -189,7 +191,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
     }
     const {frame:s,act,linked,stale,notify}=useScene({
         coupleId:coupleId??'',selfId:self?.id??'',seat,active:!!session.api.subscribe&&status==='active',
-        paused,leaving:homeward,asleep:!!growth.asleep,onOutside:goOutside,outside,onFrame,
+        paused:!!(suspended||books||layer||homeward&&outside),leaving:homeward&&outside,asleep:!!growth.asleep,onOutside:goOutside,outside,onFrame,
     })
     const walking=!!s.trip
     const blocked=session.busy||!!s.snacks[seat]
@@ -239,15 +241,15 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
         const arrive=()=>{
             dusk(false)
             goOutside(false)
-            headHome(false)
+            if(!outside||motion.matches)headHome(false)
         }
-        const timer=window.setTimeout(arrive,motion.matches?0:HOME_WALK_MS)
+        const timer=window.setTimeout(arrive,motion.matches?0:outside?HOME_WALK_MS:ENTER_MS)
         motion.addEventListener('change',arrive)
         return ()=>{
             clearTimeout(timer)
             motion.removeEventListener('change',arrive)
         }
-    },[homeward])
+    },[homeward,outside])
     useEffect(()=>{
         if(!paused&&special){
             const id=requestAnimationFrame(()=>{
@@ -287,12 +289,12 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                         <Room night={s.resting} skyNight={night||s.resting} playing={busy}
                             onLight={()=>{if(!blocked)void record(s.resting?'wake':'sleep')}} onCloset={wardrobe}/>}
                     <Decoration outdoor={outside} night={night} busy={busy||sketch}/>
-                    {!outside&&<Details i={0} disabled={busy} trip={{open:!!s.trip&&s.trip.phase!=='returning',accept}} go={walk} night={night}/>}
-                    {homeward?<div aria-hidden className="doorScene" data-phase="homeward">
+                    {!outside&&<Details i={0} disabled={busy} trip={{open:entering||!!s.trip&&s.trip.phase!=='returning',accept}} go={walk} night={night}/>}
+                    {homeward?<div aria-hidden className="doorScene" data-phase={entering?"entering":"homeward"}>
                         {s.pets.map((p,i)=><div key={i} className="doorPet" style={{
-                            ...at(p),animationDuration:HOME_WALK_MS+'ms',zIndex:p.y>s.pets[1-i].y?2:1,
+                            ...at(p),animationDuration:(entering?ENTER_MS:HOME_WALK_MS)+'ms',zIndex:p.y>s.pets[1-i].y?2:1,
                         }}>
-                            <Pet {...pets[i]} motion="walk" face="left"/>
+                            <Pet {...pets[i]} motion="walk" face={entering?"right":"left"}/>
                         </div>)}
                     </div>:<Pets {...{pets,people,names,seat,act,food}} frame={s} locked={walking||paused}/>}
                     {care.kind&&!s.snacks[seat]&&<Button variant="neutral" data-use="cookie" type="button" className="twinCookie twinThing"

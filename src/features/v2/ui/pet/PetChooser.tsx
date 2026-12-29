@@ -113,7 +113,7 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
                 placeholder="이름을 지어 주세요" aria-describedby="petWarning" aria-invalid={!!error && invalid}
                 onChange={event=>{setName(event.target.value);setError('')}}/>}
             <div role="alert" id="petWarning">{error}</div>
-            <Button variant="neutral" type="submit" className={styles.primary} disabled={busy}>{primary}</Button>
+            <Button variant="primary" size="lg" type="submit" className={styles.primary} disabled={busy}>{primary}</Button>
             {(editing || !accepted) && <Button variant="neutral" type="button" className={styles.secondary}
                 disabled={busy} onClick={pet ? toggle : onContinue}>
                 {!pet ? '나중에 정하기' : editing ? '제안으로 돌아가기' : '다른 두리 제안하기'}
@@ -179,7 +179,7 @@ function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
                 aria-describedby="petWarning" aria-invalid={invalid} onChange={e=>setName(e.target.value)}/>
             <div role="alert" id="petWarning">{invalid?'이름을 1~10자로 입력해 주세요.':stale?'다른 화면에서 두리가 바뀌었어요.':error}</div>
             {stale && <Button variant="neutral" type="button" onClick={()=>{setVersion(growth.outfitVersion);setName(pet.name);setKind(pet.species);setError('')}}>최신 모습 불러오기</Button>}
-            <Button variant="neutral" type="submit" className={styles.primary} disabled={busy||invalid||stale}>{pet.configured?'저장하기':'함께 시작하기'}</Button>
+            <Button variant="primary" size="lg" type="submit" className={styles.primary} disabled={busy||invalid||stale}>{pet.configured?'저장하기':'함께 시작하기'}</Button>
             {onSkip && <Button variant="neutral" type="button" className={styles.secondary} disabled={busy} onClick={onContinue}>나중에 정하기</Button>}
         </form>
         {preview && <PetPreview mode="growth" species={kind} item={growth.item} change={()=>{}} close={()=>setPreview(false)}/>}

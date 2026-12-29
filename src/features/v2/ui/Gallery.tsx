@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
+import { ViewedPhotos } from './ViewedPhotos'
 import { SkeletonImage } from './SkeletonImage'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { CapturedOn } from './CapturedOn'
@@ -38,7 +39,9 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
                 if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(p.clientY-start.current.y)) move(dx<0?1:-1)
                 start.current=null
             }}>
-            <SkeletonImage src={url(current.path)} fill unoptimized alt={'방문 사진 '+(index+1)} />
+            <ViewedPhotos photos={photos} current={current}>
+                {item=><SkeletonImage src={url(item.path)} fill unoptimized alt={'방문 사진 '+(photos.indexOf(item)+1)} />}
+            </ViewedPhotos>
             <span aria-live="polite">{index+1} / {photos.length}</span>
             <CapturedOn date={current.capturedOn}/>
             <Button variant="neutral" ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}

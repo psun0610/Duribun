@@ -132,8 +132,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .content { animation: rise .29s $ease-journal both; }
-    .login :where(button, a) { transition: background .17s, transform .2s $ease-journal; }
-    .login :where(button:not(:disabled), a):active { transform: scale(.97); }
+    .login :where(a) { @include buttons.press; }
 }
 
 @media (hover: hover) {

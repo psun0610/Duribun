@@ -135,7 +135,8 @@
 .viewer {
     height:100dvh;position:relative;background:#000;color:var(--primary-foreground);touch-action:pan-y pinch-zoom;
     img {object-fit:contain;}
-    >span,>button {position:absolute;top:max(16px,env(safe-area-inset-top));background:#000a;color:var(--primary-foreground);
+    >[data-viewed-photo]:not([hidden]) {display:contents;}
+    >span:not([data-viewed-photo]),>button {position:absolute;top:max(16px,env(safe-area-inset-top));background:#000a;color:var(--primary-foreground);
         padding:var(--space-10); min-width:var(--touch-target);min-height:var(--touch-target);border:0;border-radius:40px}
     >span {left:50%;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
     button {right:12px;}
@@ -175,7 +176,7 @@
     .cover {
         position:absolute; inset:0; display:block; width:100%; height:100%; border-radius:0;
         -webkit-tap-highlight-color:transparent;
-        &:active:not(:disabled) { transform:none; }
+        &:active:not(:disabled) { transform:none; scale:none; }
         &:focus-visible {outline-offset:-4px;}
     }
     .track {

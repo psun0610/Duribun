@@ -100,7 +100,6 @@
  .lamp::after{transition:opacity .53s ease}
  .lamp:active{transform:rotate(6deg)}.lamp{transition:transform .31s ease}
  .toy:active svg{transform:translateY(-4px)}
- .header button:active,.meter:active{scale:.97}
  .hello{animation:peek .22s ease-out both}
  .dream i{animation:rest 2.5s ease-in-out infinite alternate}
  .dream i:nth-child(2){animation-delay:-.4s}.dream i:nth-child(3){animation-delay:-.8s}

@@ -7,7 +7,7 @@
     :where(h1,h2,p) { margin:0; }
     h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     h2 { margin:0 0 var(--heading-gap); font-size:var(--type-subtitle); font-weight:var(--weight-bold); letter-spacing:var(--tracking-heading); }
-    button {
+    button:where(:not(.footer button)) {
         appearance:none; min-height:var(--touch-target); padding:0; border-radius:14px;
         display:inline-flex; align-items:center; justify-content:center; gap:var(--button-icon-gap);
         min-width:0; color:inherit; font:inherit; font-weight:var(--weight-semibold); letter-spacing:inherit;
@@ -140,17 +140,13 @@
     grid-area:footer; background:var(--surface); padding:var(--heading-gap) 0 max(var(--heading-gap),env(safe-area-inset-bottom));
     display:flex; flex-wrap:wrap; gap:var(--control-gap); border-top:1px solid var(--line);
     p { display:flex; align-items:center; gap:var(--button-icon-gap); justify-content:center; font-size:var(--type-label); flex-basis:100%; font-weight:var(--weight-medium); }
-    button { background:var(--stone); min-height:51px; padding:var(--button-padding-pill); font-size:var(--type-body); flex:1; font-weight:var(--weight-bold); }
-    button:disabled { color:var(--muted-foreground); }
+    button { flex:1; min-width:0; }
     .save { flex:2; }
-    .save:enabled { background:var(--primary); color:var(--primary-foreground); text-shadow:0 1px 3px #48001b66; }
 }
 .failure { width:min(100%,520px); margin:var(--space-20) auto; }
 @media(prefers-reduced-motion:no-preference) {
     .badge { transition:opacity .13s; }
     .stage[data-playing=true] .badge { opacity:0; }
-    .page button:enabled { transition:transform .16s, background-color .16s; }
-    .page button:enabled:active { transform:scale(.975); }
     .icon { transition:background-color .18s,border-color .18s; }
 }
 @media(max-width:374px) {
@@ -159,8 +155,7 @@
     .rack >button { font-size:var(--type-caption); }
     .rack[data-kind='내 소품'] >button { font-size:var(--type-badge); }
     .poses button { font-size:var(--type-badge); gap:var(--space-2); }
-    .scale button,.footer button { padding:var(--button-padding-compact); }
-    .footer button { min-height:46px; font-size:var(--type-label); }
+    .scale button { padding:var(--button-padding-compact); }
     .panel { margin-top:var(--space-12); }
 }
 @media(max-height:660px) {

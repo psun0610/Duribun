@@ -63,10 +63,7 @@
     strong { font-size:var(--type-title); }
     small { font-size:var(--type-label); color:var(--text-secondary); font-weight:var(--weight-medium); }
 }
-.screen .primary {
-    @include buttons.action;
-    color:var(--primary-foreground); text-shadow:var(--primary-label-shadow); background:var(--primary);
-}
+
 .screen .secondary {
     @include buttons.action;
     @include buttons.secondary;

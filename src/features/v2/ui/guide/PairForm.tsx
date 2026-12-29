@@ -35,7 +35,7 @@ function DatePicker({date, close, choose}: {date:string; close:()=>void; choose:
                 </Select>
             </div>
             <p>사귄 첫날이 D+1이에요.</p>
-            <Button variant="neutral" type="button" className={s.primary} onClick={() => choose(draft)}>이 날짜로 정하기</Button>
+            <Button variant="primary" size="lg" type="button" onClick={() => choose(draft)}>이 날짜로 정하기</Button>
             {date && <Button variant="neutral" type="button" className={s.text} onClick={() => choose('')}>날짜 지우기</Button>}
         </div>
     </BottomSheet>
@@ -91,7 +91,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
                 }}>최신 정보 불러오기</Button>
             </> : <>
                 {error && <span role="alert">{error}</span>}
-                <Button variant="neutral" type="submit" className={s.primary} disabled={disabled}>{editing ? '저장하기' : '다음'}</Button>
+                <Button variant="primary" size="lg" type="submit" disabled={disabled}>{editing ? '저장하기' : '다음'}</Button>
                 {!editing && <Button variant="neutral" type="button" className={s.secondary} disabled={busy}
                     onClick={() => save(true)}>나중에 정하기</Button>}
             </>}
