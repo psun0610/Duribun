@@ -26,7 +26,7 @@
     > img, > svg[data-art] { width:46px; height:46px; border-radius:12px; object-fit:cover; flex:none; }
     > div { flex:1; min-width:0; display:grid; gap:var(--space-4); }
     strong { word-break:keep-all; overflow-wrap:anywhere; font-size:var(--type-subtitle); }
-    button { flex:none; padding-inline:var(--space-12); font-size:var(--type-caption); min-height:40px; gap:var(--space-4); }
+    button { flex:none; padding-inline:var(--space-12); font-size:var(--type-caption); min-height:var(--touch-target); gap:var(--space-4); }
 }
 
 .quick {
@@ -48,7 +48,7 @@
 .chips {
     display:flex; flex-wrap:wrap; gap:var(--space-4);
 
-    button { min-height:36px; padding:var(--space-4) var(--space-10); font-size:var(--type-caption); border-radius:20px; }
+    button { min-width:var(--touch-target); min-height:var(--touch-target); border-block:var(--space-4) solid transparent; background-clip:padding-box; padding:var(--space-4) var(--space-10); font-size:var(--type-caption); border-radius:20px; }
 }
 
 .verdict {
@@ -61,7 +61,7 @@
 }
 
 .chips, .verdict {
-    button[aria-pressed=true] { color:var(--choice-text); background:var(--choice); }
+    button[aria-pressed=true] { color:var(--choice-text); background-color:var(--choice); }
 }
 
 .publicity {

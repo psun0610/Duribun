@@ -1,24 +1,27 @@
-.source[data-compact] {
+aside.source[data-compact] {
     display:flex;
     align-items:center;
     gap:var(--space-4);
-    padding:var(--space-2) var(--space-4);
+    min-height:var(--touch-target);
+    padding:var(--space-2) calc(var(--touch-target) + var(--space-8)) var(--space-2) var(--space-4);
+    align-content:center;
     line-height:1.2;
     flex-wrap:wrap;
     justify-content:flex-end;
 
     &[data-compact=true] span:not(:focus-within) {display:none;}
     button {
-        position:relative;
+        position:absolute;
+        right:var(--space-4);
+        bottom:0;
         display:grid;
         place-items:center;
         padding:0;
         color:inherit;
         background:none;
         border:0;
-        min-width:20px;
-        min-height:20px;
-        &::after {content:'';position:absolute;inset:-22px 0 0 -4px;}
+        min-width:var(--touch-target);
+        min-height:var(--touch-target);
     }
 }
 .links a {

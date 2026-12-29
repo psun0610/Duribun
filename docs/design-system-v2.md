@@ -49,7 +49,7 @@
 
 | 상황 | 레이아웃 |
 |---|---|
-| 로그인·초기 설정 | 최대 폭 26rem·27rem, 좌우 24px. 로그인 앨범 높이는 `clamp(8rem,26dvh,14rem)`이다. |
+| 로그인·초기 설정 | 로그인 최대 폭 486px, 모바일 좌우는 공통 `--gutter`를 따른다. 시작 그림은 `clamp(190px,38svh,365px)`이다. |
 | 기록장 | 중앙 정렬, 최대 폭 520px, 좌우 18px. 위는 16px와 안전 영역 중 큰 값, 아래는 110px에 안전 영역을 더한다. |
 | 홈 | 정사각형 간 가로 8px, 줄 간격 20px. 기본 크기 360px에서는 한 칸 약 103px, 390px에서는 약 113px다. 목록 썸네일은 78px다. |
 | 폭 340px 이하 | 기록장·시트 좌우 12px, 사진 2열, 평가 카드 세로 배치. 일반 폭에서도 글자 확대에 따라 앨범 열 수가 줄 수 있다. |
@@ -64,7 +64,7 @@
 
 | 장면과 코드 | 구성과 행동 기준 |
 |---|---|
-| 시작 A · [로그인](../src/features/auth/components/LoginPanel/LoginPanel.module.scss) · [초기 설정](../src/features/auth/components/Setup.module.scss) | 제공자 버튼 높이 56px, 아이콘 24px, 버튼 간격 11px. 프로필 입력은 최소 52px, 읽기 전용 이메일은 회색 바탕. 사진을 고르지 않아도 진행한다. |
+| 시작 A · [로그인](../src/features/auth/components/LoginPanel/LoginPanel.module.scss) · [초기 설정](../src/features/auth/components/Setup.module.scss) | 제공자 버튼 높이 52px, 아이콘 26px, 버튼 간격 8px. 네이버는 지정 녹색과 흰색 조합에서 굵은 19px로 큰 글자 대비 3:1을 확보한다. 프로필 입력은 최소 48px, 읽기 전용 이메일은 흰 바탕에 잠금 표시. 사진을 고르지 않아도 진행한다. |
 | 홈 H · [Collection](../src/features/v2/ui/Collection.tsx) | 방문도 후보도 없으면 두 저장 경로를 보여준다. 후보만 있으면 ‘가볼 곳 보기’를 우선한다. 필터 0건은 필터 해제를, 조회 실패는 재시도를 제공한다. |
 | 장소 H·W · [PlaceCard](../src/features/v2/ui/PlaceCard.tsx) | 방문 카드는 전체가 상세 버튼이다. 사진은 정사각형으로 채우며 이름은 두 줄까지, 날짜는 목록에서 표시한다. 후보는 관심과 방문을 별도 버튼으로 둔다. 내 관심이 없으면 ‘나도 가고 싶어’, 있으면 ‘다녀왔어요’를 강조한다. |
 | 그림 · [Art](../src/features/v2/ui/Art.tsx) | 사진이 없거나 로드에 실패하면 카페는 산호색, 음식점은 노란색, 놀거리는 보라색 계열 그림을 쓴다. 후보의 분류 그림은 46px다. 장소명을 함께 표시한다. |

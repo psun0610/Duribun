@@ -14,7 +14,7 @@
 .writer.writer {
     padding-bottom:0;
     >header {z-index:5; border-bottom:1px solid var(--line);margin-inline:calc(-1 * var(--gutter));padding:var(--space-8) var(--gutter);}
-    >header h2 {font-size:var(--type-subtitle);text-align:center;}
+    >header h2 {font-size:var(--type-heading);text-align:center;}
     >header button {background:var(--surface);}
     .identity {margin-top:var(--heading-gap);}
     .save>button:disabled {opacity:1;text-shadow:none}

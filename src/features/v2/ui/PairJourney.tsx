@@ -19,13 +19,14 @@ interface Props {
     session: Session
     step: NonNullable<Journey>
     change: (step:Journey)=>void
+    replayMap?: {map:boolean;setMap:(value:boolean)=>void}
     finish: ()=>void
 }
 
-export function PairJourney({session,step,change,finish}:Props) {
+export function PairJourney({session,step,change,finish,replayMap}:Props) {
     const {state,busy} = session
     const [error,setError] = useState('')
-    useEffect(() => { window.scrollTo(0,0) },[step])
+    useEffect(() => { if(step!=='choose' && step!=='replay')window.scrollTo(0,0) },[step])
     const complete = async (guide:'done'|'skipped') => {
         if (busy) return
         if (state.pair?.guide === 'done' || state.pair?.guide === guide) return finish()
@@ -44,7 +45,7 @@ export function PairJourney({session,step,change,finish}:Props) {
             <PairForm session={session} editing={false} onContinue={() => change('pet')} onSkip={skip}/> :
             (step === 'pet' || step === 'welcome') ?
                 <PetChooser session={session} onContinue={() => change('guide')} onSkip={skip}/> :
-                <FirstGuide session={session} onFinish={complete}
+                <FirstGuide replayMap={replayMap} session={session} onFinish={complete}
                     onBack={step === 'guide' && !(state.growth?.pet?.configured ?? state.pair?.pet?.accepted) ? () => change('pet') : undefined}/>}
     </>
 }

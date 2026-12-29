@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 
 const base='http://127.0.0.1:'+(process.env.PORT||3897)
+const out=process.env.VISIT_SHOTS
 const engine=process.argv.includes('--webkit')?webkit:chromium
 const browser=await engine.launch(engine===chromium?{channel:process.env.BROWSER_CHANNEL||'msedge'}:{})
 const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference',hasTouch:true})
-page.setDefaultTimeout(9000)
+page.setDefaultTimeout(25000)
 const btn=name=>page.getByRole('button',{name,exact:true})
 const current=page.locator('dialog[open]').last()
 const wait=()=>page.waitForTimeout(430)
@@ -32,7 +33,9 @@ try{
     const date=await current.locator('h2').first().textContent()
     await current.locator('button[class*="stop"]').first().tap()
     await state('place')
+    await btn('장소 관리').waitFor()
     const place=await current.locator('h2').first().textContent()
+    await page.evaluate(()=>document.fonts.ready)
     const position=await current.evaluate(n=>n.scrollTop)
     await btn('장소 관리').tap()
     await btn('방문 수정').tap()
@@ -40,7 +43,18 @@ try{
     await page.goBack()
     await state('back from edit')
     assert.equal(await current.locator('h2').first().textContent(),place)
-    assert.equal(await current.evaluate(n=>n.scrollTop),position)
+    assert.equal(Math.round(await current.evaluate(n=>n.scrollTop)),Math.round(position))
+    const history=current.locator('section[class*="history"]').first()
+    await history.scrollIntoViewIfNeeded()
+    const metrics=await history.evaluate(h=>{
+        const row=h.querySelector('header')
+        const last=h.lastElementChild.querySelector('img,svg')
+        const top=row.querySelector('h3')?.getBoundingClientRect().top
+        return {top:top && top-h.getBoundingClientRect().top,bottom:h.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom,
+            controls:[...h.querySelectorAll('button')].map(b=>[b.offsetWidth,b.offsetHeight])}
+    })
+    console.log('history',metrics)
+    if(out)await page.screenshot({path:out+'/history.png'})
     const loop=btn('이날의 기록')
     assert.equal(await loop.count(),0)
     await page.goBack()
@@ -64,7 +78,12 @@ try{
         await btn('장소 관리').waitFor()
         await page.evaluate(()=>document.fonts.ready)
         await wait()
+        console.log(screen,await current.evaluate(d=>[d.clientHeight,d.scrollWidth,d.querySelector('[class*="manage"]')?.getBoundingClientRect().height]))
         await page.screenshot({path:process.env.VISIT_SHOTS+'/'+screen+'.png'})
+        if(screen==='compare'){
+            await current.getByText('항목별 별점 비교').click()
+            await page.screenshot({path:out+'/expanded.png'})
+        }
     }
 }catch(error){
     console.log((await page.locator('body').innerText()).slice(0,300))

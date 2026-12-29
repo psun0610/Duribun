@@ -12,6 +12,7 @@ export interface BottomSheetProps {
     steps?: number
     back?: boolean | string
     onBack?: () => void
+    fullMobile?: boolean
     multiStep?: boolean
     placement?: 'adaptive' | 'bottom'
     className?: string
@@ -24,11 +25,11 @@ export interface BottomSheetProps {
     children: ReactNode
 }
 
-export const BottomSheet = ({title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
+export const BottomSheet = ({title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, fullMobile, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
     const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss)
     useSheetViewport(ref)
     return <dialog ref={ref} className={[styles.sheet,styles.dialog,className].join(' ')} aria-label={title}
-        data-ui="bottom-sheet" data-multi-step={multiStep || undefined} data-placement={placement} data-back-steps={steps} onPointerDown={onPointerDown} onClick={onClick}
+        data-ui="bottom-sheet" data-full-mobile={fullMobile || undefined} data-multi-step={multiStep || undefined} data-placement={placement} data-back-steps={steps} onPointerDown={onPointerDown} onClick={onClick}
         onCancel={event => {
             event.preventDefault()
             event.stopPropagation()

@@ -70,7 +70,7 @@
     color: var(--primary-foreground);
     font-size: var(--type-control);
     font-weight: var(--weight-strong);
-    text-shadow: 0 1px 2px color-mix(in srgb, var(--accent-ink) 42%, transparent);
+    text-shadow: var(--primary-label-shadow);
 
     &:disabled {
         background: var(--selected-surface);

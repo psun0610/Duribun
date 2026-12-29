@@ -37,6 +37,7 @@ export function Discover({session,active,mine=false}:Props) {
     const space=session.state.coupleId||''
     const post=rows.find(p=>p.id===selected)
     const result=filtered(rows,text,filter)
+    const filterCount=Object.entries(initial).filter(([key,value])=>filter[key as keyof typeof initial]!==value).length
     const list=person?rows.filter(p=>p.handle===person.handle):[]
     const promote=()=>update(n=>n+1)
     const close=()=>{show(undefined);setError('');setReceived('')}
@@ -113,9 +114,9 @@ export function Discover({session,active,mine=false}:Props) {
         {!mine && <div className={s.row}><h2>발견</h2>
             <Button variant="custom" onClick={()=>show('friends')} leftIcon={<UserPlus size={18}/>}>친구 관리</Button></div>}
         <div className={s.search}><Search size={19}/>
-            <Input unstyled type="search" value={text} aria-label="동네, 장소, 커플 검색" placeholder="동네, 장소, 커플 검색" onChange={e=>query(e.target.value)}/>
+            <Input type="search" value={text} aria-label="동네, 장소, 커플 검색" placeholder="동네, 장소, 커플 검색" onChange={e=>query(e.target.value)}/>
             {!mine && <Button variant="custom" leftIcon={<SlidersHorizontal size={16}/>} onClick={()=>show('filter')}
-                data-filtered={filter!==initial||undefined}>필터</Button>}
+                data-filtered={filterCount>0||undefined}>필터{filterCount ? " "+filterCount : ""}</Button>}
         </div>
         {status && <p role="status">{status}</p>}
         {error && !dialog && <p role="alert">{error}</p>}

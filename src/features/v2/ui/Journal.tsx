@@ -244,9 +244,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const empty=!!visits.result?.ok && !visits.places.length && !visits.pending
     const onDue=()=>{show('home');setDue(true);setSearch(false)}
     const selectDate=(date:string)=>{close();setExternalDate(date)}
-    if (journey && state.pair) return <main>
+    const overlay = journey==='choose' || journey==='replay'
+    if (journey && !overlay && state.pair) return <main>
         <PairJourney session={session} step={journey} change={setJourney} finish={() => {
-            if (journey === 'replay') show('home')
             setJourney(undefined)
         }}/>
     </main>
@@ -343,7 +343,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <Sharing session={session} close={close} sharedList={sheet==='sharedPosts'}/>
         </Suspense>}
         {sheet==='couple' && <Suspense fallback={<BottomSheet title="커플 정보" close={close}><Skeleton variant="couple"/></BottomSheet>}>
-            <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/></Suspense>}
+            <PairStatus session={session} close={close} choose={() => setJourney('choose')}/></Suspense>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
@@ -379,6 +379,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {!wardrobe && !ranking && !snackFrom && !transfer && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
+    {overlay && state.pair && <JourneyLayer session={session} step={journey}
+        close={()=>setJourney(undefined)} finish={()=>{
+            setJourney(undefined)
+            if(journey==='replay')show('home')
+        }}/>}
     </ReviewTransfer.Provider>
 }
 
@@ -399,5 +404,26 @@ const ChangingRoom = ({session,close}:{session:Session;close:()=>void}) => {
         onCancel={event=>{event.preventDefault();event.stopPropagation();dismiss()}}>
         <span aria-hidden className={motion.handle} data-busy={session.busy||undefined} {...handle}/>
         <WardrobePage session={session} back={dismiss}/>
+    </dialog>
+}
+
+// Optional journeys keep their launching tab or sheet mounted. Native Back,
+// Escape and the visible previous button all remove exactly one layer.
+function JourneyLayer({session,step,close,finish}:{
+    session:Session; step:'choose'|'replay'; close:()=>void; finish:()=>void
+}) {
+    const [map,setMap]=useState(false)
+    const {ref}=useModalDismiss(close,session.busy)
+    return <dialog className={styles.journeyLayer} ref={ref} data-back-steps={map?2:1}
+        aria-label={step==='choose'?'두리 이름과 모습':'사용 가이드'}
+        onCancel={event=>{
+            event.preventDefault()
+            event.stopPropagation()
+            if(!session.busy) {
+                if(map)setMap(false)
+                else close()
+            }
+        }}>
+        <PairJourney session={session} step={step} change={close} finish={finish} replayMap={{map,setMap}}/>
     </dialog>
 }

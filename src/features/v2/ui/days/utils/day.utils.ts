@@ -1,7 +1,8 @@
+import { todayKST } from '@/features/profile/utils/birthday'
 import type { DayInput, Notes } from '../../../days/days.types'
 import type { Place } from '../../../types'
 import { formatDay } from '../../utils/journal.utils'
-import { labelPending, placeRegion } from '../../utils/places.utils'
+import { placeRegion } from '../../utils/places.utils'
 import type { Day, DayPhoto } from '../types/day.types'
 
 export const venue = (place:Place) => place.venueId || place.providerId || place.id
@@ -15,6 +16,8 @@ export function uniquePlaces(visits:Place[]) {
         return true
     })
 }
+
+export const dayReference = (date:string) => date && date < todayKST() ? '이날' : '오늘'
 
 export function dayLabel(date:string) {
     if (!date) return formatDay(null)
@@ -33,7 +36,7 @@ export function regionLabel(items:Place[]) {
 // Preserve the order selected in the diary. Skip unclassified visits once resolved.
 export const dayScene = (items: Place[]) => {
     for (const place of items) {
-        if (labelPending(place)) return 'loading'
+        if (place.category==='pending' && place.live==='loading') return 'loading'
         if (place.category === 'restaurant') return 'meal'
         if (place.category === 'cafe') return 'cafe'
         if (place.category === 'activity') return 'play'

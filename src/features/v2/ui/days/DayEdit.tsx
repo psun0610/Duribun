@@ -6,12 +6,13 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { placeName } from '../utils/places.utils'
 import { PhotoImage } from './Tiles'
 import type { DayEditProps } from './types/day.types'
-import { editNote, inTimeOrder, stepPosition } from './utils/day.utils'
+import { dayReference, editNote, inTimeOrder, stepPosition } from './utils/day.utils'
 import s from './Details.module.scss'
 
 export function DayEdit({day,session,close,dayNotes,reload}:DayEditProps) {
     // Bind the draft to the opened revision even if a partner edits in the meantime.
     const [initial]=useState(day)
+    const when=dayReference(initial.date)
     const [title,setTitle]=useState(initial.note?.title ?? '')
     const [line,setLine]=useState(initial.note?.line ?? '')
     const [cover,setCover]=useState<string|null>()
@@ -47,13 +48,13 @@ export function DayEdit({day,session,close,dayNotes,reload}:DayEditProps) {
                 </Button>)}
             </div>
         </section>}
-        <label>오늘의 제목
+        <label>{when}의 제목
             <Input autoComplete="off" maxLength={40} value={title} onChange={e=>setTitle(e.target.value)}
-                placeholder="오늘을 어떤 이름으로 기억할까요?"/>
+                placeholder={when+'을 어떤 이름으로 기억할까요?'}/>
         </label>
-        <label>오늘의 한 줄
+        <label>{when}의 한 줄
             <Textarea autoComplete="off" rows={2} maxLength={150} value={line} onChange={e=>setLine(e.target.value)}
-                placeholder="오늘 네가 한 말 중에 오래 기억하고 싶은 건…"/>
+                placeholder={when+' 네가 한 말 중에 오래 기억하고 싶은 건…'}/>
         </label>
         <section>
             <div className={s.row}>

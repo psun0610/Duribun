@@ -3,7 +3,36 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 
 const regions='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ')
+const regionsOnly=process.argv.includes('--regions-only')
 const site='http://127.0.0.1:'+(process.env.PORT || 3236)+'/dev/v2-qa?screen=map'
+
+async function checkRegionTargets(page,labels,capture,width) {
+    const found=[]
+    const dialog=page.getByRole('dialog',{name:'지역 선택'})
+    const count=await labels.count()
+    for(let i=0;i<count;i++){
+        const target=labels.nth(i)
+        if(await target.getAttribute('aria-haspopup')!=='dialog'){
+            found.push((await target.innerText()).trim())
+            await target.tap({trial:true})
+            continue
+        }
+        await target.tap()
+        await dialog.waitFor()
+        const names=(await target.getAttribute('aria-label')).replace(/ 지역 선택$/,'').split(', ')
+        assert.ok(names.length>1)
+        await capture('region-options-'+width+'-'+i)
+        for(const name of names){
+            const option=dialog.getByRole('button',{name,exact:true})
+            await option.tap({trial:true})
+            found.push((await option.innerText()).trim())
+        }
+        await page.keyboard.press('Escape')
+        await dialog.waitFor({state:'hidden'})
+    }
+    assert.deepEqual(found.sort(),[...regions].sort())
+    console.log(width,'accessible regions',found.length)
+}
 
 // Only read the mounted dev map. Use actual taps, drags and pinches for camera changes.
 const instance=node=>{
@@ -68,6 +97,10 @@ try {
         reducedMotion:'no-preference'})
     const errors=[]
     page.on('pageerror',err=>errors.push(err.message))
+    if(regionsOnly){
+        page.setDefaultTimeout(90000)
+        await page.route('**/*',route=>route.request().url().startsWith(new URL(site).origin+'/')?route.continue():route.abort())
+    }
     await page.goto(site)
     const session=await page.context().newCDPSession(page)
     const button=name=>page.getByRole('button',{name,exact:true})
@@ -117,13 +150,14 @@ try {
         if(await button('3개 지역 보기').isVisible()) await button('3개 지역 보기').tap()
         for(const [region,n] of [['서울',12],['경북',3],['대구',9]]) await button(region+' '+n+'곳 보기').waitFor()
     }
-    await overview()
+    if(regionsOnly) await labels.first().waitFor()
+    else await overview()
     // Every label must have a tappable center, including at the compact tablet breakpoint.
     for(const width of [360,768,1024,1440,1920,390]) {
         await page.setViewportSize({width,height:width<720?844:940})
         await page.waitForFunction(m=>m.getCanvas().clientWidth===m.getContainer().clientWidth,map)
         await page.waitForTimeout(250)
-        await settled()
+        if(!regionsOnly) await settled()
         await canvas.scrollIntoViewIfNeeded()
         const layout=await page.evaluate(()=>{
             const names=[...document.querySelectorAll('[data-atlas=region]')]
@@ -136,6 +170,7 @@ try {
         })
         console.log('width',width,'labels',layout.labels.length,'blocked',layout.blocked)
         await capture('overview-'+width)
+        await checkRegionTargets(page,labels,capture,width)
         await button('지역 선택, 전국').tap()
         const dialog=page.getByRole('dialog',{name:'지역 선택'})
         await dialog.waitFor()
@@ -143,10 +178,9 @@ try {
         assert.deepEqual(regions.filter(name=>!options.includes(name)),[])
         await page.keyboard.press('Escape')
         await dialog.waitFor({state:'hidden'})
-        assert.deepEqual(layout.labels.sort(),[...regions].sort())
         assert.deepEqual(layout.blocked,[])
         assert.ok(layout.overflow<=1)
-        if(width===360) {
+        if(width===360 && !regionsOnly) {
             await page.emulateMedia({reducedMotion:'reduce'})
             const zooms={}
             for(const region of regions) {
@@ -161,6 +195,10 @@ try {
             await page.emulateMedia({reducedMotion:'no-preference'})
         }
     }
+    if(regionsOnly) {
+        assert.deepEqual(errors,[])
+        console.log('Region targets passed')
+    } else {
     const daegu=await move('대구',()=>choose('대구'))
     assert.ok(daegu<11.65,'Region shortcut skipped directly to the place')
     const neighbors=async()=>{
@@ -284,6 +322,7 @@ try {
     console.log('PASS group zoom and place detail')
     await page.close()
     await checkMouse(browser)
+    }
 } finally {
     await browser.close()
 }

@@ -29,8 +29,9 @@ function Examples({names, large = false}: {names: string[]; large?: boolean}) {
     </section>
 }
 
-export function FirstGuide({session, onFinish, onBack}: GuideProps) {
-    const [map, setMap] = useState(false)
+export function FirstGuide({session, onFinish, onBack, replayMap}: GuideProps) {
+    const [localMap, setLocalMap] = useState(false)
+    const {map,setMap}=replayMap ?? {map:localMap,setMap:setLocalMap}
     const [open, setOpen] = useState(false)
     const page = useRef<HTMLElement>(null)
     const title = useRef<HTMLHeadingElement>(null)

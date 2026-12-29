@@ -25,7 +25,7 @@ export function FilterPanel({items,text,current,close,apply,next,loading}:{
 }) {
     const [value,set]=useState(current)
     return <BottomSheet title="필터" close={close}>
-        {([['who','공개 범위',{all:'전체',friends:'친구',following:'팔로잉'}],
+        {([['who','작성자',{all:'전체',friends:'친구',following:'팔로잉'}],
             ['category','장소 유형',{all:'전체',...categories}],
             ['vote','추천 여부',{all:'전체',yes:'둘 다 추천해요',no:'둘 다 아쉬웠어요'}],
             ['sort','정렬',{new:'최신순',score:'별점 높은 순'}]] as const).map(([key,name,values])=>

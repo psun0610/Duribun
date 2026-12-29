@@ -185,7 +185,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </BottomSheet>
     const showPhotos=()=>setAddPhotos(true)
-    return <BottomSheet title="장소 상세" heading={name} close={close} busy={busy||uploading} className={v.detail}
+    return <BottomSheet title="장소 상세" heading={name} fullMobile={visited && (place.myRated || place.partnerRated)} close={close} busy={busy||uploading} className={v.detail}
         headerAction={<Button variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
             onClick={()=>more(!options)}><Ellipsis size={20} aria-hidden/></Button>}>
         <div ref={seen} className={v.place}>

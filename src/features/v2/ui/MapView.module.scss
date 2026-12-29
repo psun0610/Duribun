@@ -82,7 +82,11 @@ $border: rgba(41,61,49,.11);
 .focus {right:11px; background:white; border-radius:14px; padding:var(--space-8); box-shadow:0 2px 14px #172d331c;}
 .home {
     container:home-map / inline-size;
-    .cover { border-radius:16px; }
+    .cover {
+        border-radius:16px;
+        // Keep the centered zoom controls clear of the wrapping attribution.
+        min-height:max(204px,9.5rem);
+    }
     @media(max-width:719.98px) { .cover { height:auto; aspect-ratio:358/207; } }
     .surface :is(.region,.nation) {gap:var(--button-icon-gap); min-height:var(--touch-target);}
     .zoom button {width:44px; min-height:var(--touch-target);}
@@ -174,7 +178,7 @@ button.stop {
 .missingList summary {padding:var(--space-12) 0; color:$quiet; cursor:pointer; font-size:var(--type-body);}
 .regions {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-8);
-    button {display:grid; padding:var(--space-8) 0; gap:var(--caption-gap); font-size:var(--type-body); font-weight:var(--weight-bold);
+    button {display:grid; min-height:var(--touch-target); padding:var(--space-8) 0; gap:var(--caption-gap); font-size:var(--type-body); font-weight:var(--weight-bold);
         small {font-size:var(--type-badge); font-weight:var(--weight-medium);}
         &[aria-pressed=true] {border-color:var(--choice-mark); color:var(--tab-fg); background:var(--tab-bg);}
     }

@@ -4,7 +4,7 @@ import type { Camera, Located } from '../types/map.types'
 import { REGION_NAMES } from '../const/map.const'
 import { AREA_LABELS } from '../const/visitMarkers.const'
 import { nationwide } from './atlasCamera'
-import { arrangeMarkers, borderLabels, groupName, regionLabels, visitMarkers } from './visitMarkers'
+import { arrangeMarkers, borderLabels, fitRegionTargets, groupName, regionLabels, visitMarkers } from './visitMarkers'
 
 const place = (region:string, longitude:number, index=0):Located => ({
     id:region+index, region, longitude, latitude:35.87, date:null, name:region, address:region,
@@ -44,6 +44,14 @@ describe('atlas markers',()=>{
             const x=name.x+name.dx,y=name.y+name.dy
             expect(y+12).toBeLessThan(h-(w<316?30:16))
             expect(x+15<w-57 || Math.abs(y-h/2)>57).toBe(true)
+        }
+    })
+    it.each([[328,360,56,96],[358,390,44,20],[288,360,44,40],[460,500,44,20]])('keeps every region selectable at %ipx', (width,height,size,credits)=>{
+        const anchors=regionLabels(nationwide(width,height),width,height)
+        const labels=fitRegionTargets(anchors,width,height,size,credits)
+        expect(labels.flatMap(p=>p.names).sort()).toEqual([...REGION_NAMES].sort())
+        for (const a of labels) for (const b of labels) if (a!==b) {
+            expect(Math.abs(a.x+a.dx-b.x-b.dx)>=size || Math.abs(a.y+a.dy-b.y-b.dy)>=size).toBe(true)
         }
     })
     it('only labels a detailed boundary if both sides can be identified',()=>{

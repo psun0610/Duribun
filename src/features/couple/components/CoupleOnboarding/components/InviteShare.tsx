@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link2, MessageCircle, Share2 } from 'lucide-react'
+import { Link2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SkeletonImage } from '@/features/v2/ui/SkeletonImage'
@@ -30,7 +30,7 @@ export function InviteShare({code,name,disabled}:{code:string;name:string;disabl
     </>
     return <>
         <Button variant="primary" size="lg" disabled={disabled} onClick={()=>{setFeedback('');show(true)}}>
-            <MessageCircle size={18}/>카카오톡으로 초대
+            <Share2 size={18}/>초대장 공유
         </Button>
         <Button variant="secondary" size="lg" disabled={disabled} onClick={copy}><Link2 size={18}/>초대 링크 복사</Button>
         {!preview && status}

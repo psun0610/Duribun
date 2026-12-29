@@ -12,7 +12,7 @@ import { DayEdit } from './DayEdit'
 import { DayQuote } from './DayQuote'
 import { Collage, PhotoImage } from './Tiles'
 import type { DayCardProps, DayDetailProps } from './types/day.types'
-import { dayLabel, regionLabel } from './utils/day.utils'
+import { dayLabel, dayReference, regionLabel } from './utils/day.utils'
 import s from './Details.module.scss'
 
 function DayRoll({day,session}:DayCardProps) {
@@ -42,7 +42,7 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
     const timed=!!items[0].visitTime
     return <section className={s.timeline}>
         <div className={s.row}>
-            <h3>{!day.date?'방문 기록':timed?'오늘의 발자국':'이날 함께 간 곳'}</h3>
+            <h3>{!day.date?'방문 기록':timed?dayReference(day.date)+'의 발자국':'이날 함께 간 곳'}</h3>
             {day.date && <small>{timed ? day.note?.order.length ? '직접 정한 순서' : '시간순' : '시간 미상'}</small>}
         </div>
         {items.map(place=><Button key={place.id} variant="custom" className={s.stop} onClick={()=>detail({id:place.id})}>
@@ -74,11 +74,11 @@ export function DayDetail({day,session,detail,close,addOnDate,dayNotes,reload}:D
             </div>
             <DayRoll session={session} day={day}/>
             {day.note?.line ?
-                <Button variant="custom" disabled={!editable} aria-label="오늘의 한 줄 수정" className={s.quote} onClick={edit}>
+                <Button variant="custom" disabled={!editable} aria-label={dayReference(day.date)+'의 한 줄 수정'} className={s.quote} onClick={edit}>
                     <DayQuote>{day.note.line}</DayQuote>
                 </Button>
                 : editable && <Button variant="ghost" className={s.write} onClick={edit}>
-                    <Pencil size={16}/>오늘의 한 줄 남기기
+                    <Pencil size={16}/>{dayReference(day.date)}의 한 줄 남기기
                 </Button>}
             <Timeline day={day} items={day.items.filter(p=>p.visitTime)} session={session} detail={detail}/>
             <Timeline day={day} items={day.items.filter(p=>!p.visitTime)} session={session} detail={detail}/>

@@ -30,7 +30,7 @@ export const groupName = (marker:Marker) => regionOf(marker.places[0])
 // Never pool visits across a boundary. Move only the count badge when two
 // different provinces have targets closer than the diameter of the badge.
 export function arrangeMarkers(markers:Marker[],compact:boolean,width:number,height:number) {
-    const size=compact?33:40
+    const size=44
     const used = markers.filter(m=>m.places.length===1).map(m=>({x:m.x,y:m.y-24,r:24}))
     return markers.map(marker=>{
         const {x,y}=marker
@@ -67,6 +67,34 @@ export function regionLabels(camera:Camera,width:number,height:number) {
     })
 }
 
+// Resolve overlapping hit boxes without moving the map's geographic anchors.
+export function fitRegionTargets(anchors:ReturnType<typeof regionLabels>,width:number,height:number,
+    target:number,credits:number) {
+    const gap=target+1
+    const half=target/2
+    const placed:(typeof anchors[number] & {names:string[]})[]=[]
+    const pending:string[]=[]
+    const shifts=[0,-1,1,-2,2,-3,3,-4,4].flatMap(i=>
+        [0,-1,1,-2,2,-3,3,-4,4].map(j=>({a:i*gap/5,b:j*gap/5})))
+        .sort((a,b)=>a.a**2+a.b**2-b.a**2-b.b**2)
+    for (const anchor of anchors) {
+        const cx=anchor.x+anchor.dx,cy=anchor.y+anchor.dy
+        const offset=shifts.find(({a,b})=>{
+            const x=cx+a,y=cy+b
+            return x>=half && x<=width-half && y>=56+half && y<=height-credits-half &&
+                (x<width-58-half || Math.abs(y-height/2)>48+half) &&
+                placed.every(p=>Math.abs(p.x+p.dx-x)>=target+.5 || Math.abs(p.y+p.dy-y)>=target+.5)
+        })
+        if (offset) placed.push({...anchor,dx:anchor.dx+offset.a,dy:anchor.dy+offset.b,names:[anchor.text]})
+        else if (placed.length) {
+            const distance=(p:typeof placed[number])=>Math.hypot(p.x+p.dx-cx,p.y+p.dy-cy)
+            placed.reduce((a,b)=>distance(a)<distance(b)?a:b).names.push(anchor.text)
+        } else pending.push(anchor.text)
+    }
+    if (pending.length && placed.length) placed[0].names.push(...pending)
+    return placed
+}
+
 export function districtLabels(markers:ReturnType<typeof arrangeMarkers>,compact:boolean,width:number,height:number) {
     const used = new Set<string>()
     const labels:(Label & {dx:number;dy:number})[] = []
@@ -74,13 +102,13 @@ export function districtLabels(markers:ReturnType<typeof arrangeMarkers>,compact
         const {x,y,places,dx} = marker
         const text = groupName(marker)
         if (!text || used.has(text) || x<18 || x>width-18) continue
-        const below = compact && places.length>1 ? 30 : 35
-        const above = places.length===1 ? -65 : -below
+        const below = places.length===1 ? 35 : 46
+        const above = places.length===1 ? -72 : -below
         const dy = [below,above].map(v=>v+marker.dy).find(offset=>{
             const top = y+offset
-            return top>18 && top<height-38 &&
-                !markers.some(m=>m!==marker && Math.abs(m.x+m.dx-x-dx)<37 && Math.abs(m.y+m.dy-(m.places.length===1?24:0)-top)<32) &&
-                !labels.some(l=>Math.abs(l.x+l.dx-x-dx)<36 && Math.abs(l.y+l.dy-top)<21)
+            return top>22 && top<height-42 &&
+                !markers.some(m=>m!==marker && Math.abs(m.x+m.dx-x-dx)<52 && Math.abs(m.y+m.dy-(m.places.length===1?24:0)-top)<46) &&
+                !labels.some(l=>Math.abs(l.x+l.dx-x-dx)<56 && Math.abs(l.y+l.dy-top)<44)
         })
         if (dy!==undefined) {
             labels.push({text,point:lngLat(places[0]),x,y,dx,dy})
@@ -104,7 +132,7 @@ export function borderLabels(camera:Camera,width:number,height:number,pins:Marke
         if (pins.some(p=>Math.abs(p.x-x)<52 && Math.abs(p.y-(p.places.length===1?24:0)-y)<42)) continue
         const point=at(x,y)
         const text=regionAt(point)
-        if (!text || labels.some(l=>l.text===text || Math.abs(l.x-x)<55 && Math.abs(l.y-y)<35)) continue
+        if (!text || labels.some(l=>l.text===text || Math.abs(l.x-x)<68 && Math.abs(l.y-y)<48)) continue
         if ([[25,0],[-25,0],[0,19],[0,-19]].every(([dx,dy])=>regionAt(at(x+dx,y+dy))===text)) {
             labels.push({x,y,text,point})
         }

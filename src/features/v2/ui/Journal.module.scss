@@ -24,8 +24,10 @@ $separator: $color-line;
     img { object-fit:cover; }
     b { overflow-wrap:anywhere; }
 }
-.ourPet {
-    display:flex; gap:var(--space-8); align-items:center; padding:var(--space-12) 0 0; border-top:1px solid $separator;
+.ourPet.ourPet {
+    display:flex; gap:var(--space-8); align-items:center; padding:var(--space-12) var(--space-16); border:0;
+    svg,span {flex-shrink:0;}
+    b {overflow-wrap:anywhere;min-width:0;}
     color:$quiet; font-size:var(--type-label);
     span { flex:none; width:44px; height:44px; }
     b { margin-left:auto; text-align:right; color:$color-text; font-size:var(--type-control); max-width:55%; }
@@ -138,13 +140,14 @@ $separator: $color-line;
     button {
         background:none; border:0; min-height:53px; flex-direction:column;
         font-size:var(--type-nav); line-height:1.2; gap:var(--nav-icon-gap);
-        color:$quiet; padding:var(--space-2) 0; border-radius:32px; white-space:nowrap;
+        color:$quiet; padding:var(--space-2) 0; border-radius:32px; white-space:normal; word-break:keep-all;
         > svg { width:1.625em; height:1.625em; flex:none; }
     }
     button[aria-current] { background:var(--tab-bg); color:var(--tab-fg); font-weight:var(--weight-strong); }
     button[aria-current] svg { color:var(--tab-icon); fill:var(--tab-fill); stroke-width:2.2; }
     .add {
-        flex:0 0 57px; height:57px; border-radius:50%; background:var(--primary); color:var(--primary-foreground);
+        --add-size:max(57px,3.75em);
+        flex:0 0 var(--add-size); height:var(--add-size); border-radius:50%; background:var(--primary); color:var(--primary-foreground);
         box-shadow:0 3px 12px rgba($color-text,.12);
         text-shadow:0 1px 2px color-mix(in srgb,var(--accent-ink) 45%,transparent); font-weight:var(--weight-strong);
         svg { stroke-width:2.35; }
@@ -448,8 +451,8 @@ $separator: $color-line;
             position:relative; right:clamp(0px,598px - 50vw,82px);
         }
         button { font-size:var(--type-body); padding:0 var(--space-10); flex-direction:row; min-height:48px; }
-        .add { position:absolute; right:0; height:44px; min-height:var(--touch-target); border-radius:24px;
-            font-size:var(--type-body); pointer-events:auto; padding-inline:var(--space-16); }
+        .add { position:absolute; right:0; min-height:var(--touch-target); border-radius:24px;
+            font-size:var(--type-body); pointer-events:auto; padding-inline:var(--space-16); height:max(44px,1.875em); }
     }
     .side { top:108px; }
     .panels { grid-template-columns:minmax(0,40fr) minmax(0,58fr); gap:clamp(27px,4vw,64px); }
@@ -497,3 +500,9 @@ $separator: $color-line;
 
 .title > div .myLink { width:44px;color:var(--primary); }
 .title > div .myLink[aria-current] { background:var(--primary-tint);border-radius:50%; }
+
+.journeyLayer {
+    inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; padding:0;
+    border:0; background:var(--surface); color:inherit; overscroll-behavior:contain;
+}
+:global(body):has(.journeyLayer[open]) {overflow:hidden;}

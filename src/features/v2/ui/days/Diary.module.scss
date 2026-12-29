@@ -18,7 +18,7 @@
             content:''; position:absolute; right:0; height:15px; width:1px; background:$color-line;
         }
         .gridButton {
-            display:grid; place-content:center; min-width:40px; min-height:44px; padding:0;
+            display:grid; place-content:center; min-width:var(--touch-target); min-height:var(--touch-target); padding:0;
             border:0; background:none; color:$color-text; border-radius:12px;
         }
     }
@@ -48,6 +48,13 @@
 @container (max-width:290px) {
     .diary .modes >div[role=group] button span {padding-inline:var(--space-6);}
     .diary .actions >button[aria-haspopup] span {display:none;}
+}
+@container (max-width:17rem) {
+    .diary .modes {
+        flex-wrap:wrap;
+        >div[role=group] {flex-wrap:wrap;button span{padding-inline:var(--space-6);}}
+    }
+    .diary .actions {margin-inline-start:auto;}
 }
 
 .dateCard {

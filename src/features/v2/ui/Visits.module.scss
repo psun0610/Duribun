@@ -23,7 +23,7 @@
 }
 .tools {flex-wrap:wrap; border-bottom:1px solid var(--line);}
 .meta button,.tools button,.history header button {
-    flex:none; min-height:40px; padding:var(--space-4) 0; gap:var(--space-4);
+    flex:none; min-height:var(--touch-target); min-width:var(--touch-target); padding:var(--space-4) 0; gap:var(--space-4);
     font-size:var(--type-caption); color:var(--choice-text);
 }
 .history header button:last-child {margin-left:auto;}
@@ -40,14 +40,13 @@
 .next button { flex:1 1 max-content; font-size:var(--type-label); }
 .history {
     border-top:1px solid var(--line);
-    padding-top:var(--space-8);
+    padding-block:var(--space-2) var(--space-8);
     margin-top:var(--space-8);
     display:grid;
     gap:var(--space-4);
     header { display:flex; justify-content:space-between; align-items:center; gap:var(--space-4); flex-wrap:wrap; }
     h3 b { color:var(--choice-text); }
     h3 { font-size:var(--type-label); }
-    .day { border-top:1px solid var(--line); border-radius:0; margin-top:var(--space-4); }
 }
 
 .history .row {

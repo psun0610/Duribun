@@ -92,7 +92,12 @@
 }
 
 .kakao { background: #fee500; color: #251f0c; }
-.naver { background: #03c75a; color: white; }
+.naver {
+    background: #03a94d;
+    color: white;
+    font-size: var(--type-heading);
+    font-weight: var(--weight-strong);
+}
 .naver:disabled { background: $color-muted-surface; color: $color-muted; }
 .google { background: white; border: 1px solid #d5dbd8; }
 

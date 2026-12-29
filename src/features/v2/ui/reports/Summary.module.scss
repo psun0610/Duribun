@@ -9,6 +9,7 @@
     &[data-empty=true]{justify-content:center;.names{justify-items:center;}}
 }
 .names {
+    min-height:var(--touch-target);align-content:center;
     display:grid;justify-items:start;min-width:0;gap:var(--space-4);padding:0;background:none;color:inherit;text-align:left;
     strong {font-size:var(--type-heading);font-weight:var(--weight-strong);gap:var(--space-8);flex-wrap:wrap;overflow-wrap:anywhere;}
     svg {color:var(--primary);fill:currentColor;flex:none;}

@@ -1,14 +1,34 @@
 import { Button } from '@/components/ui/Button'
-import { useMemo } from 'react'
+import { BottomSheet } from '@/components/ui/BottomSheet'
+import { useLayoutEffect, useMemo, useState } from 'react'
 
 import type { MapSurfaceProps } from './types/map.types'
 import { COMPACT_ZOOM, DETAIL_ZOOM } from './const/visitMarkers.const'
 import { regionAt } from './utils/areaLayers'
-import { arrangeMarkers, borderLabels, districtLabels, groupName, regionLabels } from './utils/visitMarkers'
+import { arrangeMarkers, borderLabels, districtLabels, fitRegionTargets, groupName, regionLabels } from './utils/visitMarkers'
 import s from './VisitMarkers.module.scss'
 import mapStyles from './MapView.module.scss'
 
-export const VisitMarkers = ({map:{viewport,pins,names,areas},atlas}:Pick<MapSurfaceProps,'map'|'atlas'>) => {
+export const VisitMarkers = ({map:{viewport,pins,names,areas,container},atlas}:Pick<MapSurfaceProps,'map'|'atlas'>) => {
+    const [bounds,setBounds]=useState({target:44,credits:20})
+    const [choices,setChoices]=useState<string[]>()
+    const ready=!!viewport
+    useLayoutEffect(()=>{
+        const source=container.current?.parentElement?.querySelector('aside')
+        const sample=container.current?.querySelector('[data-atlas=region]')
+        if (!source || !sample || !atlas?.wide) return
+        const measure=()=>{
+            const font=parseFloat(getComputedStyle(sample).fontSize)
+            const target=Math.max(44,Math.ceil(font*2+8))
+            const credits=Math.ceil(source.getBoundingClientRect().height)
+            setBounds(prev=>prev.target===target && prev.credits===credits?prev:{target,credits})
+        }
+        const observer=new ResizeObserver(measure)
+        observer.observe(source)
+        observer.observe(sample)
+        measure()
+        return ()=>observer.disconnect()
+    },[container,atlas?.wide,ready])
     const provinces = useMemo(()=>{
         if (!areas || !viewport || viewport.camera.zoom<DETAIL_ZOOM || atlas?.wide) return []
         return borderLabels(viewport.camera,viewport.width,viewport.height,pins,p=>regionAt(areas,p))
@@ -16,11 +36,20 @@ export const VisitMarkers = ({map:{viewport,pins,names,areas},atlas}:Pick<MapSur
     if (!viewport || !atlas) return null
     const {camera,width,height} = viewport
     const {onRegion,onGroup,counts} = atlas
-    if (atlas.wide) return regionLabels(camera,width,height).map(({text,point,x,y,dx,dy})=>
-        <Button variant="neutral" key={text} type="button" className={s.region} data-atlas="region" data-visited={!!counts[text]}
+    if (atlas.wide) return <>
+        {fitRegionTargets(regionLabels(camera,width,height),width,height,bounds.target,bounds.credits).map(({text,point,x,y,dx,dy,names})=>
+        <Button variant="neutral" key={text} type="button" className={s.region} data-atlas="region" data-visited={names.some(name=>counts[name])}
             data-lng={point[0]} data-lat={point[1]} data-dx={dx} data-dy={dy}
             style={{translate:x+'px '+y+'px',left:dx,top:dy}}
-            aria-label={text+' 지역 확대'} onClick={()=>onRegion(text)}><span>{text}</span></Button>)
+            aria-haspopup={names.length>1?'dialog':undefined}
+            aria-label={names.length>1?names.join(', ')+' 지역 선택':text+' 지역 확대'}
+            onClick={()=>names.length>1?setChoices(names):onRegion(text)}>
+            <span>{names.length>1?names.length+'곳':text}</span></Button>)}
+        {choices && <BottomSheet title="지역 선택" close={()=>setChoices(undefined)}>
+            <div className={mapStyles.regions}>{choices.map(name=>
+                <Button key={name} variant="neutral" onClick={()=>{setChoices(undefined);onRegion(name)}}>{name}</Button>)}</div>
+        </BottomSheet>}
+    </>
 
     const compact = camera.zoom<COMPACT_ZOOM
     const detailed = camera.zoom>=DETAIL_ZOOM

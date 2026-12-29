@@ -36,7 +36,7 @@
     }
     button {
         position:absolute; bottom:7px; left:50%; translate:-50%; background:#ffffffeb;
-        min-height:34px; padding:var(--space-6) var(--space-12); border-radius:30px; font-size:var(--type-label); font-weight:var(--weight-bold);
+        min-height:var(--touch-target); padding:var(--space-6) var(--space-12); border-radius:30px; font-size:var(--type-label); font-weight:var(--weight-bold);
     }
 }
 .preview { height:min(33vh,270px); }
@@ -65,7 +65,7 @@
 }
 .screen .primary {
     @include buttons.action;
-    color:var(--primary-foreground); background:var(--primary);
+    color:var(--primary-foreground); text-shadow:var(--primary-label-shadow); background:var(--primary);
 }
 .screen .secondary {
     @include buttons.action;

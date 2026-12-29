@@ -9,6 +9,7 @@ try {
         viewport:{width:390,height:844},isMobile:true,hasTouch:true,
         userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/136.0 Mobile Safari/537.36',
     })
+    await page.route('**/api/tiles/**',route=>route.fulfill({status:204}))
     await page.addInitScript(() => {
         const media = window.matchMedia.bind(window)
         window.matchMedia = query => query.includes('display-mode: standalone') ? {matches:true} : media(query)
