@@ -2,7 +2,7 @@
 .snack{display:grid;flex:none;aspect-ratio:1;width:38px;pointer-events:none;svg{width:100%;height:100%}}
 .shelf .historyButton{
  position:absolute;bottom:var(--base);right:4.5%;font-size:var(--type-label);background:var(--cream);color:var(--cocoa);
- padding:0 var(--space-12);box-shadow:var(--lift);border:1px solid #fff9ec;white-space:nowrap;
+ padding:var(--button-padding-pill);box-shadow:var(--lift);border:1px solid #fff9ec;white-space:nowrap;
  svg{color:#936347}
 }
 .table{position:absolute;z-index:3;top:72%;left:4%;width:min(43%,24dvh);aspect-ratio:220/132;
@@ -85,7 +85,7 @@
     .snack { width:92px; margin:var(--space-2) auto var(--space-12); }
     h3 { font-weight:var(--weight-strong); letter-spacing:var(--tracking-heading); font-size:var(--type-heading); }
     p { margin:var(--space-6) auto var(--space-20); color:var(--muted-foreground); font-size:var(--type-body); line-height:var(--leading-reading); }
-    button { min-height:48px; font-size:var(--type-body); }
+    button { min-height:48px; font-size:var(--type-body); padding:var(--button-padding-pill); }
     .start {
         width:100%;
         min-height:54px;

@@ -36,7 +36,7 @@
     }
     button {
         position:absolute; bottom:7px; left:50%; translate:-50%; background:#ffffffeb;
-        min-height:var(--touch-target); padding:var(--space-6) var(--space-12); border-radius:30px; font-size:var(--type-label); font-weight:var(--weight-bold);
+        min-height:var(--touch-target); padding:var(--button-padding-compact); border-radius:30px; font-size:var(--type-label); font-weight:var(--weight-bold);
     }
 }
 .preview { height:min(33vh,270px); }
@@ -75,7 +75,7 @@
 .options {
     display:flex; gap:var(--space-4); flex-wrap:wrap;
     button {
-        flex:1 0 56px; min-width:0; display:grid; place-items:center; border-radius:13px; padding:var(--space-12) 0; word-break:keep-all;
+        flex:1 0 56px; min-width:0; display:grid; place-items:center; border-radius:13px; padding:var(--button-padding-tight); word-break:keep-all;
         background:var(--muted); font-weight:var(--weight-semibold); font-size:var(--type-label);
     }
     svg { width:38px; height:38px; }

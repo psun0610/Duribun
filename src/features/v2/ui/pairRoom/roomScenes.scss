@@ -136,12 +136,12 @@ dialog.pairOuting {
             border-radius:24px;
             white-space:nowrap;
         }
-        .roomTop button:last-child,.roomBottom button{padding-inline:var(--space-12)}
+        .roomTop button:last-child,.roomBottom button:not(.gain){padding:var(--button-padding-pill)}
         .roomTop button svg,.roomBottom svg{flex:none;width:19px;height:19px}
         .roomTop button:first-child svg{width:24px;height:24px}
         .roomBottom .gain{
             display:flex;flex-direction:column;align-items:stretch;width:min(37%,146px);
-            line-height:1.2;text-align:left;padding-block:var(--space-8);
+            line-height:1.2;text-align:left;padding:var(--button-padding-compact);
         }
         .roomBottom .gain>span:first-child{overflow:hidden;text-overflow:ellipsis}
         .gain [role=progressbar]{position:relative;overflow:hidden}
@@ -153,7 +153,7 @@ dialog.pairOuting {
         @keyframes duriPair_gainShine{from{translate:-90%}to{translate:90%}}
         @media(max-width:360px){
             .roomTop,.roomBottom{left:12px;right:12px;gap:var(--space-4)}
-            .roomBottom button{padding-inline:var(--space-8)}
+            .roomTop button:last-child,.roomBottom button:not(.gain){padding:var(--button-padding-compact)}
             .roomBottom .gain{width:32%}
         }
         @media(max-height:520px){

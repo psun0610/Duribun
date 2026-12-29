@@ -2,7 +2,7 @@ aside.source[data-compact] {
     display:flex;
     align-items:center;
     gap:var(--space-4);
-    min-height:var(--touch-target);
+    min-height:var(--space-20);
     padding:var(--space-2) calc(var(--touch-target) + var(--space-8)) var(--space-2) var(--space-4);
     align-content:center;
     line-height:1.2;
@@ -15,8 +15,8 @@ aside.source[data-compact] {
         right:var(--space-4);
         bottom:0;
         display:grid;
-        place-items:center;
-        padding:0;
+        place-items:end center;
+        padding:0 0 var(--space-2);
         color:inherit;
         background:none;
         border:0;

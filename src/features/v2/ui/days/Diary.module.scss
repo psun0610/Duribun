@@ -9,7 +9,7 @@
             padding:var(--space-4); background:$color-muted-surface; border-radius:var(--space-16);
             button {
                 display:flex; align-items:center; justify-content:center; gap:var(--space-6);
-                padding:var(--space-4); min-height:var(--touch-target); color:$color-muted;
+                padding:var(--button-padding-tight); min-height:var(--touch-target); color:$color-muted;
                 font-size:var(--type-label); font-weight:var(--weight-semibold);
                 border-radius:var(--space-12); border:none; background:none;
                 transition:background-color .16s, color .16s;

@@ -28,7 +28,7 @@
 .hand1{right:60%;rotate:8deg;scale:-1 1;box-shadow:inset -10px -2px #92d5bf}
 .twinBall:not([data-held=true])::before{content:'';position:absolute;border-radius:50%;inset:84% 5% -4%;background:#694a3636}
 .twinBall[data-held=true]{z-index:13;cursor:grabbing}
-.twinHug{bottom:3%;top:auto;right:4%;left:auto;translate:0 0;background:#fff8eb;color:#573420;border-radius:60px;box-shadow:0 2px 3px #75482026;padding:0 var(--space-16);height:44px;white-space:nowrap;font-size:var(--type-label);gap:var(--space-6);z-index:8}
+.twinHug{bottom:3%;top:auto;right:4%;left:auto;translate:0 0;background:#fff8eb;color:#573420;border-radius:60px;box-shadow:0 2px 3px #75482026;padding:var(--button-padding-pill);height:44px;white-space:nowrap;font-size:var(--type-label);gap:var(--space-6);z-index:8}
 .twinHug svg{width:19px}
 .twinNote{position:absolute;top:5%;left:4%;right:4%;height:7%;justify-content:center;pointer-events:none;z-index:15}
 .twinNote>span{background:#fffaf0;color:#593427;gap:var(--space-8);box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:var(--type-journal-tab);text-align:center;font-weight:var(--weight-bold);line-height:1.28;padding:2.5cqw 4cqw;animation:duriPair_twinIn .25s ease-out both}
@@ -134,7 +134,7 @@
 .print>span+span{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--space-6);color:var(--pink)}
 .sky{position:absolute;inset:0;pointer-events:none;z-index:9}
 .sky button{pointer-events:auto}
-.sky .plane,.switchSky,.writing button,.writing span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--space-14);gap:var(--space-6);font-size:var(--type-label);font-weight:var(--weight-bold);background:#ffffffed;color:#28576a;border-radius:50px;box-shadow:0 2px 6px #125a7317}
+.sky .plane,.switchSky,.writing button,.writing span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:var(--button-padding-pill);gap:var(--space-6);font-size:var(--type-label);font-weight:var(--weight-bold);background:#ffffffed;color:#28576a;border-radius:50px;box-shadow:0 2px 6px #125a7317}
 .sky .plane{position:absolute;left:7%;top:17%}
 .sunset .plane{color:#844334}
 .plane svg,.writing svg{height:18px;width:18px}
@@ -145,7 +145,7 @@
 .sky.draw .ink{pointer-events:auto;cursor:crosshair;touch-action:none;outline:1.5px dashed #ffffffba;background:#3d7fa626}
 .sky.draw .writing,.sky.dual .writing{position:absolute;left:50%;top:37%;translate:-50% 0}
 .writing{display:flex;gap:var(--space-8);white-space:nowrap;align-items:center}
-.writing button{min-width:42px;padding:0 var(--space-12)}
+.writing button{min-width:42px;padding:var(--button-padding-compact)}
 .writing button:disabled{opacity:.74}
 .writing .sendIt{background:#28576a;color:white}
 .switchSky{white-space:nowrap}
@@ -222,18 +222,18 @@
  flex:none;gap:0;background:#fff6e4;border-radius:24px;box-shadow:0 2px 3px #38263524
 }
 .sky.play:not(.dual) .writing button{
- background:transparent;box-shadow:none;padding:0 var(--space-10);font-size:var(--type-label);gap:var(--space-6)
+ background:transparent;box-shadow:none;padding:var(--button-padding-compact);font-size:var(--type-label);gap:var(--space-6)
 }
 .sky.play:not(.dual) .switchSky{
- overflow:hidden;background:#fff6e4;color:#604333;gap:var(--space-4);font-size:var(--type-caption);padding:0 var(--space-12);max-width:46%;
+ overflow:hidden;background:#fff6e4;color:#604333;gap:var(--space-4);font-size:var(--type-caption);padding:var(--button-padding-compact);max-width:46%;
 }
 .sky.play:not(.dual) .switchSky span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sky.play:not(.dual) .switchSky svg{flex:none}
 @media(max-width:365px){
  .sky.play:not(.dual){padding-inline:var(--space-8);gap:var(--space-6)}
- .sky.play:not(.dual) .writing button{padding:0 var(--space-8)}
+ .sky.play:not(.dual) .writing button{padding:var(--button-padding-tight)}
  .sky.play:not(.dual) .writing button:nth-child(2) svg{display:none}
- .sky.play:not(.dual) .switchSky{padding:0 var(--space-8)}
+ .sky.play:not(.dual) .switchSky{padding:var(--button-padding-tight)}
 }
 @media(max-height:732px){
  .sky.play:not(.dual){padding-bottom:0;align-items:flex-start;padding-top:max(37dvh,161px)}

@@ -24,7 +24,7 @@
     >div {
         background:var(--stone); border-radius:16px; display:flex; align-items:center;
         width:min(78%,230px); padding-inline:var(--space-4);
-        button { flex:1; font-size:var(--type-control); font-weight:var(--weight-semibold); color:var(--muted-foreground); position:relative; isolation:isolate; gap:var(--button-icon-gap); }
+        button { flex:1; padding:var(--button-padding-compact); font-size:var(--type-control); font-weight:var(--weight-semibold); color:var(--muted-foreground); position:relative; isolation:isolate; gap:var(--button-icon-gap); }
         button[aria-pressed=true] {
             color:var(--ink); font-weight:var(--weight-strong);
             &::before { content:''; position:absolute; inset:4px 0; border-radius:12px; z-index:-1;
@@ -70,7 +70,7 @@
     padding-inline:var(--space-2); max-width:97%; isolation:isolate;
     &::before { content:''; position:absolute; inset:4px 0; border-radius:inherit; z-index:-1;
         background:#fffc; box-shadow:0 2px 12px #46251c12; backdrop-filter:blur(10px); }
-    button { font-size:var(--type-badge); padding:0 var(--space-10); color:#605a57; position:relative; isolation:isolate; }
+    button { font-size:var(--type-badge); padding:var(--button-padding-compact); color:#605a57; position:relative; isolation:isolate; }
     button[aria-pressed=true] {
         color:var(--foreground); font-weight:var(--weight-bold);
         &::before { content:''; position:absolute; inset:7px 0; background:var(--surface); border-radius:24px;
@@ -120,14 +120,14 @@
     display:flex; flex-wrap:wrap; gap:var(--control-gap);
     button {
         flex:1; min-width:max-content; max-width:100%; background:var(--stone);
-        padding:var(--space-4) var(--feedback-inset); font-size:var(--type-label); border:1px solid transparent;
+        padding:var(--button-padding-tight); font-size:var(--type-label); border:1px solid transparent;
     }
     button[aria-pressed=true] { border-color:var(--primary); color:var(--choice-ink); background:var(--choice); }
 }
 .replay {
     display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-4);
     h2 { margin:0; }
-    button { color:var(--choice-ink); font-size:var(--type-caption); padding-inline:var(--space-4); }
+    button { color:var(--choice-ink); font-size:var(--type-caption); padding:var(--button-padding-tight); }
 }
 .rack.reactions {
     .icon { height:clamp(71px,9dvh,88px); }
@@ -140,7 +140,7 @@
     grid-area:footer; background:var(--surface); padding:var(--heading-gap) 0 max(var(--heading-gap),env(safe-area-inset-bottom));
     display:flex; flex-wrap:wrap; gap:var(--control-gap); border-top:1px solid var(--line);
     p { display:flex; align-items:center; gap:var(--button-icon-gap); justify-content:center; font-size:var(--type-label); flex-basis:100%; font-weight:var(--weight-medium); }
-    button { background:var(--stone); min-height:51px; padding:var(--space-12) var(--space-8); font-size:var(--type-body); flex:1; font-weight:var(--weight-bold); }
+    button { background:var(--stone); min-height:51px; padding:var(--button-padding-pill); font-size:var(--type-body); flex:1; font-weight:var(--weight-bold); }
     button:disabled { color:var(--muted-foreground); }
     .save { flex:2; }
     .save:enabled { background:var(--primary); color:var(--primary-foreground); text-shadow:0 1px 3px #48001b66; }
@@ -159,7 +159,7 @@
     .rack >button { font-size:var(--type-caption); }
     .rack[data-kind='내 소품'] >button { font-size:var(--type-badge); }
     .poses button { font-size:var(--type-badge); gap:var(--space-2); }
-    .scale button { padding:0 var(--space-10); }
+    .scale button,.footer button { padding:var(--button-padding-compact); }
     .footer button { min-height:46px; font-size:var(--type-label); }
     .panel { margin-top:var(--space-12); }
     .panel >section + section { margin-top:var(--space-16); }
@@ -182,7 +182,7 @@
     .figure { height:70%; bottom:14%; }
     .badge { top:12px; left:13px; padding:var(--chip-padding); font-size:var(--type-caption); }
     .scale { bottom:15px; }
-    .scale button { font-size:var(--type-label); padding-inline:var(--space-16); }
+    .scale button { font-size:var(--type-label); padding:var(--button-padding-pill); }
     .rack { gap:var(--space-12); }
     .rack >button { font-size:var(--type-label); }
     .icon >svg:first-child { width:52px; height:52px; }
@@ -203,6 +203,6 @@ dialog > .page {
     }
     @media(min-width:620px) and (max-height:510px) {
         .layout { column-gap:var(--space-16); }
-        .scale button { padding-inline:var(--space-8); font-size:var(--type-badge); }
+        .scale button { padding:var(--button-padding-tight); font-size:var(--type-badge); }
     }
 }
