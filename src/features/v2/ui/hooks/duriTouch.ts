@@ -17,8 +17,7 @@ export const bindDuriTouch = (
 
     const speak=(text:string,quiet=false)=>{
         note.setAttribute('aria-live',quiet?'off':'polite')
-        const speaker=button.dataset.speaker
-        note.textContent=speaker?speaker+'\n'+text:text
+        note.textContent=text
         const obstacles=Array.from((map.parentElement?.parentElement ?? map).querySelectorAll('button, aside'))
             .filter(node=>node!==button)
             .map(node=>node.getBoundingClientRect())
