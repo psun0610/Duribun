@@ -1,3 +1,4 @@
+import { PickSource } from './social/Discover'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Field'
 import { PUSH_COPY } from './const/push.const'
@@ -136,6 +137,7 @@ export const DatePick = ({session,data,detail,visit,open,batch,memories,visible}
                             {place.mine ? place.partner ? '둘 다 픽한 곳' : '내가 픽한 곳' : partner + '가 픽한 곳'}
                         </span>
                         <h2>{loading ? <PlaceSkeleton field="name"/> : placeName(place)}</h2>
+                        <PickSource session={session} placeId={place.id}/>
                         <p>{place.memo || (loading ? <PlaceSkeleton field="region"/> : [shortRegion(place),categories[place.category]].join('\u2002'))}</p>
                     </div>
                     <div className={styles.pickActions}>

@@ -1,5 +1,5 @@
 export const TITLE = {
-    select: '둘만의 지도를 만들어요',
+    select: '연인과 연결해요',
     create: '둘을 뭐라고 부를까요?',
     join: '받은 코드 입력',
     waiting: '초대장을 보내세요',
@@ -17,14 +17,14 @@ export const POSE = {
 } as const
 
 export const COPY = {
-    create: '초대 코드 만들기',
+    create: '커플 코드 만들기',
     join: '받은 코드 입력하기',
     code: '초대 코드',
     name: '커플 이름',
     namePlaceholder: '커플 이름 입력',
     length: '1~20자로 적어 주세요.',
     paste: '영문 또는 숫자 6자리를 한 번에 붙여 넣어도 돼요.',
-    enter: '참여하기',
+    enter: '초대 확인하기',
     send: '코드를 상대에게 보내 주세요.',
     wait: '상대가 참여하면 자동으로 연결돼요.',
     copy: '복사',
@@ -47,6 +47,7 @@ export const COPY = {
 export const ERROR: Record<string, string> = {
     name: '커플 이름을 1~20자로 적어 주세요.',
     invalid: '영문 또는 숫자로 된 여섯 자리를 확인해 주세요.',
+    limit: '잠시 후 코드를 다시 확인해 주세요.',
     self_code: '내가 만든 코드예요. 상대에게 받은 코드를 입력해 주세요.',
     not_found: '찾을 수 없는 초대예요. 받은 코드를 다시 확인해 주세요.',
     full: '이미 두 사람이 연결된 코드예요. 다른 초대를 확인해 주세요.',

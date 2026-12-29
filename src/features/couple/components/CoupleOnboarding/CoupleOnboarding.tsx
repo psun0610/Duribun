@@ -17,23 +17,30 @@ import { useCoupleOnboarding } from './hooks/useCoupleOnboarding'
 import shared from '@/features/auth/components/Setup.module.scss'
 import styles from './CoupleOnboarding.module.scss'
 
-export const CoupleOnboarding = ({ initial, run, home = '/app', logout }: CoupleOnboardingProps) => {
+export const CoupleOnboarding = ({ initial, run, preview, home = '/app', logout }: CoupleOnboardingProps) => {
     usePrivateScreen()
-    const {mode, state, error, title, busy, notice, uncertain, create, navigate, refresh, handleSave, cancel, clearError} =
-        useCoupleOnboarding(initial, run)
+    const {incoming, accept, mode, state, error, title, busy, notice, uncertain, create, navigate, refresh, handleSave, cancel, clearError} =
+        useCoupleOnboarding(initial, run, preview)
     const editing = mode === 'create' || mode === 'join'
     const canGoBack = (editing || mode === 'cancel') && !uncertain
     const handleBack = () => navigate(mode === 'cancel' ? 'waiting' : 'select')
     return <SetupFrame busy={busy} pose={POSE[mode]} logout={logout} choosing={mode === 'select'}
         back={canGoBack ? handleBack : undefined}>
-        <h1 tabIndex={-1} ref={title}>{TITLE[mode]}</h1>
+        <h1 tabIndex={-1} ref={title}>{incoming?incoming.sender+'님과 연결할까요?':TITLE[mode]}</h1>
+        {incoming && <>
+            <p>연결하면 둘만의 데이트 기록을 함께 볼 수 있어요.</p>
+            <div className={shared.footer}>
+                <Button variant="primary" size="lg" onClick={accept} disabled={busy}>연인과 연결하기</Button>
+                <Button variant="secondary" size="lg" onClick={()=>navigate('select')} disabled={busy}>나중에</Button>
+            </div>
+        </>}
         {notice && <p className={styles.notice} role="status">{notice}</p>}
         {error && (!editing || uncertain) && <p className={styles.notice} role="alert">{error}</p>}
         {uncertain && <Button variant="secondary" size="lg" disabled={busy} onClick={refresh}>
             {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.retry}
         </Button>}
         {mode === 'select' && !uncertain && <ModeSelector busy={busy} create={create} navigate={navigate}/>}
-        {editing && <JoinCoupleForm key={mode} join={mode === 'join'} busy={busy || uncertain}
+        {editing && !incoming && <JoinCoupleForm key={mode} join={mode === 'join'} busy={busy || uncertain}
             error={uncertain ? '' : error} onEdit={clearError} onSave={handleSave}/>}
         {mode === 'waiting' && !uncertain && <InviteCodePanel key={state.coupleId} state={state}
             refresh={refresh} busy={busy} cancel={() => navigate('cancel')}/>}

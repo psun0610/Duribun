@@ -40,10 +40,10 @@ export function ReviewComment({value,count,change}:{
         change(composing.current ? next : Array.from(next).slice(0,COMMENT_LIMIT).join(''))
     }
     return <label>
-        <span className={s.between}><span id="line-label">후기</span>
+        <span className={s.between}><span id="line-label">한 줄 후기</span>
             <small id="line-count">{count} / {COMMENT_LIMIT}</small>
         </span>
-        <Textarea ref={field} className={w.comment} id="line" rows={2} value={value}
+        <Textarea ref={field} className={w.comment} id="line" rows={2} value={value} placeholder="기억에 남는 순간이 있나요?"
             aria-labelledby="line-label" aria-describedby="line-count"
             autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
             onCompositionStart={()=>{composing.current=true}}

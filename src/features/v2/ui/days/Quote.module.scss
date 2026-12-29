@@ -1,0 +1,26 @@
+@font-face {
+    font-family: Gaegu;
+    src: url('../pairBooks/Gaegu-Regular.ttf') format('truetype');
+    font-display: swap;
+}
+
+.line {
+    display:block; position:relative; width:100%; box-sizing:border-box;
+    font:400 clamp(18px,5vw,20px)/27px Gaegu,sans-serif;
+    letter-spacing:-.035em; color:#513f43; text-align:center;
+    svg { position:absolute; pointer-events:none; width:14px; height:12px; fill:#cf597f; stroke:none; }
+    svg:first-child { left:1px; top:3px; transform:rotate(-4deg); }
+    svg:last-child { right:1px; bottom:12px; transform:rotate(177deg); }
+    >span {
+        display:block; padding-inline:var(--space-18); font:inherit; color:inherit; letter-spacing:inherit;
+        min-width:0; overflow-wrap:anywhere; word-break:keep-all; white-space:pre-line; text-wrap:balance;
+    }
+}
+.marker {
+    display:inline;
+    padding-inline:var(--space-4);
+    margin-inline:calc(-1 * var(--space-4));
+    -webkit-box-decoration-break:clone;
+    box-decoration-break:clone;
+    background:url('./marker.svg') center calc(50% + 4px) / 100% 12px no-repeat;
+}

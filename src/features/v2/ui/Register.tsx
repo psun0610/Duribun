@@ -23,6 +23,7 @@ import r from './Register.module.scss'
 interface Props {
     session: Session
     initial: Purpose
+    initialDate?: string
     steps: number
     close: () => void
     previous: () => void
@@ -40,7 +41,7 @@ const locationError = (result: Result) => {
     }
 }
 
-export const Register = ({session, initial, steps, close, previous, detail, saved}:Props) => {
+export const Register = ({session, initial, initialDate, steps, close, previous, detail, saved}:Props) => {
     const visiting = initial === 'visited'
     const [entry,setEntry] = useState<PlaceEntry>({region:'',name:''})
     const [stage,setStage] = useState<Stage>('entry')
@@ -53,7 +54,7 @@ export const Register = ({session, initial, steps, close, previous, detail, save
     const [locating,setLocating] = useState(false)
     const [showMap,setShowMap] = useState(false)
     const [manualCategory,setManualCategory] = useState<ManualCategory>()
-    const [date,setDate] = useState<string|null>(dayInKorea)
+    const [date,setDate] = useState<string|null>(()=>initialDate ?? dayInKorea())
     const [lastDate,setLastDate] = useState(date ?? '')
     const [time,setTime] = useState('')
     const [memo,setMemo] = useState('')
@@ -61,6 +62,8 @@ export const Register = ({session, initial, steps, close, previous, detail, save
     const [photos,setPhotos] = useState<PendingPhoto[]>([])
     const [preparing,setPreparing] = useState(false)
     const [receipt,setReceipt] = useState<Saved>()
+    const [revisit,setRevisit] = useState<Match>()
+    const [sameDay,setSameDay] = useState<string>()
     const [matches,setMatches] = useState<Match[]>()
     const [error,setError] = useState('')
     const [submitting,setSubmitting] = useState(false)
@@ -96,6 +99,8 @@ export const Register = ({session, initial, steps, close, previous, detail, save
         setEditing(false)
         setError('')
         setMatches(undefined)
+        setRevisit(undefined)
+        setSameDay(undefined)
         setShowMap(false)
         setStage(next)
     }
@@ -131,7 +136,17 @@ export const Register = ({session, initial, steps, close, previous, detail, save
         setChoice({hit:item,query:keyword(entry)})
         go('record')
     }
-    const existing = (match: Match) => detail({id:match.id, visit:visiting && match.kind !== 'visited'})
+    const openExisting = (id:string,visit:boolean) => detail({id,visit,
+        ...(visit ? {visitDraft:{date,time:date?time:''}} : {})})
+    const existing = (match: Match) => {
+        if (!visiting || match.kind!=='visited') return openExisting(match.id,visiting)
+        const branch = match.providerId && lookup.result?.hits?.find(row=>row.providerId===match.providerId)
+        if (branch) choose(branch)
+        else setShowMap(false)
+        setRevisit(match)
+        setSameDay(undefined)
+        setMatches(undefined)
+    }
     const cancelLocation = () => {
         sequence.current++
         setLocating(false)
@@ -181,19 +196,27 @@ export const Register = ({session, initial, steps, close, previous, detail, save
         setError('')
         try {
             if (receipt) return await finish(receipt)
-            if ('address' in choice && !matches) {
+            if ('address' in choice && !matches && !revisit) {
                 const result = check(await api.run('match', {
                     name:entry.name,...(choice.resolved ? {address:choice.address} : {}),
                 }).catch(unavailable))
                 if (!result.ok) return setError(message(result))
                 if (result.matches?.length) return setMatches(result.matches)
             }
-            const result = await save('register', {
+            const result = await save('register', revisit ? {
+                kind:'visited',revisitId:revisit.id,version:revisit.version,
+                date,memo:memo.trim(),...(date && time ? {visitTime:time} : {}),
+            } : {
                 ...input, kind:initial, memo:memo.trim(),
-                ...(visiting ? {date,...(time ? {visitTime:time} : {})} : {}),
+                ...(visiting ? {date,...(date && time ? {visitTime:time} : {})} : {}),
             })
-            if (result.id && ['existing_candidate','visited'].includes(result.error ?? '')) {
-                detail({id:result.id, visit:visiting && result.error==='existing_candidate'})
+            if (revisit && result.error==='conflict') {
+                if (hit) lookup.clear()
+                setError('방문 기록이 바뀌었어요. 변경을 눌러 장소를 다시 골라 주세요.')
+            } else if (result.id && result.error==='same_day') {
+                setSameDay(result.id)
+            } else if (result.id && ['existing_candidate','visited'].includes(result.error ?? '')) {
+                openExisting(result.id,visiting && result.error==='existing_candidate')
             } else if (result.ok && result.id) {
                 await finish({id:result.id, kind:result.kind ?? initial})
             } else if (hit && ['not_found','ambiguous','invalid'].includes(result.error ?? '')) {
@@ -233,7 +256,7 @@ export const Register = ({session, initial, steps, close, previous, detail, save
         </div> : editing || stage==='entry' ?
             <RegistrationEntry initial={entry} submit={start} cancel={editing ? ()=>setEditing(false) : undefined}/> :
         stage==='search' ?
-            <PlaceSearch entry={entry} lookup={lookup} revise={()=>setEditing(true)} choose={choose}
+            <PlaceSearch entry={entry} lookup={lookup} revise={()=>setEditing(true)} choose={choose} visiting={visiting}
                 direct={()=>go('manual')} existing={existing}/> :
         stage==='manual' ?
             <form className={r.entry} onSubmit={event=>{event.preventDefault();void locate()}}>
@@ -261,38 +284,44 @@ export const Register = ({session, initial, steps, close, previous, detail, save
             <form onSubmit={event=>{event.preventDefault();void submit()}}>
                 <fieldset className={r.fields} disabled={locked}>
                     <div className={r.selected}>
-                        {location && <Button variant="ghost" aria-label="지도 보기" aria-expanded={showMap}
+                        {location && (!revisit || hit) && <Button variant="ghost" aria-label="지도 보기" aria-expanded={showMap}
                             className={r.pin} onClick={()=>setShowMap(!showMap)}><MapPin size={22} aria-hidden/></Button>}
                         <Button variant="ghost" className={r.placeText} aria-label="장소명 수정" onClick={()=>setEditing(true)}>
-                            <b>{entry.name} <Pencil size={13} aria-hidden/></b>
-                            <small>{hit && hit.name!==entry.name ? hit.name+' ' : ''}{address}</small>
+                            <b>{revisit?.name || entry.name} <Pencil size={13} aria-hidden/></b>
+                            <small>{hit && hit.name!==(revisit?.name || entry.name) ? hit.name+' ' : ''}{!hit && revisit ? revisit.address : address}</small>
                         </Button>
                         <Button variant="ghost" onClick={back}>변경</Button>
                     </div>
                     {location && showMap && <LocationPreview location={location} address={address ?? ''}/>}
-                    <div className={r.group}>
+                    {revisit ? <p>다시 방문한 날을 기록해요. <Button variant="ghost" onClick={()=>detail({id:revisit.id})}>이전 기록 보기</Button></p>
+                    : <div className={r.group}>
                         <h4>장소 분류</h4>
                         <div className={r.choices} role="group" aria-label="장소 분류">
                             {[...categoryKeys,'pending' as const].map(c=>
                                 <Button variant="neutral" key={c} aria-pressed={category===c}
                                     onClick={()=>setManualCategory(c)}>{categories[c]}</Button>)}
                         </div>
-                    </div>
+                    </div>}
                     {visiting && <VisitDate value={date} restore={lastDate} change={value=>{
                         if (value) setLastDate(value)
                         setDate(value)
+                        setSameDay(undefined)
                     }}/>}
                     <details className={r.extra} open={extra} onToggle={event=>setExtra(event.currentTarget.open)}>
                         <summary>{visiting?'시간, 사진, 메모 추가':'메모 추가'}<ChevronDown size={17} aria-hidden/></summary>
                         <div className={r.entry}>
                             {visiting && <>
-                                <label>시간<Input type="time" value={time} onChange={event=>setTime(event.target.value)}/></label>
+                                <label>시간<Input type="time" disabled={!date} value={date ? time : ''} onChange={event=>setTime(event.target.value)}/></label>
                                 <RegistrationPhotos items={photos} change={setPhotos} busy={session.busy || submitting} preparing={setPreparing}/>
                             </>}
                             <label>둘만의 메모<Input value={memo} maxLength={200} placeholder="그곳에서 우리, 뭐가 기억나나요?"
                                 onChange={event=>setMemo(event.target.value)}/></label>
                         </div>
                     </details>
+                    {sameDay && <section className={r.group}>
+                        <p role="alert">{date?'이날 방문한 기록이 있어요.':'날짜를 모르는 방문 기록이 있어요.'}</p>
+                        <Button variant="neutral" onClick={()=>detail({id:sameDay})}>기존 기록 보기</Button>
+                    </section>}
                     {matches && <div className={r.group}>
                         <h4>비슷한 장소가 있어요</h4>
                         {matches.map(row=><Button variant="neutral" key={row.id} onClick={()=>existing(row)}>
@@ -300,7 +329,7 @@ export const Register = ({session, initial, steps, close, previous, detail, save
                         </Button>)}
                     </div>}
                     {error && <p role="alert">{error}</p>}
-                    <div data-sheet-actions className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate}>
+                    <div data-sheet-actions className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate || !!sameDay}>
                         {matches ? '별개 장소로 저장하기' : visiting ? '기록 저장' : copy.candidate}
                     </Button></div>
                 </fieldset>

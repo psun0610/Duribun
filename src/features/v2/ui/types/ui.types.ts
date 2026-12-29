@@ -12,7 +12,7 @@ export interface Api {
     logout: () => Promise<void>
     photo?: (path:string, thumb?:boolean) => string
 }
-export type Tab = 'home' | 'wish' | 'map' | 'me'
+export type Tab = 'home' | 'wish' | 'discover' | 'map' | 'me'
 export type PendingPhoto = {id:string;file:File;included:boolean;cover:boolean;capturedOn?:string}
 export type Purpose = Exclude<Kind, 'legacy'>
 export interface Entry {
@@ -48,9 +48,9 @@ export interface Picked {
     category: Category
     hit?: Hit
 }
-export type Sheet = 'pair' | 'couple' | 'add' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
+export type Sheet = 'pair' | 'couple' | 'add' | 'monthly' | 'taste' | 'sharing' | 'sharedPosts' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
     | 'settings' | 'book' | 'legend' | 'theme' | 'push' | 'pushReviews' | 'unreadReviews'
-export type Target = { id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; pin?: boolean }
+export type Target = { id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; visitDraft?: {date:string|null; time:string}; pin?: boolean }
 export interface Saved { id: string; kind: Kind }
 
 export interface MapViewProps {

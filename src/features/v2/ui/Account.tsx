@@ -3,7 +3,7 @@ import { Input, Select } from '@/components/ui/Field'
 import { useState } from 'react'
 import {
     Bell, BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, Heart, LogOut, Shirt,
-    MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
+    Share2, HeartHandshake, MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
 } from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
@@ -64,6 +64,12 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
             </h1>
         </header>
         <div className={account.group}>
+            <Button variant="neutral" onClick={()=>open('couple')}>
+                <UserRound aria-hidden/><span>커플 정보 보기</span><ChevronRight aria-hidden/>
+            </Button>
+            <Button variant="neutral" onClick={()=>open('sharedPosts')}>
+                <Share2 aria-hidden/><span>우리가 공유한 후기</span><ChevronRight aria-hidden/>
+            </Button>
             <Button variant="neutral" onClick={() => open('book')} disabled={!result?.ok}>
                 <NotebookPen aria-hidden/><span>{name}의 수첩</span>
                 {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
@@ -92,6 +98,9 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
         </div>
         <section className={account.group}>
             <h2>앱 설정</h2>
+            <Button variant="neutral" onClick={()=>open('sharing')}>
+                <HeartHandshake aria-hidden/><span>추천 공유 설정</span><ChevronRight aria-hidden/>
+            </Button>
             <Button variant="neutral" onClick={() => open('settings')}>
                 <SlidersHorizontal aria-hidden/><span>홈 지도 설정</span><ChevronRight aria-hidden/>
             </Button>
@@ -128,7 +137,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 <ChevronRight aria-hidden/>
             </Button>
             {state.pair && <Button variant="neutral" onClick={() => open('pair')}>
-                <CalendarHeart aria-hidden/><span>커플 정보</span>
+                <CalendarHeart aria-hidden/><span>커플 정보 수정</span>
                 <small>
                     {state.name && <span>{state.name}</span>}
                     {state.pair.startedOn && <time dateTime={state.pair.startedOn}>{state.pair.startedOn.replaceAll('-', '. ')}</time>}

@@ -20,6 +20,7 @@ const fixture = (screen: string): CoupleOnboardingProps => {
     let current = screen === 'onboarding' ? solo : waiting
     return {
         initial: current,
+        preview: async code => code === waiting.code ? {sender:'지우'} : {error:'not_found'},
         run: async (action, input) => {
             if (action === 'create') current = {...waiting, name:''}
             if (action === 'join') {

@@ -38,12 +38,12 @@ const explorePageSource = readFileSync(
 )
 
 describe('explore recommendations', () => {
-    it('keeps the legacy projection off the retired explore route', () => {
+    it('keeps the legacy projection off the new explore route', () => {
         expect(initialSchemaSql).toContain('public.explore_couple_place_summaries')
         expect(initialSchemaSql).toContain('public.is_couple_place_explore_ready(cp.id)')
         expect(initialSchemaSql).toContain("and c.status = 'active'")
         expect(appDataSource).toContain('getExploreCouplePlaceSummaries')
-        expect(explorePageSource).toContain('export default Retired')
+        expect(explorePageSource).toContain('<ProductionJournal tab="discover"')
         expect(explorePageSource).not.toMatch(/ExploreRecommendationsPanel|getProtectedAppData/)
     })
 

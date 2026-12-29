@@ -43,7 +43,7 @@ export function RegistrationEntry({initial,submit,cancel}:EntryProps) {
         <div data-sheet-actions className={r.actions}>
             {cancel ? <Button variant="ghost" onClick={cancel}>취소</Button> :
                 <Button variant="ghost" disabled={!ready} onClick={()=>commit(true)}>
-                    직접 등록하기
+                    주소 직접 입력
                 </Button>}
             <Button variant="primary" size="lg" type="submit" disabled={!ready || tooLong}>
                 {unchanged ? '돌아가기' : '주소 검색하기'}
@@ -58,10 +58,11 @@ interface SearchProps {
     revise:()=>void
     direct:()=>void
     choose:(item:Hit)=>void
+    visiting?:boolean
     existing:(match:Match)=>void
 }
 
-export function PlaceSearch({entry,lookup,revise,direct,choose,existing}:SearchProps) {
+export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting}:SearchProps) {
     const {result,error,loading,search,scroll:scrollRef} = lookup
     const list = useRef<HTMLDivElement>(null)
     const hits = result?.hits ?? []
@@ -86,7 +87,7 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing}:SearchP
                     <span className={r.placeText}>
                         <b>{item.name}</b>
                         <small>{item.roadAddress || item.address}</small>
-                        {match && <strong>{match.kind==='visited' ? '방문 기록 보기' :
+                        {match && <strong>{match.kind==='visited' ? (visiting?'다시 방문 기록하기':'방문 기록 보기') :
                             match.kind==='legacy' ? copy.legacy : '이미 데이트 픽에 있어요'}</strong>}
                     </span>
                     <ChevronRight size={18} aria-hidden/>
@@ -99,6 +100,6 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing}:SearchP
                 <Button variant="ghost" onClick={()=>void search(entry,true)}>{error ? '다시 검색하기' : '더 보기'}</Button>}
             {!!hits.length && <small className={r.source}>카카오맵 검색 결과</small>}
         </div>
-        <Button variant="ghost" onClick={direct}>직접 등록하기<ChevronRight size={16} aria-hidden/></Button>
+        <Button variant="ghost" onClick={direct}>주소 직접 입력<ChevronRight size={16} aria-hidden/></Button>
     </div>
 }

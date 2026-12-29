@@ -494,3 +494,6 @@ $separator: $color-line;
     }
     @media(max-height:620px) { height:93dvh; }
 }
+
+.title > div .myLink { width:44px;color:var(--primary); }
+.title > div .myLink[aria-current] { background:var(--primary-tint);border-radius:50%; }

@@ -168,7 +168,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
     }
 
     return <section ref={field} className={s.photoField}>
-        <h3 aria-live="polite">{review ? copy.placePhoto : '사진'} <small>{total} / 10장</small></h3>
+        <h3 aria-live="polite">{review ? '사진과 공개 설정' : '사진'} <small>{total} / 10장</small></h3>
         <div className={s.uploads} aria-busy={uploading}>
             {photos.map((item,index)=><div key={item.id}>
                 <Button variant="neutral" type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>handlePreview(index)}>

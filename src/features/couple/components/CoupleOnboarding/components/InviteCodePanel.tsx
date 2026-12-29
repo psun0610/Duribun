@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useRef, useState } from 'react'
+import { InviteShare } from './InviteShare'
 import { Copy } from 'lucide-react'
 
 import type { InviteCodePanelProps } from '../types/coupleOnboarding.types'
@@ -37,7 +38,8 @@ export const InviteCodePanel = ({state, busy, refresh, cancel}: InviteCodePanelP
             <p role="status">{feedback || <>{COPY.send}<br/>{COPY.wait}</>}</p>
         </div>
         <div className={shared.footer}>
-            <Button variant="primary" size="lg" disabled={busy} onClick={refresh}>
+            {state.code && <InviteShare code={state.code} name={state.self?.displayName??'연인'} disabled={busy}/>}
+            <Button variant="ghost" size="lg" disabled={busy} onClick={refresh}>
                 {busy ? <Skeleton variant="action" label={COPY.pending}/> : COPY.refresh}
             </Button>
             {state.canCancelInvite && <Button variant="secondary" size="lg" disabled={busy} onClick={cancel}>

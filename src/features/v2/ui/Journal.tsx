@@ -2,9 +2,9 @@
 
 import { Button } from '@/components/ui/Button'
 import dynamic from 'next/dynamic'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { JournalLoading } from './JournalLoading'
-import { Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
+import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import { BrandMark } from '@/components/BrandMark'
 import type { Place } from '../types'
@@ -32,14 +32,20 @@ import { ReviewTransfer, useReviewTransfer } from './hooks/useReviewTransfer'
 import { PhotoDatePrompt } from './PhotoDatePrompt'
 import { Access } from './Access'
 import type { Journey } from './PairJourney'
-import { Collection, Legacy, ListState } from './Collection'
-import { Podium } from './Podium'
+import { Legacy, ListState } from './Collection'
+import { FirstVisit, HomeSummary, PairIntro } from './reports/HomeSummary'
+import { locations } from './reports/summary'
+import { Diary } from './days/Diary'
+import { useDayNotes } from './days/hooks/useDayNotes'
 import { MapView } from './MapView'
 import { GrowthMoment } from './GrowthMoment'
 import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 import motion from '@/components/ui/BottomSheet/BottomSheet.module.scss'
 
+const Reports = dynamic(() => import('./reports/Reports').then(m=>m.Reports),{loading:()=> <Skeleton variant="ranking"/>})
+const Discover = dynamic(() => import('./social/Discover').then(m=>m.Discover),{loading:()=> <Skeleton variant="ranking"/>})
+const Sharing = lazy(async()=>({default:(await import('./social/Discover')).Sharing}))
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <Skeleton variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <Skeleton variant="wardrobe"/>})
 const PairRoom = dynamic(() => import('./pairRoom/PairRoom').then(m => m.PairRoom), {loading:()=> <Skeleton variant="room"/>})
@@ -156,13 +162,22 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         else setSearch(false)
     }
     const [due,setDue] = useState(false)
+    const dayNotes=useDayNotes(session)
+    const [externalDate,setExternalDate]=useState<string>()
+    const [initialDate,setInitialDate]=useState<string>()
+    const addOnDate=(date:string)=>{
+        setTarget(undefined)
+        setInitialDate(date)
+        setSheet('visited')
+    }
     const home = mounted.includes('home')
     useEffect(()=>session.api.demand?.connect(),[session.api.demand])
     const atlasVisible = tab === 'map' && !wardrobe && !journey
     useEffect(()=>atlasVisible ? session.api.demand?.expand('visited') : undefined,[atlasVisible,session.api])
     // The unread review bell needs visited places even when opening directly on Date Pick.
     const visits = usePlaces(session,'visited', !journey)
-    const latest = latestVisit(visitsByDate(visits.places),dayInKorea())
+    const mapPlaces=useMemo(()=>locations(visits.places),[visits.places])
+    const latest = latestVisit(visitsByDate(mapPlaces),dayInKorea())
     const needsRecord = home && !!visits.result?.ok && latest?.live !== 'loading' && (!latest || !isLocated(latest))
     const loadPicks = needsRecord
     const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId ||
@@ -182,7 +197,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         const frame = requestAnimationFrame(() => setSeen(progress))
         return () => cancelAnimationFrame(frame)
     },[progress,seen,celebration])
-    const close = () => setSheet(undefined)
+    const close = () => {setSheet(undefined);setInitialDate(undefined)}
     const show = (next:Tab,text = '') => {
         setTarget(undefined)
         close()
@@ -210,7 +225,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     }
     const focused = candidates.places.find(p => p.id === focusId)
     const map: MapViewProps = {
-        session,places:visits.places,walking,onMap,snackFrom,onFed:setSnackFrom,
+        session,places:mapPlaces,walking,onMap,snackFrom,onFed:setSnackFrom,
         onOpen:id => setTarget({id}),onVisit:id => setTarget({id,visit:true}),
         onPin:id => setTarget({id,pin:true}),onGrowth:openRoom,
         onAdd:() => setSheet('visited'),
@@ -228,6 +243,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </Button>
     }
     const common = {session,open:setSheet,detail:setTarget}
+    const empty=!!visits.result?.ok && !visits.places.length && !visits.pending
+    const onDue=()=>{show('home');setDue(true);setSearch(false)}
+    const selectDate=(date:string)=>{close();setExternalDate(date)}
     if (journey && state.pair) return <main>
         <PairJourney session={session} step={journey} change={setJourney} finish={() => {
             if (journey === 'replay') show('home')
@@ -258,8 +276,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         <header className={styles.title}>
             <Button variant="neutral" className={styles.brand} onClick={() => show('home')}><BrandMark/>두리번</Button>
             <div>
-                <Button variant="neutral" className={styles.pair} onClick={() => setSheet('couple')} aria-label="커플 정보 보기" aria-haspopup="dialog">
-                    <span>{state.self?.displayName}</span><Heart size={15}/><span>{state.partner?.displayName}</span>
+                <Button variant="neutral" className={styles.myLink} onClick={()=>show('me')} aria-label="마이" aria-current={tab==='me'?'page':undefined}>
+                    <UserRound size={19} fill="currentColor" aria-hidden/>
                 </Button>
                 <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>
                 <Button variant="neutral" aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
@@ -281,38 +299,51 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </header>
         {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
         {error && <p role="alert">{error}</p>}
-        {tab !== 'wish' && <ListState session={session} data={visits}/>}
+        {(tab==='home'||tab==='map') && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
-            <section className={styles.panels}>
+            {visits.result?.ok && empty && !search && !due ? <>
+                <PairIntro session={session} open={setSheet} empty care={openRoom} onFed={setSnackFrom}/>
+                <FirstVisit open={setSheet} hasPicks={!!candidates.places.length} picks={()=>show('wish')}/>
+            </> : <section className={styles.panels}>
                 <div className={styles.side}>
+                    {visits.result?.ok && <PairIntro session={session} open={setSheet} empty={false} care={openRoom} onFed={setSnackFrom}/>}
                     {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
-                    {visits.result?.ok && !waitingForMap && <MapView {...map} home active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
+                    {visits.result?.ok && !waitingForMap && !empty &&
+                        <MapView {...map} home active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
+                    {visits.result?.ok && <HomeSummary rows={visits.places} open={setSheet}/>}
                 </div>
                 <div className={styles.feed}>
-                    {visits.result?.ok && <Podium session={session} data={visits} detail={setTarget}
-                        category={category} select={setCategory} open={openRanking}/>}
-                    <Collection {...common} data={visits} search={search && tab==='home'} closeSearch={closeSearch}
-                        due={due} setDue={setDue}/>
+                    <Diary {...common} data={visits} dayNotes={dayNotes} search={search && tab==='home'} closeSearch={closeSearch}
+                        due={due} setDue={setDue} addOnDate={addOnDate} externalDate={externalDate} clearDate={()=>setExternalDate(undefined)}/>
                 </div>
-            </section>
+            </section>}
         </div>}
         {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
             <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} visit={visit} batch={batch}/>
         </div>}
+        {mounted.includes('discover') && <div hidden={tab!=='discover'}>
+            <Discover session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
+        </div>}
         {tab === 'map' && visits.pending && !visits.result && <Skeleton variant="atlas" label="지도 불러오는 중"/>}
         {mounted.includes('map') && visits.result?.ok && <div hidden={tab !== 'map'}>
-            <MapView {...map} active={atlasVisible && !ranking && !sheet && !target} places={focused ? [...visits.places,focused] : visits.places} focusId={focusId} resetIndex={resetIndex}/>
+            <MapView {...map} active={atlasVisible && !ranking && !sheet && !target} places={focused ? [...mapPlaces,focused] : mapPlaces} focusId={focusId} resetIndex={resetIndex}/>
         </div>}
         {tab === 'me' && <Account wardrobe={openWardrobe} choose={() => setJourney('choose')} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
             <div>
-                {nav('home',Home)}{nav('wish',Heart)}{nav('map',Map)}{nav('me',UserRound)}
+                {nav('home',Home)}{nav('wish',Heart)}{nav('discover',Compass)}{nav('map',Map)}
             </div>
-            <Button variant="neutral" className={styles.add} onClick={() => { setAddChoice(undefined); setSheet('add') }} aria-label={copy.add}>
+            <Button variant="neutral" className={styles.add} onClick={() => { setAddChoice(undefined); setSheet(tab==='wish'?'candidate':'add') }} aria-label={copy.add}>
                 <Plus size={21} aria-hidden/>추가
             </Button>
         </nav>
         </div>
+        {(sheet==='monthly' || sheet==='taste') && <Reports kind={sheet} rows={visits.places} session={session}
+            notes={dayNotes.notes} close={close} onDate={selectDate} onDue={onDue} onDetail={id=>setTarget({id})}
+            rank={()=>{close();setCategory('restaurant');openRanking()}}/>}
+        {(sheet==='sharing' || sheet==='sharedPosts') && <Suspense fallback={<BottomSheet title="추천 공유" close={close}><Skeleton variant="account"/></BottomSheet>}>
+            <Sharing session={session} close={close} sharedList={sheet==='sharedPosts'}/>
+        </Suspense>}
         {sheet==='couple' && <Suspense fallback={<BottomSheet title="커플 정보" close={close}><Skeleton variant="couple"/></BottomSheet>}>
             <PairStatus session={session} close={close} choose={() => {close();setJourney('choose')}}/></Suspense>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
@@ -325,7 +356,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
-            }} onDue={() => { show('home'); setDue(true); setSearch(false) }}/></Suspense>}
+            }} onDue={onDue}/></Suspense>}
         {sheet === 'add' && !addChoice && <BottomSheet placement="bottom" title="어디에 남길까요?" close={close}>
             {addChoices.map((purpose,index) => <Button key={purpose} variant={index === 0 ? 'primary' : 'neutral'}
                 onClick={() => setAddChoice(purpose)}>{copy[purpose]}</Button>)}
@@ -333,7 +364,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {registration &&
             <Suspense fallback={<BottomSheet placement="bottom" multiStep steps={sheet==='add'?2:1} title={registration === 'visited' ? '다녀온 곳 남기기' : copy.candidate}
                 close={sheet==='add'?()=>setAddChoice(undefined):close}><Skeleton variant="register"/></BottomSheet>}>
-            <Register session={session} initial={registration} steps={sheet === 'add' ? 2 : 1}
+            <Register session={session} initialDate={initialDate} initial={registration} steps={sheet === 'add' ? 2 : 1}
                 close={close} previous={sheet === 'add' ? () => setAddChoice(undefined) : close} detail={setTarget} saved={record => {
                 if (record.kind === 'visited') saved(record.id)
                 else show('wish','데이트 픽에 저장했어요.')
@@ -343,7 +374,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </BottomSheet>}
         {target && <Suspense fallback={<BottomSheet title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
             <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></BottomSheet>}>
-            <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session}
+            <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session} onSameDay={addOnDate} onOpenDay={date=>{setTarget(undefined);show('home');setExternalDate(date)}}
             close={() => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/></Suspense>}

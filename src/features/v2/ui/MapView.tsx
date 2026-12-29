@@ -8,12 +8,10 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Place } from '../types'
 import { PlacePhoto } from './PlaceCard'
 import { PLACE_LOADING, PlaceSkeleton } from './Skeleton'
-import { GrowthGauge } from './GrowthGauge'
 import { PetArt } from './pet/PetArt'
 import { PetReaction } from './pet/PetReaction'
 import { MemoryHint } from './pairMemory/MemoryHint'
 import { Companion } from './Companion'
-import { GrowthSnack } from './GrowthSnack'
 import { MapFailure, MapSurface } from './MapSurface'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { FootprintSort } from './FootprintSort'
@@ -66,7 +64,7 @@ const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,
 }
 
 const HomeMap = (props:MapViewProps) => {
-    const {session,onOpen,onPin,onGrowth,walking,snackFrom,onFed}=props
+    const {session,onOpen,onPin,walking,snackFrom}=props
     const pet=session.state.pair?.pet
     const other=session.state.growth?.partner
     const name=session.state.growth?.pet?.name ?? (pet?.accepted?pet.name:'두리')
@@ -151,20 +149,7 @@ const HomeMap = (props:MapViewProps) => {
             </MapSurface>
         </div>
         {current && <MemoryHint key={current.id} session={session} places={props.places} active={!!chosen && !snackFrom} target={current.id} show={onOpen}/>}
-        <div className={s.meta}>
-            {current && <Stop compact place={current} session={session} onOpen={onOpen}/>}
-            <div className={s.mapActions}>
-                <Button variant="neutral" type="button" className={s.growth} data-room-trigger
-                    onClick={event=>{event.currentTarget.focus({preventScroll:true});onGrowth()}}
-                    aria-label={name+' 돌보기'}>
-                    <span className={s.petName}>{name}</span>
-                    <ChevronRight size={12} className={s.enterRoom} aria-hidden="true"/>
-                    {session.state.growth && <GrowthGauge compact xp={session.state.growth.xp}/>}
-                </Button>
-                <GrowthSnack session={session} onFed={onFed}/>
-                <span className={s.snackStatus} role="status">{snackFrom?'간식 주기 완료':''}</span>
-            </div>
-        </div>
+        <span className={s.snackStatus} role="status">{snackFrom?'간식 주기 완료':''}</span>
         <MapFailure map={map}/>
         {group && <BottomSheet title="모여 있는 장소" close={closeGroup}>
             <VirtualList items={pins.filter(p=>group.includes(p.id))} estimate={115}>

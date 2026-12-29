@@ -3,6 +3,7 @@ import type { Result } from '@/features/v2/types'
 export type Mode = 'select' | 'create' | 'join' | 'waiting' | 'cancel' | 'active'
 export interface CoupleOnboardingProps {
     initial: Result
+    preview?: typeof import('@/features/couple/previewInvitation').previewInvitation
     run?: typeof import('@/features/v2/actions').runV2
     logout?: () => Promise<void>
     home?: string

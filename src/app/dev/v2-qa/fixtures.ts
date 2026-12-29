@@ -1,7 +1,10 @@
+import sodam from './sodam.webp'
+import bakery from './bakery.webp'
+import cake from './cake.webp'
 import type { PushState } from '@/features/v2/pushClient'
 import type { Api } from '@/features/v2/ui/types/ui.types'
 import type { Growth, Hit, Input, PairState, PetSpecies, Place, Result, Review } from '@/features/v2/types'
-import { REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
+import { REVIEW_RATING_OPTIONS, REVIEW_TAG_OPTIONS } from '@/features/review/const/reviewSubmission.const'
 import { dayInKorea } from '@/features/v2/ui/utils/journal.utils'
 import { sessionLookup } from '@/features/v2/ui/utils/sessionLookup'
 
@@ -101,6 +104,7 @@ export const fixtures = (screen:string,first=false):Api => {
             photos:[{id:String(i),path:'perf-'+i,mine:true}],
         }))
     }
+    if (screen==='home' && switches.has('dayPick')) Object.assign(places[24],{name:'중앙떡볶이 공원점',providerId:'503',live:'found'})
     if (screen==='mixed-dates') places[1].date=null
     if (screen==='write' && switches.has('visitDate')) places[0].date=switches.get('visitDate')
     if (screen==='recent-review' || screen==='recent-pick') {
@@ -136,11 +140,25 @@ export const fixtures = (screen:string,first=false):Api => {
         recent:base>0 ? [{kind:'visit',xp:20,week:sampleWeek},{kind:'register',xp:2,week:sampleWeek}] : []
     } : undefined
     let roundId:string | undefined
-    if (screen==='care') {
+    if (screen==='journal') {
+        const today = dayInKorea()
+        const mealReview = (score:number,text:string):Review => ({...review(score,text),
+            metrics:REVIEW_RATING_OPTIONS.restaurant.map(({label})=>({label,score}))})
+        const meal = {...sample(0,'home'),venueId:'sodam',category:'restaurant' as const,
+            myReview:{...mealReview(4.5,'둘이 나눠 먹으니 더 맛있었어.'),recommendation:'yes' as const},
+            partnerReview:{...mealReview(5,'다음에도 여기서 점심 먹자.'),recommendation:'yes' as const},
+            date:today,visitTime:'12:30',photos:[{id:'lunch',path:'sodam',mine:true}]}
+        places[0]=meal
+        Object.assign(places[1],{name:'오후커피',date:today,category:'cafe',visitTime:'14:10',
+            photos:[{id:'sweet',path:'cake',mine:true},{id:'croissant',path:'bakery',mine:true}]})
+        places[9]={...meal,id:'9',date:places[9].date,visitTime:'13:00',photos:[{id:'earlier',path:'sodam',mine:true}],
+            memo:'첫 방문',myReview:mealReview(4,'여기 또 오자.'),partnerReview:mealReview(5,'맛있었어.'),average:4.5}
+    }
+    if (screen==='care' || screen==='journal') {
         const query = new URLSearchParams(typeof window==='undefined' ? '' : window.location.search)
         const species = (['dog','cat','bear','hamster','mochi'] as const).find(name=>query.get('species')===name) ?? 'cat'
         const milk = query.get('milk')==='1'
-        pair = {ready:true,guide:'done',startedOn:null,revision:1,pet:{name:'모찌',species,mine:true,accepted:true}}
+        pair = {ready:true,guide:'done',startedOn:screen==='journal'?'2025-12-10':null,revision:1,pet:{name:'모찌',species,mine:true,accepted:true}}
         growth = {
             seat:0,pet:{name:'모찌',species,configured:true},
             partner:{pet:{name:'두리',species:'dog',configured:true},item:'camera',pose:'none',xp:198,reaction:'wiggle'},
@@ -182,7 +200,7 @@ export const fixtures = (screen:string,first=false):Api => {
         if (page>1) hits.unshift(pageHit((page-1)*12))
         if (page===1) hits.unshift(medical)
         return {ok:true,hits,nextPage:page<3?page+1:undefined,
-            matches:page===2?[{id:'0',kind:'visited',name:'소담',providerId:'1014',address:searchHit.address}]:[]}
+            matches:page===2?[{id:'0',kind:'visited',version:1,name:'소담',providerId:'1014',address:searchHit.address}]:[]}
     }
     let lastSearch = ''
     let checkedAddress = ''
@@ -205,7 +223,13 @@ export const fixtures = (screen:string,first=false):Api => {
             {id:'e',kind:5,target:'25'},
         ],
     }
-    const api:Api = {
+    const api:Api & {qaDayTimes:(items:{id:string;time:string|null}[])=>void} = {
+        qaDayTimes:items=>{
+            for (const {id,time} of items) {
+                const record=places.find(p=>p.id===id)
+                if(record){record.visitTime=time;record.version++}
+            }
+        },
         push:screen.startsWith('push') ? {
             getPushState:async () => {
                 if (screen==='push-recovery' && !notifications.subscribed) {
@@ -232,7 +256,8 @@ export const fixtures = (screen:string,first=false):Api => {
             },
             viewAnniversary:async () => {},
         } : undefined,
-        photo: path => screen.startsWith('perf') ? '/push-icon.png?photo='+path : 'data:image/svg+xml,' + encodeURIComponent(path==='peer' ?
+        photo: path => path==='sodam'?sodam.src:path==='cake'?cake.src:path==='bakery'?bakery.src:
+            screen.startsWith('perf') ? '/push-icon.png?photo='+path : 'data:image/svg+xml,' + encodeURIComponent(path==='peer' ?
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
             '<path fill="#d1ecf1" d="M0 0h300v300H0z"/><circle cx="91" cy="110" r="39" fill="#fffde0"/>' +
             '<path fill="#74a899" d="M0 190L160 86l140 97v117H0z"/><path fill="#427878" d="M0 125l300 86v89H0z"/>' +
@@ -262,7 +287,10 @@ export const fixtures = (screen:string,first=false):Api => {
         search: async (query,page=1) => {
             lastSearch = query.trim()
             const name = searchName()
-            if (name.startsWith('중앙떡')) return {ok:true, hits:demoBranches(name)}
+            if (name.startsWith('중앙떡')) return {ok:true, hits:demoBranches(name),
+                matches:places.filter(p=>p.kind==='candidate' && p.providerId==='503').map(p=>({
+                    id:p.id,version:p.version,kind:p.kind,providerId:p.providerId ?? null,name:p.name,address:p.address,
+                }))}
             if (['페이지목록','앞장없음','재시도목록','느린목록','병원'].includes(name)) return searchPages(name,page)
             return {ok:true, hits:name === '없음' ? [] : [selectedHit()]}
         },
@@ -349,6 +377,29 @@ export const fixtures = (screen:string,first=false):Api => {
                     hasMore:offset+20<filtered.length,
                     regions:screen==='map'?['서울 마포구','대구 중구','경북 경산시','지역 미상']:['서울 마포구','지역 미상']}
             }
+            if (action==='match') {
+                const term=String(input.name ?? '').trim()
+                return {ok:true,matches:places.filter(item=>!!term && item.name.includes(term))
+                    .filter((item,index,all)=>all.findIndex(match=>(match.venueId ?? match.id)===(item.venueId ?? item.id))===index)
+                    .map(p=>({
+                    id:p.id,version:p.version,kind:p.kind,providerId:p.providerId ?? null,name:p.name,address:p.address,
+                }))}
+            }
+            if (action==='register' && input.revisitId) {
+                const origin=places.find(item=>item.id===input.revisitId && item.kind==='visited')
+                if(!origin) return {ok:false,error:'not_found'}
+                if(origin.version!==input.version) return {ok:false,error:'conflict'}
+                const venueId=origin.venueId ?? origin.id
+                const existing=places.find(p=>(p.venueId ?? p.id)===venueId && p.date===input.date)
+                if(existing) return {ok:false,error:'same_day',id:existing.id}
+                const id=crypto.randomUUID()
+                places.unshift({...origin,id,venueId,version:1,recordedAt:new Date().toISOString(),
+                    date:input.date as string|null,visitTime:input.visitTime as string|undefined,memo:String(input.memo ?? ''),
+                    fromCandidate:false,canUndo:true,photos:[],thumbnail:null,myReview:null,partnerReview:null,
+                    myRated:false,partnerRated:false,preview:'',partnerPreview:'',average:null,
+                    myRating:null,partnerRating:null,commonTags:[]})
+                return {ok:true,id,kind:'visited'}
+            }
             if (action === 'register') {
                 const selected = 'providerId' in input
                 const hit = searchName().startsWith('중앙떡') && selected
@@ -369,6 +420,8 @@ export const fixtures = (screen:string,first=false):Api => {
                 } else if ((input.resolved === false ? input.address !== input.userRegionCode :
                     input.resolved !== true || !checkedAddress || input.address !== checkedAddress) || !input.name ||
                     'query' in input || 'latitude' in input || 'longitude' in input) return {ok:false,error:'invalid'}
+                const duplicate=selected && places.find(p=>p.providerId===hit.providerId)
+                if (duplicate) return {ok:false,id:duplicate.id,error:duplicate.kind==='visited'?'visited':'existing_candidate'}
                 const point = selected ? hit : input.resolved ? building : undefined
                 const userPlaceName = String(input.userPlaceName ?? input.name)
                 const userRegionCode = String(input.userRegionCode ?? '')
@@ -385,7 +438,12 @@ export const fixtures = (screen:string,first=false):Api => {
             }
             const item = places.find(p=>p.id===input.id)
             if (item) {
-                if (action === 'detail') return {ok:true,place:visiblePlace(item),tags:screen==='restaurant'
+                if (action === 'detail') return {ok:true,place:{...visiblePlace(item),
+                    visits:places.filter(p=>p.kind==='visited' && (p.venueId ?? p.id)===(item.venueId ?? item.id))
+                        .map(visiblePlace).map(p=>({id:p.id,date:p.date,visitTime:p.visitTime,thumbnail:p.thumbnail,
+                            memo:p.memo,preview:p.myReview?.comment,average:p.average,myRating:p.myReview?.rating}))
+                        .sort((a,b)=>(b.date ?? '').localeCompare(a.date ?? ''))
+                },tags:screen==='restaurant' || (screen==='journal' && item.category==='restaurant')
                     ? REVIEW_TAG_OPTIONS.restaurant.map(({label},id)=>({label,id:String(id)}))
                     : tags}
                 if (action === 'interest') {
@@ -394,7 +452,21 @@ export const fixtures = (screen:string,first=false):Api => {
                     if (!item.mine && !item.partner) places=places.filter(p=>p!==item)
                 }
                 if(action==='updatePlace'){
+                    if (input.photoConsents) {
+                        if (input.version!==item.version) return {ok:false,error:'conflict'}
+                        const next=input.photoConsents as Record<string,boolean>
+                        if (Object.keys(next).some(id=>!item.photos?.some(photo=>photo.id===id && photo.mine)))
+                            return {ok:false,error:'invalid'}
+                        item.photos=item.photos?.map(photo=>({...photo,
+                            shareIncluded:next[photo.id]??photo.shareIncluded,
+                            cover:input.photoId ? input.photoId===photo.id : photo.cover}))
+                        if (input.photoId) item.thumbnail=item.photos?.find(p=>p.cover)?.path ?? null
+                    }
+                    if ('date' in input && places.some(p=>p.id!==item.id && (p.venueId ?? p.id)===(item.venueId ?? item.id)
+                        && p.date===input.date)) return {ok:false,error:'same_day'}
                     if ('date' in input) item.date=input.date as string|null
+                    if (!item.date) item.visitTime=null
+                    else if ('visitTime' in input) item.visitTime=input.visitTime as string|null
                     if ('pin' in input) Object.assign(item,input.pin??{latitude:null,longitude:null})
                     if ('memo' in input) item.memo=String(input.memo)
                 }
@@ -435,6 +507,7 @@ export const fixtures = (screen:string,first=false):Api => {
                     if (growth) growth={...growth,cherry:true,xp:growth.xp+20,revision:growth.revision+1}
                     item.kind='visited'
                     item.date=input.date as string|null
+                    item.visitTime=input.visitTime as string|null
                 }
                 if (action === 'undo') {
                     if (item.fromCandidate) item.kind='candidate'
@@ -446,13 +519,18 @@ export const fixtures = (screen:string,first=false):Api => {
                         ? {...photo,shareIncluded:action==='review' && consents?.[photo.id]===true} : photo)
                     if (action==='review' && item.autoCategory) {
                         const metrics=input.metrics as Review['metrics']
-                        item.category=metrics.some(m=>m.label==='커피맛')?'cafe':metrics.some(m=>m.label==='맛')?'restaurant':'activity'
+                        item.category=input.reviewMode==='simple' ? input.reviewCategory as Place['category'] : metrics.some(m=>m.label==='커피맛')?'cafe':metrics.some(m=>m.label==='맛')?'restaurant':'activity'
                         item.autoCategory=false
                     }
                     if (action==='review' && !item.myRated) item.recordedAt=new Date().toISOString()
                     item.myRated=action==='review'
-                    item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[],metrics:input.metrics as Review["metrics"]} : null
+                    item.myReview=item.myRated ? {...review(Number(input.rating),String(input.comment)),tagIds:input.tagIds as string[],metrics:input.metrics as Review["metrics"],
+                        recommendation:input.recommendation as Review['recommendation'], reason:input.reason as Review['reason'],shareComment:input.shareComment===true} : null
+                    item.myRating=item.myReview?.rating
+                    item.preview=item.myReview?.comment
                     item.partnerReview=item.myRated && item.partnerRated ? review(5,'해 질 때 또 오자.') : null
+                    item.partnerRating=item.partnerReview?.rating
+                    item.partnerPreview=item.partnerReview?.comment
                     item.average=item.partnerReview ? Math.round((Number(input.rating)+5)*5)/10 : null
                     item.canUndo=!item.myRated && !item.partnerRated && !item.photos?.length
                     item.commonTags=item.partnerReview && item.myReview?.tagIds.includes('0')?['조용해요']:[]
