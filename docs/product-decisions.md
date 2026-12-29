@@ -129,3 +129,7 @@ A profile photo is **required**, not optional. The photo is uploaded to the
 This tightens the original MVP story, which treated the avatar as optional.
 
 The login page must validate the current session before rendering. If the user already has a valid session, route them to the requested `next` path when present, otherwise continue into profile setup. If the refresh token is stale or expired, clear the stale auth cookies and keep the user on the login screen so they can sign in again. OAuth and email login flows must preserve `next` through the callback so users return to the destination they originally requested.
+
+### Android 0.3.6 로그인 복귀
+
+인증 탭에서 앱 링크를 처리하지 못해 운영 사이트의 /auth/callback이 직접 열릴 수 있다. Android 외부 브라우저에서 로그인 흐름 쿠키와 PKCE 검증 쿠키가 모두 없고 정상 형식의 code 하나만 전달된 경우 앱 복귀를 시도한다. 브라우저가 자동 실행을 막으면 복귀 버튼을 사용한다. 앱 설치 여부나 로그인 시작 위치를 쿠키만으로 확정할 수 없으므로 다른 브라우저에서 연 링크도 이 화면에 도달할 수 있다. 세션 교환과 원래 목적지 복원은 로그인을 시작한 WebView에서 처리한다.
