@@ -100,7 +100,7 @@
     --field-focus: var(--ring);
     --line: #{$color-line};
     --surface: #{$color-surface};
-    --primary-label-shadow: -1px 0 var(--foreground), 1px 0 var(--foreground), 0 -1px var(--foreground), 0 1px var(--foreground);
+    --primary-label-shadow: none;
     --primary: #{$color-primary};
     --primary-foreground: #{$color-primary-foreground};
     --accent: #{$color-accent};
