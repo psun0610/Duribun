@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
+import { chooseRegion } from './choose-option.mjs'
 
 // WebKit uses pointer drags and the map controls. Only Chromium exposes CDP multi-touch.
 const useWebKit=process.argv.includes('--webkit')
@@ -138,11 +139,14 @@ try {
     }
     await page.goto('http://127.0.0.1:'+(process.env.PORT || 3236)+'/dev/v2-qa?screen=add')
     await button('다녀온 곳 기록').tap()
-    await page.getByRole('searchbox').fill('대구')
-    await page.getByText('골목 식당',{exact:true}).tap()
+    await chooseRegion(page,'대구')
+    await page.getByRole('textbox',{name:'장소명',exact:true}).fill('골목 식당')
+    await button('주소 검색하기').tap()
+    await page.getByRole('region',{name:'장소 검색 결과'}).getByText('골목 식당',{exact:true}).tap()
+    await button('지도 보기').tap()
     await inspect('등록')
     // Save with the camera deliberately off-center. Detail must reopen on the original restaurant.
-    await button('방문 저장하기').tap()
+    await button('기록 저장').tap()
     await page.getByRole('dialog',{name:'방문 기록을 남겼어요'}).waitFor()
     await button('닫기').tap()
     await dialog.waitFor({state:'hidden'})

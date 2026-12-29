@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { chooseRegion } from './choose-option.mjs'
 
 const base = 'http://127.0.0.1:' + (process.env.PORT || 3176) + '/dev/v2-qa?screen='
 const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || undefined})
@@ -23,6 +24,14 @@ try {
         },[tab,depth,root],{timeout:8000})
     }
     const prev = async (...args) => { await page.goBack(); await check(...args) }
+    const openManual = async () => {
+        await click('다녀온 곳 기록')
+        await chooseRegion(page,'대구')
+        await page.getByRole('textbox',{name:'장소명',exact:true}).fill('골목 식당')
+        await click('직접 등록하기')
+        await page.getByRole('textbox',{name:'주소',exact:true}).waitFor()
+        await check('home',3)
+    }
     const home = ['home',0,true]
     const hint = page.getByText('한 번 더 누르면 앱이 종료돼요',{exact:true})
     await page.goto(base+'home')
@@ -57,27 +66,32 @@ try {
     await prev('wish')
     await prev(...home)
     await click('장소 추가')
-    await click('다녀온 곳 기록')
-    await click(/직접 등록/)
-    await check('home',3)
+    await openManual()
+    await page.getByRole('textbox',{name:'주소',exact:true}).fill('대구 중구 동성로 12')
+    await page.getByRole('checkbox',{name:'입력한 주소를 확인했어요'}).check()
+    await click('방문 정보 입력하기')
+    await check('home',4)
+    await prev('home',3)
+    assert.equal(await page.getByRole('textbox',{name:'주소',exact:true}).inputValue(),'대구 중구 동성로 12')
     await prev('home',2)
+    assert.equal(await page.getByRole('textbox',{name:'장소명',exact:true}).inputValue(),'골목 식당')
     await prev('home',1)
     await prev(...home)
     await page.goto(base+'write')
-    await page.locator('textarea').first().fill('작성 중')
+    await check('home',2)
+    const draft=page.getByRole('dialog',{name:'후기 남기기'}).locator('#line')
+    await draft.fill('작성 중')
     page.once('dialog',d=>d.dismiss())
     await page.goBack()
     await check('home',2)
-    assert.equal(await page.locator('textarea').first().inputValue(),'작성 중')
+    assert.equal(await draft.inputValue(),'작성 중')
     page.once('dialog',d=>d.accept())
     await prev('home',1)
     await prev(...home)
     for (const duringRender of [false,true]) {
         for (const reload of [true,false]) {
             await page.goto(base+'add')
-            await click('다녀온 곳 기록')
-            await click(/직접 등록/)
-            await check('home',3)
+            await openManual()
             const rootKey = await page.evaluate(() => {
                 const nav = window.navigation
                 return nav.entries()[nav.currentEntry.index-3].key

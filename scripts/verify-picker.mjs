@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { chromium, webkit } from 'playwright'
+import {chooseOption} from './choose-option.mjs'
+const origin='http://127.0.0.1:'+Number(process.env.PORT||3897)
+for (const engine of [chromium,webkit]) {
+    const browser=await engine.launch(engine===webkit?{}:{channel:'msedge'})
+    try {
+        const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce',isMobile:true,hasTouch:true})
+        page.setDefaultTimeout(10000)
+        const errors=[]
+        page.on('pageerror',error=>errors.push(error.message))
+        await page.route('**/*',r=>{
+            const url=new URL(r.request().url())
+            return url.origin===origin&&!url.pathname.startsWith('/api/')?r.continue():r.fulfill({status:204})
+        })
+        const open=screen=>page.goto(origin+'/dev/v2-qa?screen='+screen,{timeout:60000})
+        const picker=name=>page.getByRole('combobox',{name,exact:true})
+        const button=name=>page.getByRole('button',{name,exact:true})
+        await open('me')
+        await button('내 프로필 수정').tap()
+        const avatar=picker('프로필 사진')
+        await chooseOption(avatar,'기본 사진으로 바꾸기','default')
+        assert.equal(await avatar.evaluate(b=>new FormData(b.form).get('avatar')),'default')
+        await avatar.tap()
+        const options=page.getByRole('listbox')
+        await options.waitFor()
+        await page.touchscreen.tap(8,20)
+        await options.waitFor({state:'hidden'})
+        assert.equal(await avatar.isVisible(),true)
+        await avatar.tap()
+        await page.getByRole('option',{name:'지금 사진 유지하기'}).tap()
+        await options.waitFor({state:'hidden'})
+        assert.equal(await avatar.evaluate(b=>new FormData(b.form).get('avatar')),'keep')
+        await open('xp200-cat')
+        await button('커플 정보 보기').tap()
+        await button('커플 정보 수정').tap()
+        await page.getByRole('button',{name:/사귀기 시작한 날/}).tap()
+        const year=picker('연도')
+        await chooseOption(year,'2024년','2024')
+        await chooseOption(picker('월'),'2월','2')
+        await chooseOption(picker('일'),'29일','29')
+        await chooseOption(year,'2023년','2023')
+        assert.equal(await picker('일').getAttribute('data-value'),'28')
+        await year.tap()
+        await year.press('End')
+        await year.press('Enter')
+        assert.equal(await year.getAttribute('data-value'),'1900')
+        await button('이 날짜로 정하기').tap()
+        assert.deepEqual(errors,[])
+        console.log('PASS',engine.name(),'profile FormData, tap outside, stacked date picker, leap year, keyboard')
+    } finally {await browser.close()}
+}
