@@ -88,7 +88,10 @@ const verify=async(browser,touch)=>{
         await page.waitForTimeout(250)
         await select(province)
         assert.equal(await map.evaluate(m=>m.getZoom()),12)
-        for(let i=0;i<6;i++) await press(button('지도 축소'))
+        for(let z=10;z>=6;z-=2) {
+            await canvas.locator('canvas').press('Shift+Minus')
+            await page.waitForFunction(([m,z])=>!m.isMoving() && m.getZoom()===z,[map,z])
+        }
         await select('전국')
         await press(button(city+' 지역 확대'))
         await select(city)

@@ -339,12 +339,10 @@ export const useMap = (scene:MapScene) => {
         names:names.filter((l,i)=>
             !(target && viewport && (
                 (Math.abs(l.x-target.x)<48 && Math.abs(l.y-target.y+17)<30) ||
-                (l.x<78 && l.y<60) || l.x>viewport.width-74
+                (l.x<78 && l.y<60) || (l.x>viewport.width-74 && Math.abs(l.y-viewport.height/2+8)<36)
             )) &&
             !pins.some(p=>Math.abs(l.x-p.x)<54 && Math.abs(l.y-p.y+16)<39) &&
             !names.slice(0,i).some(p=>Math.abs(l.x-p.x)<46 && Math.abs(l.y-p.y)<24)),
-        zoom:(value:number)=>active.current?.zoomTo((active.current?.getZoom() ?? 0)+value,
-            {duration:matchMedia(MOTION_QUERY).matches?0:220}),
         recenter,
         restore:()=>{restorePending.current=true},
         retry:()=>{setInstance(null);setProgress('loading');setAttempt(n=>n+1)},

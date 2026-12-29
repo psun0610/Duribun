@@ -95,10 +95,11 @@
 }
 .scene {
     position:relative; background:$color-muted-surface; pointer-events:none;
+    &:not([data-scene=loading]) {background:$color-surface;}
     // Each pair of illustrations shares a 1024 × 512 canvas, cropped like a photo.
     .canvas {
         position:absolute; width:100%; aspect-ratio:2; top:50%; transform:translateY(-50%);
-        background-size:100% 100%;
+        background-size:100% 100%; opacity:.72;
         &::after {content:''; position:absolute; inset:0; background-size:100% 100%;}
     }
     @each $name in meal, cafe, play {

@@ -54,30 +54,24 @@ $border: rgba(41,61,49,.11);
     top:0; left:0; transform:translate(-50%,-100%);
     &[data-region=true] {transform:translate(-50%,-65%);}
 }
-.surface :is(.region,.nation,.help,.missing,.tools button) {
+.surface :is(.region,.help,.missing,.tools button) {
     min-height:37px; font-size:var(--type-caption); font-weight:var(--weight-bold); background:white; color:$ink; border-radius:30px;
     box-shadow:0 2px 10px #26322118; padding:0 var(--space-10); border:0;
     svg {color:$pine;}
 }
-.tools,.region,.help,.nation,.missing,.zoom,.focus {position:absolute; top:11px; left:11px; z-index:3;}
-.surface .region {
-    max-width:calc(100% - 120px);
-    span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-}
+.tools,.region,.help,.missing,.focus {position:absolute; top:11px; left:11px; z-index:3;}
 .surface .help,.surface .tools button[aria-label] {padding:0; width:38px;}
 .tools {display:flex; gap:var(--space-4);}
-.help,.nation,.zoom {right:11px; left:auto;}
+.help {right:11px; left:auto;}
 .missing,.focus {top:auto; bottom:23px;}
-.zoom {
-    display:grid; top:50%; transform:translateY(-50%); padding:var(--space-2); background:white; box-shadow:0 3px 10px #1f3d321a; border-radius:23px;
-    button {padding:0; width:38px; min-height:38px; border:0; border-radius:50%; background:none; color:$pine;}
+.surface button.recenter {
+    position:absolute; right:11px; top:50%; translate:0 -50%; z-index:3;
+    width:var(--touch-target); min-height:var(--touch-target); padding:0; border:0; border-radius:50%;
+    color:$pine; background:white; box-shadow:0 3px 10px #1f3d321a;
 }
 .surface[data-preview] {
     .canvas {touch-action:none;}
-    .zoom {
-        top:calc(50% - 8px); right:8px; border-radius:16px;
-        button {width:42px; min-height:var(--touch-target); padding:0;}
-    }
+    .recenter {top:calc(50% - 8px); right:8px;}
 }
 .focus {right:11px; background:white; border-radius:14px; padding:var(--space-8); box-shadow:0 2px 14px #172d331c;}
 .home {
@@ -88,8 +82,7 @@ $border: rgba(41,61,49,.11);
         min-height:max(204px,9.5rem);
     }
     @media(max-width:719.98px) { .cover { height:auto; aspect-ratio:358/207; } }
-    .surface :is(.region,.nation) {gap:var(--button-icon-gap); min-height:var(--touch-target);}
-    .zoom button {width:44px; min-height:var(--touch-target);}
+    .surface .region {gap:var(--button-icon-gap); min-height:var(--touch-target);}
     .meta {position:relative; display:flex; align-items:center; gap:var(--control-gap); padding:var(--space-8) 0; letter-spacing:-.03rem;}
     .mapActions:only-child {margin-left:auto; &::before {display:none;}}
     .failure {padding:0 var(--space-12) var(--space-8);}
@@ -156,8 +149,6 @@ button.stop {
 }
 .frame .credits {padding-right:var(--space-12);}
 .frame .focus {bottom:32px;}
-.frame .surface .zoom {right:10px;}
-.frame .surface .zoom button {min-height:40px;}
 .surface .tools button.chooseArea {width:auto; padding:0 var(--space-12); gap:var(--button-icon-gap);}
 .surface button.legend {
     position:absolute; top:11px; right:11px; display:flex; align-items:center; gap:var(--space-2);
@@ -331,7 +322,7 @@ svg.duri {
 }
 @media(max-width:380px),(min-width:720px) and (max-width:870px) {
     .focus .stop>svg:not([data-art]) {display:none;}
-    .surface :is(.region,.nation) {font-size:var(--type-badge); padding:0 var(--space-8);}
+    .surface .region {font-size:var(--type-badge); padding:0 var(--space-8);}
 }
 @media(min-width:720px) {
     .atlas {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:var(--space-24); align-items:start;}

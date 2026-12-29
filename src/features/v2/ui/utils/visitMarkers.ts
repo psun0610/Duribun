@@ -128,7 +128,6 @@ export function borderLabels(camera:Camera,width:number,height:number,pins:Marke
     for (const [u,v] of [[.29,.34],[.71,.64],[.3,.65],[.7,.34],[.48,.22],[.5,.8],[.18,.49],[.77,.5],
         [.16,.2],[.84,.2],[.16,.78],[.84,.78]]) {
         const x=width*u,y=height*v
-        if (x>width-74 && Math.abs(y-height/2)<82) continue
         if (pins.some(p=>Math.abs(p.x-x)<52 && Math.abs(p.y-(p.places.length===1?24:0)-y)<42)) continue
         const point=at(x,y)
         const text=regionAt(point)
