@@ -115,6 +115,7 @@ try {
     assert.equal(uploaded.length,4)
     assert.equal(changes.find(event=>event.action==='setCover')?.photoId,uploaded[1].photoId)
     await reopen('2020년 1월 2일')
+    await press('사진 관리',hero)
     await button('대표 사진',hero).waitFor()
     await caption(hero,'2021. 4. 5.')
     await press('다음 장소 사진',hero)

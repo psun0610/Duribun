@@ -5,7 +5,7 @@ import { detailActivity } from './utils/push.utils'
 import { useEffect, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
-import { CalendarDays, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
+import { Ellipsis, Send, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
 import { photoUrl, type Pin, type Place } from '../types'
 import type { Session, Tab, Target } from './types/ui.types'
 import { copy, categories } from './const/journal.const'
@@ -17,7 +17,8 @@ import { Art } from './Art'
 import { PhotoCarousel } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
-import { TwoLines } from './pairMemory/TwoLines'
+import { ReviewBookmark } from './pairMemory/ReviewBookmark'
+import { Sharing } from './social/Discover'
 import { Reviews } from './Reviews'
 import { History } from './VisitHistory'
 import { PickSource } from './social/Discover'
@@ -30,7 +31,7 @@ import s from './Memory.module.scss'
 
 interface Props {
     session:Session;target:Target;close:()=>void;show:(tab:Tab,text?:string)=>void
-    onSameDay?:(date:string)=>void;onOpenDay?:(date:string)=>void
+    onSameDay?:(date:string)=>void
     saved:(id:string)=>void;onMap?:(id:string)=>void
 }
 
@@ -79,11 +80,11 @@ function DetailMap({session,place,sourceUrl,onMap}:Pick<Props,'session'|'onMap'>
     return <>
         <LocationPreview location={row} address={row.address || place.name} live={!!row.live} sourceUrl={sourceUrl}
             onExpand={onMap?()=>onMap(id):undefined}/>
-        {row.live && row.address && <p>{row.address}</p>}
+        {row.address && <p>{row.address}</p>}
     </>
 }
 
-const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay,onOpenDay}:Props & {
+const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay}:Props & {
     select:(id:string)=>void;
     place:Place;pending:boolean;tags:import('../types').Tag[]
 }) => {
@@ -95,6 +96,8 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
     const [edit,setEdit]=useState((manual && target.pin) || (target.visit && !visited) ? place : null)
     const [date,setDate]=useState<string|null>(visited ? place.date : target.visitDraft ? target.visitDraft.date : dayInKorea())
     const [time,setTime]=useState(visited ? place.visitTime ?? '' : target.visitDraft?.time ?? '')
+    const [options,more]=useState(false)
+    const [sharing,share]=useState(false)
     const [mapOpen,setMapOpen]=useState(false)
     const [addPhotos,setAddPhotos]=useState(false)
     const [showReceipt,setShowReceipt]=useState(!!target.done)
@@ -133,7 +136,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
         !edit && !write && !target.done ? detailActivity(place) : 0, id)
     const stop=()=>{setConfirm(false);setUndo(false);setEdit(null);setError('')}
     const visiting=!visited && (target.visit||kind==='legacy') && !pinOpen
-    if(edit) return <BottomSheet steps={2} title={name} close={stop} busy={busy}>
+    const editor=edit && <BottomSheet title={name} close={stop} busy={busy}>
         <small>{categories[category]}&ensp;{address}</small>
         {(visited||visiting)&&<VisitDate value={date} change={setDate}/>}
         {(visited||visiting) && date && <label>시간<Input value={time} type="time" onChange={e=>setTime(e.target.value)}/></label>}
@@ -181,42 +184,42 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
         </div>
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </BottomSheet>
-    const complete=place.myRated&&place.partnerRated&&place.average!=null
     const showPhotos=()=>setAddPhotos(true)
-    return <BottomSheet title="장소 상세" close={close} busy={busy||uploading} className={v.detail}>
+    return <BottomSheet title="장소 상세" heading={name} close={close} busy={busy||uploading} className={v.detail}
+        headerAction={<Button variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
+            onClick={()=>more(!options)}><Ellipsis size={20} aria-hidden/></Button>}>
         <div ref={seen} className={v.place}>
-            <div className={v.summary}>
-                <div><h3>{name}</h3>
-                    <small>{categories[category]} {place.region}</small>
-                    {manual && address && address!==place.region && <p>{address}</p>}
-                </div>
-                {location || live ? <Button variant="neutral" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>
+            {options && <div className={v.tools}>
+                <Button variant="ghost" onClick={()=>{more(false);begin()}} disabled={waiting}><Pencil size={16} aria-hidden/>{visited?'방문 수정':'수정'}</Button>
+                {visited && !place.memo && <Button variant="ghost" onClick={()=>{more(false);begin()}}>둘만의 메모 남기기</Button>}
+                <ReviewBookmark session={session} place={place}/>
+                {place.myRated && place.partnerRated && place.myReview && place.partnerReview &&
+                    <Button variant="ghost" onClick={()=>{more(false);share(true)}}><Send size={16} aria-hidden/>추천 카드 미리보기</Button>}
+            </div>}
+            <div className={v.meta}>
+                <div>{visited && <span>{formatDay(place.date)}{place.visitTime && ' '+place.visitTime}</span>}
+                    <span>{categories[category]} {place.region}</span></div>
+                {location || live ? <Button variant="ghost" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>
                     <MapPin size={16} aria-hidden/>지도
                 </Button> : <Button variant="ghost" onClick={()=>begin(true)}><MapPin size={15} aria-hidden/>위치 지정</Button>}
             </div>
             {(location || live) && mapOpen && <div className={s.location}>
                 <DetailMap key={providerId || id} session={session} place={place} sourceUrl={kakaoUrl} onMap={onMap}/>
             </div>}
-            <div className={v.date}>
-                {visited&&<span><CalendarDays size={15} aria-hidden/>{formatDay(place.date)}{place.visitTime && ' '+place.visitTime}</span>}
-                <Button variant="ghost" disabled={waiting} onClick={()=>begin()}><Pencil size={14} aria-hidden/>{visited?'방문 수정':'수정'}</Button>
-            </div>
             {!visited && <PickSource session={session} placeId={place.id}/>}
             {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
                 manage={visited?showPhotos:undefined}
                 placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
-            {visited && !photos.length&&<Button variant="neutral" className={v.addPhotos} onClick={showPhotos}>
-                <Images aria-hidden size={17}/>사진 추가
-            </Button>}
-            {visited ? <Button variant="ghost" className={v.memo} onClick={()=>begin()} disabled={waiting}>
-                <Pencil size={16} aria-hidden/><span>{place.memo || '둘만의 메모 남기기'}</span><ChevronRight size={16} aria-hidden/>
-            </Button> : place.memo&&<p>{place.memo}</p>}
             {error&&<p role="alert">{error}</p>}
-            {visited?<><div tabIndex={-1} id="review-originals"/>
+            {visited?<>
                 <Reviews session={session} place={place} tags={tags} waiting={waiting} write={write} setWrite={setWrite}/>
-                <History session={session} place={place} waiting={waiting} select={select} saved={saved} openDay={onOpenDay}/>
-                {complete && !write && <TwoLines key={place.id} session={session} place={place}/>}
+                {place.memo && <Button variant="ghost" className={v.memo} onClick={()=>begin()} disabled={waiting}>
+                    <Pencil size={16} aria-hidden/><span>{place.memo}</span><ChevronRight size={16} aria-hidden/>
+                </Button>}
+                {sharing && <Sharing session={session} close={()=>share(false)} placeId={place.id}/>}
+                <History photoAction={!photos.length ? showPhotos : undefined} session={session} place={place} waiting={waiting} select={select} saved={saved}/>
             </>:<>
+                {place.memo && <p>{place.memo}</p>}
                 {kind==='legacy'?<p>{copy.legacy}</p>:<>
                     {!place.mine&&<Button variant="neutral" disabled={waiting} onClick={()=>process('interest')}>나도 픽하기</Button>}
                     <Photos session={session} place={place} uploading={uploading} setUploading={setUploading}/>
@@ -225,6 +228,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
                     onClick={()=>kind==='legacy'?begin():process('visit')}>다녀왔어요</Button>
             </>}
         </div>
+        {editor}
         {addPhotos && <PlacePhotoSettings place={place} session={session} close={()=>setAddPhotos(false)}/>}
     </BottomSheet>
 }

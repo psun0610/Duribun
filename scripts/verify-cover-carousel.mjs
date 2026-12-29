@@ -36,6 +36,14 @@ try {
             assert.equal(await group.locator(n===1?'[aria-label="이전 장소 사진"]':'[aria-label="다음 장소 사진"]').getAttribute('aria-disabled'),'true')
         }
         await selected(1)
+        const thumbnails=page.getByRole('group',{name:'사진 선택'})
+        assert.equal(await thumbnails.count(),0)
+        assert.equal(await button('대표 사진').count()+await button('사진 순서 변경').count(),0)
+        await button('사진 관리').click()
+        await thumbnails.waitFor()
+        await button('사진 추가 및 공개 설정').waitFor()
+        await button('관리 닫기').click()
+        await thumbnails.waitFor({state:'hidden'})
         const viewports=mobile?[[390,844],[719,844],[360,640],[360,844]]:[720,768,1024,1440,1920].map(width=>[width,950])
         for (const [width,height] of viewports) {
             await page.setViewportSize({width,height})
@@ -45,16 +53,14 @@ try {
             assert.equal(state.radius,27)
             const geometry=await group.evaluate(el=>{
                 const info=el.nextElementSibling, dialog=el.closest('dialog')
-                const style=getComputedStyle(info)
                 const photo=el.getBoundingClientRect()
                 return {width:photo.width,height:photo.height,gap:info.getBoundingClientRect().top-photo.bottom,
-                    square:parseFloat(style.borderTopLeftRadius)===0 && parseFloat(style.borderTopRightRadius)===0,
                     overflow:dialog.scrollWidth-dialog.clientWidth}
             })
             const expected=Math.max(158,geometry.width/1.92)
             assert.ok(Math.abs(geometry.height-expected)<1,`${width}×${height}: expected ${expected}, got ${geometry.height}`)
-            assert.ok(geometry.gap>=-1 && geometry.square && geometry.overflow<=1,width+' '+JSON.stringify(geometry))
-            console.log('PASS photo and unoverlapped thumbnail strip',width)
+            assert.ok(geometry.gap>=0 && geometry.overflow<=1,width+' '+JSON.stringify(geometry))
+            console.log('PASS photo and unoverlapped content',width)
         }
         if (mobile) {
             const cdp=await page.context().newCDPSession(page)
@@ -80,6 +86,10 @@ try {
             await viewer.waitFor({state:'hidden'})
             await selected(1)
             assert.ok(await cover.evaluate(el=>el===document.activeElement))
+            // The concise visit can fit a tall screen. Exercise scrolling in a short one.
+            await page.setViewportSize({width:360,height:450})
+            await cover.scrollIntoViewIfNeeded()
+            await page.waitForFunction(el=>el.scrollHeight-el.clientHeight-el.scrollTop>24,await dialog.elementHandle())
             const before=await dialog.evaluate(el=>el.scrollTop)
             const edges=dialog.evaluate(async el=>{
                 const photo=el.querySelector('[aria-roledescription="캐러셀"] button')

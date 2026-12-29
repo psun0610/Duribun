@@ -372,7 +372,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </BottomSheet>}
         {target && <Suspense fallback={<BottomSheet title={target.write?'후기':'장소 기록'} close={()=>setTarget(undefined)}>
             <Skeleton variant={target.write?'writer':target.done?'receipt':'detail'}/></BottomSheet>}>
-            <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session} onSameDay={addOnDate} onOpenDay={date=>{setTarget(undefined);show('home');setExternalDate(date)}}
+            <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session} onSameDay={addOnDate}
             close={() => {
                 setTarget(undefined)
             }} show={show} saved={saved} onMap={onMap}/></Suspense>}

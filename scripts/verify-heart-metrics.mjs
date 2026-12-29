@@ -19,13 +19,12 @@ try {
         assert.equal(cells.join(' '),query)
     }
     await page.goto(base+'compare')
-    const compare=page.getByRole('button',{name:/우리 둘의 별점/})
-    await compare.click()
     await page.getByText('항목별 별점 비교').click()
+    assert.equal(await page.getByRole('dialog',{name:'우리 둘의 별점'}).count(),0)
     await verify(4.5,'full full full full half')
     await verify(5,'full full full full full')
     assert.equal(await table.getByRole('img').count(),10)
-    await page.getByRole('dialog',{name:'우리 둘의 별점'}).getByRole('button',{name:'내 후기 수정'}).click()
+    await page.getByRole('button',{name:'내 후기 수정'}).click()
     const slider=page.getByRole('slider',{name:'커피맛'})
     await slider.press('End')
     for(let i=0;i<4;i++) await slider.press('ArrowLeft')
@@ -33,13 +32,11 @@ try {
     await page.getByRole('button',{name:'변경 저장하기'}).click()
     await slider.waitFor({state:'hidden'})
     // Reopen the saved visit from the place tab if photo saving left the detail sheet.
-    const showPair=page.getByRole('dialog',{name:'우리 둘의 별점'})
     if (!await page.locator('dialog[open]').count()) {
         await page.getByRole('button',{name:'장소별',exact:true}).click()
         await page.locator('[data-footprints="home"] [aria-label="후기 저장 중"]').waitFor({state:'hidden'})
         await page.locator('[data-footprints="home"]').getByRole('button',{name:/^소담, /}).first().click()
     }
-    if (!await showPair.isVisible()) await compare.click()
     if (!await table.isVisible()) await page.getByText('항목별 별점 비교').click()
     await verify(3,'full full full empty empty')
     await verify(.5,'half empty empty empty empty')

@@ -15,6 +15,8 @@ export interface BottomSheetProps {
     multiStep?: boolean
     placement?: 'adaptive' | 'bottom'
     className?: string
+    heading?: string
+    headerAction?: ReactNode
     title: string
     close: () => void
     canDismiss?: () => boolean
@@ -22,7 +24,7 @@ export interface BottomSheetProps {
     children: ReactNode
 }
 
-export const BottomSheet = ({title, close, canDismiss, busy = false, children, back, onBack, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
+export const BottomSheet = ({title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
     const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss)
     useSheetViewport(ref)
     return <dialog ref={ref} className={[styles.sheet,styles.dialog,className].join(' ')} aria-label={title}
@@ -36,7 +38,8 @@ export const BottomSheet = ({title, close, canDismiss, busy = false, children, b
         {!multiStep && <span aria-hidden="true" className={styles.handle} data-busy={busy || undefined} {...handle}/>}
         <header>
             {back && <Button variant="neutral" type="button" aria-label={typeof back === 'string' ? back : '상세로 돌아가기'} disabled={busy} onClick={onBack ?? dismiss}><ChevronLeft/></Button>}
-            <h2 tabIndex={-1}>{title}</h2>
+            <h2 tabIndex={-1}>{heading ?? title}</h2>
+            {headerAction}
             <Button variant="neutral" type="button" disabled={busy} aria-label="닫기" onClick={dismiss}><X/></Button>
         </header>
         <div className={styles.stack}>{children}</div>

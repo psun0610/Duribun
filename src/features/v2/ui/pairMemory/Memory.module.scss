@@ -1,28 +1,3 @@
-.lines {
-    border-top:4px solid var(--ink); margin-block:var(--space-12); text-align:center;
-    border-radius:4px 4px 14px 14px; background:var(--muted,#f7f7f8); padding:0 var(--space-12) var(--space-8);
-    button {color:var(--ink);font-size:var(--type-control); font-weight:var(--weight-semibold); background:none; min-height:44px;}
-    p {font-size:var(--type-caption); margin:var(--space-8) 0;}
-}
-.roll {
-    overflow:hidden; background:var(--surface); padding-inline:var(--space-12);
-    >div {display:grid; grid-template-columns:minmax(0,1fr) auto; text-align:left; height:84px;
-        align-content:center;gap:var(--space-4); font-size:var(--type-control);}
-    >div+div { border-top:1px dashed var(--border,#d8dadd); }
-    b {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-    span {grid-column:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
-    button {width:44px; grid-row:1/3;grid-column:2;align-self:center; padding:0;}
-    button[aria-pressed=true] {color:var(--choice-ink);}
-}
-.lines .pull {
-    width:100%; display:flex; align-items:center;justify-content:center; gap:var(--space-4);
-    touch-action:none;cursor:ns-resize; user-select:none; border-top:1px dashed var(--border,#d8dadd);
-    span {pointer-events:none;flex:0 0 48px;}
-    span:nth-child(2) {order:2;}
-}
-@media (prefers-reduced-motion:no-preference) {
-    .roll[data-moving=false] {transition:height .24s ease;}
-}
 .hint {
     padding:var(--space-8) var(--space-12); border-radius:14px; background:var(--choice);
     margin-block:var(--space-8); color:var(--ink);

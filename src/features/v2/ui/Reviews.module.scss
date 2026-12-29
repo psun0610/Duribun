@@ -1,0 +1,72 @@
+.reviews {
+    display:grid;
+    min-width:0;
+    overflow-wrap:anywhere;
+    gap:var(--space-8);
+    font-size:var(--type-label);
+    small, .wait { color:var(--text-secondary);font-size:var(--type-caption); }
+    strong { display:inline-flex;align-items:center;gap:var(--space-4);font-variant-numeric:tabular-nums; }
+    strong svg { color:var(--primary);fill:currentColor; }
+    summary {
+        cursor:pointer;
+        display:flex;
+        align-items:center;
+        gap:var(--space-4);
+        list-style:none;
+        color:var(--text-secondary);
+        min-height:var(--touch-target);
+        font-size:var(--type-caption);
+        &::-webkit-details-marker { display:none; }
+        svg { flex:none; }
+    }
+    details[open]>summary span svg {transform:rotate(180deg);}
+}
+
+.comparison {
+    min-width:0;
+    summary {
+        justify-content:space-between;
+        flex-wrap:wrap;
+        strong { font-size:var(--type-body);color:var(--foreground); }
+        span { display:flex;align-items:center;gap:var(--space-4); }
+    }
+    table {
+        width:100%;table-layout:fixed;text-align:center;
+        padding-bottom:var(--space-8);
+        th,td {padding:var(--space-6) var(--space-2);}
+    }
+    small { display:block; }
+}
+
+.review {
+    display:grid;
+    min-width:0;
+    gap:var(--caption-gap);
+    header {
+        display:flex;
+        align-items:center;
+        gap:var(--space-8);
+        min-height:var(--touch-target);
+        strong {flex:none;}
+    }
+    .edit {
+        margin-left:auto;
+        flex:none;
+        width:var(--touch-target);
+        height:var(--touch-target);
+        color:var(--text-secondary);
+        background:transparent;
+    }
+    p { white-space:pre-wrap;line-height:var(--leading-body); }
+    .more {
+        justify-self:start;
+        min-height:var(--touch-target);
+        padding:0;
+        font-size:var(--type-caption);
+        color:var(--text-secondary);
+    }
+    &+.review {border-top:1px solid var(--line); padding-top:var(--space-8); margin-top:var(--space-4);}
+}
+
+.previous[open]>summary svg {transform:rotate(180deg);}
+.wait {display:flex;align-items:center;gap:var(--space-4);padding-block:var(--space-8);}

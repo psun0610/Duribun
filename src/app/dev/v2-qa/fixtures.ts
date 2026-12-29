@@ -95,6 +95,10 @@ export const fixtures = (screen:string,first=false):Api => {
     let pair:PairState | undefined = first
         ? {ready:false,startedOn:null,guide:'new',revision:0,pet:null} : undefined
     let places = Array.from({length:screen === 'empty' ? 0 : 27}, (_,i) => sample(i,screen))
+    if(switches.has('tidy') && screen==='compare') {
+        places[0]={...places[0],name:'소담',photos:[{id:'coast',path:'sodam',mine:true},{id:'peer',path:'cake',mine:false}],
+            myReview:review(4.5,'창가에 오래 앉아 있고 싶었어.\n\n[예전 후기 4점] 처음 왔던 날에도 날씨가 좋았어.')}
+    }
     if (screen === 'perf' || screen === 'perf-feed') {
         places = Array.from({length:400}, (_,i) => ({
             ...sample(i < 200 ? 0 : 24,'home'), id:String(i), name:'테스트 장소 '+(i+1),

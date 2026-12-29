@@ -24,6 +24,8 @@ try {
     const press=name=>button(name).click()
     const editor=page.getByRole('dialog',{name:'장소 사진',exact:true})
     const manage=async()=>{
+        await page.getByRole('group',{name:'장소 사진',exact:true}).waitFor()
+        if (!await button('관리 닫기').count()) await press('사진 관리')
         await press('사진 추가 및 공개 설정')
         await editor.waitFor()
     }

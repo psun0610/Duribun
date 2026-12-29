@@ -77,6 +77,7 @@ try {
         await hero.waitFor()
     }
     const openOrder=async()=>{
+        if(!await button('관리 닫기').count()) await click('사진 관리')
         await click('사진 순서 변경')
         await edit.waitFor()
         await rail.waitFor()

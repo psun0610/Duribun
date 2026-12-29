@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, Check, ChevronRight, Plus, Star } from 'lucide-react'
+import { Check, Images, ChevronRight, Plus, Star } from 'lucide-react'
 
 import { Button, Input } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -17,25 +17,26 @@ import v from './Visits.module.scss'
 interface Props {
     session: Session
     place: Place
+    photoAction?:()=>void
     waiting: boolean
     select: (id:string)=>void
     saved: (id:string)=>void
-    openDay?: (date:string)=>void
 }
 
 export const History = (props:Props) => {
-    const {session,place,waiting,select,openDay}=props
+    const {session,place,waiting,select}=props
     const [adding,setAdding]=useState(false)
     const visits:PastVisit[] = place.visits ?? [place]
     const url=session.api.photo ?? photoUrl
     return <section className={v.history}>
         <header>
-            <h3>방문 기록 <b>{visits.length}회</b></h3>
+            {visits.length>1 && <h3>방문 기록 <b>{visits.length}회</b></h3>}
+            {props.photoAction && <Button variant="ghost" disabled={waiting} onClick={props.photoAction}><Images aria-hidden size={16}/>사진 추가</Button>}
             <Button variant="ghost" onClick={()=>setAdding(true)} disabled={waiting}>
                 <Plus aria-hidden size={16}/>다시 방문 기록하기
             </Button>
         </header>
-        {visits.map(record=>{
+        {visits.length>1 && visits.map(record=>{
             const current=record.id===place.id
             const preview=[record.visitTime,record.memo || record.preview].filter(Boolean).join(' ')
             return <Button key={record.id} variant="custom" className={v.row} onClick={()=>select(record.id)}
@@ -48,9 +49,7 @@ export const History = (props:Props) => {
                 {current ? <Check size={16} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}
             </Button>
         })}
-        {place.date && openDay && <Button variant="ghost" className={v.day} onClick={()=>openDay(place.date!)}>
-            <CalendarDays size={17} aria-hidden/>이날의 기록<ChevronRight size={16} aria-hidden/>
-        </Button>}
+
         {adding && <NewVisit {...props} close={()=>setAdding(false)}/>}
     </section>
 }

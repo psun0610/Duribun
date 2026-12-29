@@ -41,6 +41,7 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
     const track=useRef<HTMLSpanElement>(null)
     const [current,setCurrent]=useState(lead.id)
     const [edit,setEdit]=useState(false)
+    const [managing,setManaging]=useState(false)
     const [expanded,expand]=useState(false)
     const count=photos.length
     const index=Math.max(0,photos.findIndex(photo=>photo.id===current))
@@ -65,7 +66,7 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
         if (instant) setCurrent(photos[next].id)
     }
     return <>
-        <div className={s.hero} role="group" aria-label="장소 사진" aria-roledescription="캐러셀"
+        <div className={s.hero} role="group" aria-label="장소 사진" aria-roledescription="캐러셀" data-managing={managing || undefined}
             onKeyDown={e=>{
                 if (count<2 || !['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return
                 e.preventDefault()
@@ -90,12 +91,13 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                 </span>
             </Button>
             <CapturedOn date={photos[index].capturedOn}/>
-            {manage && <Button variant="custom" className={s.manage} onClick={manage} disabled={locked}>
-                <Images size={15} aria-hidden/>사진 추가 및 공개 설정
+            {manage && <Button variant="custom" type="button" className={s.manage}
+                aria-expanded={count>1?managing:undefined} onClick={count>1?()=>setManaging(value=>!value):manage} disabled={locked}>
+                <span>{managing && count>1?'관리 닫기':'사진 관리'}</span>
             </Button>}
             {count>1&&<>
-                {action(photos[index])}
-                {(count>2 || !lead.cover) && <Button variant="neutral" type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
+                {manage && managing && action(photos[index])}
+                {manage && managing && (count>2 || !lead.cover) && <Button variant="neutral" type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
                     disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</Button>}
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
                 <Button variant="neutral" type="button" className={s.previous} aria-label="이전 장소 사진"
@@ -104,12 +106,17 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></Button>
             </>}
         </div>
-        {manage && count>1 && <div className={s.thumbs} role="group" aria-label="사진 선택">
+        {manage && managing && count>1 && <>
+        <div className={s.thumbs} role="group" aria-label="사진 선택">
             {photos.map((photo,i)=><Button key={photo.id} aria-pressed={index===i} aria-label={(i+1)+'번째 사진'} variant="custom"
                 onClick={()=>select(i,true)}>
                 <SkeletonImage src={url(photo.path,true)} width={48} height={48} unoptimized alt=""/>
             </Button>)}
-        </div>}
+        </div>
+        <Button variant="neutral" type="button" onClick={manage} disabled={locked}>
+            <Images size={16} aria-hidden/>사진 추가 및 공개 설정
+        </Button>
+        </>}
         {edit && count>1 && <PhotoOrderEditor photos={ordered} locked={locked} session={session} selected={photos[index].id}
             placeId={placeId} version={version} url={url} close={()=>setEdit(false)}/>}
         {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)} coverAction={action}

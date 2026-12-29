@@ -304,16 +304,27 @@
     border-radius:14px;
     .manage {
         position:absolute;
-        top:var(--space-8);right:var(--space-8);
-        display:flex;align-items:center;gap:var(--space-4);
-        background:var(--surface);
-        color:var(--foreground);
-        padding:0 var(--space-10);border-radius:22px;
+        top:var(--space-2);right:var(--space-8);
+        display:flex;align-items:center;
+        color:var(--primary-foreground);
         font-size:var(--type-caption);
-        min-height:36px;
+        min-height:var(--touch-target);
         max-width:calc(100% - var(--space-16));
+        span {
+            background:#000a;
+            padding:var(--space-4) var(--space-10);
+            border-radius:16px;
+            font-weight:var(--weight-semibold);
+        }
     }
-    .captured { top:auto;bottom:44px;left:var(--space-8);right:auto; }
+    .captured { top:auto;bottom:var(--space-12);left:var(--space-8);right:auto; }
+    &[data-managing] .captured {bottom:var(--touch-target);}
+    @media (hover:none) and (pointer:coarse) {
+        &:not([data-managing]) :is(.previous,.next):not(:focus-visible) {
+            opacity:0;
+            pointer-events:none;
+        }
+    }
 }
 
 .thumbs {

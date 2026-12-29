@@ -76,6 +76,7 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
     let dismissing = 0
     let observed = 0
     let frame = 0
+    let returnToOrigin = false
     let afterClose:(()=>void) | undefined
     const depth = () => Number(history.state?.journalDialog || 0)
     // A reload may retain the old entry without its in-memory editor.
@@ -145,6 +146,23 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
             moving = false
             const next = afterClose
             afterClose = undefined
+            // A traversal can outlive a React transition. Reconcile surviving
+            // layers against the entry we actually reached, even if their count
+            // did not change (e.g. a receipt replacing a registration sheet).
+            observed = depth()
+            if (next && observed) {
+                afterClose = next
+                moving = true
+                history.go(-observed)
+                return
+            }
+            if (returnToOrigin && event.state?.journalRanking) {
+                moving = true
+                afterClose = next
+                history.back()
+                return
+            }
+            returnToOrigin = false
             next?.()
             track()
             return
@@ -163,11 +181,13 @@ export const trackLayers = (restorePage:(state:PopStateEvent['state'])=>void) =>
     window.addEventListener('popstate',back)
     track()
     return {
-        leave: (next:()=>void) => {
-            if (!depth()) return next()
+        leave: (next:()=>void, popRanking = false) => {
+            if (!depth() && !popRanking) return next()
+            returnToOrigin = popRanking
             afterClose = next
+            if (moving) return
             moving = true
-            history.go(-depth())
+            history.go(-depth() - Number(popRanking))
         },
         dispose: () => {
             cancelAnimationFrame(frame)

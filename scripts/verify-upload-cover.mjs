@@ -69,6 +69,7 @@ try {
     }
     const verifyFirst=async id=>{
         const photos=page.getByRole('group',{name:'장소 사진',exact:true})
+        await button('사진 관리',photos).click()
         await button(selected,photos).waitFor()
         const image=photos.locator('img').first()
         assert.equal((await image.getAttribute('src')).split('#').at(-1),id)

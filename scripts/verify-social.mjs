@@ -70,7 +70,7 @@ for (const [engine,width] of [[chromium,390],[webkit,320],[chromium,1440]]) {
                 await tap('추천 더 보기')
                 await page.getByText('소담 8호점',{exact:true}).waitFor()
                 await qa('compare&socialPreview=1')
-                await page.getByRole('button',{name:/우리 둘의 별점/}).first().tap()
+                await page.getByRole('button',{name:'장소 관리'}).first().tap()
                 await tap('추천 카드 미리보기')
                 const preview=page.getByRole('dialog',{name:'추천 카드 미리보기'})
                 await preview.getByText('평균 4.8').waitFor()

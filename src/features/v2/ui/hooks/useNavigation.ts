@@ -64,6 +64,15 @@ export const useNavigation = (initial:Tab, journey:boolean) => {
         setTab(next)
     }
     const showTab = (next:Tab):void => {
+        // A same-tab update may leave a parent dialog open. Only unwind the
+        // layers React actually removed, never the whole tab's history.
+        if (next === previous.current && !inRanking.current) return
+        if (next === previous.current && inRanking.current) {
+            return stack.current?.leave(()=>{
+                inRanking.current = false
+                setRanking(false)
+            },true)
+        }
         if (history.state?.journalDialog) return stack.current?.leave(() => showTab(next))
         if (inRanking.current) {
             inRanking.current = false

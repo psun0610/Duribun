@@ -94,6 +94,7 @@ try {
     await button('커플 정보 수정').click()
     await check('couple',p.getByPlaceholder('커플 이름 입력'))
     await open('detail')
+    await sheet.getByRole('button',{name:'장소 관리'}).first().click()
     await sheet.getByRole('button',{name:'방문 수정',exact:true}).first().click()
     await check('edit memo',field('메모'))
     await open('write')

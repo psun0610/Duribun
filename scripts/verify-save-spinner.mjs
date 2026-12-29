@@ -187,7 +187,7 @@ const verify = async (width,height,mobile) => {
     await submit('다녀왔어요','visit')
     await success.waitFor()
     await open('detail')
-    await click('방문 수정')
+    await click('장소 관리'); await click('방문 수정')
     const date = page.getByLabel('방문 날짜')
     await date.fill('2025-04-02')
     await submit(update,'updatePlace','error')
