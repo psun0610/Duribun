@@ -90,7 +90,7 @@ function ReportIcon({calendar}:{calendar:boolean}){
 }
 export function HomeSummary({rows,open}:{rows:Place[];open:(sheet:Sheet)=>void}){
     const {days,places,photos}=stats(rows)
-    return <>
+    return <section className={s.summary} aria-label="기록 요약">
         <dl className={s.stats}>
             {([['다녀온 곳',places,'곳'],['방문한 날',days,'일'],['사진',photos,'장']] as const).map(([label,num,suffix])=>
                 <div key={label}><dt>{label}</dt><dd><b><Count value={num}/></b>{suffix}</dd></div>)}
@@ -99,5 +99,5 @@ export function HomeSummary({rows,open}:{rows:Place[];open:(sheet:Sheet)=>void})
             <Button variant="custom" aria-haspopup="dialog" onClick={()=>open('monthly')}><ReportIcon calendar/>월간 리포트<ChevronRight size={16}/></Button>
             <Button variant="custom" aria-haspopup="dialog" onClick={()=>open('taste')}><ReportIcon calendar={false}/>우리 취향<ChevronRight size={16}/></Button>
         </div>
-    </>
+    </section>
 }
