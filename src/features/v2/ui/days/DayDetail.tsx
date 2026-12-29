@@ -10,7 +10,8 @@ import { PlacePhoto } from '../PlaceCard'
 import { placeName } from '../utils/places.utils'
 import { DayEdit } from './DayEdit'
 import { DayQuote } from './DayQuote'
-import { Collage, PhotoImage } from './Tiles'
+import { DayScene } from './DayScene'
+import { PhotoImage } from './Tiles'
 import type { DayCardProps, DayDetailProps } from './types/day.types'
 import { dayLabel, dayReference, regionLabel } from './utils/day.utils'
 import s from './Details.module.scss'
@@ -20,11 +21,11 @@ function DayRoll({day,session}:DayCardProps) {
     const [zoom,show]=useState(false)
     const index=Math.max(0,day.photos.findIndex(p=>p.id===selected))
     const current=day.photos[index]
-    if (!current) return <Collage day={day} session={session}/>
+    if (!current) return <div className={s.roll}><div className={s.preview}><DayScene day={day} session={session}/></div></div>
     return <div className={s.roll}>
         <Button variant="custom" className={s.preview} aria-label="하루 사진 크게 보기" onClick={()=>show(true)}>
             <PhotoImage session={session} item={current} full/>
-            <span><Images size={14}/>{index+1} / {day.photos.length}</span>
+            <span className={s.count}><Images size={14}/>{index+1} / {day.photos.length}</span>
         </Button>
         {day.photos.length>1 && <div className={s.strip}>
             {day.photos.map((photo,n)=><Button key={photo.id} variant="custom" aria-label={'하루 사진 '+(n+1)}
