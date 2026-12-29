@@ -52,7 +52,7 @@ for (const engine of [chromium, webkit]) {
             console.log('PASS', engine.name(), name, widths.join(','))
         }
         await open('/couple/qa')
-        const create = button('초대 코드 만들기')
+        const create = button('커플 코드 만들기')
         const join = button('받은 코드 입력하기')
         await join.waitFor()
         for (const control of [create, join]) {
@@ -84,7 +84,7 @@ for (const engine of [chromium, webkit]) {
         assert.ok(await search.isDisabled())
         await box.fill('골목 식당')
         assert.ok(await search.isEnabled())
-        await button('직접 등록하기').click()
+        await button('주소 직접 입력').click()
         const address = page.getByRole('textbox', {name:'주소', exact:true})
         await inspect('address',address)
         await address.fill('대구 중구 동성로 12')
@@ -104,6 +104,8 @@ for (const engine of [chromium, webkit]) {
         await unknown.uncheck()
         assert.equal(await date.inputValue(),before)
         assert.ok(await date.isEnabled())
+        await page.waitForFunction(()=>history.state?.journalDialog===4)
+        await page.waitForTimeout(260)
         await open('/dev/v2-qa?screen=wish')
         await button('필터').click()
         const select = page.getByRole('combobox').last()

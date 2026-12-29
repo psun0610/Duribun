@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
 import { chooseRegion } from './choose-option.mjs'
@@ -66,6 +67,22 @@ const trace=(map,point)=>{
 
 try {
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    // Exercise real MapLibre rendering on a deterministic local street grid when the upstream is offline.
+    if(process.argv.includes('--offline')){
+        const {fromGeojsonVt}=createRequire(createRequire(import.meta.url).resolve('maplibre-gl'))('@maplibre/vt-pbf')
+        await page.route('**/api/tiles/**',async route=>{
+            const [tx,ty]=route.request().url().split('/').slice(-2).map(Number)
+            const place={features:[]},transportation={features:[]}
+            for(let i=0;i<10;i++){
+                const y=i*410+205
+                transportation.features.push({type:2,tags:{class:'primary'},geometry:[[[0,y],[4096,y]]]})
+                for(let j=0;j<10;j++){
+                    place.features.push({type:1,tags:{name:'테스트'+(tx%10)+j+(ty%10)+i},geometry:[[j*410+205,y]]})
+                }
+            }
+            await route.fulfill({contentType:'application/x-protobuf',body:Buffer.from(fromGeojsonVt({place,transportation}))})
+        })
+    }
     const session=useWebKit?null:await page.context().newCDPSession(page)
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
@@ -150,7 +167,9 @@ try {
     await page.getByRole('dialog',{name:'방문 기록을 남겼어요'}).waitFor()
     await button('닫기').tap()
     await dialog.waitFor({state:'hidden'})
+    await button('장소별').tap()
     await page.getByRole('button',{name:/^골목 식당, /}).first().tap()
+    await page.getByRole('dialog',{name:'장소 상세'}).getByRole('button',{name:'지도',exact:true}).tap()
     await inspect('상세')
     assert.deepEqual(errors,[])
 } finally {

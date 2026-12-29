@@ -31,7 +31,8 @@ const attach=async(dates,exclude=false)=>{
 }
 const prepare=async(screen,comment)=>{
     await page.goto(base+screen,{timeout:45000})
-    if (screen==='photo') await press('후기 남기기')
+    if (screen==='photo') await press('별점 남기기')
+    await press('상세 평가')
     const sliders=page.getByRole('slider')
     await sliders.first().waitFor()
     for(const slider of await sliders.all()) await slider.press('End')
@@ -53,6 +54,7 @@ const saveWithPhotos=async (label='저장하고 함께 보기')=>{
     assert.equal(await page.locator('dialog article').count(),0)
 }
 const reopen=async (comment,date='')=>{
+    await press('장소별')
     const list=page.locator('[data-footprints="home"]')
     if (date) await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
     const entry=list.getByRole('button',{name:new RegExp('^소담, 서울 마포구, '+date)}).first()

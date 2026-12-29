@@ -25,6 +25,7 @@ try {
     const tap=name=>button(name,dialog).tap()
     const start=async(query='')=>{
         await page.goto(base+query,{timeout:60000})
+        await button('상세 평가').click()
         const sliders=page.getByRole('slider')
         await sliders.first().waitFor({timeout:45000})
         for (const slider of await sliders.all()) await slider.press('End')
@@ -76,6 +77,8 @@ try {
     const progress=home.locator('[role=status][aria-label="후기 저장 중"]')
     const submit=async (label='저장하고 함께 보기')=>{
         await button(label).tap()
+        const places=button('장소별')
+        if (await places.getAttribute('aria-pressed')!=='true') await places.click()
         await progress.waitFor({timeout:4500})
         assert.equal(await page.locator('dialog[open]').count(),0)
         assert.equal(await page.locator('[data-save-spinner]').count(),0)
@@ -176,7 +179,7 @@ try {
     await submit()
     await button('다시 저장').waitFor()
     await home.click()
-    await button('후기 남기기').click()
+    await button('별점 남기기').click()
     await page.getByRole('dialog',{name:'저장하지 못한 후기가 있어요'}).waitFor()
     await button('이어서 수정').click()
     await page.getByText('2 / 10장',{exact:true}).waitFor()

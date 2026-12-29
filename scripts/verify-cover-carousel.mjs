@@ -41,8 +41,8 @@ try {
             await page.setViewportSize({width,height})
             await selected(1)
             const state=await frame()
-            assert.equal(state.full,width<720)
-            assert.equal(state.radius,width<720?0:27)
+            assert.equal(state.full,false)
+            assert.equal(state.radius,27)
             const geometry=await group.evaluate(el=>{
                 const info=el.nextElementSibling, dialog=el.closest('dialog')
                 const style=getComputedStyle(info)
@@ -51,11 +51,10 @@ try {
                     square:parseFloat(style.borderTopLeftRadius)===0 && parseFloat(style.borderTopRightRadius)===0,
                     overflow:dialog.scrollWidth-dialog.clientWidth}
             })
-            const limit=Math.max(180,height*(width<720?0.5:0.45))
-            const expected=Math.min(geometry.width*0.9,limit)
+            const expected=Math.max(158,geometry.width/1.92)
             assert.ok(Math.abs(geometry.height-expected)<1,`${width}×${height}: expected ${expected}, got ${geometry.height}`)
             assert.ok(geometry.gap>=-1 && geometry.square && geometry.overflow<=1,width+' '+JSON.stringify(geometry))
-            console.log('PASS photo and flat unoverlapped details',width)
+            console.log('PASS photo and unoverlapped thumbnail strip',width)
         }
         if (mobile) {
             const cdp=await page.context().newCDPSession(page)
@@ -95,8 +94,8 @@ try {
                         const target=document.elementFromPoint(x,y)
                         return el!==target && el.contains(target)
                     }
-                    const filled=[box.left+2,box.right-2].every(x=>edge(x,box.top+2) && edge(x,box.top+25))
-                    if (!filled || style.borderTopLeftRadius!=='0px' || style.borderTopRightRadius!=='0px'
+                    const filled=[box.left+30,box.right-30].every(x=>edge(x,box.top+15))
+                    if (!filled || style.borderTopLeftRadius!=='27px' || style.borderTopRightRadius!=='27px'
                         || getComputedStyle(photo).transform!=='none') failures.push(frame)
                 }
                 return {moved,failures}
@@ -133,16 +132,15 @@ try {
         if (mobile) {
             for (const screen of ['detail','waiting','photo']) {
                 await page.goto(url.replace('screen=compare','screen='+screen))
-                await page.getByText(/둘 다 후기를 남기면 함께 볼 수 있어요|의 후기 대기 중|내 후기를 남길 차례예요/).first().waitFor()
+                await page.getByText(/둘 다 후기를 남기면 함께 볼 수 있어요|의 후기 대기 중|내 별점을 저장하면/).first().waitFor()
                 const state=await frame()
-                const hasReview=screen!=='detail'
-                assert.deepEqual(state,{radius:hasReview?0:27,full:hasReview,grip:!hasReview})
+                assert.deepEqual(state,{radius:27,full:false,grip:true})
                 if (screen==='photo') {
                     assert.equal(await group.count(),0)
                     assert.equal(await dialog.locator('article').count(),0)
                 }
             }
-            console.log('PASS no reviews sheet, own or partner review full-screen, hidden photo stays private')
+            console.log('PASS consistent detail sheet before and after reviews, hidden photo stays private')
         }
         assert.deepEqual(errors,[])
         await page.close()
