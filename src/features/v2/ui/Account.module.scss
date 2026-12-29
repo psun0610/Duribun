@@ -22,7 +22,7 @@
 
 .group {
     & + & {
-        margin-top: var(--control-gap);
+        margin-top: var(--section-inset);
         padding-top: var(--section-inset);
         border-top: 1px solid $color-line;
     }
