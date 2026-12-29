@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="wood" x2=".15" y2="1">
+      <stop stop-color="#ffe9d3"/><stop offset="1" stop-color="#fcdec0"/>
+    </linearGradient>
+    <linearGradient id="cocoa" x2="0" y2="1">
+      <stop stop-color="#674330"/><stop offset="1" stop-color="#916d59"/>
+    </linearGradient>
+    <linearGradient id="porcelain" x2=".85" y2=".4">
+      <stop stop-color="#fffef9"/><stop offset="1" stop-color="#faeee4"/>
+    </linearGradient>
+    <linearGradient id="jam" x2="0" y2="1">
+      <stop stop-color="#f5b9a8"/><stop offset="1" stop-color="#ef917b"/>
+    </linearGradient>
+    <linearGradient id="berry" x2=".67" y2=".8">
+      <stop stop-color="#ffab91"/><stop offset="1" stop-color="#ec7f6f"/>
+    </linearGradient>
+    <g id="cup" stroke="#684431" stroke-width="8">
+      <path d="M-41-16c-43-13-43 44-6 40l19-6m-16-20q-21-3-16 10 2 6 17 3" fill="url(#porcelain)" fill-rule="evenodd"/>
+      <path d="M-43-20c-2-27 86-28 86 0l-4 28c-4 48-76 46-79 0Z" fill="url(#porcelain)"/>
+      <ellipse cy="-19" rx="32" ry="7" fill="#bf8c69" stroke="none"/>
+      <path d="M-31-19C-28-11 24-9 31-19" stroke="#8f6750" stroke-width="5"/>
+      <path d="M-29-5q0 14 5 19" stroke="#fff" stroke-width="6"/>
+      <path d="M-22 27q21 12 40 0" stroke="#f0ddca" stroke-width="5"/>
+    </g>
+  </defs>
+  <!-- Round café table -->
+  <path d="M273 471v56m430-58v56" stroke="#9d9678" stroke-width="11"/>
+  <path d="M190 443c0-50 147-66 293-66 150 0 295 18 296 66l-1 13c-2 47-142 56-292 56s-295-13-296-55Z" fill="#e9c5a5"/>
+  <ellipse cx="484" cy="431" rx="294" ry="54" fill="url(#wood)" stroke="#e3bc99" stroke-width="5"/>
+  <g stroke="#e4be9c" stroke-width="6" opacity=".32">
+    <path d="M325 395q180 7 249 1m31 16q42-2 146 1m-520 10q108 5 196-1m-215 16q112-3 172 1m-133 13q96 1 158-2m162-18q99-5 185-1m-156 23q84-3 130-2m-365 18c81-3 202-7 252-3"/>
+  </g>
+  <path d="M190 443c0-50 147-66 293-66 150 0 295 18 296 66l-1 13c-2 47-142 56-292 56s-295-13-296-55Z" stroke="url(#cocoa)" stroke-width="8.5"/>
+  <path d="M203 464c33 29 162 37 242 37m242-9q47-8 67-20" stroke="#f4d2b2" stroke-width="5" opacity=".75"/>
+  <!-- Coffee for two -->
+  <ellipse cx="381" cy="396" rx="56" ry="7" fill="#bc8862" opacity=".16"/>
+  <ellipse cx="628" cy="405" rx="54" ry="7" fill="#bc8862" opacity=".16"/>
+  <use href="#cup" transform="translate(376 350) rotate(3)"/>
+  <use href="#cup" transform="translate(633 359) scale(-1 1) rotate(3)"/>
+  <!-- Strawberry shortcake -->
+  <ellipse cx="505" cy="433" rx="108" ry="27" fill="#ab6844" opacity=".2"/>
+  <ellipse cx="503" cy="422" rx="108" ry="30" fill="#fffcfa" stroke="#795744" stroke-width="8"/>
+  <ellipse cx="503" cy="420" rx="78" ry="19" fill="#fcf4ed"/>
+  <path d="M444 366q21-21 78-36c20 0 45 23 45 36v54q0 8-11 8l-104 2q-10 0-10-8Z" fill="#fffaf2"/>
+  <path d="M443 370q9 3 123-2l-2 20-121 2Z" fill="#ffefd0"/>
+  <path d="M454 376q48-2 97-2" stroke="#ffe6c1" stroke-width="4.5"/>
+  <path d="M464 412c2-19 26-20 30 0m17-1c3-20 28-19 33-1" fill="#ffd2bf" stroke="#f2ad98" stroke-width="6"/>
+  <path d="M444 412q48-2 120-3" stroke="url(#jam)" stroke-width="6"/>
+  <path d="M444 369c5 4 80 1 108 1 9 0 14-3 14-6" stroke="#d1a486" stroke-width="5"/>
+  <path d="M444 366q21-21 78-36c20 0 45 23 45 36v54q0 8-11 8l-104 2q-10 0-10-8l-1-48q0-6 3-8Z" stroke="url(#cocoa)" stroke-width="7"/>
+  <path d="M457 364q13 3 22 0m61-2q11 1 15-3" stroke="#faecde" stroke-width="4"/>
+  <path d="M492 344c0-10 18-32 28-32 12 0 20 22 20 31-1 19-51 19-48 1Z" fill="url(#berry)" stroke="#875541" stroke-width="5.5"/>
+  <path d="m515 325 1-1m-11 12 .5-1m12 7 1-1m8-10 1 1" stroke="#ffe4a0" stroke-width="5"/>
+  <path d="M498 347q10 7 28 2" stroke="#dc6b5c" stroke-width="4"/>
+  <path d="M494 303c-8-8 7-13 0-23m22 15c-9-7 8-14-1-27" stroke="#fffaf5" stroke-width="8"/>
+</svg>

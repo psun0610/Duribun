@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="sky" x2=".02" y2="1">
+      <stop stop-color="#d9e9f4"/><stop offset=".68" stop-color="#ebeff0"/><stop offset="1" stop-color="#fff0e3"/>
+    </linearGradient>
+    <linearGradient id="deck" x2=".1" y2="1">
+      <stop stop-color="#e1e7e9"/><stop offset="1" stop-color="#edefef"/>
+    </linearGradient>
+    <linearGradient id="foliage" x2=".2" y2="1">
+      <stop stop-color="#bac6b0"/><stop offset="1" stop-color="#d1d4c3"/>
+    </linearGradient>
+    <path id="cloud" d="M0 0c-12-1-11-10-6-15q8-10 21-6c4-19 38-22 45-2 14-10 26 1 26 14q7 0 5 9Z" fill="#fffcfb" opacity=".72"/>
+    <g id="wheel">
+      <circle r="112"/>
+      <path d="M-66-94 0 0 19-110M87-70 0 0H112M80 81 0 0-13 112M-72 94 0 0-106 47M-110-36 0 0"/>
+    </g>
+    <g id="car" stroke="#d3cbbf" stroke-width="4">
+      <circle r="24" fill="currentColor"/>
+      <path d="M0-23v15"/>
+      <rect x="-23" y="-8" width="46" height="16" rx="7" fill="#fffbf4"/>
+      <path d="M-12 12q11 6 22 0" stroke="#fff" opacity=".22"/>
+    </g>
+    <g id="bulb" stroke="#decbb0" stroke-width="3">
+      <circle r="10" fill="#fff2db"/>
+      <circle r="6.5" fill="#fffdfa" stroke="none"/>
+    </g>
+    <g id="horse" stroke-width="3.6" stroke="#d4c9b9">
+      <path d="M-19-8C-34-15-41 4-37 8q4 4 7-1l3-6m17 20-6 6m-4-38C15-3-4-26 21-30q7-1 6 7c10 8 10 22-4 15l-2 12q13 5 12 11-2 7-8 3l-7-6q-9 5-25 2l-4 6c7 8-9 13-13 1l1-8C-32-1-32-10-20-11Z" fill="#fff8ee"/>
+      <path d="M1-7q2-14 17-16l-1-6" stroke="#fff8ee"/>
+    </g>
+    <path id="shrubs" d="M-25 388V301q24-47 60-11c19-8 32-1 35 17q10-6 17 3 7-22 24-14 28-28 47 15 14-5 29 9l13-9q11-16 27-5 13-30 42-14 32-11 50 19 15-20 39-5v82Z"/>
+    <path id="rail" d="M-14 337C177 293 845 293 1038 337m-1052 60c224-45 828-45 1052 0"/>
+    <g id="bars">
+      <path d="M27 332v67m43-70v62m45-69v64m41-68v61m46-65v62m43-65v62m45-66v62m45-64v60m47-59v52m44-52v52m44-51v52"/>
+    </g>
+    <pattern id="grain" width="71" height="43" patternUnits="userSpaceOnUse">
+      <path stroke="#fff" stroke-width="2" d="M8 9h1m17-6h.1m2 8h2m26 1h.1M7 26h.1m18 3h.2m20-3h1m-9 6h.3m18 5h.2M59 23h1M42 6h.7M12 38h1"/>
+      <path stroke="#aa8163" d="M2 4h1m11 9h.1m19 4h1m33-8h.2m-3 21h1M23 21h.1m-4 13h1m12 4h1m20-20h.2M49 32h1M5 16h.5"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h1024v512H0Z" fill="url(#sky)"/>
+  <use href="#cloud" x="233" y="54"/>
+  <use href="#cloud" transform="translate(640 66) scale(.75)"/>
+  <use href="#cloud" transform="translate(35 196) scale(.7)"/>
+  <path d="M250 310q74-123 126-55c20-50 104-57 129-22q12-6 26 6c62-86 139-84 183-17 18-43 63-35 80-6q41-46 84 25l45 89Z" fill="#c9dae2" opacity=".32"/>
+  <!-- Ferris wheel -->
+  <g transform="translate(106 142)" opacity=".91">
+    <path d="M-37 177 0 11l64 156" stroke="#d5d1cb" stroke-width="21"/>
+    <path d="M-37 177 0 11l64 156" stroke="#f9eee3" stroke-width="13"/>
+    <use href="#wheel" stroke="#cfcecb" stroke-width="17"/>
+    <use href="#wheel" stroke="#f9f0e5" stroke-width="9"/>
+    <circle r="33" fill="#fff0d7" stroke="#d6c8b6" stroke-width="4"/>
+    <path d="M-4-18q4-6 8 0l4 8 9 1q8 1 3 8l-7 6 2 10q0 6-6 4l-9-5-9 5q-7 2-6-5l2-9-7-6q-5-7 3-8l9-1Z" fill="#fff5e3" stroke="#e5cfb2" stroke-width="4"/>
+    <g color="#f4e4d1">
+      <use href="#car" x="-66" y="-94"/><use href="#car" x="19" y="-110"/>
+      <use href="#car" x="112" y="0"/><use href="#car" x="-13" y="112"/>
+      <use href="#car" x="-72" y="94"/><use href="#car" x="-110" y="-36"/>
+    </g>
+    <g color="#d6e5df">
+      <use href="#car" x="87" y="-70"/><use href="#car" x="80" y="81"/>
+      <use href="#car" x="-106" y="47"/>
+    </g>
+  </g>
+  <!-- Merry-go-round -->
+  <path d="M673-11C732 63 874 75 945 17" stroke="#c7d1d5" stroke-width="5"/>
+  <use href="#bulb" x="723" y="38"/><use href="#bulb" x="771" y="54"/>
+  <use href="#bulb" x="824" y="60"/><use href="#bulb" x="873" y="54"/>
+  <g opacity=".93">
+    <path d="M824 132v190m68-197v194m36-191v202m68-201v194" stroke="#d0cabf" stroke-width="14"/>
+    <path d="M824 132v190m68-197v194m36-191v202m68-201v194" stroke="#fff8ec" stroke-width="8"/>
+    <use href="#horse" x="878" y="207"/><use href="#horse" x="980" y="207"/>
+    <path d="M795 124Q890 86 943 27q42 49 126 84v13Z" fill="#fff7eb" stroke="#d6cabb" stroke-width="4"/>
+    <path d="M823 120q72-34 118-92l1 6q-19 44-66 86Zm111 3q7-49 8-90 9 32 43 90Zm18-82q52 59 112 72l-1 11h-37Z" fill="#cedbe2"/>
+    <path d="M925 40c-6-7-4-19 8-19 0-15 17-15 18 0 13 1 14 16 7 19Zm-125 88q6 37 34 19 17 19 43 1 23 18 48 0 36 23 67 0 20 17 44 7l4-28Z" fill="#fff3e1" stroke="#d4c7b4" stroke-width="4"/>
+    <rect x="792" y="121" width="273" height="16" rx="8" fill="#fff4e3" stroke="#d0c6b7" stroke-width="4"/>
+    <rect x="797" y="244" width="254" height="15" rx="7" fill="#fff4e3" stroke="#d0c6b7" stroke-width="4"/>
+    <use href="#bulb" x="814" y="144"/><use href="#bulb" x="846" y="146"/>
+    <use href="#bulb" x="875" y="140"/><use href="#bulb" x="901" y="148"/>
+    <use href="#bulb" x="927" y="142"/><use href="#bulb" x="960" y="147"/>
+    <use href="#bulb" x="993" y="141"/><use href="#bulb" x="1019" y="148"/>
+  </g>
+  <!-- Garden railing -->
+  <path d="M0 330h1024v182H0Z" fill="#c4cdb9"/>
+  <use href="#shrubs" fill="url(#foliage)"/>
+  <use href="#shrubs" transform="translate(1024 0) scale(-1 1)" fill="url(#foliage)"/>
+  <path d="M-14 397c224-45 828-45 1052 0v130H-14Z" fill="url(#deck)"/>
+  <use href="#rail" stroke="#cbd2d1" stroke-width="24"/>
+  <g stroke="#f6f5f4" stroke-width="11" opacity=".9">
+    <use href="#bars"/>
+    <use href="#bars" transform="translate(1024 0) scale(-1 1)"/>
+    <path d="M512 306v52"/>
+  </g>
+  <use href="#rail" stroke="#f3f4f2" stroke-width="13"/>
+  <path d="M-30 526q30-100 77-55c11-16 51-15 54 17q30-13 47 36Zm1054 0q22-107-39-70c-18-21-50-15-54 23q-26-16-50 11-11-3-24 5l-11 33Z" fill="#c2cbb6"/>
+  <path d="M487 59 472 40m43 8-1-22m32 33 11-17" stroke="#ffdd8e" stroke-width="19"/>
+  <path fill="url(#grain)" opacity=".1" d="M0 0h1024v512H0Z"/>
+  <!-- Far edge of the teacup, behind the pair -->
+  <path d="M226 264c65-37 453-37 525-1 26 14 18 32 5 41-57 49-477 47-539 4-15-11-18-30 9-44Z" fill="#fff2dc" stroke="#755240" stroke-width="8"/>
+  <path d="M225 281c35-34 482-34 528-1 1 55-513 54-528 1Z" fill="#f8d0ca" stroke="#deb5a2" stroke-width="5"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="saucer" cx=".5" cy=".1" r=".9">
+      <stop stop-color="#fffdf5"/><stop offset=".8" stop-color="#ffede1"/><stop offset="1" stop-color="#f8c9c2"/>
+    </radialGradient>
+    <linearGradient id="porcelain" x2=".15" y2="1">
+      <stop stop-color="#fff7e4"/><stop offset="1" stop-color="#feeacb"/>
+    </linearGradient>
+    <radialGradient id="rose" cx=".5" cy="0" r=".91">
+      <stop stop-color="#ffdad1"/><stop offset=".68" stop-color="#f8d0c9"/><stop offset="1" stop-color="#eeb7af"/>
+    </radialGradient>
+    <linearGradient id="glaze" x2=".09" y2="1">
+      <stop stop-color="#6d4c3a"/><stop offset=".8" stop-color="#84604f"/><stop offset="1" stop-color="#b38b7b"/>
+    </linearGradient>
+    <path id="star" d="M-7-32q7-12 14 0l9 18 20 3q12 2 4 11L25 14l3 21q1 11-11 6L0 32l-18 9q-11 5-10-6l3-21-15-15q-8-8 4-10l20-3Z" fill="#fff7e6"/>
+  </defs>
+  <!-- Saucer, foot and handle -->
+  <ellipse cx="486" cy="478" rx="293" ry="66" stroke="#805e4d" stroke-width="8" fill="url(#saucer)"/>
+  <ellipse cx="485" cy="469" rx="278" ry="48" fill="#fff2e9"/>
+  <ellipse cx="486" cy="464" rx="246" ry="37" fill="#f8d3ca"/>
+  <ellipse cx="486" cy="474" rx="176" ry="30" fill="#fff3df" stroke="#c7a090" stroke-width="8"/>
+  <path d="M744 307c64-55 143-12 119 67-16 55-92 91-174 52l25-25c55 15 98-15 105-44 8-29-26-43-57-15Z" fill="url(#porcelain)" stroke="#74523f" stroke-width="8.5"/>
+  <path d="M766 305c50-33 99-1 91 56" stroke="#fffcf2" stroke-width="8" opacity=".85"/>
+  <!-- Spinning teacup -->
+  <path d="M204 283c34 29 142 33 280 33s238-4 289-33C755 381 700 453 649 467c-58 17-259 22-331 0-54-15-100-96-114-184Z" fill="url(#rose)" stroke="url(#glaze)" stroke-width="8.5"/>
+  <path d="M218 306c48 48 495 59 547-1" stroke="#d8b1a1" stroke-width="5"/>
+  <path d="M226 264c-31 4-39 32-10 46 81 45 477 49 543 3 31-21 20-47-9-50l3 17c-9 54-515 54-529 1Z" fill="url(#porcelain)"/>
+  <path d="M224 281c14 54 520 53 529-1" stroke="#805d4a" stroke-width="8"/>
+  <path d="M226 264c-27 4-36 28-19 46m544-47c23 4 35 23 17 45" stroke="#77523e" stroke-width="8.5"/>
+  <path d="M216 310c81 45 477 49 543 3" stroke="#d7b0a0" stroke-width="4"/>
+  <path d="M227 305c56 28 215 28 287 28m218-24q-38 14-107 18" stroke="#fff9e9" stroke-width="7" opacity=".82"/>
+  <use href="#star" transform="translate(353 386) rotate(7) scale(.97)"/>
+  <use href="#star" transform="translate(499 410) scale(.6)"/>
+  <use href="#star" transform="translate(635 381) rotate(-4) scale(.93)"/>
+  <use href="#star" transform="translate(264 362) rotate(12) skewX(20) scale(.35)"/>
+  <use href="#star" transform="translate(715 358) rotate(-10) skewX(-20) scale(.32)"/>
+  <path d="M158 343q-1 35 41 51m-64-36q-12 38 65 61m623 42q46-14 59-53m-41 71q42-14 60-51" stroke="#fffcf9" stroke-width="10"/>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#ffebd7"/><stop offset="1" stop-color="#fadfc3"/>
+    </linearGradient>
+    <linearGradient id="egg" x2=".2" y2="1">
+      <stop stop-color="#ffecac"/><stop offset=".68" stop-color="#ffe7a0"/><stop offset="1" stop-color="#ffda92"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".1" y2="1">
+      <stop stop-color="#674536"/><stop offset="1" stop-color="#8e6a56"/>
+    </linearGradient>
+    <g id="water">
+      <ellipse cy="65" rx="32" ry="9" fill="#b17759" opacity=".2"/>
+      <path d="M-36 2C-39-14 39-14 36 2L29 59C28 73-28 73-29 59Z" fill="#fffaf4" stroke="url(#rim)" stroke-width="7.5"/>
+      <path d="M-33 0C-31 8 30 8 33 0" stroke="#c5b1a4" stroke-width="4"/>
+      <path d="M-25 20Q-16 16 0 17T25 20L20 54C17 62-15 62-20 54Z" fill="#d2e6ef"/>
+      <ellipse cy="21" rx="25" ry="7" fill="#dbeaf2"/>
+      <path d="M-23 22q26 5 45 0" stroke="#c3dae9" stroke-width="4"/>
+      <path d="M-14 35v4" stroke="#fff" stroke-width="6" opacity=".64"/>
+    </g>
+    <g id="greens" stroke-width="5">
+      <path d="M-22-5c-1-8 4-12 12-12 4-8 12-11 19-3 10-3 16 7 12 13 8 5 9 14 1 17 0 10-18 14-23 8-8 5-17 3-19-4-10 0-13-14-2-19Z" fill="#a9bc7f" stroke="#8f9f69"/>
+      <path d="M-19-2q-1-12 10-12 7-10 16-3 11-1 11 8C12-7 9 5-1 3c-9-7-14 5-18-5Z" fill="#c6d692"/>
+      <path d="M-15 11c-5-4-4-10-1-11" stroke="#bed28d"/>
+    </g>
+    <g id="pea">
+      <circle r="6.7" fill="#aab960"/><ellipse cy="-1" rx="4.2" ry="3.6" fill="#cbd375"/>
+    </g>
+  </defs>
+  <!-- Ash table -->
+  <path d="M249 467q40-60 81-76c31-13 330-12 362-1q41 15 76 77c6 10 6 29-1 39q-8 10-32 10H277q-28-1-30-15c-2-13-1-25 2-34Z" fill="#eac6a6"/>
+  <path d="M249 467q40-60 81-76c31-13 330-12 362-1q41 15 76 77 12 25-32 24l-453-1q-45 0-34-23" fill="url(#wood)"/>
+  <path d="M252 476q4 15 30 14h458q24 0 28-12M270 506q30-3 98-2m186 0q96 4 161-1" stroke="#dfb48f" stroke-width="5" opacity=".65"/>
+  <path d="M292 429q151-5 343 1m-226 44q-77-4-154 0m408-4q49 2 91-1m-275 11h96M332 403h339" stroke="#eac39f" stroke-width="5" opacity=".35"/>
+  <path d="M249 467q40-60 81-76c31-13 330-12 362-1q41 15 76 77c6 10 6 29-1 39q-8 10-32 10H277q-28-1-30-15c-2-13-1-25 2-34Z" stroke="url(#rim)" stroke-width="8"/>
+  <!-- Cutlery and water -->
+  <g transform="translate(426 477) rotate(189) scale(.78)">
+    <path d="M-4 0q-2-5 7-5l38 2c12-18 35-9 34 2s-23 21-34 4L3 5Q-4 6-4 0Z" stroke="#86604b" stroke-width="5" fill="#dfd8d3"/>
+    <path d="M51-2q8-6 15-3" stroke="#fff7ec" stroke-width="4"/>
+  </g>
+  <use href="#water" x="330" y="403"/>
+  <use href="#water" x="699" y="403"/>
+  <!-- Omelette -->
+  <ellipse cx="518" cy="441" rx="137" ry="32" fill="#ae7654" opacity=".2"/>
+  <path d="M377 431c1-25 74-37 137-37s140 13 139 38c-2 24-62 36-137 36s-141-11-139-37Z" fill="#fffcf9" stroke="#7a5743" stroke-width="7.5"/>
+  <ellipse cx="515" cy="426" rx="108" ry="23" fill="#f5e8d8"/>
+  <path d="M405 416q-4-8 6-12-2-8 8-14-1-10 9-13 3-11 15-11 2-6 12-7 5-8 16-6 7-8 17-4 6-7 16-3 7-6 17-1 9-5 18 0 12-2 18 6 7-3 16 3 8-1 13 7 12 0 16 9 11 1 13 12 12 3 11 13 9 6 9 13 9 11-2 17-1 9-14 9-6 8-16 5-9 5-18 1-9 3-15-1-9 5-19 1-10 7-23 1-11 6-20 0-11 6-22 0-9 5-18 0-11 3-16-4-11 3-18-2-9 1-14-5-16 0-14-12Z" fill="url(#egg)" transform="translate(0 6)"/>
+  <path d="M404 416q1-7 7-10-2-8 8-14-1-10 9-13 3-11 15-11 2-6 12-7 5-8 16-6 7-6 17-2 6-5 16-1 7-4 17 0 9-4 18 0 12-2 18 5 7-3 16 3 8-1 13 7 12 0 16 9 11 1 13 12 12 3 11 13" stroke="url(#rim)" stroke-width="7"/>
+  <path d="M404 421q-1 13 14 13 5 7 14 5 7 5 18 2 6 7 17 4 9 5 18 0 9 5 18 0 11 6 22 0 12 6 22 0 8 3 19-2" stroke="#efbe78" stroke-width="5"/>
+  <path d="M437 386q9-12 24-12m-45 44 4-7m114-50 6 1" stroke="#fff2bc" stroke-width="6"/>
+  <path d="M514 422c-12-10-39-22-38-38 1-15 19-19 31-7l7 7 9-7c13-12 33-4 29 12-3 13-24 22-38 33Z" stroke="#dd5a47" stroke-width="11"/>
+  <path d="M482 379q7-10 20-3m25 1q11-8 19 0" stroke="#ee7c60" stroke-width="4"/>
+  <use href="#pea" x="441" y="413"/>
+  <use href="#pea" x="471" y="426"/>
+  <use href="#pea" x="447" y="391"/>
+  <path d="m446 390 3-2m130 2 3-1" stroke="#f4bc6e" stroke-width="9"/>
+  <path d="M424 418h1m26-15h.5m9 26h1m89-5h.5m16-25h1" stroke="#f9c779" stroke-width="5"/>
+  <use href="#greens" transform="translate(604 418) rotate(8)"/>
+  <use href="#greens" transform="translate(580 430) scale(.87)"/>
+</svg>
