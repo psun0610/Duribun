@@ -43,10 +43,15 @@ export type Place = {
     providerId?: string | null
     liveQuery?: string | null
     live?: 'loading' | 'found' | 'missing'
+    liveName?: string
+    userPlaceName?: string | null
+    userRegionCode?: string | null
+    visitTime?: string | null
     name: string
     address: string
     category: Category | 'pending'
     autoCategory?: boolean
+    categoryDeferred?: boolean | null
     region: string
     latitude?: number | null
     longitude?: number | null

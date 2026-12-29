@@ -197,6 +197,11 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     const {verifyPairGrowth} = await import('./pair-growth.mjs')
     await verifyPairGrowth(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings})
   }
+  if(file==='20270206000000_authored_registration.sql') {
+    const {verifyAuthoredRegistration} = await import('./authored-registration.mjs')
+    await verifyAuthoredRegistration(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),
+      {db,sql,A,B,C,E,as,ok,fails,ratings})
+  }
   if(file==='20270118000000_travel_items.sql') {
     await verifyTravelItems(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails})
   }

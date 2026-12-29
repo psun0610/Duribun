@@ -10,8 +10,8 @@ export type PlaceRequest = {
 export type PlaceLine = Result | {ok:true; items:ReturnType<typeof display>[]}
 
 // Never replay review, photo or ownership data from an earlier DB snapshot.
-function display({id, version, live, name, address, latitude, longitude, region, category, autoCategory}: Place) {
-    return {id, version, live, name, address, latitude, longitude, region, category, autoCategory}
+function display({id, version, live, liveName, name, address, latitude, longitude, region, category, autoCategory}: Place) {
+    return {id, version, live, liveName, name, address, latitude, longitude, region, category, autoCategory}
 }
 
 function priority(items: Place[]) {
@@ -19,8 +19,10 @@ function priority(items: Place[]) {
     // The DB already sorts dated visits newest first, including a stable tie-break.
     const recent = items[0].date ? items[0] : items.reduce((best,p) =>
         (p.recordedAt ?? '') > (best.recordedAt ?? '') ? p : best)
-    const leaders = recent.kind === 'visited' ? podium(items, 'restaurant').slice(0,3).map(row => row.place.id) : []
-    return new Set([recent.id, ...leaders])
+    const leaders = recent.kind === 'visited' ? podium(items, 'restaurant').slice(0,3).map(row => row.place) : []
+    // Authored cards can render from the journal. Only an explicit IDs request
+    // can resolve them, even when they are the latest visit or on the podium.
+    return new Set([recent, ...leaders].filter(p => !p.userPlaceName).map(p => p.id))
 }
 
 // Older duribun.browse ignores snapshot and returns pages of 20. Use the

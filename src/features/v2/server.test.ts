@@ -448,6 +448,95 @@ it('binds the original query and sends only the user fields and ID to the databa
     })
 })
 
+it('stores the selected region, independent title and visit time without the signed provider fields', async () => {
+    const fetcher = provider()
+    call.mockResolvedValue(active)
+    const fields = {requestId:crypto.randomUUID(),kind:'visited',memo:'기억',date:'2024-02-29',visitTime:'23:59',
+        userRegionCode:'서울',userPlaceName:'두리'}
+    const query = '서울 두리'
+    const hit = (await searchV2(query)).hits![0]
+    const input = {...hit,...fields,query,category:'pending'}
+    for (const patch of [
+        {userRegionCode:'부산'},{userPlaceName:'원문 변경'},{userPlaceName:undefined},
+        {visitTime:'05:65'},{visitTime:'1:00'},{visitTime:'24:00'},{visitTime:'12:10:00'},
+        {kind:'candidate'},{userRegionCode:'기타'},{userPlaceName:'  '},{category:'other'},
+        {autoCategory:true},{query:'서울 두리식당'},{providerId:'21'},{roadAddress:'서울 예시길 5'},
+        {address:'서울 예시동 1'},{pin:{latitude:37,longitude:127}},
+    ]) expect(await runV2('register',{...input,...patch})).toMatchObject({ok:false,error:'invalid'})
+    expect(call.mock.calls.filter(([action])=>action==='register')).toHaveLength(0)
+
+    for (const category of ['cafe','pending']) {
+        expect((await runV2('register',{...input,category})).ok).toBe(true)
+        expect(call).toHaveBeenLastCalledWith('register',{...fields,category,providerId:'17',liveQuery:query})
+    }
+    const signed = {providerId:hit.providerId,name:hit.name,address:hit.address,roadAddress:hit.roadAddress,
+        categoryHint:hit.categoryHint,providerUrl:hit.providerUrl,token:hit.token}
+    expect((await runV2('register',{...signed,...fields,query,autoCategory:true})).ok).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('register',{...fields,autoCategory:true,providerId:'17',liveQuery:query})
+    expect(fetcher).toHaveBeenCalledTimes(1)
+
+    // Even a valid signed result from a broad keyword query cannot cross the selected boundary.
+    const elsewhere = '부산 두리'
+    const mismatch = (await searchV2(elsewhere)).hits![0]
+    expect((await runV2('register',{...mismatch,...fields,userRegionCode:'부산',query:elsewhere,category:'cafe'})).error)
+        .toBe('invalid')
+})
+
+it('accepts only a region-only manual record without geocoding and rechecks exact typed addresses', async () => {
+    const fetcher = provider([{address_name:store.address_name,road_address:{address_name:store.road_address_name},x:'127',y:'37'}])
+    call.mockResolvedValue(active)
+    const fields = {requestId:crypto.randomUUID(),userPlaceName:'우리 장소',userRegionCode:'서울',
+        category:'pending',kind:'visited',date:null,visitTime:'00:00',memo:''}
+    const input = {...fields,name:fields.userPlaceName,address:'서울',resolved:false}
+    for (const patch of [
+        {name:'다른 장소'},{address:'인천'},{address:'서울 중구 예시길 2'},
+        {address:'부산 중구 예시길 2',resolved:true},{userRegionCode:'임의',address:'임의'},
+        {userPlaceName:'가'.repeat(81),name:'가'.repeat(81)},{memo:'가'.repeat(201)},
+        {resolved:undefined},{resolved:'false'},{token:'discard'},{pin:{latitude:37,longitude:127}},
+    ]) expect((await runV2('register',{...input,...patch})).error).toBe('invalid')
+    expect(call).not.toHaveBeenCalled()
+    expect((await runV2('register',input)).ok).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('register',{...fields,address:'서울'})
+    expect(fetcher).not.toHaveBeenCalled()
+
+    const address = '서울특별시 중구 예시길 2'
+    expect((await runV2('register',{...input,address,resolved:true})).ok).toBe(true)
+    expect(call).toHaveBeenLastCalledWith('register',{...fields,address,liveQuery:address})
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect((await runV2('register',{...input,address:'서울 중구 예시길 20',resolved:true})).error).toBe('not_found')
+})
+
+it('keeps authored fields on hits, misses and region changes, using liveName only for the same branch', async () => {
+    const fetcher = provider()
+    const known = crypto.randomUUID()
+    const entry = {userPlaceName:'내 제목',userRegionCode:'서울',visitTime:'13:01',liveQuery:'서울 내 제목',
+        providerId:'17',category:null,autoCategory:true}
+    const rows = [{...entry,id:'auto'},{...entry,id:'pending',categoryDeferred:true},{...entry,id:'missing',providerId:'88'}]
+    call.mockResolvedValueOnce({ok:true,items:[...structuredClone(rows),{...entry,id:known}]})
+    const result = await runV2('list',{},[known])
+    expect(result.items?.map(row=>row.live)).toEqual(['loading','loading','loading',undefined])
+    expect(result.items?.every(row=>row.name==='내 제목' && row.region==='서울')).toBe(true)
+    expect(fetcher).not.toHaveBeenCalled()
+    const resolved = []
+    for (const row of rows) {
+        call.mockResolvedValueOnce({ok:true,place:row})
+        resolved.push((await runV2('detail',{id:row.id})).place)
+    }
+    expect(resolved).toMatchObject([
+        {name:'내 제목',region:'서울',liveName:store.place_name,live:'found',category:'restaurant',visitTime:'13:01'},
+        {name:'내 제목',region:'서울',liveName:store.place_name,live:'found',category:'pending'},
+        {name:'내 제목',region:'서울',live:'missing',category:'pending'},
+    ])
+    expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(JSON.stringify([result,resolved])).not.toContain('liveQuery')
+    provider([{...store,address_name:'부산 중구 예시동 1',road_address_name:'부산 중구 예시길 2'}])
+    call.mockResolvedValueOnce({ok:true,place:{...entry,id:'moved'}})
+    const moved = (await runV2('detail')).place
+    expect(moved).toMatchObject({name:'내 제목',region:'서울',live:'missing'})
+    expect(moved?.liveName).toBeUndefined()
+    expect(moved?.latitude).toBeUndefined()
+})
+
 it('checks the independently typed building again, storing neither coordinates nor geocoder fields',async()=>{
     const address = '서울특별시 중구 예시길 2'
     const fetcher = provider([{address_name:store.address_name,road_address:{address_name:store.road_address_name},x:'127',y:'37'}])

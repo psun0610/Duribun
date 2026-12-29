@@ -91,6 +91,8 @@ export async function addressLocation(address: string, signal?: AbortSignal): Pr
 export function prepareLookups(places: Place[], known: Set<string>, requested?: Set<string>) {
     const groups = new Map<string,Place[]>()
     for (const place of places) {
+        if (place.userPlaceName) place.name = place.userPlaceName
+        if (place.userRegionCode) place.region = place.userRegionCode
         if (place.autoCategory) place.category = 'pending'
         const query = place.liveQuery
         delete place.liveQuery
@@ -134,10 +136,13 @@ export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, s
                     continue
                 }
                 if (hit) {
-                    if (place.autoCategory) place.category = suggestedCategory(hit) ?? 'pending'
-                    place.name = hit.name
+                    // A moved branch must not put a pin in a different user-selected region.
+                    if (place.userRegionCode && province(hit.roadAddress || hit.address) !== place.userRegionCode) continue
+                    if (place.autoCategory && !place.categoryDeferred) place.category = suggestedCategory(hit) ?? 'pending'
+                    if (place.userPlaceName) place.liveName = hit.name
+                    else place.name = hit.name
                     place.address = hit.roadAddress || hit.address
-                    place.region = province(place.address) || '미상'
+                    if (!place.userRegionCode) place.region = province(place.address) || '미상'
                 }
                 if (data.latitude != null && data.longitude != null) {
                     place.latitude = data.latitude
@@ -156,7 +161,10 @@ export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, s
 }
 
 export async function livePlaces(result: Result, known: Set<string>) {
-    const places = result.items ?? (result.place ? [result.place] : [])
+    // Keep the paged fallback aligned with the stream. The user's own title
+    // is available immediately, without fetching every pin in the list.
+    if (result.items) prepareLookups(result.items.filter(p => p.userPlaceName), known, new Set())
+    const places = result.items?.filter(p => !p.userPlaceName) ?? (result.place ? [result.place] : [])
     await resolveLookups(prepareLookups(places, known))
     return result
 }

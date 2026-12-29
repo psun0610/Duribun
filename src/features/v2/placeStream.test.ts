@@ -99,6 +99,24 @@ it('delivers neither partial records nor queries when pages disagree or access c
     expect(fetcher).not.toHaveBeenCalled()
 })
 
+it('resolves an authored place only for an explicit ID and sends its current branch as a temporary label', async () => {
+    const row = {...place(1),userPlaceName:'내가 쓴 제목',userRegionCode:'서울',visitTime:'07:10',categoryDeferred:true}
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page([{...row}]))
+    const [snapshot, end] = await lines()
+    expect(snapshot.items?.[0]).toMatchObject({name:row.userPlaceName,region:'서울',visitTime:'07:10',category:'pending',live:'loading'})
+    expect(snapshot.lookupIds).toBeUndefined()
+    expect(end).toEqual({ok:true})
+    expect(fetcher).not.toHaveBeenCalled()
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page([row]))
+    fetcher.mockResolvedValueOnce(Response.json({documents:[{
+        id:'1',x:'127',y:'37',place_name:'현재 상호',address_name:'서울 중구',category_group_code:'CE7',
+    }]}))
+    const [patch] = await lines(request({ids:[row.id]}))
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(patch.items?.[0]).toMatchObject({name:row.userPlaceName,region:'서울',liveName:'현재 상호',category:'pending'})
+    expect(JSON.stringify(patch)).not.toMatch(/visitTime|providerId|liveQuery|memo/)
+})
+
 it('streams 200 clean records but resolves only the latest one when there is no podium', async () => {
     const records = Array.from({length:200}, (_,i) => place(i))
     records[199].liveQuery = records[0].liveQuery
