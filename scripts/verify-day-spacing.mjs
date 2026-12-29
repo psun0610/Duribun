@@ -19,7 +19,7 @@ try{
     const measure=async label=>{
         await pause()
         const result=await cards.evaluateAll(rows=>rows.slice(0,4).map(card=>{
-            const [head,media,caption,quote]=card.children
+            const [,media,caption,quote]=card.children
             const name=caption.lastElementChild
             const rect=el=>el.getBoundingClientRect()
             return [media.className.slice(0,24),rect(caption).top-rect(media).bottom,
