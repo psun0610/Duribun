@@ -34,7 +34,7 @@
 }
 .identity {
     text-align:left; overflow-wrap:anywhere;
-    >span { display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
+    >span { position:relative; overflow:hidden; display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
         background:var(--primary-tint); color:var(--choice-text); font-size:var(--type-control); flex:none; }
 }
 .row .chip { padding:var(--button-padding-compact); flex:none; min-height:var(--touch-target); }
