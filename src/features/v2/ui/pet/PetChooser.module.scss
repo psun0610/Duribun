@@ -22,7 +22,7 @@
     :where(dialog) { text-align:left; }
     dialog h2 { margin:0; }
 }
-.back { align-self:flex-start; min-height:60px; font-size:var(--type-body); color:var(--text-secondary); }
+.back { align-self:flex-start; min-height:3.75rem; font-size:var(--type-body); color:var(--text-secondary); }
 .garden,.preview {
     position:relative; border-radius:24px; background:#e2f4d6 url('/pet/meadow.svg') center/cover; overflow:hidden;
 }

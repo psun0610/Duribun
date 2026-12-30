@@ -6,7 +6,6 @@ $chip: var(--muted);
 $selected: var(--foreground);
 
 .page {
-    --rank-side:var(--gutter);
     --rank-controls:calc(56px + 45px + 65px + env(safe-area-inset-top));
     display:flex; flex-direction:column; min-height:calc(100svh - 110px - env(safe-area-inset-bottom));
     max-width:620px; margin:auto; font-size:var(--type-control); color:$ink;
@@ -16,8 +15,8 @@ $selected: var(--foreground);
 .sticky {
     position:sticky; top:0; z-index:2; padding-top:env(safe-area-inset-top); background:$color-surface;
     header {
-        display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center;
-        min-height:56px; margin-inline:calc(-1 * var(--space-8)); text-align:center;
+        display:grid; grid-template-columns:var(--tool-target) minmax(0,1fr) var(--tool-target); align-items:center;
+        min-height:3.5rem; margin-inline:calc(-1 * var(--space-8)); text-align:center;
         svg { width:21px; height:21px; stroke-width:1.85; }
         h1 {
             font-size:var(--type-heading); font-weight:var(--weight-strong); letter-spacing:var(--tracking-heading);
@@ -29,11 +28,11 @@ $selected: var(--foreground);
 .categories {
     display:flex; position:relative;
     &::before {
-        content:''; position:absolute; inset:auto calc(-1 * var(--rank-side)) 0;
+        content:''; position:absolute; inset:auto calc(-1 * var(--gutter)) 0;
         height:1px; background:var(--line);
     }
     button {
-        position:relative; flex:1; min-height:45px; font-size:var(--type-control); color:var(--muted-foreground);
+        position:relative; flex:1; min-height:2.8125rem; font-size:var(--type-control); color:var(--muted-foreground);
         font-weight:var(--weight-semibold); letter-spacing:var(--tracking-heading); border-radius:0;
         &[aria-pressed=true] {
             color:var(--foreground); background:none; font-weight:var(--weight-bold);
@@ -48,13 +47,13 @@ $selected: var(--foreground);
 .categories, .window {
     touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
 }
-.window { flex:1; overflow:clip; margin-inline:calc(-1 * var(--rank-side)); }
+.window { flex:1; overflow:clip; margin-inline:calc(-1 * var(--gutter)); }
 .track {
     display:flex; align-items:flex-start;
     transform:translate3d(calc(var(--rank-index) * -100% + var(--drag, 0px)),0,0);
 }
 .panel {
-    flex:0 0 100%; min-width:0; padding-inline:var(--rank-side);
+    flex:0 0 100%; min-width:0; padding-inline:var(--gutter);
     // Preview the top of the next list without extending the active list's scroll range.
     &[inert] { position:sticky; top:var(--rank-controls); height:0; }
     button:focus-visible { outline-offset:-3px; }
@@ -62,7 +61,7 @@ $selected: var(--foreground);
 .page:has(.menu) :is(.categories,.window) { pointer-events:none; }
 .page[style*="--drag"] :is(.categories,.window) button:active { opacity:1; transform:none; scale:none; }
 .filters,.people { display:flex; align-items:center; gap:var(--control-gap); }
-.filters { justify-content:space-between; flex-wrap:wrap; padding:var(--space-10) 0; }
+.filters { justify-content:space-between; flex-wrap:wrap; padding:var(--heading-gap) 0 var(--filter-result-gap); }
 .people button, .period .trigger {
     position:relative; isolation:isolate; font-size:var(--type-label); white-space:nowrap;
     padding-inline:var(--space-12); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-heading);
@@ -71,6 +70,7 @@ $selected: var(--foreground);
         content:''; position:absolute; inset:5px 0; z-index:-1; border-radius:inherit; background:$chip;
     }
 }
+.people button {font-weight:var(--weight-bold);}
 .people button[aria-pressed=true] {
     background:none; color:$color-surface; font-weight:var(--weight-bold);
     &::before { background:$selected; }
@@ -89,7 +89,7 @@ $selected: var(--foreground);
     }
 }
 .menu {
-    position:absolute; right:0; top:calc(100% + 1px); width:156px; padding:var(--space-4);
+    position:absolute; right:0; top:calc(100% + 1px); width:min(12rem,100vw - 2 * var(--gutter)); padding:var(--space-4);
     border-radius:16px; background:$color-surface; border:1px solid rgb(20 25 31 / .07);
     box-shadow:0 4px 22px rgb(17 24 32 / .13), 0 2px 7px rgb(17 24 32 / .04);
     max-height:calc(100dvh - 175px); overflow-y:auto;

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/Button'
 import Image from 'next/image'
 import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
-import {BookHeart,ChevronLeft,Hand,Heart,House,PawPrint,Play,Shirt,X} from 'lucide-react'
+import {BookHeart,NotebookPen,ChevronLeft,Hand,Heart,House,PawPrint,Play,Shirt,X} from 'lucide-react'
 
 import type {Session} from '../types/ui.types'
 import type {CareStageProps,Meal,TrialSnackProps} from '../types/careRoom.types'
@@ -32,7 +32,7 @@ import {participant,useRoomInput} from './useRoomInput'
 import style from './PairRoom.module.scss'
 import './roomScenes.scss'
 
-type Props={session:Session;back:()=>void;wardrobe:()=>void;suspended?:boolean}
+type Props={session:Session;back:()=>void;wardrobe:()=>void;notebook:()=>void;suspended?:boolean}
 type Art=ComponentProps<typeof Buddy>
 type Layer='history'|'growth'|'special'
 const ordered=<T,>(seat:number,mine:T,other:T)=>seat?[other,mine]:[mine,other]
@@ -129,7 +129,7 @@ function Pets({pets,people,names,frame,seat,act,food,locked}:{
     </>
 }
 
-function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStageProps){
+function PlaySpace({session,growth,care,back,wardrobe,notebook,suspended}: Props&CareStageProps){
     const {coupleId,self,partner,status,now,pair}=session.state
     const seat=growth.seat??0
     const [layer,open]=useState<Layer>()
@@ -322,6 +322,7 @@ function PlaySpace({session,growth,care,back,wardrobe,suspended}: Props&CareStag
                     </Button>
                     <h1 ref={title} id="pair-heading" tabIndex={-1}>{name}</h1>
                     <RoomPresence name={partner?.displayName||"상대"} linked={linked} outside={outside} greeted={greeted}/>
+                    <Button variant="neutral" type="button" aria-label="수첩" onClick={notebook} disabled={busy||sketch}><NotebookPen/>수첩</Button>
                     <Button variant="neutral" type="button" onClick={wardrobe} disabled={busy||sketch}><Shirt/>옷장</Button>
                 </header>
                 <footer className="roomBottom">

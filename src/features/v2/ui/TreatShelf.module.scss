@@ -8,7 +8,7 @@
 .table{position:absolute;z-index:3;top:72%;left:4%;width:min(43%,24dvh);aspect-ratio:220/132;
  pointer-events:none;
  >svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 0 #9f663815)}
- button{pointer-events:auto;position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:35%;min-width:46px;aspect-ratio:1;
+ button{pointer-events:auto;position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:35%;min-width:2.875rem;aspect-ratio:1;
    .snack{display:block;width:95%;height:auto;filter:drop-shadow(0 3px 1px #68401944) drop-shadow(1px 0 0 #fff8cf)}
    small{display:flex;align-items:center;justify-content:center;gap:var(--space-2);font-size:var(--type-nav);white-space:nowrap;
     pointer-events:none;position:absolute;bottom:-19%;left:50%;transform:translateX(-50%);color:#553623;background:#fffced;
@@ -32,7 +32,7 @@
 .notice:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:26%;z-index:5;pointer-events:none;
  width:max-content;max-width:94%;padding:var(--space-10) var(--space-16);background:#523623ee;color:var(--primary-foreground);border-radius:30px;font-size:var(--type-label);font-weight:var(--weight-semibold);text-align:center}
 @media(max-height:660px){.table{top:70%;width:min(44%,24dvh)}}
-@media(max-height:550px){.shelf .historyButton{position:fixed;right:max(12px,env(safe-area-inset-right))}.table{left:7%;top:62%;width:33dvh}}
+@media(max-height:550px){.shelf .historyButton{position:fixed;right:max(var(--space-12),env(safe-area-inset-right))}.table{left:7%;top:62%;width:33dvh}}
 @media(max-height:450px){.table{left:-13%;width:34dvh;top:60%}}
 @media(min-aspect-ratio:4/5) and (min-height:551px){.table{left:7%;top:72%}}
 @media(prefers-reduced-motion:no-preference){
@@ -69,7 +69,7 @@
         grid-template-columns:32px minmax(0,1fr) auto;
         align-items:center;
         gap:var(--space-8);
-        min-height:53px;
+        min-height:3.3125rem;
         font-size:var(--type-body);
         & + div { border-top:1px solid var(--line); }
         >svg { justify-self:center; }
@@ -85,10 +85,10 @@
     .snack { width:92px; margin:var(--space-2) auto var(--space-12); }
     h3 { font-weight:var(--weight-strong); letter-spacing:var(--tracking-heading); font-size:var(--type-heading); }
     p { margin:var(--space-6) auto var(--space-20); color:var(--muted-foreground); font-size:var(--type-body); line-height:var(--leading-reading); }
-    button { min-height:48px; font-size:var(--type-body); padding:var(--button-padding-pill); }
+    button { min-height:var(--control-height); font-size:var(--type-body); padding:var(--button-padding-pill); }
     .start {
         width:100%;
-        min-height:54px;
+        min-height:3.375rem;
         border-radius:999px;
         background:var(--primary);
         color:var(--foreground);

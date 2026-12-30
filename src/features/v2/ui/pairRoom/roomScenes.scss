@@ -111,7 +111,7 @@ dialog.pairOuting {
             background:#fff9bf78;box-shadow:0 0 0 1.6px #99633375;pointer-events:none;z-index:2;
         }
         .twinScene .twinHug{
-            bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));
+            bottom:max(var(--section-inset),env(safe-area-inset-bottom));right:max(var(--section-inset),env(safe-area-inset-right));
             pointer-events:auto;z-index:17;
         }
         .twinScene .print{z-index:8}
@@ -119,15 +119,15 @@ dialog.pairOuting {
         .twinScene .print>span img {height:100%}
         .roomTop,.roomBottom{
             position:absolute;
-            left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));
+            left:max(var(--section-inset),env(safe-area-inset-left));right:max(var(--section-inset),env(safe-area-inset-right));
             display:flex;
             align-items:center;
             gap:var(--space-8);
             pointer-events:none;
             z-index:16;
         }
-        .roomTop{top:max(12px,env(safe-area-inset-top))}
-        .roomBottom{bottom:max(16px,env(safe-area-inset-bottom));justify-content:space-between}
+        .roomTop{top:max(var(--space-12),env(safe-area-inset-top))}
+        .roomBottom{bottom:max(var(--section-inset),env(safe-area-inset-bottom));justify-content:space-between}
         .roomTop h1{
             margin:0 auto 0 var(--space-4);
             min-width:0;
@@ -155,7 +155,7 @@ dialog.pairOuting {
             border-radius:24px;
             white-space:nowrap;
         }
-        .roomTop button:last-child,.roomBottom button:not(.gain){padding:var(--button-padding-pill)}
+        .roomTop button:nth-last-child(-n+2),.roomBottom button:not(.gain){padding:var(--button-padding-pill)}
         .roomTop button svg,.roomBottom svg{flex:none;width:19px;height:19px}
         .roomTop button:first-child svg{width:24px;height:24px}
         .roomBottom .gain{
@@ -172,7 +172,7 @@ dialog.pairOuting {
         @keyframes duriPair_gainShine{from{translate:-90%}to{translate:90%}}
         @media(max-width:360px){
             .roomTop,.roomBottom{left:12px;right:12px;gap:var(--space-4)}
-            .roomTop button:last-child,.roomBottom button:not(.gain){padding:var(--button-padding-compact)}
+            .roomTop button:nth-last-child(-n+2),.roomBottom button:not(.gain){padding:var(--button-padding-compact)}
             .roomBottom .gain{width:32%}
         }
         @media(max-height:520px){

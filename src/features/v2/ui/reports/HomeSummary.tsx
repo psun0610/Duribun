@@ -1,3 +1,4 @@
+import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, Heart, PawPrint } from 'lucide-react'
 import { Button } from '@/components/ui'
@@ -106,7 +107,7 @@ export function HomeSummary({rows,open,loading=false}:{rows:Place[];open:(sheet:
     return <section className={s.summary} aria-label="기록 요약">
         <dl ref={counters} className={s.stats} data-loading={!ready || undefined} aria-busy={!ready}>
             {([['다녀온 곳',places,'곳'],['방문한 날',days,'일'],['사진',photos,'장']] as const).map(([label,num,suffix])=>
-                <div key={label}><dt>{label}</dt><dd><b>{ready?<Count value={num}/>:0}</b>{suffix}</dd></div>)}
+                <div key={label}><dt>{label}</dt><dd><b>{ready?<Count value={num}/>:0}</b>{suffix}{!ready && <Bone/>}</dd></div>)}
         </dl>
         <div className={s.links}>
             <Button variant="custom" disabled={loading} aria-haspopup="dialog" onClick={()=>open('monthly')}><ReportIcon calendar/>월간 리포트<ChevronRight size={16}/></Button>

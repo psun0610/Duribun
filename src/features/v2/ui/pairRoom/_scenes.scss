@@ -22,6 +22,13 @@
 .twinThing,.twinBite{aspect-ratio:1;z-index:9;width:12%;cursor:grab}
 .twinThing svg,.twinBite svg{width:100%;height:100%;pointer-events:none;display:block;filter:drop-shadow(0 2px 1px #6b412c42)}
 .twinCookie,.twinBite{width:11.4%;rotate:-12deg}
+// The floor defines the drawing scale. The button and its existing pseudo-element
+// provide the hit surface independently of the drawing and text zoom.
+.twinScene button.twinThing {
+    min-width:44px; min-height:44px; padding:0;
+    svg {width:min(100%,12cqw); height:auto; aspect-ratio:1;}
+    &.twinCookie svg {width:min(100%,11.4cqw);}
+}
 .twinBite{z-index:12}
 .mitten{position:absolute;top:40%;width:97%;height:61%;background:#fff0da;border:1.7px solid #925537;border-radius:22px;box-shadow:inset -10px -2px #ff9e9e}
 .hand0{left:60%;rotate:26deg}
@@ -31,7 +38,7 @@
 .twinHug{bottom:3%;top:auto;right:4%;left:auto;translate:0 0;background:#fff8eb;color:#573420;border-radius:60px;box-shadow:0 2px 3px #75482026;padding:var(--button-padding-pill);height:44px;white-space:nowrap;font-size:var(--type-label);gap:var(--space-6);z-index:8}
 .twinHug svg{width:19px}
 .twinNote{position:absolute;top:5%;left:4%;right:4%;height:7%;justify-content:center;pointer-events:none;z-index:15}
-.twinNote>span{background:#fffaf0;color:#593427;gap:var(--space-8);box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:var(--type-journal-tab);text-align:center;font-weight:var(--weight-bold);line-height:1.28;padding:2.5cqw 4cqw;animation:duriPair_twinIn .25s ease-out both}
+.twinNote>span{background:#fffaf0;color:#593427;gap:var(--space-8);box-shadow:0 2px 4px #73442426;min-height:10cqw;border-radius:100px;font-size:var(--type-journal-tab);text-align:center;font-weight:var(--weight-bold);line-height:1.28;padding:var(--scene-note-inset);animation:duriPair_twinIn .25s ease-out both}
 .twinCombo strong{font-weight:var(--weight-strong);font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:var(--type-journal-action)}
 @keyframes duriPair_twinMark{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.15}55%{opacity:.86;scale:1}100%{opacity:0;scale:1.14}}
 @keyframes duriPair_twinFloat{0%{opacity:0;translate:0 3px;scale:.4}25%,60%{opacity:1;scale:1.1}100%{opacity:0;translate:0 -14px}}
@@ -183,10 +190,10 @@
 .sky.dual.idle .plane{top:17%;left:6%}
 @container (width < 284px){
  .sky.dual .plane,.sky.dual .writing button,.sky.dual .writing span{
-   font-size:var(--type-room-label);padding:0 2cqw;min-height:38px;gap:var(--space-4)
+   font-size:var(--type-room-label);padding:0 var(--scene-sky-inset);min-height:38px;gap:var(--space-4)
  }
  .sky.dual.idle .plane{padding-inline:var(--space-10)}
- .sky.dual .writing{width:98%;justify-content:center;gap:1.2cqw}
+ .sky.dual .writing{width:98%;justify-content:center;gap:var(--scene-tools-gap)}
  .sky.dual .writing button:first-child,.sky.dual .writing button:last-child{
    width:clamp(34px,21cqw,44px);min-width:0;padding:0
  }
@@ -213,7 +220,7 @@
 /* Keep the view between the blanket and the sky clear during the show. */
 .sky.play:not(.dual){
  display:flex;justify-content:center;align-items:flex-end;gap:var(--space-8);
- padding:0 var(--space-12) max(10.4dvh,calc(78px + env(safe-area-inset-bottom)));
+ padding:0 var(--space-12) var(--scene-sky-floor);
 }
 .sky.play:not(.dual) .writing,.sky.play:not(.dual) .switchSky{
  position:relative;inset:auto;min-width:0;min-height:44px;
@@ -236,7 +243,7 @@
  .sky.play:not(.dual) .switchSky{padding:var(--button-padding-tight)}
 }
 @media(max-height:732px){
- .sky.play:not(.dual){padding-bottom:0;align-items:flex-start;padding-top:max(37dvh,161px)}
+ .sky.play:not(.dual){padding-bottom:0;align-items:flex-start;padding-top:var(--scene-sky-ceiling)}
  .sky.play:not(.dual) .writing button:nth-child(2) svg{display:none}
 }
 

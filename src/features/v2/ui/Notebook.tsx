@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 import Image from 'next/image'
-import { Check, Clock3, Heart, Mail, Map, PawPrint } from 'lucide-react'
+import { Check, Clock3, Star, Mail, Map, PawPrint } from 'lucide-react'
 
 import type { Category } from '../types'
 import type { NotebookProps } from './types/ui.types'
@@ -12,7 +12,7 @@ import { petName } from './utils/petName'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import styles from './Journal.module.scss'
 
-export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,onMap,onDue}:NotebookProps) => {
+export const Notebook = ({inRoom,session,sheet,open,places,walking,setWalking,onMap,onDue}:NotebookProps) => {
     const [stamp,setStamp] = useState<Category>()
     const close = () => open()
     const xp = session.state.growth?.xp ?? 0
@@ -33,13 +33,13 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
         <div className={styles.legend}>
             <Mail/><span>내가 후기를 남길 차례예요.</span>
             <Clock3/><span>상대 후기를 기다리고 있어요. 둘 다 작성하면 서로의 후기가 열려요.</span>
-            <Heart/><span>하트 옆 숫자는 둘의 평균이에요.</span>
+            <Star/><span>별 옆에서 평점을 볼 수 있어요.</span>
         </div>
         <Button variant="primary" onClick={onDue}>내 차례 보기</Button>
     </BottomSheet>
     if (sheet !== 'book') return null
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'
-    return <BottomSheet pagePath="/app/journal/book" title={name+'의 수첩'} close={close}>
+    return <BottomSheet title={name+'의 수첩'} close={close}>
         <div className={styles.pose}>{!stamp ? <span className={styles.pet}><Companion state={session.state}/></span> : <Image unoptimized loading="eager" key={pose} src={'/duri/'+pose+'.webp'} alt={name} width={138} height={145}/>}</div>
         <div className={styles.row}><h3>{current?.[1]}</h3><small>도장 {places.length}개</small></div>
         {session.state.growth && <GrowthGauge xp={xp}/>}
@@ -53,7 +53,6 @@ export const Notebook = ({wardrobe,session,sheet,open,places,walking,setWalking,
                 </Button>
             })}
         </div>
-        <Button variant="dark" onClick={wardrobe} aria-label={name+' 돌보기'}>{name}</Button>
-        <Button variant="neutral" onClick={() => onMap()}>전국 지도 보기</Button>
+        {!inRoom && <Button variant="neutral" onClick={() => onMap()}>전국 지도 보기</Button>}
     </BottomSheet>
 }

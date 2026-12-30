@@ -1,6 +1,6 @@
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button } from '@/components/ui/Button'
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, Info } from 'lucide-react'
 
 import { ListState } from './Collection'
@@ -33,6 +33,9 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
     const options = rankingOptions(partner)
     const scoreLabel = options.find(([key]) => key === by)?.[2]
 
+    useEffect(()=>{
+        if(result?.ok && !document.hidden)session.push?.screens.expose('ranking',panels[index].map(r=>r.place.id),3)
+    },[result,session.push,panels,index])
     useLayoutEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
     useLayoutEffect(() => { window.scrollTo(0, 0) }, [category, period, by])
 

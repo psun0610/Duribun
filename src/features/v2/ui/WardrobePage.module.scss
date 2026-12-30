@@ -18,9 +18,9 @@
     svg { flex:none; }
 }
 .header {
-    width:min(100%,520px); margin:0 auto; display:flex; min-height:66px; flex:none;
+    width:min(100%,520px); margin:0 auto; display:flex; min-height:4.125rem; flex:none;
     align-items:center; justify-content:center; position:relative;
-    >button { position:absolute; left:-10px; width:44px; }
+    >button { position:absolute; left:-10px; width:var(--touch-target); }
     >div {
         background:var(--stone); border-radius:16px; display:flex; align-items:center;
         width:min(78%,230px); padding-inline:var(--space-4);
@@ -150,7 +150,7 @@
     .icon { transition:background-color .18s,border-color .18s; }
 }
 @media(max-width:374px) {
-    .header { min-height:58px; }
+    .header { min-height:3.625rem; }
     .rack { gap:var(--row-gap) var(--control-gap); }
     .rack >button { font-size:var(--type-caption); }
     .rack[data-kind='내 소품'] >button { font-size:var(--type-badge); }
@@ -169,7 +169,7 @@
     .layout {
         width:var(--span); grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
         grid-template-rows:minmax(0,1fr) auto; grid-template-areas:'stage panel' 'stage footer';
-        column-gap:clamp(24px,4vw,58px); max-height:650px;
+        column-gap:var(--column-gap); max-height:650px;
     }
     .stage { height:min(100%,clamp(240px,52vw,480px)); border-radius:28px; }
     .panel { margin-top:0; padding-top:var(--space-4); }
@@ -189,7 +189,7 @@
 
 dialog > .page {
     height:auto; min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; padding-top:0;
-    .header { min-height:58px; }
+    .header { min-height:3.625rem; }
     .header >div { width:min(100% - 72px,230px); }
     .footer { padding-bottom:var(--heading-gap); }
     @media(max-height:510px) and (max-width:619px) {
