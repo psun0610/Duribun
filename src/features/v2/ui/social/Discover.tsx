@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Ban, EyeOff, Flag, Unlink } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { type Command, type Post, type PublicPair, errors } from '../../social/model'
+import { DuriEmpty } from '../DuriEmpty'
 import { Skeleton } from '../Skeleton'
 import type { Session } from '../types/ui.types'
 import { useSocial } from './client'
@@ -15,13 +16,18 @@ import { Friends } from './Friends'
 import { Settings } from './Settings'
 import s from './Social.module.scss'
 
-type Props={session:Session;active:boolean;mine?:boolean}
-type Dialog='friends'|'filter'|'profile'|'detail'|'pick'|'menu'|'block'|'withdraw'|'report'
+type Props={session:Session;active:boolean;mine?:boolean;initialFriends?:boolean}
+type Dialog='saved'|'friends'|'filter'|'profile'|'detail'|'pick'|'menu'|'block'|'withdraw'|'report'
 
-export function Discover({session,active,mine=false}:Props) {
+export function Discover(props:Props) {
+    const {self,coupleId,status}=props.session.state
+    return <DiscoverFeed key={JSON.stringify([self?.id,coupleId,status])} {...props}/>
+}
+
+function DiscoverFeed({session,active,mine=false,initialFriends=false}:Props) {
     const {request,run,busy,error,setError}=useSocial(session)
     const [rows,setRows]=useState<Post[]>([])
-    const [dialog,show]=useState<Dialog|undefined>(()=>!mine && (entryPath()==='friends'||location.pathname==='/app/friends')?'friends':undefined)
+    const [dialog,show]=useState<Dialog|undefined>(()=>!mine && (initialFriends||entryPath()==='friends'||location.pathname==='/app/friends')?'friends':undefined)
     const [person,setPerson]=useState<PublicPair>()
     const [selected,choose]=useState<string>()
     const [text,query]=useState('')
@@ -39,6 +45,7 @@ export function Discover({session,active,mine=false}:Props) {
     const space=session.state.coupleId||''
     const post=rows.find(p=>p.id===selected)
     const result=filtered(rows,text,filter)
+    const bookmark=(p:Post)=>open(p,'pick')
     const filterCount=Object.entries(initial).filter(([key,value])=>filter[key as keyof typeof initial]!==value).length
     const list=person?rows.filter(p=>p.handle===person.handle):[]
     const promote=()=>update(n=>n+1)
@@ -117,17 +124,17 @@ export function Discover({session,active,mine=false}:Props) {
         {status && <p role="status">{status}</p>}
         {error && !dialog && <p role="alert">{error}</p>}
         {result.map(p=><FeedItem post={p} space={space} key={p.id} detail={()=>open(p,'detail')} profile={()=>profile(p)}
-            pick={()=>open(p,'pick')} follow={()=>follow(p)} menu={()=>open(p,'menu')}/>)}
+            pick={()=>bookmark(p)} follow={()=>follow(p)} menu={()=>open(p,'menu')}/>)}
         {loading && <Skeleton variant="deck"/>}
-        {!loading && !failed && !more && !result.length && <p className={s.empty}>{rows.length?'조건에 맞는 후기가 없어요.':
-            mine?'아직 공유한 후기가 없어요.':'아직 볼 수 있는 추천이 없어요.'}</p>}
+        {!loading && !failed && !more && !result.length && <div className={s.empty}><DuriEmpty description={rows.length?'조건에 맞는 후기가 없어요.':
+            mine?'아직 공유한 후기가 없어요.':'아직 볼 수 있는 추천이 없어요.'}/></div>}
         {!loading && more && (result.length?<More next={next}/>:<Button variant="neutral" onClick={next}>추천 더 보기</Button>)}
         {failed && <div className={s.group}><ErrorState message={errors.unavailable} variant="neutral" retry={promote} label="다시 시도하기"/></div>}
         {dialog==='friends' && <Friends session={session} received={received} close={close} profile={profile} update={promote}/>}
         {dialog==='filter' && <FilterPanel text={text} items={rows} current={filter} close={close} next={more?next:undefined} loading={loading} apply={value=>{apply(value);close()}}/>}
         {dialog==='profile' && person && <Profile key={person.handle} session={session} person={person}
             posts={list} close={close} follow={follow} detail={p=>{setRows(prev=>prev.some(v=>v.id===p.id)?prev:[...prev,p]);open(p,'detail')}}/>}
-        {post && dialog==='detail' && <PublicDetail post={post} space={space} close={close} pick={()=>show('pick')}/>}
+        {post && dialog==='detail' && <PublicDetail post={post} space={space} close={close} pick={()=>bookmark(post)}/>}
         {post && dialog==='pick' && <AddPick close={close} busy={busy} error={error} save={(label,area)=>{
             void run('pick',{post:post.id,label,area},()=>{
                 setRows(all=>all.map(row=>row.id===post.id?{...row,saved:true}:row))
@@ -196,13 +203,38 @@ export function Sharing({session,close,placeId,sharedList}:{session:Session;clos
         <Settings key={placeId} session={session} close={close} placeId={placeId}/>
 }
 
-export function PickSource({session,placeId}:{session:Session;placeId:string}) {
+type Source={label?:string; failed:boolean}
+const sources=new WeakMap<Session['api'],{scope:string;entries:Map<string,Promise<Source>>}>()
+
+export function PickSource({session,placeId,enabled=true}:{session:Session;placeId:string;enabled?:boolean}) {
     const {request}=useSocial(session)
-    const [by,set]=useState<{id:string;label?:string}>()
+    const {api,state,revision}=session
+    const scope=JSON.stringify([state.self?.id,state.coupleId,revision])
+    const key=JSON.stringify([scope,placeId])
+    const [by,set]=useState<{key:string;api:Session['api'];value:Source}>()
+    const current=by?.key===key && by.api===api ? by.value : undefined
     useEffect(()=>{
+        if(!enabled || current)return
         let alive=true
-        void request('source',{entry:placeId}).then(r=>{if(alive)set({id:placeId,label:r.source})})
+        let cache=sources.get(api)
+        if(cache?.scope!==scope){
+            cache={scope,entries:new Map()}
+            sources.set(api,cache)
+        }
+        const {entries}=cache
+        let pending=entries.get(placeId)
+        if(!pending){
+            pending=request('source',{entry:placeId}).then(r=>({label:r.ok?r.source:undefined,failed:!r.ok}),()=>({failed:true}))
+            entries.set(placeId,pending)
+        }
+        void pending.then(value=>{
+            if(value.failed && entries.get(placeId)===pending)entries.delete(placeId)
+            if(alive)set({key,api,value})
+        })
         return ()=>{alive=false}
-    },[request,placeId])
-    return by?.id===placeId && by.label?<small>{by.label} 커플의 추천</small>:null
+    },[enabled,request,placeId,scope,key,api,current])
+    if(!enabled)return null
+    if(!current)return <small aria-busy="true"><Skeleton variant="action" label="추천 출처 불러오는 중"/></small>
+    if(current.failed)return <Button variant="ghost" onClick={()=>set(undefined)}>추천 출처 다시 확인</Button>
+    return current.label?<small>{current.label} 커플의 추천</small>:null
 }
