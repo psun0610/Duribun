@@ -1,8 +1,11 @@
+import { EmptyState } from '@/components/ui/EmptyState'
+import { SearchField } from '@/components/ui/SearchField'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { Button, ErrorState } from '@/components/ui'
 import { CalendarDays, Images, MapPin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Button, Input } from '@/components/ui'
 import { FootprintSort, SortButton } from '../FootprintSort'
 import { PlaceCard } from '../PlaceCard'
 import { PendingBody } from '../PageLoading'
@@ -58,14 +61,12 @@ export function Diary(props:DiaryProps) {
                 : <FootprintSort scope={mode} order={order} setOrder={setOrder}/>}
         </header>
         <div className={s.modes}>
-            <div role="group" aria-label="발자국 보기 방식">
-                {(['날짜별','장소별','갤러리'] as const).map(tab=>
-                    <Button variant="custom" key={tab} aria-pressed={mode===tab}
-                        onClick={()=>{setSelected(tab);if (tab!=='장소별') clear()}}>
-                        {tab==='날짜별'?<CalendarDays size={17} aria-hidden/>:tab==='장소별'?<MapPin size={17} aria-hidden/>:<Images size={17} aria-hidden/>}
-                        {tab}
-                    </Button>)}
-            </div>
+            <SegmentedControl variant="custom" ariaLabel="발자국 보기 방식" value={mode}
+                onChange={tab=>{setSelected(tab);if(tab!=='장소별') clear()}}
+                options={(['날짜별','장소별','갤러리'] as const).map(value=>{
+                    const Icon = value==='날짜별'?CalendarDays:value==='장소별'?MapPin:Images
+                    return {value,label:value,icon:<Icon size={17} aria-hidden/>}
+                })}/>
         </div>
 
         {(due || search) && <div className={orderUI.heading+' '+s.filters}>
@@ -74,7 +75,7 @@ export function Diary(props:DiaryProps) {
                 aria-pressed aria-label="미평가 필터 해제"><span>미평가 ×</span></Button>}
         </div>}
         {search && <div className={journal.row}>
-            <Input id="visit-search" type="search" placeholder="장소 이름, 동네, 분류" autoComplete="off"
+            <SearchField id="visit-search" placeholder="장소 이름, 동네, 분류"
                 aria-label="방문 기록 검색" value={query} onChange={e=>setQuery(e.target.value)}
                 onKeyDown={e=>{if (e.key==='Escape' && !query) clear()}}/>
             <Button variant="neutral" onClick={()=>{setQuery('');closeSearch()}}>닫기</Button>
@@ -83,16 +84,14 @@ export function Diary(props:DiaryProps) {
             {copy.legacy} {result.counts.legacy}곳
         </Button>}
         {dayNotes.failed && mode==='날짜별' && <div className={s.message}>
-            <p role="alert">하루 꾸미기를 불러오지 못했어요.</p>
-            <Button variant="ghost" onClick={dayNotes.reload}>다시 시도하기</Button>
+            <ErrorState message="하루 꾸미기를 불러오지 못했어요." variant="ghost" retry={dayNotes.reload} label="다시 시도하기"/>
         </div>}
         {pendingStart
             ? <Skeleton variant={mode==='장소별'?'list':'album'}/>
-            : result?.ok && !rows.length ? <section className={journal.empty}>
-                <p>{term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':'아직 발자국이 없어요.'}</p>
-                {due || search ? <Button variant="neutral" onClick={clear}>전체 보기</Button> :
-                    <Button variant="neutral" onClick={()=>open('add')}>{copy.add}</Button>}
-            </section>
+            : result?.ok && !rows.length ? <EmptyState variant="compact" className={journal.empty}
+                description={term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':'아직 발자국이 없어요.'}
+                action={due || search ? <Button variant="neutral" onClick={clear}>전체 보기</Button> :
+                    <Button variant="neutral" onClick={()=>open('add')}>{copy.add}</Button>}/>
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
                 {entry=><DateCard key={entry.id} loadingNote={dayNotes.loading} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>

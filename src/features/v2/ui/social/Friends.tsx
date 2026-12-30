@@ -1,6 +1,6 @@
+import { Button, ConfirmActions, InviteCodeInput } from '@/components/ui'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Check, MailOpen, Send, UserPlus } from 'lucide-react'
-import { Button, Input } from '@/components/ui'
 import { InviteCode } from '@/features/invitation/components/InviteCode'
 import { InviteActions } from '@/features/invitation/components/InviteActions'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -71,17 +71,18 @@ export function Friends({session,received,close,profile,update}:Props) {
                     </div>)}
                 </section>
             })}
-        </>:page==='remove'?<>
-            <p>{contact?.title} 커플과 서로 친구에게 공개한 후기를 볼 수 없게 돼요. 팔로우는 유지돼요.</p>
-            <Button variant="primary" onClick={()=>void run('unfriend',{handle:contact?.handle},refresh)}>친구 해제</Button>
-            <Button variant="neutral" onClick={back}>취소</Button>
-        </>:<>
+        </>:page==='remove'?<ConfirmActions busy={busy} close={back}
+            description={`${contact?.title} 커플과 서로 친구에게 공개한 후기를 볼 수 없게 돼요. 팔로우는 유지돼요.`}
+            confirmLabel="친구 해제" onConfirm={()=>void run('unfriend',{handle:contact?.handle},refresh)}/>:<>
             <div className={s.letter} data-code={page==='code' || undefined}>
                 <SkeletonImage src="/duri/letter.webp" width={146} height={146} alt=""/>
                 <strong>{label}</strong>
                 {page==='invite' && <p>코드나 초대 링크로 친구를 맺어요.</p>}
-                {page==='input' && <label>친구 코드<Input value={text} className={s.code} maxLength={6} autoCapitalize="characters"
-                    autoComplete="off" onChange={e=>{type(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));setError('')}}/></label>}
+                {page==='input' && <>
+                    <label htmlFor="friend-code">친구 코드</label>
+                    <InviteCodeInput id="friend-code" value={text} maxLength={6} aria-invalid={!!error}
+                        onChange={e=>{type(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));setError('')}}/>
+                </>}
                 {page==='preview' && <><b>{contact?.title}</b><p>{contact?.intro}</p>
                     <p>서로 친구에게 공개한 후기를 볼 수 있어요.<br/>둘만의 기록은 공유되지 않아요.</p></>}
                 {page==='code' && <>

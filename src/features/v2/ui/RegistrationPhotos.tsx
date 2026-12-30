@@ -1,7 +1,8 @@
-import { Plus, X } from 'lucide-react'
+import { PhotoAddButton } from './PhotoAddButton'
+import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 
-import { Button, Input } from '@/components/ui'
+import { Button } from '@/components/ui'
 
 import { PendingThumbnail } from './PendingThumbnail'
 import type { PendingPhoto } from './types/ui.types'
@@ -17,7 +18,6 @@ interface RegistrationPhotosProps {
 
 export const RegistrationPhotos = ({ items, change, busy, preparing }: RegistrationPhotosProps) => {
     const id = useId()
-    const field = useRef<HTMLInputElement>(null)
     const add = useRef<HTMLButtonElement>(null)
     const task = useRef<AbortController | null>(null)
     const [isPreparing, setIsPreparing] = useState(false)
@@ -76,19 +76,9 @@ export const RegistrationPhotos = ({ items, change, busy, preparing }: Registrat
                         </Button>
                     </div>
                 ))}
-                {!isFull && (
-                    <Button ref={add} variant="neutral" className={styles.tile}
-                        aria-label="사진 추가" aria-describedby={errorId}
-                        disabled={isLocked} isLoading={isPreparing}
-                        onClick={() => field.current?.click()}>
-                        {!isPreparing && <Plus size={22} aria-hidden />}
-                    </Button>
-                )}
+                {!isFull && <PhotoAddButton variant="tile" trigger={add} disabled={isLocked} busy={isPreparing}
+                    invalid={!!error} errorId={errorId} onChange={handleSelection}/>}
             </div>
-            <Input ref={field} type="file" multiple hidden aria-label="사진 선택"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
-                disabled={isLocked || isFull} aria-invalid={!!error} aria-describedby={errorId}
-                onChange={handleSelection} />
             {error && <p id={errorId} role="alert">{error}</p>}
         </div>
     )

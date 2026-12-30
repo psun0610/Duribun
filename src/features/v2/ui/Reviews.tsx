@@ -1,3 +1,4 @@
+import { RatingDisplay } from '@/components/ui/RatingDisplay'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { ChevronDown, LockKeyhole, Heart, Pencil, Star } from 'lucide-react'
@@ -49,7 +50,7 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
             {selected.length>0&&<small>{selected.map(t=>'#'+t.label).join(' ')}</small>}
         </article>
     }
-    const average = open && place.average!=null && <strong>둘의 평균 <Star size={16} aria-label="별점"/>{place.average.toFixed(1)}</strong>
+    const average = open && place.average!=null && <strong>둘의 평균 <RatingDisplay score={place.average} size={16} icon="star"/></strong>
     return <section className={s.reviews} key={place.id} aria-label="후기">
         {rows.length ? <details className={s.comparison}>
             <summary>{average}<span>{open?'항목별 별점 비교':'내 항목별 별점'}<ChevronDown size={16} aria-hidden/></span></summary>

@@ -1,3 +1,4 @@
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, Info } from 'lucide-react'
@@ -43,18 +44,15 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
                 <h1 id="ranking-title" ref={title} tabIndex={-1}>{copy.title}</h1>
                 <Button variant="neutral" onClick={() => setInfoOpen(true)} aria-label={copy.by}><Info size={21}/></Button>
             </header>
-            <div className={styles.categories} role="group" aria-label={copy.category} {...handlers}>
-                {categoryKeys.map((key, i) => <Button variant="neutral" key={key} aria-pressed={category === key}
-                    onKeyDown={event => handleTabKey(event, i)} onClick={() => setCategory(key)}>{categories[key]}</Button>)}
+            <SegmentedControl variant="neutral" className={styles.categories} ariaLabel={copy.category} {...handlers}
+                value={category} onChange={setCategory} onOptionKeyDown={handleTabKey}
+                options={categoryKeys.map(value=>({value,label:categories[value]}))}>
                 <span className={styles.indicator} aria-hidden/>
-            </div>
+            </SegmentedControl>
             <div className={styles.filters}>
-                <div className={styles.people} role="group" aria-label={copy.by}>
-                    {options.map(([key, label]) => <Button variant="neutral" key={key} aria-pressed={by === key}
-                        aria-label={label} onClick={() => setBy(key)}>
-                        {key === 'partner' ? <><bdi>{partner}</bdi> 순위</> : label}
-                    </Button>)}
-                </div>
+                <SegmentedControl variant="neutral" className={styles.people} ariaLabel={copy.by} value={by}
+                    onChange={setBy} options={options.map(([value,label])=>({value,ariaLabel:label,
+                        label:value==='partner'?<><bdi>{partner}</bdi> 순위</>:label}))}/>
                 <RankingPeriodMenu value={period} onChange={setPeriod}/>
             </div>
         </div>

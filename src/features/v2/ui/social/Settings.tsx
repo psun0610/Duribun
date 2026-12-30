@@ -1,3 +1,4 @@
+import { ScopePicker } from './ScopePicker'
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Checkbox, Input, Textarea } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -44,8 +45,7 @@ export function Settings({session,close,placeId}:Props) {
                     onChange={e=>set({...data,intro:e.target.value})}/></label></>:<>
             {!placeId && <><div className={s.row}><strong>내 후기를 활용한 추천</strong>
                 <Button variant="ghost" className={s.profileLink} onClick={()=>setProfile(true)}>공개 프로필 수정</Button></div>
-                <div className={s.segment}>{scopes.map((v,i)=><Button key={v} variant="custom"
-                    aria-pressed={data.scope===i} onClick={()=>set({...data,scope:i})}>{v}</Button>)}</div>
+                <ScopePicker value={data.scope} change={scope=>set({...data,scope})}/>
                 <div className={s.row}><strong>상대가 허용한 범위</strong><b>{scopes[data.partner]}</b></div></>}
             {placeId && <strong>{preview?.name || data.placeTitle}</strong>}
             <div className={s.notice}>

@@ -1,12 +1,13 @@
+import { RatingDisplay } from '@/components/ui/RatingDisplay'
 import { useState } from 'react'
-import { Check, Images, ChevronRight, Plus, Star } from 'lucide-react'
+import { Check, Images, ChevronRight, Plus } from 'lucide-react'
 
 import { Button, Input } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { photoUrl, type PastVisit, type Place } from '../types'
 import { Art } from './Art'
 import { SkeletonImage } from './SkeletonImage'
-import { VisitDate } from './VisitDate'
+import { VisitDateTime } from './VisitDate'
 import { RegistrationPhotos } from './RegistrationPhotos'
 import { SaveProgress } from './SaveProgress'
 import type { PendingPhoto, Session } from './types/ui.types'
@@ -45,7 +46,7 @@ export const History = (props:Props) => {
                     :<Art category={place.category}/>}
                 <span><strong>{formatDay(record.date)}{current&&<small>현재</small>}</strong>
                     {preview&&<small>{preview}</small>}</span>
-                {record.average!=null && <b><Star size={13} aria-hidden/>{record.average.toFixed(1)}</b>}
+                {record.average!=null && <b><RatingDisplay score={record.average} size={13} icon="star"/></b>}
                 {current ? <Check size={16} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}
             </Button>
         })}
@@ -97,8 +98,7 @@ function NewVisit({session,place,select,saved,close}:Props & {close:()=>void}) {
     return <BottomSheet title="다시 방문 기록하기" back busy={busy} close={()=>receipt?saved(receipt):close()}>
         <h3>{place.name}</h3>
         {!receipt&&<>
-            <VisitDate value={date} change={value=>{setDate(value);setExisting(undefined);setError('')}}/>
-            {date&&<label>시간<Input value={time} type="time" onChange={e=>setTime(e.target.value)}/></label>}
+            <VisitDateTime time={time} onTime={setTime} value={date} change={value=>{setDate(value);setExisting(undefined);setError('')}}/>
             <label>둘만의 메모<Input value={memo} maxLength={200} onChange={e=>setMemo(e.target.value)}/></label>
             <RegistrationPhotos items={photos} change={setPhotos} busy={working || session.busy} preparing={setPreparing}/>
         </>}

@@ -1,5 +1,6 @@
+import { PlaceSummary } from './PlaceSummary'
+import { ErrorState } from '@/components/ui'
 import { lazy, Suspense, useState } from 'react'
-import { Button } from '@/components/ui/Button'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SkeletonImage } from './SkeletonImage'
 import { photoUrl, type Place } from '../types'
@@ -7,13 +8,11 @@ import type { Session, Tab, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
 import { useQuery } from './hooks/useJournal'
 import { placeLoading, PendingBody } from './PageLoading'
-import { PlacePhoto } from './PlaceCard'
 import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
 import { formatDay, message } from './utils/journal.utils'
 import v from './Visits.module.scss'
 import s from './Memory.module.scss'
-import w from './Writer.module.scss'
 
 export interface DetailProps {
     session:Session;target:Target;close:()=>void;show:(tab:Tab,text?:string)=>void
@@ -52,8 +51,7 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const placeholder=<BottomSheet pagePath={loading.pagePath} title={loading.title} close={close}
         heading={detail && !failed ? preview?.name : undefined} className={detail?v.detail:undefined}>
         {failed ? <>
-            <p role="alert">{message(result)}</p>
-            <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
+            <ErrorState message={message(result)} variant="neutral" retry={session.refresh} label="다시 불러오기"/>
         </> : preview && detail ? <div className={v.place}>
             <div className={v.meta}><PlaceMeta place={preview}/></div>
             {!preview.thumbnail && preview.kind==='visited' && <PlaceScene place={preview} session={session}/>}
@@ -62,10 +60,7 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
             </div>}
             <Skeleton variant="recordBody" label="장소 기록 불러오는 중"/>
         </div> : preview && writing ? <>
-            <div className={w.heading}>
-                <PlacePhoto session={session} place={preview}/>
-                <div><small>{formatDay(preview.date)} {categories[preview.category]}</small><strong>{preview.name} 어땠어요?</strong></div>
-            </div>
+            <PlaceSummary variant="review" place={preview} session={session}/>
             <PendingBody variant="reviewFields"/>
         </> : <PendingBody variant={loading.variant}/>}
     </BottomSheet>

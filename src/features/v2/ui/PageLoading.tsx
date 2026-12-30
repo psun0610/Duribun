@@ -1,17 +1,24 @@
 'use client'
 
+import { PushGroups } from './PushGroups'
+import { ReviewComment } from './ReviewComment'
+import { QuickRating, RecommendationPicker } from './ReviewFields'
+import { ScopePicker } from './social/ScopePicker'
+import { AddPlaceMenu } from './JournalMenus'
 import { useLayoutEffect } from 'react'
-import { CalendarCheck, ChevronLeft, Heart, Star } from 'lucide-react'
-import { Button, Input, Textarea, MenuItem, MenuList } from '@/components/ui'
+import { ChevronLeft } from 'lucide-react'
+import { Button, Input, Textarea } from '@/components/ui'
 import { settlePage } from '@/components/ui/BottomSheet/pageEntry'
 import { dayLabel } from './days/utils/day.utils'
 import { dayInKorea } from './utils/journal.utils'
-import { PUSH_COPY, PUSH_GROUPS } from './const/push.const'
+import { PUSH_COPY } from './const/push.const'
 import { copy } from './const/journal.const'
-import { scopes, permissions } from '../social/model'
+import { permissions } from '../social/model'
 import type { Target } from './types/ui.types'
 import type { PageVariant } from './types/skeleton.types'
 import { Skeleton } from './Skeleton'
+import push from './Push.module.scss'
+import w from './Writer.module.scss'
 import styles from './PageLoading.module.scss'
 
 export function pageShape(path:string):PageVariant | undefined {
@@ -47,10 +54,7 @@ export function PendingBody({variant,path}:PendingProps) {
     const candidate=date==='candidate'
     switch(variant){
         case 'register': return path==='add' ? <>
-            <MenuList>
-                <MenuItem icon={<CalendarCheck aria-hidden/>} label={copy.visited} disabled/>
-                <MenuItem icon={<Heart aria-hidden/>} label={copy.candidate} disabled/>
-            </MenuList>
+            <AddPlaceMenu/>
         </> : <>
             <h3>{candidate?'어디에 가고 싶나요?':'어디에 다녀왔나요?'}</h3>
             <Input disabled aria-label="지역" placeholder="지역"/>
@@ -59,10 +63,9 @@ export function PendingBody({variant,path}:PendingProps) {
         case 'writer': case 'reviewFields': return <>
             {variant==='writer' && <Skeleton variant="results"/>}
             <h3>간편 별점</h3>
-            <div className={styles.stars} aria-hidden>{[1,2,3,4,5].map(n=><Star key={n} size={32}/>)}</div>
-            <Textarea disabled rows={2} aria-label="한 줄 후기" placeholder="한 줄 후기"/>
-            <h3>다른 커플에게 추천하고 싶나요?</h3>
-            <div className={styles.row}>{['추천','보통','비추천'].map(v=><Button key={v} variant="neutral" disabled>{v}</Button>)}</div>
+            <QuickRating/>
+            <ReviewComment count={0} value=""/>
+            <section className={w.verdict}><RecommendationPicker/></section>
         </>
         case 'day': return <><Skeleton variant="results"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
         case 'dayEdit': return <>
@@ -79,17 +82,13 @@ export function PendingBody({variant,path}:PendingProps) {
         case 'taste': return <><h3>취향 일치도</h3><Skeleton variant="results"/>
             <h3>우리 커플 인생 맛집</h3><Skeleton variant="list"/></>
         case 'friends': return <><Button variant="primary" disabled>친구 초대 또는 코드 입력</Button><Skeleton variant="friendList"/></>
-        case 'push': return <>
+        case 'push': return <div className={push.options}>
             <div className={styles.row}><strong>{PUSH_COPY.master}</strong><Skeleton variant="action"/></div>
-            {PUSH_GROUPS.map(group=><section key={group.title}><h3>{group.title}</h3>
-                {group.options.map(([id,label,Icon,desc])=><div className={styles.row} key={id}>
-                    <Icon size={19}/><span>{label}<small>{desc}</small></span><Skeleton variant="action"/>
-                </div>)}
-            </section>)}
-        </>
+            <PushGroups/>
+        </div>
         case 'sharing': return <>
             <strong>내 후기를 활용한 추천</strong>
-            <div className={styles.row}>{scopes.map(v=><Button key={v} variant="neutral" disabled>{v}</Button>)}</div>
+            <ScopePicker/>
             <div className={styles.row}>상대가 허용한 범위<Skeleton variant="action"/></div>
             <strong>공유할 정보</strong>
             {permissions.map(v=><div className={styles.row} key={v}>{v}<Skeleton variant="action"/></div>)}

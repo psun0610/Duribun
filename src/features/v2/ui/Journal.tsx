@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, MenuItem, MenuList } from '@/components/ui'
+import { AddPlaceMenu } from './JournalMenus'
+import { Button, ErrorState } from '@/components/ui'
 import { Account } from './Account'
 import { Ranking } from './Ranking'
 import { Register } from './Register'
@@ -13,7 +14,7 @@ import { PlacePage } from './PlacePage'
 import { PageLoading, PendingBody } from './PageLoading'
 import { ReportPage } from './reports/ReportPage'
 import { JournalLoading, PickLoading, DiscoverLoading } from './JournalLoading'
-import { CalendarCheck, Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
+import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import { BrandMark } from '@/components/BrandMark'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
@@ -108,8 +109,7 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
     }
     return <main className={styles.app}>
         {!state.ok ? <section className={styles.empty}>
-                <p role="alert">{message(state)}</p>
-                <Button variant="neutral" onClick={refresh}>다시 불러오기</Button>
+                <ErrorState message={message(state)} variant="neutral" retry={refresh} label="다시 불러오기"/>
             </section>
             : state.status !== 'active' ? <Access session={{...journal, state}}/>
             : <section className={styles.quiet}>
@@ -349,10 +349,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
             }} onDue={onDue}/>}
         {sheet === 'add' && !addChoice && <BottomSheet placement="bottom" title="어디에 남길까요?" close={close}>
-            <MenuList>
-                <MenuItem icon={<CalendarCheck aria-hidden/>} label={copy.visited} onClick={()=>setAddChoice('visited')}/>
-                <MenuItem icon={<Heart aria-hidden/>} label={copy.candidate} onClick={()=>setAddChoice('candidate')}/>
-            </MenuList>
+            <AddPlaceMenu choose={setAddChoice}/>
         </BottomSheet>}
         {registration &&
             <Register session={session} initialDate={initialDate} initial={registration} steps={sheet === 'add' ? 2 : 1}

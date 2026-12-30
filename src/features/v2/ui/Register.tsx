@@ -1,3 +1,4 @@
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, MapPin, Pencil } from 'lucide-react'
 
@@ -15,7 +16,7 @@ import { useRegistrationSearch } from './hooks/useRegistrationSearch'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SaveProgress } from './SaveProgress'
 import { PlaceSearch, RegistrationEntry } from './PlaceSearch'
-import { VisitDate } from './VisitDate'
+import { VisitDate, VisitTime } from './VisitDate'
 import { LocationPreview } from './LocationPreview'
 import { RegistrationPhotos } from './RegistrationPhotos'
 import r from './Register.module.scss'
@@ -302,11 +303,9 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                     {revisit ? <p>다시 방문한 날을 기록해요. <Button variant="ghost" onClick={()=>detail({id:revisit.id})}>이전 기록 보기</Button></p>
                     : <div className={r.group}>
                         <h4>장소 분류</h4>
-                        <div className={r.choices} role="group" aria-label="장소 분류">
-                            {[...categoryKeys,'pending' as const].map(c=>
-                                <Button variant="neutral" key={c} aria-pressed={category===c}
-                                    onClick={()=>setManualCategory(c)}>{categories[c]}</Button>)}
-                        </div>
+                        <SegmentedControl variant="neutral" className={r.choices} ariaLabel="장소 분류"
+                            value={category} onChange={setManualCategory}
+                            options={[...categoryKeys,'pending' as const].map(value=>({value,label:categories[value]}))}/>
                     </div>}
                     {visiting && <VisitDate value={date} restore={lastDate} change={value=>{
                         if (value) setLastDate(value)
@@ -317,7 +316,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                         <summary>{visiting?'시간, 사진, 메모 추가':'메모 추가'}<ChevronDown size={17} aria-hidden/></summary>
                         <div className={r.entry}>
                             {visiting && <>
-                                <label>시간<Input type="time" disabled={!date} value={date ? time : ''} onChange={event=>setTime(event.target.value)}/></label>
+                                <VisitTime time={time} change={setTime} disabled={!date}/>
                                 <RegistrationPhotos items={photos} change={setPhotos} busy={session.busy || submitting} preparing={setPreparing}/>
                             </>}
                             <label>둘만의 메모<Input value={memo} maxLength={200} placeholder="그곳에서 우리, 뭐가 기억나나요?"

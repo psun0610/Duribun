@@ -1,6 +1,8 @@
+import { RatingDisplay } from '@/components/ui/RatingDisplay'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button } from '@/components/ui/Button'
 import { useMemo } from 'react'
-import { ChevronRight, Heart } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { PlacePhoto } from './PlaceCard'
 import type { PodiumProps } from './types/podium.types'
@@ -18,12 +20,9 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
         <Button variant="neutral" className={styles.heading} onClick={open}>
             <b>우리 랭킹</b><span>전체 보기<ChevronRight size={16} aria-hidden/></span>
         </Button>
-        <div className={styles.tabs} role="group" aria-label="랭킹 카테고리">
-            {categoryKeys.map((key,i) => <Button variant="neutral" key={key} aria-pressed={category === key}
-                onClick={() => select(key)} onKeyDown={event => handleTabKey(event, i)}>
-                <span>{categories[key]}</span>
-            </Button>)}
-        </div>
+        <SegmentedControl variant="neutral" className={styles.tabs} ariaLabel="랭킹 카테고리"
+            value={category} onChange={select} onOptionKeyDown={handleTabKey}
+            options={categoryKeys.map(value=>({value,label:<span>{categories[value]}</span>}))}/>
         <div className={styles.window} {...handlers}>
             <div className={styles.track} style={{transform:'translate3d(calc('+(-100*index)+'% + var(--drag, 0px)),0,0)'}}>
                 {panels.map((rows,i) => <div className={styles.panel} key={categoryKeys[i]} inert={index !== i}>
@@ -40,7 +39,7 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
                             </span>
                             <span className={styles.name}><b>{placeName(place)}</b>
                                 {extra > 0 && <span>외 {extra}곳</span>}</span>
-                            <strong><Heart aria-hidden size={13} fill="currentColor"/>{score.toFixed(1)}</strong>
+                            <strong><RatingDisplay score={score} size={13} filled/></strong>
                         </Button>
                     })}
                 </div>)}

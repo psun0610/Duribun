@@ -8,7 +8,14 @@ export const EmptyState = ({
     description,
     icon,
     title,
+    variant,
 }: EmptyStateProps) => {
+    if (variant==='compact') return <section className={className}>
+        {icon}
+        {title && <h2>{title}</h2>}
+        <p>{description}</p>
+        {action}
+    </section>
     const classNames = [styles.emptyState, className].filter(Boolean).join(' ')
 
     return (

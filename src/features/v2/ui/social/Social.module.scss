@@ -116,8 +116,6 @@
     &>header button:first-child {margin-right:auto;}
     .letter b {color:$color-pine;}
     .letter img {object-fit:contain; max-height:20dvh; width:auto; }
-    .code {display:flex; width:100%; min-height:54px; text-align:center; font-size:var(--type-title); letter-spacing:.4em;
-        background:$color-muted-surface; color:$color-pine; font-weight:var(--weight-bold); border-radius:var(--space-12);}
     .actions {gap:var(--space-8);}
 }
 .invite.invite[data-keyboard] .letter {min-height:0; img,strong {display:none;}}

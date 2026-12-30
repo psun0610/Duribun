@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/Button'
+import { ErrorState } from '@/components/ui'
 
 import type { CollectionProps } from './types/ui.types'
 import { copy } from './const/journal.const'
@@ -12,12 +12,10 @@ import styles from './Journal.module.scss'
 export const ListState = ({session,data:{result,pending,interrupted,reload}}:Pick<CollectionProps,'session'|'data'>) => {
     if (pending) return result ? <p role="status" className={styles.sr}>{copy.loading}</p> : null
     if (interrupted) return <section className={styles.box}>
-        <p role="alert">일부 장소 정보를 불러오지 못했어요.</p>
-        <Button variant="neutral" onClick={() => void reload()}>다시 불러오기</Button>
+        <ErrorState message="일부 장소 정보를 불러오지 못했어요." variant="neutral" retry={() => void reload()} label="다시 불러오기"/>
     </section>
     if (result && !result.ok) return <section className={styles.box}>
-        <p role="alert">{message(result)}</p>
-        <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
+        <ErrorState message={message(result)} variant="neutral" retry={session.refresh} label="다시 불러오기"/>
     </section>
     return null
 }

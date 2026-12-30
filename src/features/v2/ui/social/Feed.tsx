@@ -1,6 +1,7 @@
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { Button, Input, MoreButton, Select } from '@/components/ui'
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, ChevronRight, Ellipsis, Heart, MapPin } from 'lucide-react'
-import { Button, Input, Select } from '@/components/ui'
+import { Bookmark, ChevronRight, Heart, MapPin } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { REGION_NAMES } from '../const/map.const'
 import { SkeletonImage } from '../SkeletonImage'
@@ -30,10 +31,9 @@ export function FilterPanel({items,text,current,close,apply,next,loading}:{
             ['category','장소 유형',{all:'전체',...categories}],
             ['vote','추천 여부',{all:'전체',yes:'둘 다 추천해요',no:'둘 다 아쉬웠어요'}],
             ['sort','정렬',{new:'최신순',old:'오래된 순',score:'별점 높은 순'}]] as const).map(([key,name,values])=>
-            <div key={key} className={s.group}><b>{name}</b><div className={s.filters}>
-                {Object.entries(values).map(([id,label])=><Button variant="custom" key={id}
-                    aria-pressed={value[key]===id} onClick={()=>set({...value,[key]:id})}>{label}</Button>)}
-            </div></div>)}
+            <div key={key} className={s.group}><b>{name}</b><SegmentedControl variant="custom" ariaLabel={name} className={s.filters}
+                value={value[key]} onChange={id=>set({...value,[key]:id})}
+                options={Object.entries(values).map(([value,label])=>({value,label}))}/></div>)}
         {next && <Button variant="neutral" isLoading={loading} onClick={next}>다음 추천도 확인하기</Button>}
         <div className={s.row} data-sheet-actions="">
             <Button variant="neutral" onClick={()=>set(initial)}>초기화</Button>
@@ -56,7 +56,7 @@ export function FeedItem({post:p,space,detail,profile,menu,follow,pick}:ItemProp
                 <span><SkeletonImage src="/duri/hello.webp" width={32} height={32} alt=""/></span>{p.title}{p.friend&&<small>친구</small>}<ChevronRight size={14}/>
             </Button>
             {!p.mine && <Button variant="custom" className={s.follow} aria-pressed={p.following} onClick={follow}>{p.following?'팔로잉':'팔로우'}</Button>}
-            <Button variant="custom" aria-label="후기 더보기" onClick={menu}><Ellipsis size={20}/></Button>
+            <MoreButton variant="custom" aria-label="후기 더보기" onClick={menu} iconSize={20}/>
         </div>
         <div className={s.media}>
             {p.photos.length>0 && <Button variant="custom" className={s.cover} onClick={detail}><Photo post={p} space={space}/></Button>}

@@ -248,7 +248,7 @@ $separator: $color-line;
         max-width:100%; padding:var(--space-4) var(--space-8); border-radius:$radius-pill;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
-    button:not([data-pick=partner]) { flex-shrink:0; }
+    button:not([data-value=partner]) { flex-shrink:0; }
     button[aria-pressed=true] span { background:var(--tab-bg); color:var(--tab-fg); font-weight:var(--weight-strong); }
     @media (forced-colors:active) {
         button[aria-pressed=true] span { outline:2px solid; }

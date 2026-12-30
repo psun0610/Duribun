@@ -1,4 +1,5 @@
-import { Button, MenuItem, MenuList } from '@/components/ui'
+import { PlaceSummary } from './PlaceSummary'
+import { Button, ConfirmSheet, MenuItem, MenuList, MoreButton } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
 import { usePushSeen } from './hooks/usePushSeen'
 import { detailActivity } from './utils/push.utils'
@@ -7,13 +8,12 @@ import { useEffect, useState } from 'react'
 import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
-import { Ellipsis, Send, StickyNote, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
+import { Send, StickyNote, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
 import { photoUrl, type Pin, type Place } from '../types'
 import { copy, categories } from './const/journal.const'
-import { dayInKorea, message, formatDay } from './utils/journal.utils'
+import { dayInKorea, message } from './utils/journal.utils'
 import { isLocated } from './utils/map.utils'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Art } from './Art'
 import { PhotoCarousel } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
@@ -24,7 +24,7 @@ import { History } from './VisitHistory'
 import { PickSource } from './social/Discover'
 import { PlacePhotoSettings } from './PlacePhotoSettings'
 import v from './Visits.module.scss'
-import { VisitDate } from './VisitDate'
+import { VisitDateTime } from './VisitDate'
 import { PinPicker } from './PinPicker'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
@@ -119,8 +119,7 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
     const visiting=!visited && (target.visit||kind==='legacy') && !pinOpen
     const editor=edit && <BottomSheet title={name} close={stop} busy={busy}>
         <small>{categories[category]}&ensp;{address}</small>
-        {(visited||visiting)&&<VisitDate value={date} change={setDate}/>}
-        {(visited||visiting) && date && <label>시간<Input value={time} type="time" onChange={e=>setTime(e.target.value)}/></label>}
+        {(visited||visiting)&&<VisitDateTime time={time} onTime={setTime} value={date} change={setDate}/>}
         {!visiting&&<>
             <label>메모<Input value={memo} maxLength={200} onChange={e=>setMemo(e.target.value)}/></label>
             {manual && <PinPicker value={pin===undefined?location:pin} onChange={setPin} expanded={pinOpen} address={address}/>}
@@ -134,28 +133,20 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
             {canUndo && <Button variant="neutral" disabled={waiting} onClick={()=>setUndo(true)}>방문 취소</Button>}
             {place.myReview && <Button variant="neutral" disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</Button>}
         </div>}
-        {confirm&&<BottomSheet title="내 후기를 지울까요?" close={()=>setConfirm(false)} busy={waiting}>
-            <p>둘의 후기와 평균이 다시 가려져요. 방문 기록과 장소 사진은 남지만 서로 올린 사진은 볼 수 없어요.</p>
-            {error&&<p role="alert">{error}</p>}
-            <Button variant="neutral" disabled={waiting} onClick={()=>setConfirm(false)}>그대로 두기</Button>
-            <Button variant="neutral" disabled={waiting} onClick={async()=>{
+         {confirm && <ConfirmSheet title="내 후기를 지울까요?" close={()=>setConfirm(false)} busy={waiting}
+            description="둘의 후기와 평균이 다시 가려져요. 방문 기록과 장소 사진은 남지만 서로 올린 사진은 볼 수 없어요."
+            error={error} cancelLabel="그대로 두기" confirmLabel="삭제하기" onConfirm={async()=>{
                 const response=await save('deleteReview',{id,version:place.version})
                 if(response.ok)stop()
                 else setError(message(response))
-            }}>삭제하기</Button>
-        </BottomSheet>}
-        {undo&&<BottomSheet title="방문을 취소할까요?" busy={busy} close={()=>setUndo(false)}>
-            <p>{fromCandidate?'홈에서 빠지고 이전 픽이 그대로 돌아와요.':'홈에서 방문 기록이 지워져요. 데이트 픽에는 추가되지 않아요.'}</p>
-            <Button variant="neutral" disabled={waiting} onClick={()=>setUndo(false)}>방문 유지하기</Button>
-            <Button variant="neutral" disabled={waiting} onClick={()=>process('undo')}>방문 취소하기</Button>
-        </BottomSheet>}
+            }}/>}
+        {undo && <ConfirmSheet title="방문을 취소할까요?" busy={waiting} close={()=>setUndo(false)}
+            description={fromCandidate?'홈에서 빠지고 이전 픽이 그대로 돌아와요.':'홈에서 방문 기록이 지워져요. 데이트 픽에는 추가되지 않아요.'}
+            error={error} cancelLabel="방문 유지하기" confirmLabel="방문 취소하기" onConfirm={()=>process('undo')}/>}
     </BottomSheet>
     if (write && target.write && visited) return <Writer fromDetail place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>
     if (showReceipt && visited && !place.myRated) return <BottomSheet title="방문 기록을 남겼어요" close={close}>
-        <div className={s.identity}>
-            <Art category={category}/>
-            <div><strong>{name}</strong><small>{formatDay(place.date)}</small></div>
-        </div>
+        <PlaceSummary variant="receipt" place={place} session={session}/>
         <Button variant="primary" onClick={()=>setWrite(true)}><Star aria-hidden size={17}/>별점 남기기</Button>
         <div className={v.next}>
             <Button variant="neutral" onClick={()=>{setShowReceipt(false);setAddPhotos(true)}}><Images aria-hidden size={17}/>사진 추가</Button>
@@ -167,8 +158,8 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
     </BottomSheet>
     const showPhotos=()=>setAddPhotos(true)
     return <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={name} fullMobile={visited && (place.myRated || place.partnerRated)} close={close} busy={busy||uploading} className={v.detail}
-        headerAction={<Button variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
-            onClick={()=>more(!options)}><Ellipsis size={20} aria-hidden/></Button>}>
+        headerAction={<MoreButton variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
+            onClick={()=>more(!options)} iconSize={20}/>}>
         <div ref={seen} className={v.place}>
             {options && <MenuList>
                 <MenuItem icon={<Pencil aria-hidden/>} label={visited?'방문 수정':'수정'} disabled={waiting} onClick={()=>{more(false);begin()}}/>

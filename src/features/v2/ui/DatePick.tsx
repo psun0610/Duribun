@@ -1,3 +1,6 @@
+import { EmptyState } from '@/components/ui/EmptyState'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { ConfirmSheet } from '@/components/ui'
 import { PickRow, PickSheet } from './PickRow'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Field'
@@ -79,10 +82,9 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                     <Dices size={18}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '데이트 뽑기'}
                 </Button>
             </div>
-            <div className={styles.pickTabs} role="group" aria-label="픽한 사람">
-                {interests.map(value => <Button variant="neutral" key={value} data-pick={value} aria-pressed={segment === value}
-                    onClick={() => { setSegment(value); select('') }}><span>{labels[value]}</span></Button>)}
-            </div>
+            <SegmentedControl variant="neutral" className={styles.pickTabs} ariaLabel="픽한 사람"
+                value={segment} onChange={value=>{setSegment(value);select('')}}
+                options={interests.map(value=>({value,label:<span>{labels[value]}</span>}))}/>
             <ListState session={session} data={data}/>
         </div>
         <section className={styles.choices}>
@@ -97,14 +99,11 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                     <Button variant="neutral" aria-label="후보 추가" onClick={() => open('candidate')}><Plus size={20}/></Button>
                 </div>
             </div>
-            {!items.length && result?.ok && <section className={styles.empty}>
-                <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
-                {places.length ? <>
-                    <p>조건에 맞는 후보가 없어요.</p><Button variant="neutral" onClick={reset}>전체 후보 보기</Button>
-                </> : <>
-                    <p>아직 후보가 없어요.</p><Button variant="neutral" onClick={() => open('candidate')}>후보 추가</Button>
-                </>}
-            </section>}
+            {!items.length && result?.ok && <EmptyState variant="compact" className={styles.empty}
+                icon={<Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>}
+                description={places.length?'조건에 맞는 후보가 없어요.':'아직 후보가 없어요.'}
+                action={places.length ? <Button variant="neutral" onClick={reset}>전체 후보 보기</Button> :
+                    <Button variant="neutral" onClick={() => open('candidate')}>후보 추가</Button>}/>}
             {pending && !result && <Skeleton variant="pickRows" label="후보 불러오는 중"/>}
             {error && !confirm && <p role="alert">{error}</p>}
             <VirtualList items={items} estimate={73} retainId={active}>
@@ -132,12 +131,9 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                 <Button variant="primary" onClick={() => setFilters(false)}>{items.length}곳 보기</Button>
             </div>
         </BottomSheet>}
-        {confirm && <BottomSheet title="후보에서 뺄까요?" busy={session.busy} close={() => setConfirm(undefined)}>
-            <p>마지막 픽을 취소하면 ‘{placeName(confirm)}’이 둘의 후보에서 삭제돼요.</p>
-            {error && <p role="alert">{error}</p>}
-            <Button variant="neutral" disabled={session.busy} onClick={() => setConfirm(undefined)}>그대로 두기</Button>
-            <Button variant="primary" disabled={session.busy} onClick={() => toggle(confirm,true)}>후보에서 빼기</Button>
-        </BottomSheet>}
+        {confirm && <ConfirmSheet title="후보에서 뺄까요?" busy={session.busy} close={()=>setConfirm(undefined)}
+            description={`마지막 픽을 취소하면 ‘${placeName(confirm)}’이 둘의 후보에서 삭제돼요.`}
+            error={error} cancelLabel="그대로 두기" confirmLabel="후보에서 빼기" onConfirm={()=>toggle(confirm,true)}/>}
         {draw && <BottomSheet title="데이트 뽑기" close={() => setDraw(undefined)}>
             <ListState session={session} data={data}/>
             {result?.ok && (winner ? <>
@@ -157,11 +153,9 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                     }}>이 장소 보기</Button>
                 </div>
             </> : pool.length ? <Button variant="neutral" disabled={disabled} onClick={choose}>다시 뽑기</Button> :
-                <div className={styles.empty}>
-                    <Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>
-                    <p>뽑을 후보가 없어요.</p>
-                    <Button variant="neutral" onClick={() => { setDraw(undefined); open('candidate') }}>{copy.candidate}</Button>
-                </div>)}
+                <EmptyState variant="compact" className={styles.empty} icon={<Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>}
+                    description="뽑을 후보가 없어요."
+                    action={<Button variant="neutral" onClick={() => { setDraw(undefined); open('candidate') }}>{copy.candidate}</Button>}/>)}
         </BottomSheet>}
     </section>
 }

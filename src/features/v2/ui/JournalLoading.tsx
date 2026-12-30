@@ -1,12 +1,14 @@
 'use client'
 
-import { UserRound, Share2, HeartHandshake, SlidersHorizontal } from 'lucide-react'
-import { Button, Input, MenuItem, MenuList } from '@/components/ui'
+import { DiscoverHeader } from './social/DiscoverHeader'
+import { CoupleLinks, SettingsLinks } from './JournalMenus'
+import { Button, MenuList } from '@/components/ui'
 import { HomeSummary } from './reports/HomeSummary'
 import { BrandMark } from '@/components/BrandMark'
 import type { Entry } from './types/ui.types'
 import { PageLoading, pageShape } from './PageLoading'
 import { Skeleton } from './Skeleton'
+import social from './social/Social.module.scss'
 import styles from './Journal.module.scss'
 
 export function JournalLoading({route}: {route:Entry}) {
@@ -28,12 +30,8 @@ export function JournalLoading({route}: {route:Entry}) {
 }
 
 export function DiscoverLoading(){
-    return <section className={styles.stack} aria-busy="true">
-        <div className={styles.bar}><h2>발견</h2><Button variant="ghost" disabled>친구 관리</Button></div>
-        <div className={styles.row}>
-            <Input type="search" disabled aria-label="동네, 장소, 커플 검색" placeholder="동네, 장소, 커플 검색"/>
-            <Button variant="neutral" disabled>필터</Button>
-        </div>
+    return <section className={social.panel} aria-busy="true">
+        <DiscoverHeader/>
         <Skeleton variant="deck"/>
     </section>
 }
@@ -50,13 +48,10 @@ export function AccountLoading(){
     return <section className={styles.stack} aria-busy="true">
         <Skeleton variant="results"/>
         <MenuList>
-            <MenuItem icon={<UserRound aria-hidden/>} label="커플 정보 보기" disabled/>
-            <MenuItem icon={<Share2 aria-hidden/>} label="우리가 공유한 후기" disabled/>
+            <CoupleLinks/>
         </MenuList>
         <MenuList as="section">
-            <h2>앱 설정</h2>
-            <MenuItem icon={<HeartHandshake aria-hidden/>} label="추천 공유 설정" disabled/>
-            <MenuItem icon={<SlidersHorizontal aria-hidden/>} label="홈 지도 설정" disabled/>
+            <SettingsLinks/>
         </MenuList>
     </section>
 }

@@ -1,6 +1,7 @@
 import { Textarea } from '@/components/ui/Field'
 import { useLayoutEffect, useRef } from 'react'
 import { COMMENT_LIMIT } from './utils/writer.utils'
+import type { ReviewCommentProps } from './types/reviewFields.types'
 import s from './Memory.module.scss'
 import w from './Writer.module.scss'
 
@@ -9,9 +10,7 @@ function fit(field:HTMLTextAreaElement) {
     field.style.height=field.scrollHeight+(field.offsetHeight-field.clientHeight)+'px'
 }
 
-export function ReviewComment({value,count,change}:{
-    value:string; count:number; change:(text:string)=>void
-}) {
+export function ReviewComment({value,count,change}:ReviewCommentProps) {
     const field=useRef<HTMLTextAreaElement>(null)
     const composing=useRef(false)
     useLayoutEffect(()=>{
@@ -37,13 +36,13 @@ export function ReviewComment({value,count,change}:{
     },[])
     const update=(next:string)=>{
         // Do not interrupt a Korean syllable while it is being composed.
-        change(composing.current ? next : Array.from(next).slice(0,COMMENT_LIMIT).join(''))
+        change?.(composing.current ? next : Array.from(next).slice(0,COMMENT_LIMIT).join(''))
     }
     return <label>
         <span className={s.between}><span id="line-label">한 줄 후기</span>
             <small id="line-count">{count} / {COMMENT_LIMIT}</small>
         </span>
-        <Textarea ref={field} className={w.comment} id="line" rows={2} value={value} placeholder="기억에 남는 순간이 있나요?"
+        <Textarea disabled={!change} ref={field} className={w.comment} id="line" rows={2} value={value} placeholder="기억에 남는 순간이 있나요?"
             aria-labelledby="line-label" aria-describedby="line-count"
             autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
             onCompositionStart={()=>{composing.current=true}}

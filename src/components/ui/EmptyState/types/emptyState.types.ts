@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 
-export interface EmptyStateProps {
+export type EmptyStateProps = {
     action?: ReactNode
     className?: string
     description: string
-    icon: ReactNode
-    title: string
-}
+} & (
+    | {variant?: 'default'; icon: ReactNode; title: string}
+    | {variant: 'compact'; icon?: ReactNode; title?: string}
+)

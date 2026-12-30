@@ -1,21 +1,22 @@
+import { QuickRating, RecommendationPicker } from './ReviewFields'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { PlaceSummary } from './PlaceSummary'
 import { Button } from '@/components/ui/Button'
 import { usePushSeen } from './hooks/usePushSeen'
 import { Checkbox } from '@/components/ui/Field'
 import { ReviewScope } from './social/ReviewScope'
 import { Sharing } from './social/Discover'
-import { SkeletonImage } from './SkeletonImage'
-import { Check, ChevronDown, Meh, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { ReviewTransfer } from './hooks/useReviewTransfer'
 import { retainedPhotos } from './utils/saveReviewDraft'
 import { initialRubrics, updateRubric, writerCategory, writerRequirements, writerRubric } from './utils/writer.utils'
-import { photoUrl, type Recommendation, type Place, type Tag } from '../types'
+import { type Recommendation, type Place, type Tag } from '../types'
 import type { PendingPhoto, Session } from './types/ui.types'
 import { copy, categories, categoryKeys } from './const/journal.const'
-import { formatDay, message } from './utils/journal.utils'
+import { message } from './utils/journal.utils'
 import { meanScore } from './utils/ratings'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Art } from './Art'
 import { Photos } from './Photos'
 import { consentChanged, photoConsents } from './utils/photoVisibility.utils'
 import { ReviewComment } from './ReviewComment'
@@ -120,28 +121,20 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
         else setError({category,text:message(response)})
     }
     return <BottomSheet pagePath={`/app/journal/place/${place.id}/write`} steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'별점 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
-        <div ref={seen} className={w.heading}>
-            {place.thumbnail ? <SkeletonImage width={46} height={46} src={(session.api.photo ?? photoUrl)(place.thumbnail,true)}
-                unoptimized alt=""/> : <Art category={category}/>}
-            <div><small>{formatDay(place.date)} {categories[category]}</small><strong>{place.name} 어땠어요?</strong></div>
+        <PlaceSummary ref={seen} session={session} place={{...place,category}} variant="review">
             {rubric && <Button variant="neutral" disabled={locked} aria-expanded={!simple} onClick={()=>{
                 setSimple(!simple)
                 setDirty(true)
             }}>{simple?'상세 평가':'간편 별점'}<ChevronDown aria-hidden size={15}/></Button>}
-        </div>
+        </PlaceSummary>
         {canChoose && <section className={w.category}>
             <h3>{rubric?'후기 종류':'후기 종류를 선택해 주세요'}</h3>
-            <div className={styles.switches} role="group" aria-label="후기 종류">
-                {categoryKeys.map(key=><Button variant="neutral" key={key} type="button" aria-pressed={category===key}
-                    disabled={locked} onClick={()=>{setChoice(key);setError(undefined)}}>
-                    {categories[key]}
-                </Button>)}
-            </div>
+            <SegmentedControl variant="neutral" className={styles.switches} ariaLabel="후기 종류"
+                value={category} disabled={locked} onChange={key=>{setChoice(key);setError(undefined)}}
+                options={categoryKeys.map(value=>({value,label:categories[value]}))}/>
         </section>}
         {rubric && <>
-            {simple ? <div className={w.quick}>
-                <ReviewStars label="간편 별점" score={quick} change={v=>{setDirty(true);setQuick(v)}}/>
-            </div> : <section id="metrics" tabIndex={-1}>
+            {simple ? <QuickRating score={quick} change={v=>{setDirty(true);setQuick(v)}}/> : <section id="metrics" tabIndex={-1}>
                 <div className={s.between}><h3>항목별 별점</h3>
                     {!missing && <strong>평균 {rating.toFixed(1)}</strong>}</div>
 
@@ -169,14 +162,8 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 </div>
             </section>
             <section className={w.verdict}>
-                <h3>다른 커플에게 추천하고 싶나요?</h3>
-                <div>
-                    {([['yes','추천',ThumbsUp],['neutral','보통',Meh],['no','비추천',ThumbsDown]] as const).map(([key,label,Icon])=>
-                        <Button variant="neutral" key={key} aria-pressed={recommendation===key}
-                            onClick={()=>{setDirty(true);setReason(null);setRecommendation(value=>value===key?null:key)}}>
-                            <Icon aria-hidden size={17}/>{label}
-                        </Button>)}
-                </div>
+                <RecommendationPicker value={recommendation}
+                    change={value=>{setDirty(true);setReason(null);setRecommendation(value)}}/>
                 {recommendation && <div className={w.chips} role="group" aria-label="선택한 이유">
                     {reasons[recommendation].map(label=><Button key={label} variant="neutral"
                         aria-pressed={reason===label} onClick={()=>{setDirty(true);setReason(reason===label ? null : label)}}>

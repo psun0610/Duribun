@@ -1,9 +1,10 @@
 'use client'
+import { DiscoverHeader } from './DiscoverHeader'
+import { Button, ConfirmActions, ErrorState, MenuItem, MenuList } from '@/components/ui'
 import { entryPath } from '../hooks/pagePath'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Ban, EyeOff, Flag, Unlink, Search, SlidersHorizontal, UserPlus } from 'lucide-react'
-import { Button, Input, MenuItem, MenuList } from '@/components/ui'
+import { Ban, EyeOff, Flag, Unlink } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { type Command, type Post, type PublicPair, errors } from '../../social/model'
 import { Skeleton } from '../Skeleton'
@@ -112,13 +113,7 @@ export function Discover({session,active,mine=false}:Props) {
     }
     if(!active||!visible) return null
     return <section className={s.panel} aria-label={mine?'우리가 공유한 후기':'발견'}>
-        {!mine && <div className={s.row}><h2>발견</h2>
-            <Button variant="custom" onClick={()=>show('friends')} leftIcon={<UserPlus size={18}/>}>친구 관리</Button></div>}
-        <div className={s.search}><Search size={19}/>
-            <Input type="search" value={text} aria-label="동네, 장소, 커플 검색" placeholder="동네, 장소, 커플 검색" onChange={e=>query(e.target.value)}/>
-            {!mine && <Button variant="custom" leftIcon={<SlidersHorizontal size={16}/>} onClick={()=>show('filter')}
-                data-filtered={filterCount>0||undefined}>필터{filterCount ? " "+filterCount : ""}</Button>}
-        </div>
+        <DiscoverHeader mine={mine} text={text} query={query} show={show} filterCount={filterCount}/>
         {status && <p role="status">{status}</p>}
         {error && !dialog && <p role="alert">{error}</p>}
         {result.map(p=><FeedItem post={p} space={space} key={p.id} detail={()=>open(p,'detail')} profile={()=>profile(p)}
@@ -127,8 +122,7 @@ export function Discover({session,active,mine=false}:Props) {
         {!loading && !failed && !more && !result.length && <p className={s.empty}>{rows.length?'조건에 맞는 후기가 없어요.':
             mine?'아직 공유한 후기가 없어요.':'아직 볼 수 있는 추천이 없어요.'}</p>}
         {!loading && more && (result.length?<More next={next}/>:<Button variant="neutral" onClick={next}>추천 더 보기</Button>)}
-        {failed && <div className={s.group}><p role="alert">{errors.unavailable}</p>
-            <Button variant="neutral" onClick={promote}>다시 시도하기</Button></div>}
+        {failed && <div className={s.group}><ErrorState message={errors.unavailable} variant="neutral" retry={promote} label="다시 시도하기"/></div>}
         {dialog==='friends' && <Friends session={session} received={received} close={close} profile={profile} update={promote}/>}
         {dialog==='filter' && <FilterPanel text={text} items={rows} current={filter} close={close} next={more?next:undefined} loading={loading} apply={value=>{apply(value);close()}}/>}
         {dialog==='profile' && person && <Profile key={person.handle} session={session} person={person}
@@ -151,11 +145,11 @@ export function Discover({session,active,mine=false}:Props) {
                     <MenuItem icon={<Ban aria-hidden/>} label="커플 차단" showChevron={false} onClick={()=>show('block')}/>
                     <MenuItem icon={<Flag aria-hidden/>} label="신고" showChevron={false} onClick={()=>show('report')}/>
                 </>}
-            </MenuList>:<>
-                <p>{dialog==='withdraw'?'우리의 기록은 그대로 남아요.':dialog==='block'?'친구와 팔로우 관계가 모두 해제되고 서로의 글이 보이지 않아요.':'신고한 후기는 목록에서 숨겨져요.'}</p>
-                <Button variant="primary" onClick={()=>dialog==='block'?relation(post,'block'):hide(dialog)}>
-                    {dialog==='block'?'차단':dialog==='withdraw'?'공유 중단':'신고'}</Button>
-            </>}
+            </MenuList>:<ConfirmActions
+            description={dialog==='withdraw'?'우리의 기록은 그대로 남아요.':dialog==='block'?'친구와 팔로우 관계가 모두 해제되고 서로의 글이 보이지 않아요.':'신고한 후기는 목록에서 숨겨져요.'}
+            close={close} busy={busy}
+            confirmLabel={dialog==='block'?'차단':dialog==='withdraw'?'공유 중단':'신고'}
+            onConfirm={()=>dialog==='block'?relation(post,'block'):hide(dialog)}/>}
             {error && <p role="alert">{error}</p>}
         </BottomSheet>}
     </section>
@@ -189,8 +183,7 @@ function Profile({session,person,posts,close,follow,detail}:{session:Session;per
         {head && <><div className={s.row}><b>게시물 {head.count}</b><b>팔로워 {head.followers}</b><b>팔로잉 {head.follows}</b></div>
             {!head.mine && <Button variant="neutral" onClick={()=>follow(head)}>{head.following?'팔로우 취소':'팔로우'}</Button>}</>}
         {!extra && !posts.length && <Skeleton variant="album"/>}
-        {failed && <><p role="alert">{errors.unavailable}</p>
-            <Button variant="neutral" onClick={()=>{fail(false);pending(true);retry(n=>n+1)}}>다시 시도하기</Button></>}
+        {failed && <><ErrorState message={errors.unavailable} variant="neutral" retry={()=>{fail(false);pending(true);retry(n=>n+1)}} label="다시 시도하기"/></>}
         {!failed && !loading && !more && extra && !extra.length && <p>아직 볼 수 있는 추천이 없어요.</p>}
         <div className={s.grid}>{rows.map(p=><Button key={p.id} variant="custom" aria-label={p.name}
             onClick={()=>detail(p)}><Photo space={session.state.coupleId||''} post={p}/></Button>)}</div>

@@ -7,11 +7,11 @@ import { inviteValue } from '@/features/couple/connect'
 import type { JoinCoupleFormProps } from '../types/coupleOnboarding.types'
 import { COPY, ERROR } from '../const/coupleOnboarding.const'
 import shared from '@/features/auth/components/Setup.module.scss'
-import styles from '../CoupleOnboarding.module.scss'
+import { InviteCodeInput } from '@/components/ui/InviteCodeInput'
 
 export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFormProps) => {
     const [value, setValue] = useState('')
-    const [range, setRange] = useState({start: 0, end: 0})
+    const Field = join ? InviteCodeInput : Input
     const field = useRef<HTMLInputElement>(null)
     const length = [...value.trim()].length
     const invalid = join ? !/^[A-Za-z0-9]{0,6}$/.test(value) : length > 20
@@ -20,7 +20,6 @@ export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFo
     const handleEdit = (input: HTMLInputElement) => {
         if (error) onEdit()
         setValue(join ? input.value.trim() : input.value)
-        if (join) setRange({start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0})
     }
     useEffect(() => {
         if (error) {
@@ -38,23 +37,10 @@ export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFo
                     <label htmlFor="invite-field">{join ? COPY.code : COPY.name}</label>
                     {!join && <span className={invalid ? shared.invalid : shared.count} aria-hidden>{length} / 20</span>}
                 </div>
-                <div className={join && !invalid ? styles.code : undefined}>
-                    <Input unstyled={join && !invalid} id="invite-field" ref={field} value={value} readOnly={busy}
-                        required autoComplete="off" autoCorrect="off" placeholder={join ? undefined : COPY.namePlaceholder}
-                        aria-invalid={!!message} aria-describedby={message ? 'hint problem' : 'hint'}
-                        autoCapitalize={join ? 'characters' : 'off'} spellCheck={false}
-                        onSelect={({currentTarget: input}) => {
-                            if (join) setRange({start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0})
-                        }}
-                        onChange={event => handleEdit(event.currentTarget)}/>
-                    {join && !invalid && <div className={styles.cells} aria-hidden>
-                        {Array.from({length: 6}, (_, index) => <span key={index}
-                            data-highlight={range.start <= index && index < range.end}
-                            data-caret={range.start === range.end && index === Math.min(range.start, 5)}>
-                            {value[index]?.toUpperCase()}
-                        </span>)}
-                    </div>}
-                </div>
+                <Field id="invite-field" ref={field} value={value} readOnly={busy} required
+                    autoComplete="off" autoCorrect="off" placeholder={join ? undefined : COPY.namePlaceholder}
+                    aria-invalid={!!message} aria-describedby={message ? 'hint problem' : 'hint'}
+                    autoCapitalize="off" spellCheck={false} onChange={event => handleEdit(event.currentTarget)}/>
                 <span className={shared.srOnly} id="hint">{join ? COPY.paste : COPY.length}</span>
             </div>
             {message && <p id="problem" role="alert">{message}</p>}

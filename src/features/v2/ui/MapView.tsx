@@ -1,5 +1,6 @@
 'use client'
 
+import { RatingDisplay } from '@/components/ui/RatingDisplay'
 import { Skeleton } from './Skeleton'
 import { Button } from '@/components/ui/Button'
 import { useId, useMemo, useState } from 'react'
@@ -164,7 +165,7 @@ const PlaceRow = ({place,session,onOpen,onPin}:PlaceCardProps & Pick<MapViewProp
             <span className={s.thumb}><PlacePhoto session={session} place={place}/></span>
             <span>
                 <strong><span className={s.placeName}>{placeName(place)}</span>
-                    {rating!=null && <b>{!both && '내 별점 '}<Heart size={15} aria-hidden/>{rating.toFixed(1)}</b>}
+                    {rating!=null && <b>{!both && '내 별점 '}<RatingDisplay score={rating} size={15}/></b>}
                 </strong>
                 <small>{<>{[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address}
                         &ensp;{visitDate(place.date,dayInKorea())}</>}</small>

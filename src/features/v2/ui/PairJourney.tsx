@@ -3,10 +3,10 @@ import { useAnniversaryView } from './hooks/useAnniversaryView'
 import { useEffect, useState } from 'react'
 import type { Session } from './types/ui.types'
 import { formatDay, dayInKorea, message } from './utils/journal.utils'
-import { Heart, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Companion } from './Companion'
-import { SkeletonImage } from './SkeletonImage'
+import { CoupleProfile } from './CoupleProfile'
 import { PairForm } from './guide/PairForm'
 import { FirstGuide } from './guide/FirstGuide'
 import { togetherDays } from './guide/utils/pair.utils'
@@ -70,15 +70,7 @@ export function PairStatus({session,choose,close}:{session:Session;choose:()=>vo
     const {pet,startedOn} = pair ?? {}
     return <BottomSheet title="커플 정보" close={close}>
         <div className={styles.together}>
-            <div className={styles.portraits}>
-                {[self,partner].map((person,i)=><div key={i}>
-                    <span aria-hidden>{person?.avatarUrl
-                        ? <SkeletonImage unoptimized src={person.avatarUrl} width={68} height={68} alt=""/>
-                        : Array.from(person?.displayName ?? '')[0]}</span>
-                    <b>{person?.displayName}</b>
-                </div>)}
-                <Heart size={22} fill="currentColor" aria-hidden/>
-            </div>
+            <CoupleProfile className={styles.portraits} people={[self,partner]} size={68} heartSize={22}/>
             {name && <h3>{name}</h3>}
             {startedOn && <>
                 <strong>D+{togetherDays(startedOn,today)}</strong>

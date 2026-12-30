@@ -1,7 +1,8 @@
+import { PlaceSummary } from './PlaceSummary'
+import { Button, MenuItem, MenuList, MoreButton } from '@/components/ui'
 import { useEffect, useId, useRef, useState } from 'react'
-import { CalendarCheck, ChevronDown, Ellipsis, Heart, Images, MapPin, Pencil } from 'lucide-react'
+import { CalendarCheck, ChevronDown, Heart, Images, MapPin, Pencil } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
 import type { Pin } from '../types'
 import type { PickRowProps, PickSheetProps, PlaceCardProps } from './types/ui.types'
@@ -18,7 +19,7 @@ import { PlacePhoto } from './PlaceCard'
 import { PinPicker } from './PinPicker'
 import { Photos } from './Photos'
 import { Skeleton } from './Skeleton'
-import { VisitDate } from './VisitDate'
+import { VisitDateTime } from './VisitDate'
 import styles from './Journal.module.scss'
 import push from './Push.module.scss'
 import s from './PickRow.module.scss'
@@ -110,9 +111,7 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
                         <Button variant="secondary" onClick={visit} disabled={disabled}>
                             <CalendarCheck size={18} aria-hidden/>방문 기록 남기기
                         </Button>
-                        <Button variant="neutral" aria-label="후보 더보기" aria-haspopup="dialog" onClick={more} disabled={disabled}>
-                            <Ellipsis size={21} aria-hidden/>
-                        </Button>
+                        <MoreButton variant="neutral" aria-label="후보 더보기" aria-haspopup="dialog" onClick={more} disabled={disabled} iconSize={21}/>
                     </div>
                 </div>
             </div>
@@ -134,7 +133,7 @@ function PickPhotos({session,place,uploading,setUploading}:PlaceCardProps & {
 }
 
 export function PickSheet({session,place,close,saved,visited,initial}:PickSheetProps) {
-    const {id,version,category,address,live}=place
+    const {id,version,address,live}=place
     const [step,setStep]=useState<'menu'|'visit'|'edit'|'photos'>(initial)
     const [date,setDate]=useState<string|null>(dayInKorea)
     const [time,setTime]=useState('')
@@ -163,13 +162,9 @@ export function PickSheet({session,place,close,saved,visited,initial}:PickSheetP
                 <MenuItem icon={<Pencil aria-hidden/>} label={titles.edit} onClick={()=>setStep('edit')}/>
                 <MenuItem icon={<Images aria-hidden/>} label={titles.photos} onClick={()=>setStep('photos')}/>
             </MenuList>:<>
-                <div className={s.identity}>
-                    <span className={styles.thumbnail}><PlacePhoto session={session} place={place}/></span>
-                    <span className={styles.summary}><b>{placeName(place)}</b><small>{address || shortRegion(place)} · {categories[category]}</small></span>
-                </div>
+                <PlaceSummary variant="pick" place={place} session={session}/>
                 {visiting && <>
-                    <VisitDate value={date} change={setDate}/>
-                    {date && <label>방문 시간<Input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>}
+                    <VisitDateTime time={time} onTime={setTime} label="방문 시간" value={date} change={setDate}/>
                     {place.memo && <p className={s.note}>{place.memo}</p>}
                 </>}
                 {step==='edit' && <>

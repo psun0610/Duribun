@@ -1,9 +1,10 @@
-import { Button, MenuItem, MenuList } from '@/components/ui'
+import { CoupleLinks, SettingsLinks } from './JournalMenus'
+import { Avatar, Button, MenuItem, MenuList } from '@/components/ui'
 import { Input, Select } from '@/components/ui/Field'
 import { useState } from 'react'
 import {
     Bell, BookOpen, CalendarHeart, Camera, Coffee, Heart, LogOut, Shirt,
-    Share2, HeartHandshake, MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
+    MailOpen, NotebookPen, PawPrint, Unlink, UserRound, Utensils,
 } from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
@@ -64,8 +65,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
             </h1>
         </header>
         <MenuList>
-            <MenuItem icon={<UserRound aria-hidden/>} label="커플 정보 보기" onClick={()=>open('couple')}/>
-            <MenuItem icon={<Share2 aria-hidden/>} label="우리가 공유한 후기" onClick={()=>open('sharedPosts')}/>
+            <CoupleLinks open={open}/>
             <MenuItem icon={<NotebookPen aria-hidden/>} label={`${name}의 수첩`} onClick={() => open('book')} disabled={!result?.ok}>
                 {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
                 {result?.ok && <small>
@@ -86,9 +86,7 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
             {state.pair && (state.growth?.pet || !pet?.accepted) && <MenuItem icon={<PawPrint aria-hidden/>} label={state.growth?.pet ? name+'의 이름과 모습' : '캐릭터 고르기'} onClick={choose}/>}
         </MenuList>
         <MenuList as="section">
-            <h2>앱 설정</h2>
-            <MenuItem icon={<HeartHandshake aria-hidden/>} label="추천 공유 설정" onClick={()=>open('sharing')}/>
-            <MenuItem icon={<SlidersHorizontal aria-hidden/>} label="홈 지도 설정" onClick={() => open('settings')}/>
+            <SettingsLinks open={open}/>
             <ThemeMenu open={()=>open('theme')}/>
             {session.push && <MenuItem icon={<Bell aria-hidden/>} label={PUSH_COPY.settings} type="button" onClick={() => open('push')} aria-haspopup="dialog">
                 <small>{session.push.value ? session.push.value.enabled && session.push.value.subscribed ? '켜짐' : '꺼짐' : ''}</small>
@@ -107,10 +105,8 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                     <span>{state.partner?.displayName}님과 연결돼 있어요.</span>
                 </p>
             </header>
-            <MenuItem icon={state.self?.avatarUrl ? <span className={loadingStyle.avatar}>
-                    <SkeletonImage src={state.self.avatarUrl} width={24} height={24}
-                        className={styles.avatar} alt="" unoptimized/>
-                </span> : <UserRound aria-hidden/>} label={copy.profile} aria-label="내 프로필 수정" aria-describedby="my-display-name" onClick={() => open('profile')}>
+            <MenuItem icon={state.self?.avatarUrl ? <Avatar className={loadingStyle.avatar} size={24}
+                name={state.self.displayName} src={state.self.avatarUrl} imageClassName={styles.avatar}/> : <UserRound aria-hidden/>} label={copy.profile} aria-label="내 프로필 수정" aria-describedby="my-display-name" onClick={() => open('profile')}>
                 <small id="my-display-name">{state.self?.displayName}</small>
             </MenuItem>
             {state.pair && <MenuItem icon={<CalendarHeart aria-hidden/>} label="커플 정보 수정" onClick={() => open('pair')}>

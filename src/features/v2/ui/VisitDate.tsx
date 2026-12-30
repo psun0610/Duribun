@@ -1,14 +1,11 @@
+import { type VisitDateTimeProps, type VisitDateProps, type VisitTimeProps } from './types/visitDate.types'
 import { Checkbox, Input } from '@/components/ui/Field'
 import { useState } from 'react'
 import { dayInKorea } from './utils/journal.utils'
 import styles from './Register.module.scss'
 
 // An empty date is incomplete. Only checking "날짜 모름" saves null.
-export const VisitDate = ({ value, change, restore }: {
-    value: string | null
-    restore?: string
-    change: (value:string | null) => void
-}) => {
+export const VisitDate = ({ value, change, restore }:VisitDateProps) => {
     const today = dayInKorea()
     const [previous, setPrevious] = useState(value || restore || today)
     return <div className={styles.visitDate} role="group" aria-label="다녀온 날">
@@ -21,4 +18,16 @@ export const VisitDate = ({ value, change, restore }: {
             } else change(previous)
         }}/>날짜 모름</label>
     </div>
+}
+
+export function VisitTime({time, change, disabled, label='시간'}:VisitTimeProps) {
+    return <label>{label}<Input type="time" disabled={disabled} value={disabled?'':time}
+        onChange={event=>change(event.target.value)}/></label>
+}
+
+export function VisitDateTime({time, onTime, label, ...date}:VisitDateTimeProps) {
+    return <>
+        <VisitDate {...date}/>
+        {date.value && <VisitTime time={time} change={onTime} label={label}/>}
+    </>
 }

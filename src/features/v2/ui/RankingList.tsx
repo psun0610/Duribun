@@ -1,5 +1,7 @@
+import { EmptyState } from '@/components/ui/EmptyState'
+import { RatingDisplay } from '@/components/ui/RatingDisplay'
 import { Button } from '@/components/ui/Button'
-import { Heart, Trophy } from 'lucide-react'
+import { Trophy } from 'lucide-react'
 
 import { PlacePhoto } from './PlaceCard'
 import { VirtualList } from './VirtualList'
@@ -11,10 +13,9 @@ import styles from './Ranking.module.scss'
 
 export const RankingList = ({ rows, session, detail, today, period, scoreLabel, reset }: RankingListProps) => {
     return <>
-        {!rows.length && <div className={styles.empty}>
-            <p>{period === 'all' ? copy.empty : copy.emptyPeriod}</p>
-            {period !== 'all' && <Button variant="neutral" onClick={reset}>{copy.reset}</Button>}
-        </div>}
+        {!rows.length && <EmptyState variant="compact" className={styles.empty}
+                description={period === 'all' ? copy.empty : copy.emptyPeriod}
+                action={period !== 'all' && <Button variant="neutral" onClick={reset}>{copy.reset}</Button>}/>}
         <VirtualList ordered items={rows} className={styles.list} estimate={113}>
             {({ place, rank, score }, index) => {
                 const isTied = rows[index - 1]?.rank === rank || rows[index + 1]?.rank === rank
@@ -39,7 +40,7 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
                         <b>{placeName(place)}</b>
                         <small>{<>{region && <>{region}　</>}{date}</>}</small>
                     </span>
-                    <strong><Heart size={15} fill="currentColor" aria-hidden/><span>{score.toFixed(1)}</span></strong>
+                    <strong><RatingDisplay score={score} size={15} filled wrapScore/></strong>
                 </Button>
             }}
         </VirtualList>

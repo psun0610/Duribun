@@ -1,10 +1,11 @@
+import { RatingDisplay } from '@/components/ui/RatingDisplay'
 import { Button } from '@/components/ui/Button'
 import { PUSH_COPY } from './const/push.const'
 import pushStyles from './Push.module.scss'
 import { useContext, useState } from 'react'
 import { Spinner } from '@/components/ui/Spinner'
 import { ReviewTransfer } from './hooks/useReviewTransfer'
-import { ChevronRight, Clock3, Heart, Mail } from 'lucide-react'
+import { ChevronRight, Clock3, Mail } from 'lucide-react'
 
 import { photoUrl } from '../types'
 import type { PlaceCardProps, Target } from './types/ui.types'
@@ -77,7 +78,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
             {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
             {(!list || !scored) && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
                 {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
-                    : <><Heart size={13}/>{average?.toFixed(1)}</>}
+                    : average==null ? null : <RatingDisplay score={average} size={13}/>}
             </span>}
         </span>
         <span className={styles.summary}>
@@ -85,7 +86,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
             <small>{<>{list ? region?.replace(/^서울(?:특별시)? /,'') : shortRegion(place)}　{visitDate(place.date,dayInKorea())}</>}</small>
             {list ? !activity && !scored && <small>{status}</small> : label}
         </span>
-        {list && scored && <strong className={styles.visitScore}><Heart size={15} aria-hidden fill="currentColor"/>{average.toFixed(1)}</strong>}
+        {list && scored && <strong className={styles.visitScore}><RatingDisplay score={average} size={15} filled/></strong>}
         {list && label}
         {list && <ChevronRight size={16}/>}
     </Button>

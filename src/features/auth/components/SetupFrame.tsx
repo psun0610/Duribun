@@ -1,10 +1,11 @@
 'use client'
 
+import { MoreButton } from '@/components/ui'
 import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useState } from 'react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { ChevronLeft, Ellipsis, LogOut } from 'lucide-react'
+import { ChevronLeft, LogOut } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 
 import { BrandMark } from '@/components/BrandMark'
@@ -27,10 +28,8 @@ const Exit = ({busy,menu}: Pick<SetupFrameProps, 'busy'> & {menu?:boolean}) => {
 const AccountMenu = ({busy,logout}: Pick<SetupFrameProps, 'busy' | 'logout'>) => {
     const [open,setOpen]=useState(false)
     return <>
-        <Button variant="ghost" className={styles.more} aria-label="더보기" aria-haspopup="dialog"
-            aria-expanded={open} disabled={busy} onClick={()=>setOpen(true)}>
-            <Ellipsis size={22} aria-hidden/>
-        </Button>
+        <MoreButton variant="ghost" className={styles.more} aria-label="더보기" aria-haspopup="dialog"
+            aria-expanded={open} disabled={busy} onClick={()=>setOpen(true)} iconSize={22}/>
         {open && <BottomSheet title="더보기" close={()=>setOpen(false)}>
             <form action={logout}><Exit busy={busy} menu/></form>
         </BottomSheet>}

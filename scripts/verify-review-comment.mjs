@@ -5,7 +5,7 @@ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedg
 try {
     const page=await browser.newPage({viewport:{width:360,height:720},hasTouch:true,isMobile:true})
     const button=name=>page.getByRole('button',{name,exact:true})
-    const field=page.getByRole('textbox',{name:'한 줄 후기',exact:true})
+    const field=page.getByRole('textbox',{name:'한 줄 후기',exact:true,disabled:false})
     const size=()=>field.evaluate(el=>[el.clientHeight,el.scrollHeight])
     page.setDefaultTimeout(11000)
     await page.goto('http://127.0.0.1:'+(process.env.PORT||3276)+'/dev/v2-qa?screen=write',{timeout:45000})

@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/Field'
-import { CalendarDays, ChevronDown, Heart } from 'lucide-react'
+import { CalendarDays, ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { SkeletonImage } from '../SkeletonImage'
+import { CoupleProfile } from '../CoupleProfile'
 import { dayInKorea, message } from '../utils/journal.utils'
 import { GuideHeader } from './GuideHeader'
 import type { PairProps } from './types/guide.types'
@@ -102,15 +102,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
             <section className={s.page}>
                 <GuideHeader step={1} skip={onSkip} busy={busy}/>
                 <div><h1>반가워요!</h1><p>{state.partner?.displayName}님과 연결됐어요.</p></div>
-                <div className={p.couple}>
-                    {[state.self, state.partner].map((person, i) => <div key={i}>
-                        <span>{person?.avatarUrl
-                            ? <SkeletonImage unoptimized src={person.avatarUrl} width={94} height={94} alt=""/>
-                            : Array.from(person?.displayName ?? '')[0]}</span>
-                        <b>{person?.displayName}</b>
-                    </div>)}
-                    <Heart aria-hidden size={26} fill="currentColor"/>
-                </div>
+                <CoupleProfile className={p.couple} people={[state.self,state.partner]} size={94} heartSize={26}/>
                 {fields}
             </section>}
         {picker && <DatePicker date={date} close={() => setPicker(false)}

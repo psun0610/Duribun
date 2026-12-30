@@ -1,9 +1,10 @@
+import { PushGroups } from './PushGroups'
 import { PendingBody } from './PageLoading'
 import { Button } from '@/components/ui/Button'
 import { useEffect, useState } from 'react'
 import { BellOff, Info } from 'lucide-react'
 import type { Session } from './types/ui.types'
-import { ALL_PUSH_KINDS, PUSH_COPY, PUSH_GROUPS } from './const/push.const'
+import { ALL_PUSH_KINDS, PUSH_COPY } from './const/push.const'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import styles from './Push.module.scss'
 
@@ -40,19 +41,7 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
                 {blocked && !canPair && <Button variant="neutral" type="button" onClick={() => setHelp(true)}>알림 허용 방법 보기</Button>}
                 {retryAndroid && <Button variant="neutral" type="button" disabled={saving} onClick={reload}>다시 확인하기</Button>}
             </div>}
-            {PUSH_GROUPS.map(({title, options}) => <fieldset key={title} disabled={saving || unsupported}>
-                <legend>{title}</legend>
-                {options.map(([kind, label, Icon, desc]) => {
-                    const selected = active.includes(kind)
-                    const toggle = () => change(selected ? active.filter(n => n !== kind) : [...active, kind])
-                    return <Button variant="neutral" type="button" key={kind} role="switch" aria-checked={selected}
-                        aria-label={label} aria-describedby={'push-desc-'+kind} onClick={toggle}>
-                        <Icon aria-hidden size={19}/>
-                        <span>{label}<small id={'push-desc-'+kind}>{desc}</small></span>
-                        <i aria-hidden/>
-                    </Button>
-                })}
-            </fieldset>)}
+            <PushGroups active={active} disabled={saving || unsupported} change={change}/>
             <p className={styles.foot}><Info size={16} aria-hidden/>{on ? PUSH_COPY.importance : PUSH_COPY.off}</p>
         </div>}
         {error && !dismissed && !retryAndroid && <p role="alert">{error}</p>}
