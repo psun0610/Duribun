@@ -15,12 +15,13 @@ import { Skeleton } from './Skeleton'
 import r from './Register.module.scss'
 
 interface EntryProps {
+    mapEntry?:boolean
     initial: PlaceEntry
     submit: (value:PlaceEntry, direct:boolean) => void
     cancel?: () => void
 }
 
-export function RegistrationEntry({initial,submit,cancel}:EntryProps) {
+export function RegistrationEntry({initial,submit,cancel,mapEntry}:EntryProps) {
     const [value,setValue] = useState(initial)
     const ready = validEntry(value)
     const unchanged = !!cancel && keyword(initial) === keyword(value)
@@ -29,6 +30,12 @@ export function RegistrationEntry({initial,submit,cancel}:EntryProps) {
         if (ready && (direct || !tooLong)) submit({...value,name:value.name.trim()},direct)
     }
     return <form className={r.entry} onSubmit={event => {event.preventDefault();commit(false)}}>
+        <label>장소명
+            <Input aria-label="장소명" placeholder="장소 이름을 입력해 주세요" value={value.name} required
+                enterKeyHint="search" autoComplete="off" maxLength={80}
+                aria-describedby={tooLong?'query-limit':undefined}
+                onChange={event=>setValue({...value,name:event.target.value})}/>
+        </label>
         <label>지역
             <Select aria-label="지역" required value={value.region}
                 onChange={event=>setValue({...value,region:event.target.value})}>
@@ -36,26 +43,23 @@ export function RegistrationEntry({initial,submit,cancel}:EntryProps) {
                 {REGION_NAMES.map(region=><option key={region}>{region}</option>)}
             </Select>
         </label>
-        <label>장소명
-            <Input aria-label="장소명" placeholder="장소 이름을 입력해 주세요" value={value.name} required
-                enterKeyHint="search" autoComplete="off" maxLength={80}
-                aria-describedby={tooLong?'query-limit':undefined}
-                onChange={event=>setValue({...value,name:event.target.value})}/>
-        </label>
         {tooLong && <p role="alert" id="query-limit">검색하려면 장소명을 77자 이내로 줄여 주세요.</p>}
-        <div data-sheet-actions className={r.actions}>
-            {cancel ? <Button variant="ghost" onClick={cancel}>취소</Button> :
-                <Button variant="ghost" disabled={!ready} onClick={()=>commit(true)}>
-                    주소 직접 입력
-                </Button>}
+        <div className={r.entryActions}>
+            <div data-sheet-actions>
             <Button variant="primary" size="lg" type="submit" disabled={!ready || tooLong}>
-                {unchanged ? '돌아가기' : '주소 검색하기'}
+                <Search size={18} aria-hidden/>{unchanged ? '돌아가기' : '장소 검색하기'}
             </Button>
+            </div>
+            {cancel ? <Button variant="ghost" onClick={cancel}>취소</Button> :
+                <Button variant="neutral" disabled={!ready} onClick={()=>commit(true)}>
+                    <MapPin size={17} aria-hidden/>{mapEntry?'지도에서 직접 추가':'주소 직접 입력'}
+                </Button>}
         </div>
     </form>
 }
 
 interface SearchProps {
+    mapEntry?:boolean
     entry:PlaceEntry
     lookup:ReturnType<typeof useRegistrationSearch>
     revise:()=>void
@@ -65,7 +69,7 @@ interface SearchProps {
     existing:(match:Match,query:string,region:string)=>void
 }
 
-export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting}:SearchProps) {
+export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting,mapEntry}:SearchProps) {
     const {result,error,loading,search,more,query,draft,setDraft,scroll:scrollRef} = lookup
     const list = useRef<HTMLDivElement>(null)
     const [change,setChange]=useState<{hit:Hit;region:string;match?:Match}>()
@@ -123,7 +127,7 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting
         <Button variant="neutral" className={r.query} onClick={revise} aria-label="수정">
             <span>{keyword(entry)}</span><b>장소명 수정</b>
         </Button>
-        <Button variant="ghost" onClick={direct}>주소 직접 입력<ChevronRight size={16} aria-hidden/></Button>
+        <Button variant="ghost" onClick={direct}>{mapEntry?'지도에서 직접 추가':'주소 직접 입력'}<ChevronRight size={16} aria-hidden/></Button>
         {change && <BottomSheet title="지역을 변경할까요?" close={()=>setChange(undefined)}>
             <p>선택한 {change.hit.name}의 주소는 {change.region}에 있어요. 기존 지역은 {entry.region}이에요.</p>
             <div className={r.actions}>

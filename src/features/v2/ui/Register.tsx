@@ -11,10 +11,12 @@ import { dayInKorea, message, unavailable } from './utils/journal.utils'
 import { hasPin, province } from './utils/map.utils'
 import { displayedCategory, keyword, manualAddress, placeInput } from './utils/registrationSteps'
 import type { ManualCategory, PlaceChoice, PlaceEntry } from './utils/registrationSteps'
+import { attachPin, directPin } from './utils/registrationPin'
 import { uploadRegistrationPhotos } from './utils/registrationPhotos'
 import { useRegistrationSearch } from './hooks/useRegistrationSearch'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SaveProgress } from './SaveProgress'
+import { PinEditor } from './PinPicker'
 import { PlaceSearch, RegistrationEntry } from './PlaceSearch'
 import { VisitDate, VisitTime } from './VisitDate'
 import { LocationPreview } from './LocationPreview'
@@ -51,6 +53,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
     const [choice,setChoice] = useState<PlaceChoice>()
     const [street,setStreet] = useState('')
     const [verified,setVerified] = useState(false)
+    const [byPin,setByPin]=useState(true)
     const [point,setPoint] = useState<Pin>()
     const [locating,setLocating] = useState(false)
     const [showMap,setShowMap] = useState(false)
@@ -62,6 +65,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
     const [extra,setExtra] = useState(false)
     const [photos,setPhotos] = useState<PendingPhoto[]>([])
     const [preparing,setPreparing] = useState(false)
+    const [pendingPin,setPendingPin] = useState<Pin>()
     const [receipt,setReceipt] = useState<Saved>()
     const [revisit,setRevisit] = useState<Match>()
     const [sameDay,setSameDay] = useState<string>()
@@ -128,6 +132,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
             setChoice(undefined)
         }
         setEntry(value)
+        setByPin(true)
         setViaList(!direct)
         go(direct ? 'manual' : 'search')
         if (!direct) void lookup.search(value)
@@ -194,15 +199,37 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         }
         saved(record)
     }
+    const complete = async (record:Saved,pin?:Pin) => {
+        if (pin) {
+            setReceipt(record)
+            setPendingPin(pin)
+            if (!await attachPin(session,record,pin).catch(()=>false)) {
+                setError('위치를 저장하지 못했어요. 다시 시도하거나 기록에서 위치를 확인해 주세요.')
+                return
+            }
+            setPendingPin(undefined)
+        }
+        await finish(record)
+    }
     const submit = async () => {
-        if (inFlight.current || locked || !choice || !validDate) return
+        if (inFlight.current || locked || !choice || !validDate || (!revisit && !manualCategory)) return
+        if (receipt) {
+            inFlight.current=true
+            setSubmitting(true)
+            try { await complete(receipt,pendingPin) }
+            catch { setError(message(unavailable())) }
+            finally { inFlight.current=false;setSubmitting(false) }
+            return
+        }
         const input = placeInput(entry,choice,manualCategory)
+        const manualPin=!revisit && !hit && byPin
+        const pin=manualPin ? directPin(choice,entry.region,point) : undefined
+        if (manualPin && !pin) return setError('지도에서 위치를 지정해 주세요.')
         if (!input) return setError('지역과 장소명을 다시 확인해 주세요.')
         inFlight.current = true
         setSubmitting(true)
         setError('')
         try {
-            if (receipt) return await finish(receipt)
             if ('address' in choice && !matches && !revisit) {
                 const result = check(await api.run('match', {
                     name:entry.name,...(choice.resolved ? {address:choice.address} : {}),
@@ -225,7 +252,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
             } else if (result.id && ['existing_candidate','visited'].includes(result.error ?? '')) {
                 openExisting(result.id,visiting && result.error==='existing_candidate')
             } else if (result.ok && result.id) {
-                await finish({id:result.id, kind:result.kind ?? initial})
+                await complete({id:result.id, kind:pin ? initial : result.kind ?? initial},pin)
             } else if (hit && ['not_found','ambiguous','invalid'].includes(result.error ?? '')) {
                 lookup.clear()
                 setError('지점을 확인하지 못했어요. 변경을 눌러 다시 골라 주세요.')
@@ -242,9 +269,9 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         }
     }
     const question = visiting ? '어디에 다녀왔나요?' : '어디에 가고 싶나요?'
-    const brief = !editing && !receipt && (stage==='entry' || stage==='record')
-    const subtitle = receipt ? '방문 기록을 저장했어요' : editing ? '장소 수정' :
-        stage==='entry' ? question : stage==='manual' ? '직접 등록할게요' :
+    const brief = !editing && !receipt && stage==='record'
+    const subtitle = receipt ? (visiting?'방문 기록을 저장했어요':'후보를 저장했어요') : editing ? '장소 수정' :
+        stage==='entry' ? question : stage==='manual' ? (byPin?'지도에서 직접 추가':'직접 등록할게요') :
         stage==='search' ? (visiting?'다녀온 지점을 골라 주세요':'가고 싶은 지점을 골라 주세요') :
         visiting ? '방문 정보' : '후보 정보'
 
@@ -256,20 +283,35 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         <h3 key={subtitle} className={r.question} data-brief={brief || undefined} ref={heading} tabIndex={-1}>{subtitle}</h3>
         {receipt ? <div className={r.entry}>
             {!submitting && <>
-                <p role="alert">남은 사진 {photos.length}장. {error}</p>
-                <Button variant="primary" size="lg" onClick={submit} disabled={locked}>사진 다시 저장</Button>
+                <p role="alert">{photos.length>0 && '남은 사진 '+photos.length+'장. '}{error}</p>
+                <Button variant="primary" size="lg" onClick={submit} disabled={locked}>{pendingPin?'위치 다시 저장':'사진 다시 저장'}</Button>
                 <Button variant="ghost" onClick={back}>기록 보기</Button>
             </>}
         </div> : editing || stage==='entry' ?
-            <RegistrationEntry initial={entry} submit={start} cancel={editing ? ()=>setEditing(false) : undefined}/> :
+            <RegistrationEntry mapEntry initial={entry} submit={start} cancel={editing ? ()=>setEditing(false) : undefined}/> :
         stage==='search' ?
-            <PlaceSearch entry={entry} lookup={lookup} revise={()=>setEditing(true)} choose={choose} visiting={visiting}
-                direct={()=>go('manual')} existing={existing}/> :
+            <PlaceSearch mapEntry entry={entry} lookup={lookup} revise={()=>setEditing(true)} choose={choose} visiting={visiting}
+                direct={()=>{setByPin(true);setPoint(undefined);go('manual')}} existing={existing}/> :
+        stage==='manual' && byPin ?
+            <div className={r.entry}>
+                <Button className={r.query} variant="neutral" aria-label="수정" onClick={()=>setEditing(true)}>
+                    <Pencil size={16}/><span>{keyword(entry)}</span><b>수정</b>
+                </Button>
+                <Button variant="ghost" onClick={()=>{setPoint(undefined);setByPin(false)}}>주소 직접 입력</Button>
+                <PinEditor required address={entry.region} value={point ?? null} onChange={pin=>{
+                    if(!pin || !hasPin(pin)) return
+                    setPoint(pin)
+                    setChoice({address:entry.region,resolved:false})
+                    go('record')
+                    setShowMap(true)
+                }}/>
+            </div> :
         stage==='manual' ?
             <form className={r.entry} onSubmit={event=>{event.preventDefault();void locate()}}>
                 <Button className={r.query} variant="neutral" aria-label="수정" onClick={()=>{cancelLocation();setEditing(true)}}>
                     <Pencil size={16} aria-hidden/><span>{keyword(entry)}</span><b>수정</b>
                 </Button>
+                <Button variant="ghost" type="button" onClick={()=>{cancelLocation();setPoint(undefined);setByPin(true)}}>지도에서 직접 추가</Button>
                 <div className={r.address}>
                     <label>주소 <small>선택</small>
                         <Input aria-label="주소" value={street} onChange={event=>reviseAddress(event.target.value)}
@@ -299,12 +341,12 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                         </Button>
                         <Button variant="ghost" onClick={back}>변경</Button>
                     </div>
-                    {location && showMap && <LocationPreview location={location} address={address ?? ''}/>}
+                    {location && showMap && <LocationPreview location={location} live={!!hit} address={address ?? ''}/>}
                     {revisit ? <p>다시 방문한 날을 기록해요. <Button variant="ghost" onClick={()=>detail({id:revisit.id})}>이전 기록 보기</Button></p>
                     : <div className={r.group}>
-                        <h4>장소 분류</h4>
+                        <h4>장소 분류{!manualCategory && <small> {category==='pending' ? '선택해 주세요' : categories[category]+' 추천'}</small>}</h4>
                         <SegmentedControl variant="neutral" className={r.choices} ariaLabel="장소 분류"
-                            value={category} onChange={setManualCategory}
+                            value={manualCategory ?? null} onChange={setManualCategory}
                             options={[...categoryKeys,'pending' as const].map(value=>({value,label:categories[value]}))}/>
                     </div>}
                     {visiting && <VisitDate value={date} restore={lastDate} change={value=>{
@@ -334,7 +376,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                         </Button>)}
                     </div>}
                     {error && <p role="alert">{error}</p>}
-                    <div data-sheet-actions className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate || !!sameDay}>
+                    <div data-sheet-actions className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate || !!sameDay || (!revisit && !manualCategory)}>
                         {matches ? '별개 장소로 저장하기' : visiting ? '기록 저장' : copy.candidate}
                     </Button></div>
                 </fieldset>

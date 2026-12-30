@@ -11,6 +11,10 @@ const hit:Hit = {
 const choice = {hit, inputKey:keyword(entry), query:keyword(entry)}
 
 describe('세 단계 장소 등록', ()=>{
+    it('추천과 같은 항목을 직접 누르면 음식점으로 저장한다',()=>{
+        expect(placeInput(entry,choice,'restaurant')).toMatchObject({category:'restaurant'})
+        expect(placeInput(entry,choice,'restaurant')).not.toHaveProperty('autoCategory')
+    })
     it('지역과 독립적으로 작성한 제목을 유지하고 지점 확인에만 검색 결과를 사용한다',()=>{
         expect(validEntry({...entry, name:'   '})).toBe(false)
         expect(validEntry({...entry, region:'퍼스'})).toBe(false)
