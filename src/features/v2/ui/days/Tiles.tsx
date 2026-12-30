@@ -12,7 +12,7 @@ import type { Session } from '../types/ui.types'
 import { dayLabel, regionLabel } from './utils/day.utils'
 import { DayQuote } from './DayQuote'
 import { DayScene } from './DayScene'
-import type { DayCardProps, DayPhoto } from './types/day.types'
+import type { DayCardProps, DayPhoto, GalleryItem } from './types/day.types'
 import s from './Diary.module.scss'
 
 export function PhotoImage({session,item,full=false}:{session:Session;item:DayPhoto;full?:boolean}) {
@@ -57,12 +57,12 @@ export function DateCard({day,session,show,loadingNote,resolving}:DayCardProps &
     </Button>
 }
 
-export function PhotoTile({item,session,show,number}:{item:DayPhoto;session:Session;show:()=>void;number:number}) {
+export function PhotoTile({item,session,show,number}:{item:GalleryItem;session:Session;show:()=>void;number:number}) {
     const {visit:place}=item
     return <Button variant="custom" className={s.photoTile}
-        aria-label={[placeName(place),formatDay(place.date),'사진 '+number].join(' ')}
+        aria-label={[placeName(place),formatDay(place.date),item.path?'사진 '+number:'장소 상세'].join(' ')}
         onClick={show}>
-        <span>{<PhotoImage item={item} session={session}/>}</span>
+        <span><PlacePhoto place={{...place,thumbnail:item.path}} session={session}/></span>
         <b>{placeName(place)}</b>
         <time dateTime={place.date ?? undefined}>{visitDate(place.date,dayInKorea())}</time>
     </Button>

@@ -106,7 +106,7 @@
     gap:var(--space-8); padding:0; background:none; color:inherit; border:none;
     border-radius:var(--space-12); text-align:left;
     span {position:relative; background:$color-muted-surface; border-radius:inherit; aspect-ratio:1; overflow:hidden;}
-    img {width:100%; height:100%; object-fit:cover;}
+    img,svg[data-art] {display:block; width:100%; height:100%; object-fit:cover;}
     b {font-size:var(--type-label); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;}
     time {font-size:var(--type-caption); color:$color-muted; font-weight:var(--weight-medium);}
 }

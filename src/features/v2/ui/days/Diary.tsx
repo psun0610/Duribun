@@ -57,7 +57,7 @@ export function Diary(props:DiaryProps) {
     ), order),[places,order,due,term])
     const rows=useMemo(()=>mode==='장소별'?uniquePlaces(sorted):sorted,[mode,sorted])
     const days=useMemo(()=>mode==='날짜별'?daysFrom(sorted,dayNotes.notes,dayOrder):[],[mode,sorted,dayNotes.notes,dayOrder])
-    const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted) : [],[mode,sorted])
+    const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted,atlas?'map':'home') : [],[mode,sorted,atlas])
 
     const total=mode==='날짜별'?days.length:mode==='갤러리'?photos.length:rows.length
     const pendingStart=pending && !result

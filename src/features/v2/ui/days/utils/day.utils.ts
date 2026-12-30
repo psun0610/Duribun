@@ -4,7 +4,7 @@ import type { Place } from '../../../types'
 import { formatDay } from '../../utils/journal.utils'
 import { placeRegion } from '../../utils/places.utils'
 import type { dayOrders } from '../../utils/footprintSort'
-import type { Day, DayPhoto } from '../types/day.types'
+import type { Day, DayPhoto, GalleryItem } from '../types/day.types'
 
 export const venue = (place:Place) => place.venueId || place.providerId || place.id
 
@@ -56,19 +56,20 @@ export function inTimeOrder(items:Place[],order:string[] = []) {
 
 // Keep the first sorted visit's slot even when a later visit supplies the cover.
 // Only use photos returned for this viewer. A thumbnail alone grants no access.
-export function galleryPhotos(visits:readonly Place[]):DayPhoto[] {
-    const choices = new Map<string,DayPhoto | undefined>()
+export function galleryPhotos(visits:readonly Place[], scope:'home'|'map'='map'):GalleryItem[] {
+    const choices = new Map<string,GalleryItem>()
     for (const visit of visits) {
         const key = venue(visit)
         const current = choices.get(key)
         if (current?.cover) continue
         const photos = visit.photos ?? []
         const cover = photos.find(photo=>photo.cover)
-        if (current && !cover) continue
+        if (current?.path && !cover) continue
         const selected = cover ?? photos.find(photo=>photo.path===visit.thumbnail) ?? photos[0]
-        choices.set(key,selected && {...selected,visit})
+        if (selected) choices.set(key,{...selected,visit})
+        else if (!current) choices.set(key,{id:'place:'+key,visit,path:null})
     }
-    return Array.from(choices.values()).filter(photo=>photo!==undefined)
+    return Array.from(choices.values()).filter(item=>scope==='home' || item.path!==null)
 }
 
 export function photosFor(visits:Place[],cover?:string|null):DayPhoto[] {
