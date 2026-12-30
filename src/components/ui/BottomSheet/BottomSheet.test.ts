@@ -17,7 +17,6 @@ describe('공통 바텀시트 사용 규칙',()=>{
             'features/v2/ui/SaveProgress.tsx', 'features/v2/ui/pairBooks/PairBooks.tsx',
             'features/v2/ui/pairRoom/PairRoom.tsx',
             'features/place/components/PlaceRegistrationPanel/PlaceRegistrationPanel.tsx',
-            'features/review/components/ReviewWriterPanel/ReviewWriterPanel.tsx',
         ])
         for (const file of components) {
             const source = code(file)

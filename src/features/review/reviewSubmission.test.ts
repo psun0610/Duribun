@@ -3,6 +3,10 @@ import path from 'path'
 
 import { describe, expect, it } from 'vitest'
 
+import { photoConsents } from '../v2/ui/utils/photoVisibility.utils'
+import { writerRequirements, writerRubric } from '../v2/ui/utils/writer.utils'
+import { REVIEW_RATING_OPTIONS } from './const/reviewSubmission.const'
+
 const initialSchemaSql = readFileSync(
     path.resolve(
         process.cwd(),
@@ -10,32 +14,6 @@ const initialSchemaSql = readFileSync(
     ),
     'utf8'
 )
-const reviewActionsSource = readFileSync(
-    path.resolve(process.cwd(), 'src/features/review/actions.ts'),
-    'utf8'
-)
-const reviewPanelSource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/components/ReviewWriterPanel/ReviewWriterPanel.tsx'
-    ),
-    'utf8'
-)
-const reviewPanelCopySource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/const/reviewSubmission.const.ts'
-    ),
-    'utf8'
-)
-const reviewUtilsSource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/utils/reviewSubmission.utils.ts'
-    ),
-    'utf8'
-)
-
 describe('review submission', () => {
     it('requires the private review photos bucket and storage policy', () => {
         expect(initialSchemaSql).toContain(
@@ -68,45 +46,31 @@ describe('review submission', () => {
             'constraint review_rating_score_range check'
         )
         expect(initialSchemaSql).toContain('score * 2 = round(score * 2)')
-        expect(reviewPanelCopySource).toContain('REVIEW_RATING_OPTIONS')
-        expect(reviewPanelSource).toContain('ratingKey')
-        expect(reviewPanelSource).toContain('ratingLabel')
-        expect(reviewPanelSource).toContain('ratingScore')
-        expect(reviewActionsSource).toContain('parseReviewRatings')
-        expect(reviewActionsSource).toContain('getRepresentativeRating')
-        expect(reviewActionsSource).toContain('review_ratings')
     })
 
-    it('uploads multiple photos with explicit photo kinds', () => {
-        expect(reviewPanelSource).toContain('selectedPhotos')
-        expect(reviewPanelSource).toContain('ReviewPhotoGrid')
-        expect(reviewPanelSource).toContain('photoFile')
-        expect(reviewPanelSource).toContain('photoKind')
-        expect(reviewPanelCopySource).toContain("addPhoto: '사진 넣기'")
-        expect(reviewActionsSource).toContain('buildReviewPhotoInputs')
-        expect(reviewActionsSource).toContain('review-photos')
-        expect(reviewActionsSource).toContain('storage_path')
+    it('restores detailed ratings by label without mixing categories', () => {
+        const drafts = { cafe: { scores: { '커피맛': 4.5 }, selected: [] } }
+        const cafe = writerRubric('cafe', drafts, [])
+        expect(cafe?.metrics.map(metric => metric.label)).toEqual(
+            REVIEW_RATING_OPTIONS.cafe.map(option => option.label)
+        )
+        expect(cafe?.metrics).toContainEqual({ label: '커피맛', score: 4.5 })
+        expect(writerRubric('restaurant', drafts, [])?.metrics.every(metric => metric.score === 0)).toBe(true)
     })
 
-    it('requires rating metrics, tags, one-line text, and at least one photo', () => {
-        expect(reviewActionsSource).toContain(
-            '별점을 모두 골라주세요. 반 칸 단위로 고를 수 있어요.'
-        )
-        expect(reviewActionsSource).toContain(
-            '어떤 점이 좋았는지 하나만 골라주세요.'
-        )
-        expect(reviewActionsSource).toContain(
-            '사진을 한 장 이상 넣고, 어디까지 보여줄지 골라주세요.'
-        )
-        expect(reviewPanelSource).toContain('reviewState.errorMessage')
-        expect(reviewPanelSource).toContain('reviewState.successMessage')
+    it('counts missing scores and measures the comment in Unicode code points', () => {
+        const result = writerRequirements([{score: 4.5}, {score: 0}], [], '가'.repeat(299) + '🍓')
+        expect(result.missing).toBe(1)
+        expect(result.count).toBe(300)
     })
 
-    it('connects uploaded photos to review rows through storage paths', () => {
-        expect(reviewActionsSource).toContain('getReviewPhotoPath')
-        expect(reviewActionsSource).toContain('review_photos')
-        expect(reviewActionsSource).toContain('review_tags')
-        expect(reviewUtilsSource).toContain('buildReviewPhotoInputs')
-        expect(reviewUtilsSource).toContain('normalizeReviewText')
+    it('keeps new photos private and only submits consent for the author’s photos', () => {
+        const photos = [
+            {id: 'new', path: 'a', mine: true},
+            {id: 'saved', path: 'b', mine: true, shareIncluded: true},
+            {id: 'partner', path: 'c', mine: false},
+        ]
+        expect(photoConsents(photos)).toEqual({new: false, saved: true})
+        expect(photoConsents(photos, {new: true, saved: false, partner: true})).toEqual({new: true, saved: false})
     })
 })

@@ -21,20 +21,7 @@ const placeActionsSource = readFileSync(
     path.resolve(process.cwd(), 'src/features/place/actions.ts'),
     'utf8'
 )
-const reviewDetailPanelSource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/components/ReviewDetailPanel/ReviewDetailPanel.tsx'
-    ),
-    'utf8'
-)
-const reviewDetailCopySource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/components/ReviewDetailPanel/const/reviewDetailPanel.const.ts'
-    ),
-    'utf8'
-)
+const reviewScopeSource = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/social/ReviewScope.tsx'), 'utf8')
 const shareActionsSource = readFileSync(
     path.resolve(process.cwd(), 'src/features/share/actions.ts'),
     'utf8'
@@ -52,13 +39,9 @@ describe('share eligibility', () => {
         expect(placeActionsSource).toContain('updateCouplePlaceSharing')
         expect(placeActionsSource).toContain('.update({ is_public: isPublic })')
         expect(placeActionsSource).toContain("couple.status !== 'active'")
-        expect(reviewDetailPanelSource).toContain('updateCouplePlaceSharing')
-        expect(reviewDetailCopySource).toContain(
-            "sharePrivateTitle: '지금은 우리끼리만 봐요'"
-        )
-        expect(reviewDetailCopySource).toContain(
-            "sharePublicTitle: '지금은 밖에도 보여요'"
-        )
+        expect(reviewScopeSource).toContain('!data.excluded && mask')
+        expect(reviewScopeSource).toContain('Math.min(data.scope,data.partner)')
+        expect(reviewScopeSource).toContain('data.publishedScope??0')
     })
 
     it('keeps public visibility gated by completed reviews and public photos', () => {

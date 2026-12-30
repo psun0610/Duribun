@@ -18,13 +18,8 @@ const reviewActionsSource = readFileSync(
     path.resolve(process.cwd(), 'src/features/review/actions.ts'),
     'utf8'
 )
-const reviewDetailPanelSource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/components/ReviewDetailPanel/ReviewDetailPanel.tsx'
-    ),
-    'utf8'
-)
+const reviewDetailPanelSource = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/Detail.tsx'), 'utf8')
+const reviewsSource = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/Reviews.tsx'), 'utf8')
 const registeredPlaceCardsSource = readFileSync(
     path.resolve(
         process.cwd(),
@@ -43,20 +38,6 @@ const reviewWriterPageSource = readFileSync(
     path.resolve(
         process.cwd(),
         'src/app/app/places/[couplePlaceId]/review/new/page.tsx'
-    ),
-    'utf8'
-)
-const reviewCardSource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/components/ReviewDetailPanel/components/ReviewCard.tsx'
-    ),
-    'utf8'
-)
-const reviewDetailCopySource = readFileSync(
-    path.resolve(
-        process.cwd(),
-        'src/features/review/components/ReviewDetailPanel/const/reviewDetailPanel.const.ts'
     ),
     'utf8'
 )
@@ -89,25 +70,15 @@ describe('review detail', () => {
         expect(registeredPlaceCardsSource).toContain(
             'getReviewDetailTargetPlace'
         )
-        // 줄바꿈은 포맷터가 정하므로 공백을 지우고 비교합니다.
-        expect(reviewDetailPanelSource.replace(/\s+/g, '')).toContain(
-            'REVIEW_STATUS_MESSAGE[detail.reviewStatus]'
-        )
+        expect(reviewDetailPanelSource).toContain('<Reviews')
     })
 
-    it('uses the documented review status copy from a single definition', () => {
-        expect(reviewStatusCopySource).toContain("none: '이 장소는 어땠나요?'")
-        expect(reviewStatusCopySource).toContain(
-            "'waiting-partner': '상대를 기다리는 중...'"
-        )
-        expect(reviewStatusCopySource).toContain(
-            "'partner-waiting': '상대가 기다리고 있어요'"
-        )
-        expect(reviewStatusCopySource).toContain("complete: '둘 다 남겼어요'")
+    it('keeps the partner review hidden until both people have rated the visit', () => {
+        expect(reviewsSource).toContain('place.myRated && place.partnerRated && mine && other')
+        expect(reviewsSource).toContain('open && other && card(partner,other,false)')
     })
 
     it('keeps every review status label distinct and defined in one place', () => {
-        expect(reviewDetailCopySource).not.toContain('REVIEW_STATUS_LABEL')
         expect(couplePlaceAppCopySource).not.toContain('REVIEW_STATUS_LABEL')
         expect(registeredPlaceCardsSource).toContain('REVIEW_STATUS_BADGE')
 
@@ -123,23 +94,16 @@ describe('review detail', () => {
     })
 
     it('shows private one-line reviews, rating metrics, tags, and photos only inside the couple space', () => {
-        expect(reviewCardSource).toContain('oneLineReview')
-        expect(reviewCardSource).toContain('review.ratings')
-        expect(reviewCardSource).toContain('ratingBreakdown')
-        expect(reviewCardSource).toContain('photoGrid')
-        expect(reviewCardSource).toContain('REVIEW_PHOTO_KIND_LABEL')
-        expect(reviewActionsSource).toContain('review_ratings')
-        expect(reviewDetailCopySource).toContain("myReview: '내가 남긴 말'")
-        expect(reviewDetailCopySource).toContain(
-            "partnerReview: '상대가 남긴 말'"
-        )
+        expect(reviewsSource).toContain('review.comment')
+        expect(reviewsSource).toContain('scoreRows(')
+        expect(reviewDetailPanelSource).toContain('<PhotoCarousel')
+        for (const table of ['review_ratings', 'review_tags', 'review_photos']) {
+            expect(reviewActionsSource).toContain(table)
+        }
     })
 
-    it('keeps completed review state aligned with average rating and photo visibility rules', () => {
-        expect(reviewDetailPanelSource).toContain('averageRating')
-        expect(reviewStatusCopySource).toContain("complete: '둘 다 남겼어요'")
-        expect(reviewDetailCopySource).toContain("privateBadge: '우리끼리만'")
-        expect(reviewDetailCopySource).toContain("publicBadge: '밖에도 보여요'")
+    it('only displays the couple average when both reviews are available', () => {
+        expect(reviewsSource).toContain('open && place.average!=null')
     })
 
     it('shows review status as a dot on the photo, not a badge below', () => {
@@ -172,7 +136,7 @@ describe('review detail', () => {
     it('closes through the shared sheet only after the exit animation', () => {
         const dismiss = readFileSync(path.resolve(process.cwd(), 'src/components/ui/BottomSheet/useModalDismiss.ts'), 'utf8')
         expect(reviewDetailPanelSource).toContain('<BottomSheet')
-        expect(reviewDetailPanelSource).toContain('close={onClose}')
+        expect(reviewDetailPanelSource).toContain('close={close}')
         expect(dismiss).toMatch(/animation\.onfinish[\s\S]*?complete\(\)/)
         expect(dismiss).toContain('node.dataset.closing')
     })

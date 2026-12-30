@@ -39,44 +39,31 @@ const TARGETS = [
             await page.waitForTimeout(500)
         },
     },
-    { name: '09-review-writer', path: '/dev/ui-preview?screen=review-writer' },
+    { name: '09-review-writer', path: '/dev/v2-qa?screen=write' },
     {
         name: '10-review-writer-filled',
-        path: '/dev/ui-preview?screen=review-writer',
+        path: '/dev/v2-qa?screen=write',
         async setup(page) {
-            const sliders = page.locator('[role="slider"]')
-            const count = await sliders.count()
-
-            for (let index = 0; index < count; index += 1) {
-                const box = await sliders.nth(index).boundingBox()
-
-                if (box) {
-                    await page.mouse.click(
-                        box.x + box.width * 0.82,
-                        box.y + box.height / 2
-                    )
-                }
+            const writer = page.getByRole('dialog', { name: '별점 남기기' })
+            await writer.getByRole('button', { name: '상세 평가' }).click()
+            for (const slider of await writer.getByRole('slider').all()) {
+                await slider.press('End')
             }
-
-            await page
-                .locator('textarea[name="oneLineReview"]')
+            await writer.getByRole('textbox', { name: '한 줄 후기' })
                 .fill('창가 자리가 최고. 햇살이 너무 예뻤던 날')
-            await page.getByText('분위기', { exact: true }).first().click()
-            await page.getByText('뷰', { exact: true }).first().click()
-            await page.waitForTimeout(400)
+            await writer.getByRole('button', { name: '조용해요' }).click()
+            await writer.getByRole('slider').first().scrollIntoViewIfNeeded()
         },
     },
     {
         name: '11-review-writer-bottom',
-        path: '/dev/ui-preview?screen=review-writer',
+        path: '/dev/v2-qa?screen=write',
         async setup(page) {
-            await page.locator('form').evaluate(form => {
-                form.parentElement?.scrollTo(0, form.scrollHeight)
-            })
-            await page.waitForTimeout(400)
+            await page.getByRole('button', { name: '비추천', exact: true }).scrollIntoViewIfNeeded()
+            await page.locator('dialog[open] input[type="file"]').last().scrollIntoViewIfNeeded()
         },
     },
-    { name: '12-review-detail', path: '/dev/ui-preview?screen=review-detail' },
+    { name: '12-review-detail', path: '/dev/v2-qa?screen=compare' },
 ]
 
 mkdirSync(OUT_DIR, { recursive: true })
