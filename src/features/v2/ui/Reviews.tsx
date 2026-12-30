@@ -1,16 +1,14 @@
 import { RatingDisplay } from '@/components/ui/RatingDisplay'
-import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
-import { ChevronDown, LockKeyhole, Heart, Pencil, Star } from 'lucide-react'
+import { ChevronDown, LockKeyhole, Pencil, Star } from 'lucide-react'
 import type { Place, Review, Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { scoreRows } from './utils/ratings'
-import { Writer } from './Writer'
 import s from './Reviews.module.scss'
 import ratings from './ReviewHearts.module.scss'
 
 interface Props {
-    session:Session; place:Place; tags:Tag[]; waiting:boolean; write:boolean
+    session:Session; place:Place; tags:Tag[]; waiting:boolean
     setWrite:(value:boolean)=>void
 }
 
@@ -19,15 +17,15 @@ const hearts = (score?:number) => score==null ? '–' : (
         <span className={ratings.hearts} role="img" aria-label={`5점 만점에 ${score}점`}>
             {[1,2,3,4,5].map(point=>
                 <span key={point} aria-hidden="true">
-                    <Heart fill={score>=point?'currentColor':'none'}/>
-                    {score===point-.5 && <Heart className={ratings.half} fill="currentColor"/>}
+                    <Star fill={score>=point?'currentColor':'none'}/>
+                    {score===point-.5 && <Star className={ratings.half} fill="currentColor"/>}
                 </span>)}
         </span>
         <b aria-hidden="true">{score.toFixed(1)}</b>
     </span>
 )
 
-export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
+export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
     const {myReview:mine,partnerReview:other} = place
     const open = !!(place.myRated && place.partnerRated && mine && other)
     const partner = session.state.partner?.displayName || '상대'
@@ -64,11 +62,9 @@ export const Reviews = ({session,place,tags,waiting,write,setWrite}:Props) => {
         {mine && card(me,mine,true)}
         {open && other && card(partner,other,false)}
         {!!common.size && <small>공통 태그&ensp;{Array.from(common,tag=>'#'+tag).join(' ')}</small>}
-        {!place.myRated && <Button variant="primary" disabled={waiting} onClick={()=>setWrite(true)}><Star size={17} aria-hidden/>별점 남기기</Button>}
         {!open && <div className={s.wait}>
             <LockKeyhole size={14} aria-hidden/>{place.myRated ? partner+'의 후기 대기 중' :
                 place.partnerRated ? '내 별점을 저장하면 '+partner+'의 후기가 열려요.' : '둘 다 후기를 남기면 함께 볼 수 있어요.'}
         </div>}
-        {write && <Writer place={place} tags={tags} session={session} close={()=>setWrite(false)} pending={waiting}/>}
     </section>
 }

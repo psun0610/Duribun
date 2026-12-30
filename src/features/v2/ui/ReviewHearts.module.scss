@@ -16,7 +16,6 @@
 .hearts {
     display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr));
-    --heart-separation:2%;
     gap:var(--heart-separation);
     width:min(100%,6.25rem);
     min-width:0;

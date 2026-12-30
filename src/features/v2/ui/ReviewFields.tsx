@@ -13,7 +13,7 @@ export function QuickRating({score=0,change}:QuickRatingProps) {
 const choices = [['yes','추천',ThumbsUp],['neutral','보통',Meh],['no','비추천',ThumbsDown]] as const
 
 export function RecommendationPicker({value=null,change}:RecommendationPickerProps) {
-    const question = '다른 커플에게 추천하고 싶나요?'
+    const question = '다른 커플들에게 추천하고 싶나요?'
     return <>
         <h3>{question}</h3>
         <SegmentedControl variant="neutral" ariaLabel={question} value={value} disabled={!change}

@@ -1,3 +1,4 @@
+import { Plus, Minus } from 'lucide-react'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PlaceSummary } from './PlaceSummary'
@@ -24,6 +25,12 @@ import { ReviewStars } from './ReviewStars'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
 import w from './Writer.module.scss'
+
+const tagText:Record<string,string>={
+    '분위기':'분위기가 좋아요', '재미':'재미있어요', '예약 추천':'예약을 추천해요',
+    '사진 명소':'사진이 잘 나와요', '데이트 추천':'데이트하기 좋아요','다시 가고 싶음':'또 가고 싶어요',
+    '맛':'맛있어요','서비스':'친절해요','가격':'가격이 좋아요','뷰':'전망이 좋아요',
+}
 
 const reasons={
     yes:['기념일에 좋아요','평일에 추천','대중교통 추천'],
@@ -86,6 +93,8 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
     const conflict = sharingChanged || JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
     const canDismiss = () => !dirty || window.confirm(copy.discard)
     const {missing,count} = writerRequirements(metrics,selected,comment)
+    const [showComment,setShowComment]=useState(!!comment)
+    const [showPhotos,setShowPhotos]=useState(!!files.length || !!place.photos?.some(p=>p.mine))
     const rating = simple ? quick : meanScore(metrics.map(m=>m.score))
     const photos = (place.photos??[]).filter(p=>p.mine)
     const locked = session.busy || pending || uploading
@@ -121,12 +130,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
         else setError({category,text:message(response)})
     }
     return <BottomSheet pagePath={`/app/journal/place/${place.id}/write`} steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'별점 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
-        <PlaceSummary ref={seen} session={session} place={{...place,category}} variant="review">
-            {rubric && <Button variant="neutral" disabled={locked} aria-expanded={!simple} onClick={()=>{
-                setSimple(!simple)
-                setDirty(true)
-            }}>{simple?'상세 평가':'간편 별점'}<ChevronDown aria-hidden size={15}/></Button>}
-        </PlaceSummary>
+        <div data-simple={simple} className={w.summary}><PlaceSummary ref={seen} session={session} place={{...place,category}} variant="review"/></div>
         {canChoose && <section className={w.category}>
             <h3>{rubric?'후기 종류':'후기 종류를 선택해 주세요'}</h3>
             <SegmentedControl variant="neutral" className={styles.switches} ariaLabel="후기 종류"
@@ -134,9 +138,17 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 options={categoryKeys.map(value=>({value,label:categories[value]}))}/>
         </section>}
         {rubric && <>
-            {simple ? <QuickRating score={quick} change={v=>{setDirty(true);setQuick(v)}}/> : <section id="metrics" tabIndex={-1}>
-                <div className={s.between}><h3>항목별 별점</h3>
-                    {!missing && <strong>평균 {rating.toFixed(1)}</strong>}</div>
+            {simple && <QuickRating score={quick} change={v=>{setDirty(true);setQuick(v)}}/>}
+            <div className={w.rubric}>
+                <Button variant="neutral" disabled={locked} aria-expanded={!simple} onClick={()=>{
+                    if(simple && quick) setDrafts(prev=>updateRubric(prev,rubric.category,{
+                        scores:{...prev[rubric.category]?.scores,만족도:quick},
+                    }))
+                    if(!simple) setQuick(metrics.find(m=>m.label==='만족도')?.score??0)
+                    setSimple(!simple)
+                    setDirty(true)
+                }}>상세 평가{!simple && ready && <strong>평균 {rating.toFixed(1)}</strong>}<ChevronDown aria-hidden size={17}/></Button>
+                {!simple && <section id="metrics" tabIndex={-1}>
 
                 {metrics.map(({label,score})=><ReviewStars key={category+label} label={label} score={score}
                     change={v=>{
@@ -144,8 +156,12 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                         setDrafts(prev=>updateRubric(prev,rubric.category,{scores:{...prev[rubric.category]?.scores,[label]:v}}))
                     }}/>)}
             </section>}
-            <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>
-            <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
+            </div>
+            <Button variant="ghost" className={w.fold} aria-expanded={showComment} onClick={()=>setShowComment(!showComment)}>
+                한 줄 후기 남기기{showComment?<Minus size={18}/>:<Plus size={18}/>}
+            </Button>
+            {showComment && <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>}
+            {(!simple || showComment) && <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
                 <div className={w.chips}>
                     {rubric.choices.map(({id,label})=>{
                         const checked=selected.includes(id)
@@ -155,12 +171,12 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                                 const next=checked?selected.filter(v=>v!==id):[...selected,id]
                                 setDrafts(prev=>updateRubric(prev,rubric.category,{selected:next}))
                             }}>
-                            {label}
+                            {tagText[label]??label}
                         </Button>
                     })}
                 </div>
                 {selected.length>=5 && <small>최대 5개까지 선택할 수 있어요.</small>}
-            </section>
+            </section>}
             <section className={w.verdict}>
                 <RecommendationPicker value={recommendation}
                     change={value=>{setDirty(true);setReason(null);setRecommendation(value)}}/>
@@ -171,11 +187,14 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                     </Button>)}
                 </div>}
             </section>
-            <Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
+            <Button variant="ghost" className={w.fold} disabled={uploading} aria-expanded={showPhotos} onClick={()=>setShowPhotos(!showPhotos)}>
+                사진 추가하기{showPhotos?<Minus size={18}/>:<Plus size={18}/>}
+            </Button>
+            <div hidden={!showPhotos}><Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
                 review={{pending:files,setPending:items=>{setDirty(true);setFiles(items)},draft:consents, selectionError, setSelectionError, apply:changes=>{
                     setDirty(true)
                     setConsents(previous=>({...previous,...changes}))
-                }}}/>
+                }}}/></div>
             <section className={w.publicity}>
                 <ReviewScope key={place.id+String(sharing)} session={session} entry={place.id}
                     direct={!place.providerId} open={()=>setSharing(true)} locked={locked} vote={!!recommendation}
@@ -203,7 +222,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 {error?.category===category && <p role="alert">{error.text}</p>}
                 <Button variant="primary" disabled={!canSave} onClick={submit}>
                     {!ready ? (simple?'별점을 골라 주세요':'항목별 별점을 골라 주세요') :
-                        place.myRated ? '변경 저장하기' : '저장하고 함께 보기'}
+                        place.myRated ? '변경 저장하기' : '별점 저장'}
                 </Button>
             </footer>
         </>}
