@@ -1,3 +1,4 @@
+import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import {useEffect, useState} from 'react'
 import {ChevronRight, LockKeyhole, UsersRound} from 'lucide-react'
 import {Button} from '@/components/ui'
@@ -35,7 +36,7 @@ export function ReviewScope({session,entry,direct,open,locked,photos,hasComment,
     return <div className={w.visibility}>
         <Button variant="ghost" onClick={open} disabled={locked}>
             <Icon aria-hidden size={17}/>발견 공개 범위
-            {data?<strong>{scopes[level]}</strong>:data===undefined?<span className={w.loading} aria-label="공개 범위 확인 중"/>:null}
+            {data?<strong>{scopes[level]}</strong>:data===undefined?<Bone className={w.loading} label="공개 범위 확인 중"/>:null}
             <ChevronRight size={16} aria-hidden/>
         </Button>
         {data===null?<small role="alert">공개 범위를 확인하지 못했어요. 설정에서 다시 확인해 주세요.</small>:
