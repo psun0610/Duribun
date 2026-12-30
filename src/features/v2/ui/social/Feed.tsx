@@ -50,10 +50,13 @@ export function Photo({space,post,full=false}:{space:string;post:Post;full?:bool
 type ItemProps={post:Post;space:string;detail:()=>void;profile:()=>void;menu:()=>void;follow:()=>void;pick:()=>void}
 export function FeedItem({post:p,space,detail,profile,menu,follow,pick}:ItemProps) {
     const heading=verdict(p)
+    const [avatarFailed,setAvatarFailed]=useState(false)
     return <article className={s.card}>
         <div className={s.row}>
             <Button variant="custom" className={s.identity} onClick={profile}>
-                <span><SkeletonImage src="/duri/hello.webp" width={32} height={32} alt=""/></span>{p.title}{p.friend&&<small>친구</small>}<ChevronRight size={14}/>
+                <span aria-hidden="true">{avatarFailed ? Array.from(p.title)[0] :
+                    <SkeletonImage src="/duri/hello.webp" width={32} height={32} alt="" onError={()=>setAvatarFailed(true)}/>}</span>
+                {p.title}{p.friend&&<small>친구</small>}<ChevronRight size={14}/>
             </Button>
             {!p.mine && <Button variant="custom" className={s.follow} aria-pressed={p.following} onClick={follow}>{p.following?'팔로잉':'팔로우'}</Button>}
             <MoreButton variant="custom" aria-label="후기 더보기" onClick={menu} iconSize={20}/>
