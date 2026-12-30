@@ -14,10 +14,33 @@
     color:white;
     border-radius:12px;
     max-width:400px;
-    min-height:44px;
+    min-height:var(--touch-target);
     padding:var(--space-8);
     font-size:var(--type-label);
     z-index:30;
 }
 
 .loading { margin:auto; background:#fff9ed; color:#4a342c; border-radius:14px; padding:var(--space-24); text-align:center; font-size:var(--type-control); }
+
+.tab {
+    width:min(45%, 6rem);
+    height:var(--touch-target);
+    border-radius:1rem 1rem 0 0;
+    &:first-child {height:3.1875rem;}
+}
+.date {width:38%; height:var(--type-journal-cell);}
+.weather {width:78%; height:var(--space-16); margin-block:var(--space-12);}
+.drawing {flex:none; width:100%; aspect-ratio:2; max-height:46%;}
+.writing {
+    display:grid;
+    gap:var(--space-12);
+    overflow:hidden;
+    i {height:var(--space-16);}
+    i:last-child {width:58%;}
+}
+@media (max-height:645px) {
+    .drawing {max-height:42%;}
+}
+@media (max-height:499px) {
+    .drawing {min-height:95px;}
+}

@@ -3,6 +3,7 @@ import {useState,useEffect,useRef,type PointerEvent,type Dispatch,type SetStateA
 import {Check,ChevronLeft,ChevronRight,PenLine,Heart} from 'lucide-react'
 import {PetArt} from '../pet/PetArt'
 import {Curl,paperShape} from './PaperCurve'
+import { PageLoading } from './BookLoading'
 import {PicturePage} from './PicturePage'
 import {useHouse} from './hooks/house'
 import {requestBook,fresh} from './utils/bookData'
@@ -27,7 +28,8 @@ function SavedPage({page}:{page:Page}) {
      .catch(()=>{if(!abort.signal.aborted)fail(true)})
    return ()=>abort.abort()
  },[url,page.id,epoch])
- if(!entry)return <div className="waitingPaper">{failure?<Button variant="neutral" onClick={()=>retry(v=>v+1)}>다시 불러오기</Button>:'읽어 오는 중'}</div>
+ if(!entry && failure)return <div className="waitingPaper"><Button variant="neutral" onClick={()=>{fail(false);retry(v=>v+1)}}>다시 불러오기</Button></div>
+ if(!entry)return <PageLoading/>
  return <PicturePage entry={{...entry,date:page.date,redo:[]}} update={()=>{}}/>
 }
 

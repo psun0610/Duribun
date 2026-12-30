@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/Button'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Editor } from './House'
-import { Journal } from './Journal'
+import dynamic from 'next/dynamic'
+import { BookLoading } from './BookLoading'
 import { HouseContext, useHouse } from './hooks/house'
 import { useBooks } from './hooks/useBooks'
 import { fresh } from './utils/bookData'
@@ -17,6 +18,10 @@ export { Details } from './House'
 export { Events } from './Events'
 export { SkyLetter } from './SkyLetter'
 export { useHouse, useHouse as useMoment } from './hooks/house'
+
+const Journal = dynamic(()=>import('./Journal').then(module=>module.Journal), {
+    loading: BookLoading,
+})
 
 function Panels() {
     const { panel, close, snapshot, error, refresh, hint, saving }=useHouse()
@@ -34,22 +39,30 @@ function Panels() {
     if (!panel) return error ? <Button variant="neutral" role="alert" className={styles.retry}
         onClick={()=>{hint('');void refresh()}}>{error}</Button> : null
     const retry=error&&<Button variant="neutral" role="alert" className={styles.retry} onClick={()=>{hint('');void refresh()}}>{error}</Button>
-    const loading=!error&&<p className={styles.loading} role="status">불러오는 중</p>
+    const photoLoading=!error&&<p className={styles.loading} role="status">불러오는 중</p>
     if (panel.kind!=='book') return <BottomSheet title="우리 사진" busy={saving} close={close}>
         <div className={'inside '+styles.photos} aria-busy={saving}>
-            {snapshot ? <Editor/> : loading}
+            {snapshot ? <Editor/> : photoLoading}
             {retry}
         </div>
     </BottomSheet>
-    return <dialog ref={dialog} className="openBook" aria-label="일기장"
+    return <dialog ref={dialog} className="openBook" aria-busy={saving} aria-label="일기장"
         onPointerDown={e=>{pressed.current=e.target===dialog.current}}
         onClick={e=>{if(pressed.current && e.target===dialog.current)close()}}
         onCancel={e=>{e.preventDefault();close()}}>
-        <div className="deskTop" aria-busy={saving}>
-            {snapshot ? <Journal pending={draft} setDraft={setDraft}/> : loading}
+        <div className="deskTop">
+            {snapshot ? <Journal pending={draft} setDraft={setDraft}/> : error ?
+                <div className="journalShell">
+                    <div className="journalView" data-cover="true">
+                        <div className="diaryBook"><div className="waitingPaper" role="alert">
+                            {error}
+                            <Button variant="neutral" onClick={()=>{hint('');void refresh()}}>다시 불러오기</Button>
+                        </div></div>
+                    </div>
+                </div> : <BookLoading/>}
             <Button variant="neutral" className="bookMark" aria-label="닫기" disabled={saving}
                 onClick={close}><X size={17}/></Button>
-            {retry}
+            {snapshot && retry}
         </div>
     </dialog>
 }

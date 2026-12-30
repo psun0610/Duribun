@@ -92,7 +92,7 @@
 dialog.openBook{inset:0;background:transparent;box-shadow:none;border:none;border-radius:0;width:fit-content;height:fit-content;padding:0;margin:auto;overflow:visible;max-height:100dvh;max-width:100vw;color:#513728;animation:none}
 dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .deskTop{position:relative;width:min(90vw,406px);height:min(77dvh,590px,138vw);isolation:isolate;animation:duriPair_takeOut .4s cubic-bezier(.19,.76,.3,1) both}
-@keyframes duriPair_takeOut{from{transform:translateY(20px) rotate(-4deg) scale(.89);opacity:.2}to{transform:none;opacity:1}}
+@keyframes duriPair_takeOut{from{transform:translateY(20px) rotate(-4deg) scale(.89)}to{transform:none}}
 .deskTop .journalView{position:absolute;inset:0;display:block;padding:0;background:#d97774;border-radius:14px 23px 22px 13px;box-shadow:inset 0 2px #ffb09f,inset -1px -4px #984b47,0 2px 1px #813f38,0 15px 20px #3c210d36;isolation:isolate}
 .deskTop .journalView:before{content:'';position:absolute;inset:5px 6px 7px 5px;border:1.5px dashed #ffceaa;border-radius:11px 18px 16px 9px}
 .deskTop .diaryBook{position:absolute;inset:11px 14px 21px 18px;height:auto;margin:0;border-radius:4px 14px 13px 4px;background:#fff7e4;box-shadow:0 2px #cdb696,0 4px #fff8e7,0 5px #d6bb9b,0 7px #f2e2be,0 8px #be895d,1px 10px 4px #703c2330}
@@ -103,7 +103,7 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .deskTop .turnPage button svg{width:20px}
 .bookTools{position:absolute;left:39px;right:32px;bottom:74px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);pointer-events:auto}
 .bookTools button,.bookTools small{font:600 13px/1.3 Pretendard,sans-serif;display:flex;align-items:center;gap:var(--space-4);color:#755034}
-.bookTools button{min-height:38px}
+.bookTools button{min-height:var(--touch-target);min-width:var(--touch-target)}
 .bookTools button:last-child{rotate:-3deg;color:#9b4438;font-family:Gaegu,Pretendard,sans-serif;font-size:var(--type-heading);padding:0 var(--space-4);background:linear-gradient(transparent 54%,#ffda8988 54% 78%,transparent 78%);border-radius:0}
 .bookTools button:last-child svg{width:16px}
 .bookTools button[disabled]{opacity:.55}
@@ -159,7 +159,8 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .deskTop .journalView{background:var(--lining);box-shadow:inset 0 2px #fff6,inset -1px -4px var(--edge),0 2px 1px var(--edge),0 16px 23px #39251438;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .deskTop .journalView:before{border-color:var(--stitch)}
 .deskTop .diaryBook{inset:10px 11px 18px 13px}
-.deskTop .bookMark{right:21px;top:2px;width:33px;height:47px;background:linear-gradient(90deg,#0001,transparent 10% 86%,#0001),var(--edge,#ca6968)}
+.deskTop .bookMark{right:16px;top:2px;min-width:var(--touch-target);min-height:var(--touch-target);height:47px;clip-path:none;background:transparent;isolation:isolate;}
+.deskTop .bookMark::before{content:"";position:absolute;inset:0 auto;left:50%;translate:-50% 0;width:33px;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);background:linear-gradient(90deg,#0001,transparent 10% 86%,#0001),var(--edge,#ca6968)}
 .bookTabs{position:absolute;bottom:calc(100% - 5px);left:6%;display:flex;align-items:flex-end;gap:var(--space-6);z-index:5}
 .bookTabs button{min-width:90px;height:42px;padding:var(--space-4) var(--space-14) var(--space-6) var(--space-8);display:flex;gap:var(--space-4);align-items:center;justify-content:center;color:#765049;background:#f5ddcc;font:700 20px Gaegu,sans-serif;border-radius:20px 20px 0 0;box-shadow:0 -2px 4px #6439111a;position:relative;transition:height .24s}
 .bookTabs button:before{content:'';position:absolute;inset:4px 4px 0;border:1px dashed #fff9;border-bottom:0;border-radius:18px 18px 0 0}
@@ -178,8 +179,8 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .lacePatch b{font:600 clamp(22px,6.8vw,29px)/1.1 Gaegu,sans-serif;rotate:-4deg;letter-spacing:-.055em;background:linear-gradient(transparent 62%,var(--warm) 62% 91%,transparent 91%)}
 .patchFlowers{font:19px Gaegu,sans-serif;color:var(--lining);letter-spacing:.18em;line-height:1}
 .journalShell .bookTools{left:0;right:0;bottom:65px;justify-content:center;pointer-events:none}
-.journalShell .bookTools button:last-child{padding:0 var(--space-8);min-height:40px;color:#783e33;pointer-events:auto;display:flex;font:600 20px Gaegu,sans-serif;align-items:center;gap:var(--space-4);rotate:-2deg;background:linear-gradient(transparent 52%,#ffdc86ad 52% 81%,transparent 81%)}
-.journalView[data-cover=true] .bookTools button:last-child{background:#fff9e8;box-shadow:0 2px 0 #bc865858;min-height:35px;border-radius:5px;padding:0 var(--space-12);rotate:-3deg}
+.journalShell .bookTools button:last-child{padding:0 var(--space-8);min-height:var(--touch-target);color:#783e33;pointer-events:auto;display:flex;font:600 20px Gaegu,sans-serif;align-items:center;gap:var(--space-4);rotate:-2deg;background:linear-gradient(transparent 52%,#ffdc86ad 52% 81%,transparent 81%)}
+.journalView[data-cover=true] .bookTools button:last-child{background:#fff9e8;box-shadow:0 2px 0 #bc865858;min-height:var(--touch-target);border-radius:5px;padding:0 var(--space-12);rotate:-3deg}
 .journalShell .turnPage{bottom:21px;gap:var(--space-2);color:#69412a;display:flex;align-items:center}
 .journalShell .turnPage button{display:grid;place-items:center}
 .journalShell .turnPage button[disabled]{opacity:.24}
