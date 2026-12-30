@@ -110,5 +110,4 @@
     b {font-size:var(--type-label); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;}
     time {font-size:var(--type-caption); color:$color-muted; font-weight:var(--weight-medium);}
 }
-.noPhotos {text-align:center; padding:var(--space-24); font-size:var(--type-label);}
 .missing {position:absolute; inset:0; display:grid; place-items:center; color:$color-muted; font-size:var(--type-badge);}

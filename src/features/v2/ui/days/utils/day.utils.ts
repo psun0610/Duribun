@@ -56,7 +56,7 @@ export function inTimeOrder(items:Place[],order:string[] = []) {
 
 // Keep the first sorted visit's slot even when a later visit supplies the cover.
 // Only use photos returned for this viewer. A thumbnail alone grants no access.
-export function galleryPhotos(visits:readonly Place[], scope:'home'|'map'='map'):GalleryItem[] {
+export function galleryPhotos(visits:readonly Place[]):GalleryItem[] {
     const choices = new Map<string,GalleryItem>()
     for (const visit of visits) {
         const key = venue(visit)
@@ -69,7 +69,7 @@ export function galleryPhotos(visits:readonly Place[], scope:'home'|'map'='map')
         if (selected) choices.set(key,{...selected,visit})
         else if (!current) choices.set(key,{id:'place:'+key,visit,path:null})
     }
-    return Array.from(choices.values()).filter(item=>scope==='home' || item.path!==null)
+    return Array.from(choices.values())
 }
 
 export function photosFor(visits:Place[],cover?:string|null):DayPhoto[] {

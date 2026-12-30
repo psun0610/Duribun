@@ -24,24 +24,24 @@ describe('galleryPhotos',()=>{
         expect(photosFor([first,revisit])).toHaveLength(3)
         expect(galleryPhotos([revisit,{...first,photos:first.photos?.map(p=>({...p,cover:true}))}])[0].id).toBe('c')
     })
-    it('keeps every home venue in list order without requesting hidden thumbnails',()=>{
+    it('keeps every venue in list order without requesting hidden thumbnails',()=>{
         const empty={...unknown,thumbnail:'hidden'}
         const visits=[empty,first,{...empty,id:'later'},next]
-        const items=galleryPhotos(visits,'home')
+        const items=galleryPhotos(visits)
         expect(items.map(item=>item.visit.id)).toEqual(uniquePlaces(visits).map(place=>place.id))
         expect(items.map(item=>item.path)).toEqual([null,'a.webp','b.webp'])
-        expect(galleryPhotos(visits,'map').map(item=>item.path)).toEqual(['a.webp','b.webp'])
+        expect(items[0].visit).toBe(empty)
     })
     it('replaces the default with the visible cover from a revisit and opens that visit',()=>{
         const empty={...first,photos:undefined}
-        expect(galleryPhotos([empty,unknown],'home').map(item=>item.path)).toEqual([null,null])
-        const items=galleryPhotos([empty,unknown,revisit],'home')
+        expect(galleryPhotos([empty,unknown]).map(item=>item.path)).toEqual([null,null])
+        const items=galleryPhotos([empty,unknown,revisit])
         expect(items.map(item=>[item.visit.id,item.path])).toEqual([['B','c.webp'],['C',null]])
     })
     it('matches detail order without a cover, never promoting a hidden thumbnail',()=>{
         expect(galleryPhotos([{...next,thumbnail:'c.webp'}])[0].id).toBe('c')
         expect(galleryPhotos([{...next,thumbnail:'hidden'}])[0].id).toBe('b')
-        expect(galleryPhotos([{...unknown,thumbnail:'hidden'},{...first,photos:undefined}])).toEqual([])
+        expect(galleryPhotos([{...unknown,thumbnail:'hidden'},{...first,photos:undefined}]).map(item=>item.path)).toEqual([null,null])
     })
     it('uses only current scope and groups fallback venue identifiers after filtering',()=>{
         const visible=[first,revisit].filter(p=>p.id!=='B')

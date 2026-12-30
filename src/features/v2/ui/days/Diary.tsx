@@ -57,7 +57,7 @@ export function Diary(props:DiaryProps) {
     ), order),[places,order,due,term])
     const rows=useMemo(()=>mode==='장소별'?uniquePlaces(sorted):sorted,[mode,sorted])
     const days=useMemo(()=>mode==='날짜별'?daysFrom(sorted,dayNotes.notes,dayOrder):[],[mode,sorted,dayNotes.notes,dayOrder])
-    const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted,atlas?'map':'home') : [],[mode,sorted,atlas])
+    const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted) : [],[mode,sorted])
 
     const total=mode==='날짜별'?days.length:mode==='갤러리'?photos.length:rows.length
     const pendingStart=pending && !result
@@ -96,8 +96,8 @@ export function Diary(props:DiaryProps) {
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
                 {entry=><DateCard key={entry.id} resolving={pending} loadingNote={dayNotes.loading} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
-            : mode==='갤러리' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
-                : <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
+            : mode==='갤러리' ?
+                <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
                     {(photo,index)=><PhotoTile key={photo.id} item={photo} session={session} number={index+1}
                         show={()=>detail({id:photo.visit.id})}/>}
                 </VirtualList>
