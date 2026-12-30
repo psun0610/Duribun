@@ -66,3 +66,19 @@ it('기기 공유를 지원하지 않으면 친구 초대 링크를 복사한다
     expect(await shareOnDevice(friend)).toBe('초대 링크를 복사했어요.')
     expect(writeText).toHaveBeenCalledWith(origin+'/app/friends?friendInvite=XYZ789')
 })
+
+it('최초 클릭 시 초기화 후에만 생성되는 카카오 공유 모듈을 사용한다',async()=>{
+    const {sdk,share}=setup()
+    const shareModule=sdk.Share
+    const coldSdk={
+        ...sdk,
+        get Share() {
+            if (!sdk.init.mock.calls.length) throw new Error('SDK not initialized')
+            return shareModule
+        },
+    }
+    await shareInvite(couple,'key',coldSdk)
+    expect(sdk.init).toHaveBeenCalledWith('key')
+    expect(shareModule.sendDefault).toHaveBeenCalledOnce()
+    expect(share).not.toHaveBeenCalled()
+})

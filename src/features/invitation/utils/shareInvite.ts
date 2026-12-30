@@ -16,9 +16,10 @@ export function invitationData(invitation:Invitation) {
 
 // Launch the share UI during the click, before browser user activation expires.
 export async function shareInvite(invitation:Invitation,key:string|undefined,sdk?:KakaoShareSDK) {
-    if (key && sdk?.Share) {
+    if (key && sdk) {
         const data=invitationData(invitation)
         try {
+            // Kakao installs Share only after init() has completed.
             if (!sdk.isInitialized()) sdk.init(key)
             const link={webUrl:data.url,mobileWebUrl:data.url}
             const couple=invitation.kind==='couple'
