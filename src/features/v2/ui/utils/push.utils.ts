@@ -3,6 +3,8 @@ import type { Place } from '../../types'
 import type { NewActivities, PushDestination, SeenSubject } from '../types/push.types'
 import type { Entry, Tab } from '../types/ui.types'
 
+const isPick = (kind:number) => kind===1 || kind===5
+
 export const newActivities = (items: PushItem[] = []): NewActivities => {
     const reviews = new Set<string>()
     const turns = new Set<string>()
@@ -12,7 +14,7 @@ export const newActivities = (items: PushItem[] = []): NewActivities => {
         if (!item.target) continue
         if (item.kind === 2) turns.add(item.target)
         if (item.kind === 3) reviews.add(item.target)
-        if (item.kind === 1 || item.kind === 5) picks.add(item.target)
+        if (isPick(item.kind)) picks.add(item.target)
         if (item.kind === 5) candidates.add(item.target)
     }
     return { reviews, turns, picks, candidates }
@@ -28,12 +30,13 @@ export const reconcileReads = (state: PushState, confirmed: Set<string>): PushSt
     confirmed.size ? {...state, unread: state.unread.filter(event => !confirmed.has(event.id))} : state
 
 export const matchesSeen = (event: PushItem, shown: SeenSubject) =>
-    event.kind === shown.kind && !!shown.target && event.target === shown.target
+    !!shown.target && event.target === shown.target &&
+    (shown.kind==='pick' ? isPick(event.kind) : event.kind===shown.kind)
 
 // A review is acknowledged by opening the corresponding visit. A list row
 // or an unavailable/withdrawn review is never enough to acknowledge one.
 export const detailActivity = (place: Place) => {
-    if (place.kind === 'candidate' && place.partner) return place.mine ? 1 : 5
+    if (place.kind === 'candidate') return 'pick' as const
     if (place.kind !== 'visited' || !place.partnerRated) return 0
     if (!place.myRated) return 2
     return place.myReview && place.partnerReview ? 3 : 0

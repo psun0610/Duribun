@@ -45,6 +45,10 @@ export const PushReviews = ({session, data, batch, detail, close}: PushReviewsPr
         : unreadReviews(data.places, push?.fresh.reviews, batch?.targets)
     const failed = !write && push?.error === PUSH_COPY.loadError
     const loading = !data.result || (!write && push && !push.value && !failed)
+    useEffect(()=>{
+        if(!loading && !failed && data.result?.ok && !document.hidden)
+            push?.screens.expose('bell',places.map(p=>p.id),write ? 2 : 3)
+    },[push,loading,failed,data.result,places,write])
     return <BottomSheet className={styles.batch} title={write ? PUSH_COPY.pending : PUSH_COPY.opened} close={close}>
         <ListState session={session} data={data}/>
         {loading && <Skeleton variant="list"/>}

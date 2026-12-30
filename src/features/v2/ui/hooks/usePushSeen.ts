@@ -1,54 +1,35 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { Session } from '../types/ui.types'
-import { matchesSeen } from '../utils/push.utils'
+import type { SeenSubject } from '../types/push.types'
+import type { ReadScreen } from '../utils/screenReads'
 
-// A mounted tab can be hidden, off screen or underneath a dialog. Only the
-// displayed activity is read. Opening the journal never marks an entire list.
+// Keep a parent list alive while a nested detail or filter is open.
+export function useScreenExit(push:Session['push'],screens:ReadScreen[]) {
+    useLayoutEffect(()=>{
+        if(!push || document.hidden)return
+        const ids=push.screens.sync(screens,push.value?.unread)
+        if(ids.length) void push.read(ids).catch(()=>{ /* keep the dots until the next successful exit */ })
+    })
+}
+
+// Only a visible record is eligible. The parent owns the exit, not the editor.
 export const usePushSeen = <T extends HTMLElement>(
-    push: Session['push'], kind: number, target: string | null
+    push: Session['push'], kind: SeenSubject['kind'], target: string | null
 ) => {
-    const ref = useRef<T>(null)
-    const id = push?.value?.unread.find(event => matchesSeen(event, {kind, target}))?.id
-    const read = push?.read
-    useEffect(() => {
-        const node = ref.current
-        if (!node || !id || !read) return
-        let visible = false
-        let pending = false
-        let active = true
-        let timer: number
-        const covered = () => {
-            const top = Array.from(document.querySelectorAll('dialog[open]')).at(-1)
-            return !!top && !top.contains(node)
-        }
-        const check = () => {
-            window.clearTimeout(timer)
-            if (!visible || document.hidden || !active || pending) return
-            if (covered()) return
-            timer = window.setTimeout(() => {
-                if (!active || !node.isConnected || !node.getClientRects().length || document.hidden || covered()) return
-                pending = true
-                read(id).catch(() => {
-                    pending = false
-                    if (active) timer = window.setTimeout(check, 5000)
-                })
-            }, 400)
-        }
-        const observer = new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting
-            check()
+    const ref=useRef<T>(null)
+    const screens=push?.screens
+    const ready=!!push?.value
+    useEffect(()=>{
+        const node=ref.current
+        if (!node || !ready || !screens || !target || (kind!=='pick' && kind!==2 && kind!==3))return
+        const observer=new IntersectionObserver(([entry])=>{
+            if (entry.isIntersecting && !document.hidden && node.isConnected) {
+                screens.expose('detail',[target],kind)
+                observer.disconnect()
+            }
         })
         observer.observe(node)
-        const dialogs = new MutationObserver(check)
-        dialogs.observe(document.body, {attributes:true, attributeFilter:['open'], subtree:true})
-        document.addEventListener('visibilitychange', check)
-        return () => {
-            active = false
-            window.clearTimeout(timer)
-            document.removeEventListener('visibilitychange', check)
-            dialogs.disconnect()
-            observer.disconnect()
-        }
-    }, [id, read])
+        return ()=>observer.disconnect()
+    },[screens,ready,kind,target])
     return ref
 }

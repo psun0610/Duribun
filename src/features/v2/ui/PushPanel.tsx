@@ -41,8 +41,8 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
                 {blocked && !canPair && <Button variant="neutral" type="button" onClick={() => setHelp(true)}>알림 허용 방법 보기</Button>}
                 {retryAndroid && <Button variant="neutral" type="button" disabled={saving} onClick={reload}>다시 확인하기</Button>}
             </div>}
+            {!on && <p className={styles.foot}><Info size={16} aria-hidden/>{PUSH_COPY.off}</p>}
             <PushGroups active={active} disabled={saving || unsupported} change={change}/>
-            <p className={styles.foot}><Info size={16} aria-hidden/>{on ? PUSH_COPY.importance : PUSH_COPY.off}</p>
         </div>}
         {error && !dismissed && !retryAndroid && <p role="alert">{error}</p>}
         {(error === PUSH_COPY.loadError || error === PUSH_COPY.saveError) &&

@@ -1,3 +1,4 @@
+import { createScreenReads } from '../utils/screenReads'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AndroidPushUnavailable, type PushState } from '../../pushClient'
 import type { Result } from '../../types'
@@ -15,7 +16,7 @@ export const useJournalPush = (
     const [saving, setSaving] = useState(false)
     const sequence = useRef(0)
     const writing = useRef<AbortController | null>(null)
-    const reading = useRef(new Set<string>())
+    const reading = useRef(new Map<string,Promise<void>>())
     const confirmed = useRef(new Set<string>())
     const value = snapshot?.scope === scope ? snapshot.value : undefined
     const fresh = useMemo(() => newActivities(value?.unread), [value])
@@ -88,19 +89,25 @@ export const useJournalPush = (
         }
     }
 
-    const read = useCallback(async (id: string) => {
-        if (!client || !scope || document.hidden || reading.current.has(id)) return
-        reading.current.add(id)
-        try {
-            await client.markPushRead([id])
-            confirmed.current.add(id)
+    const screens=useMemo(()=>scope ? createScreenReads() : undefined,[scope])
+    const read = useCallback(async (ids:string[]) => {
+        if (!client || !scope || document.hidden) return
+        const requests=reading.current
+        const batch=ids.filter(id=>!requests.has(id) && !confirmed.current.has(id))
+        if(!batch.length)return
+        const request=client.markPushRead(batch).then(()=>{
+            if (requests.get(batch[0])!==request) return
+            const done=new Set(batch)
+            for(const id of done)confirmed.current.add(id)
             setSnapshot(current => current?.scope === scope ? {scope, value: {
-                ...current.value, unread: current.value.unread.filter(item => item.id !== id),
+                ...current.value, unread: current.value.unread.filter(item => !done.has(item.id)),
             }} : current)
-        } finally {
-            reading.current.delete(id)
-        }
+        }).finally(()=>{
+            for(const id of batch)if(requests.get(id)===request)requests.delete(id)
+        })
+        for(const id of batch)requests.set(id,request)
+        return request
     }, [client, scope])
 
-    return client && scope ? {value, error, saving, fresh, reload, save, read} : undefined
+    return client && scope && screens ? {value, error, saving, fresh, reload, save, read, screens} : undefined
 }

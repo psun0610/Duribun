@@ -7,6 +7,11 @@ import { detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reconcil
 const event = (kind: number, target: string | null): PushItem =>
     ({id:String(kind), kind, target})
 
+const visit = (id: string, myRated: boolean, partnerRated: boolean): Place => ({
+    id, kind:'visited', category:'cafe', name:'카페', address:'', region:'', thumbnail:null,
+    date:null, mine:false, partner:false, version:1, myRated, partnerRated,
+})
+
 describe('PUSH-01 journal destinations', () => {
     it('offers three activity choices and a single anniversary switch for both reminders', () => {
         expect(ALL_PUSH_KINDS).toEqual([1,2,3,6])
@@ -31,15 +36,11 @@ describe('PUSH-01 journal destinations', () => {
         for (const kind of [6,7]) expect(pushEntry({kind,targets:[]})?.tab).toBe('me')
     })
     it('does not re-open withdrawn or inaccessible reviews', () => {
-        const visit = (id: string, myRated: boolean, partnerRated: boolean): Place => ({
-            id, kind:'visited', category:'cafe', name:'카페', address:'', region:'', thumbnail:null,
-            date:null, mine:false, partner:false, version:1, myRated, partnerRated,
-        })
         const visits = [visit('a',true,true),visit('b',false,true),visit('c',true,false),visit('d',true,true)]
         expect(detailActivity(visits[1])).toBe(2)
         expect(detailActivity(visits[0])).toBe(0)
-        expect(detailActivity({...visits[0],kind:'candidate',partner:true,mine:false})).toBe(5)
-        expect(detailActivity({...visits[0],kind:'candidate',partner:true,mine:true})).toBe(1)
+        expect(detailActivity({...visits[0],kind:'candidate',partner:true,mine:false})).toBe('pick')
+        expect(detailActivity({...visits[0],kind:'candidate',partner:true,mine:true})).toBe('pick')
         const targets = ['a','b','c','missing']
         expect(reviewBatch({kind:2,targets}, visits)).toEqual([visits[1]])
         expect(reviewBatch({kind:3,targets}, visits)).toEqual([visits[0]])
@@ -79,6 +80,16 @@ describe('PUSH-01 journal destinations', () => {
         expect(matchesSeen(event(5,'a'),{kind:5,target:'b'})).toBe(false)
         expect(pushEntry({kind:4,targets:[]})).toBeNull()
         expect(pushEntry({kind:5,targets:['a','b']})).toBeNull()
+    })
+    it('reads only this candidate, independently of either heart',()=>{
+        const items=[event(1,'a'),event(5,'a'),event(5,'b'),event(3,'a')]
+        for(const mine of [false,true])for(const partner of [false,true]){
+            const kind=detailActivity({...visit('a',false,false),kind:'candidate',mine,partner})
+            const remaining=items.filter(item=>!matchesSeen(item,{kind,target:'a'}))
+            expect(remaining).toEqual(items.slice(2))
+            expect(hasNew(newActivities(remaining),'wish')).toBe(true)
+            expect(hasNew(newActivities(remaining.slice(1)),'wish')).toBe(false)
+        }
     })
     it('keeps unviewed items in their own tabs', () => {
         const unseen = newActivities([event(1,'a'),event(3,'b'),event(4,null),event(5,'c')])
