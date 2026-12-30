@@ -102,6 +102,16 @@
     .letter {display:flex; align-items:center; flex-direction:column; gap:var(--space-12); text-align:center;
         justify-content:center; min-height:min(53dvh,470px); padding:var(--space-12) 0;}
     .letter strong {font-size:var(--type-title);}
+    &[data-page-path]:has(.letter[data-code]) {
+        height: 100dvh;
+        >div {min-height:calc(100% - var(--touch-target) - var(--space-16) - env(safe-area-inset-top));}
+    }
+    .letter[data-code] {
+        flex: 1 0 auto;
+        min-height: 0;
+        strong {font-size:var(--type-intro); margin-block:var(--space-8) var(--space-16);}
+        small {font-size:var(--type-body);color:$color-muted;}
+    }
     .letter label {text-align:left; width:100%;}
     &>header button:first-child {margin-right:auto;}
     .letter b {color:$color-pine;}

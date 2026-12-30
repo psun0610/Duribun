@@ -13,7 +13,6 @@ export interface ParticipantProps { person: Result['partner'] }
 export interface InviteCodePanelProps {
     state: Result
     busy: boolean
-    refresh: () => void
     cancel: () => void
 }
 export interface JoinCoupleFormProps {

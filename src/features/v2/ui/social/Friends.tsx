@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Check, Copy, MailOpen, Send, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, MailOpen, Send, UserPlus } from 'lucide-react'
 import { Button, Input } from '@/components/ui'
+import { InviteCode } from '@/features/invitation/components/InviteCode'
+import { InviteActions } from '@/features/invitation/components/InviteActions'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import type { Session } from '../types/ui.types'
 import { SkeletonImage } from '../SkeletonImage'
@@ -45,13 +47,7 @@ export function Friends({session,received,close,profile,update}:Props) {
     const generate=()=>void run('invite',{},r=>{setCode(r.code!);go('code')})
     const refresh=()=>{load(n=>n+1);update();go('friends')}
     const back=()=>{if(page==='friends') close();else go(page==='preview'?'input':page==='remove'||page==='invite'?'friends':'invite')}
-    const share=async(link:boolean)=>{
-        const url=location.origin+'/app/friends?friendInvite='+code
-        try {
-            if(link && navigator.share) await navigator.share({title:'두리번 친구 초대',text:'두리번에서 친구 커플이 돼요.',url})
-            else {await navigator.clipboard.writeText(link?url:code);notify(link?'링크를 복사했어요.':'친구 코드를 복사했어요.')}
-        } catch(e) {if((e as Error).name!=='AbortError')setError('코드를 직접 선택해서 복사해 주세요.')}
-    }
+    const invitation={kind:'friend',code} as const
     const label={friends:'친구 관리',input:'받은 친구 코드 입력',code:'우리 친구 코드',preview:'친구가 될까요?',invite:'친구 커플을 초대해요',remove:'친구를 해제할까요?'}[page]
     return <BottomSheet pagePath="/app/journal/friends" className={page!=='friends'&&page!=='remove'?s.invite:''}
         title={label} close={close} back={page!=='friends'?'이전':false} onBack={page!=='friends'?back:undefined}
@@ -80,7 +76,7 @@ export function Friends({session,received,close,profile,update}:Props) {
             <Button variant="primary" onClick={()=>void run('unfriend',{handle:contact?.handle},refresh)}>친구 해제</Button>
             <Button variant="neutral" onClick={back}>취소</Button>
         </>:<>
-            <div className={s.letter}>
+            <div className={s.letter} data-code={page==='code' || undefined}>
                 <SkeletonImage src="/duri/letter.webp" width={146} height={146} alt=""/>
                 <strong>{label}</strong>
                 {page==='invite' && <p>코드나 초대 링크로 친구를 맺어요.</p>}
@@ -88,8 +84,10 @@ export function Friends({session,received,close,profile,update}:Props) {
                     autoComplete="off" onChange={e=>{type(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));setError('')}}/></label>}
                 {page==='preview' && <><b>{contact?.title}</b><p>{contact?.intro}</p>
                     <p>서로 친구에게 공개한 후기를 볼 수 있어요.<br/>둘만의 기록은 공유되지 않아요.</p></>}
-                {page==='code' && <><Button variant="custom" className={s.code} aria-label={'친구 코드 복사 '+code}
-                    onClick={()=>void share(false)}>{code}<Copy size={17}/></Button><small>24시간 안에 한 커플만 쓸 수 있어요.</small></>}
+                {page==='code' && <>
+                    <InviteCode code={code} label="친구 코드" disabled={busy} notify={notify}/>
+                    <small>24시간 안에 한 커플만 쓸 수 있어요.</small>
+                </>}
             </div>
             <div data-sheet-actions="" className={s.actions}>
                 {notice && <p role="status">{notice}</p>}
@@ -104,9 +102,8 @@ export function Friends({session,received,close,profile,update}:Props) {
                     <Button variant="primary" leftIcon={<Check size={18}/>} onClick={()=>void run('accept',{code:text,handle:contact?.handle},refresh)}>친구 맺기</Button>
                     <Button variant="ghost" onClick={close}>나중에</Button></>}
                 {page==='code' && <>
-                    <Button variant="primary" onClick={()=>void share(true)}>초대 링크 공유</Button>
-                    <Button variant="neutral" onClick={generate}>새 코드 만들기</Button>
-                    <Button variant="ghost" onClick={()=>void run('cancel',{},()=>{setCode('');go('invite')})}>초대 취소</Button>
+                    <InviteActions invitation={invitation} disabled={busy} notify={notify}
+                        cancel={()=>void run('cancel',{},()=>{setCode('');go('invite')})}/>
                 </>}
             </div>
         </>}

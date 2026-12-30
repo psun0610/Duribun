@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, Heart, PawPrint } from 'lucide-react'
 import { Button } from '@/components/ui'
 import type { Place } from '../../types'
@@ -15,7 +15,7 @@ import s from './Summary.module.scss'
 export function Count({value}:{value:number}) {
     const el=useRef<HTMLSpanElement>(null)
     const last=useRef(0)
-    useEffect(()=>{
+    useLayoutEffect(()=>{
         const target=el.current
         if(!target) return
         const initial=last.current
@@ -90,10 +90,22 @@ function ReportIcon({calendar}:{calendar:boolean}){
 }
 export function HomeSummary({rows,open}:{rows:Place[];open:(sheet:Sheet)=>void}){
     const {days,places,photos}=stats(rows)
+    const counters=useRef<HTMLDListElement>(null)
+    const [ready,setReady]=useState(false)
+    useEffect(()=>{
+        const counter=counters.current?.querySelector('b')
+        if (!counter) return
+        let mounted=true
+        const show=()=>{ if (mounted) setReady(true) }
+        // Start all three counters together, independent of other page fonts.
+        const family=getComputedStyle(counter).fontFamily
+        document.fonts.load('400 32px '+family,'0123456789,').then(show,show)
+        return ()=>{mounted=false}
+    },[])
     return <section className={s.summary} aria-label="기록 요약">
-        <dl className={s.stats}>
+        <dl ref={counters} className={s.stats} data-loading={!ready || undefined} aria-busy={!ready}>
             {([['다녀온 곳',places,'곳'],['방문한 날',days,'일'],['사진',photos,'장']] as const).map(([label,num,suffix])=>
-                <div key={label}><dt>{label}</dt><dd><b><Count value={num}/></b>{suffix}</dd></div>)}
+                <div key={label}><dt>{label}</dt><dd><b>{ready?<Count value={num}/>:0}</b>{suffix}</dd></div>)}
         </dl>
         <div className={s.links}>
             <Button variant="custom" aria-haspopup="dialog" onClick={()=>open('monthly')}><ReportIcon calendar/>월간 리포트<ChevronRight size={16}/></Button>

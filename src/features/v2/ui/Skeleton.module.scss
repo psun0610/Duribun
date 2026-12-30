@@ -193,7 +193,7 @@
     .row>i:first-child { width:48px; flex:none; }
     .row>i:last-child { width:44px; aspect-ratio:auto; height:16px; }
 }
-.shapes .pickPhoto { display:block; width:min(32%,114px); aspect-ratio:1; margin-top:30px; border-radius:$radius-control; }
+.shapes .pickPhoto { display:block; width:min(32%,114px); aspect-ratio:1; margin-top:calc(var(--space-60) / 2); border-radius:$radius-control; }
 .shapes .account {
     width:min(100%,510px); margin-inline:auto;
     .portrait { width:96px; }

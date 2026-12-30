@@ -19,6 +19,15 @@ const appFont = localFont({
     weight: '100 900',
 })
 
+const counterFont = localFont({
+    src: './fonts/counter.woff2',
+    variable: '--font-counter',
+    weight: '400',
+    display: 'block',
+    preload: true,
+    adjustFontFallback: false,
+})
+
 export const viewport: Viewport = {
     colorScheme: 'only light',
 }
@@ -34,7 +43,7 @@ type RootLayoutProps = Readonly<{
 
 const RootLayout = ({ children }: RootLayoutProps) => {
     return (
-        <html className={appFont.variable} lang="ko" suppressHydrationWarning>
+        <html className={appFont.variable+' '+counterFont.variable} lang="ko" suppressHydrationWarning>
             <head>
                 <style>{themeStyles}</style>
                 <script dangerouslySetInnerHTML={{__html:androidPushMarker}}/>

@@ -1,0 +1,46 @@
+@use '../../../styles/variables' as *;
+
+.invite {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 6em) 1fr;
+    font-size: var(--type-intro);
+    align-items: center;
+    border-radius: $radius-control;
+    background: $color-mint;
+    padding: var(--button-padding);
+    color: $color-pine;
+
+    input {
+        grid-column: 2;
+        cursor: pointer;
+        min-height: var(--touch-target);
+        text-align: center;
+        font-size: inherit;
+        font-variant-numeric: tabular-nums;
+        color: inherit;
+        font-weight: var(--weight-bold);
+        background: transparent;
+        --code-spacing: .14em;
+        letter-spacing: var(--code-spacing);
+        border: 0;
+        padding: 0 0 0 var(--code-spacing);
+        user-select: all;
+        -webkit-user-select: all;
+    }
+    button {
+        display: flex;
+        align-items: center;
+        justify-self: end;
+        justify-content: center;
+        width: var(--touch-target);
+        margin-inline-end: calc(-1 * var(--space-10));
+        gap: var(--button-icon-gap);
+        min-height: var(--touch-target);
+        font-weight: var(--weight-bold);
+        font-size: var(--type-body);
+        padding: 0;
+        color: inherit;
+        background: transparent;
+    }
+}

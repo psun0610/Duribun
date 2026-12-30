@@ -24,7 +24,7 @@ export const CoupleOnboarding = ({ initial, run, preview, home = '/app', logout 
     const editing = mode === 'create' || mode === 'join'
     const canGoBack = (editing || mode === 'cancel') && !uncertain
     const handleBack = () => navigate(mode === 'cancel' ? 'waiting' : 'select')
-    return <SetupFrame busy={busy} pose={POSE[mode]} logout={logout} choosing={mode === 'select'}
+    return <SetupFrame invitation={mode === 'waiting' && !uncertain} busy={busy} pose={POSE[mode]} logout={logout} choosing={mode === 'select'}
         back={canGoBack ? handleBack : undefined}>
         <h1 tabIndex={-1} ref={title}>{incoming?incoming.sender+'님과 연결할까요?':TITLE[mode]}</h1>
         {incoming && <>
@@ -43,7 +43,7 @@ export const CoupleOnboarding = ({ initial, run, preview, home = '/app', logout 
         {editing && !incoming && <JoinCoupleForm key={mode} join={mode === 'join'} busy={busy || uncertain}
             error={uncertain ? '' : error} onEdit={clearError} onSave={handleSave}/>}
         {mode === 'waiting' && !uncertain && <InviteCodePanel key={state.coupleId} state={state}
-            refresh={refresh} busy={busy} cancel={() => navigate('cancel')}/>}
+            busy={busy} cancel={() => navigate('cancel')}/>}
         {mode === 'cancel' && !uncertain && <>
             <p className={styles.notice}>{COPY.confirm}</p>
             <div className={shared.footer}>

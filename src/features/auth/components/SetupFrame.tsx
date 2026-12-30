@@ -2,7 +2,9 @@
 
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
-import { ChevronLeft } from 'lucide-react'
+import { useState } from 'react'
+import { BottomSheet } from '@/components/ui/BottomSheet'
+import { ChevronLeft, Ellipsis } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 
 import { BrandMark } from '@/components/BrandMark'
@@ -18,7 +20,20 @@ const Exit = ({busy}: Pick<SetupFrameProps, 'busy'>) => {
     </Button>
 }
 
-export const SetupFrame = ({children, pose, choosing, busy, back, logout = signOut}: SetupFrameProps) => (
+const AccountMenu = ({busy,logout}: Pick<SetupFrameProps, 'busy' | 'logout'>) => {
+    const [open,setOpen]=useState(false)
+    return <>
+        <Button variant="ghost" className={styles.more} aria-label="더보기" aria-haspopup="dialog"
+            aria-expanded={open} disabled={busy} onClick={()=>setOpen(true)}>
+            <Ellipsis size={22} aria-hidden/>
+        </Button>
+        {open && <BottomSheet title="더보기" close={()=>setOpen(false)}>
+            <form action={logout}><Exit busy={busy}/></form>
+        </BottomSheet>}
+    </>
+}
+
+export const SetupFrame = ({children, pose, invitation, choosing, busy, back, logout = signOut}: SetupFrameProps) => (
     <main className={styles.page}>
         <div className={styles.header}>
             {back
@@ -26,13 +41,14 @@ export const SetupFrame = ({children, pose, choosing, busy, back, logout = signO
                     <ChevronLeft size={22} aria-hidden/>
                 </Button>
                 : <span className={styles.logo}><BrandMark/>두리번</span>}
+            {invitation && <AccountMenu busy={busy} logout={logout}/>}
         </div>
         <div className={styles.stage}>
             <div className={styles.scene}><StartScene pose={pose ?? 'hello'}/></div>
-            <section className={styles.body} data-choosing={choosing}>
+            <section className={styles.body} data-invite={invitation || undefined} data-choosing={choosing}>
                 {pose && <StartDuri pose={pose}/>}
                 {children}
-                <form className={styles.exit} action={logout}><Exit busy={busy}/></form>
+                {!invitation && <form className={styles.exit} action={logout}><Exit busy={busy}/></form>}
             </section>
         </div>
     </main>

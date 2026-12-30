@@ -1,0 +1,12 @@
+button.kakao {
+    background:#fee500;
+    color:#251f0c;
+    border:0;
+    width:100%;
+    &:not([aria-busy=true])::before {
+        content:'';
+        width:24px;
+        height:24px;
+        background:url('/auth/kakao.svg') center / contain no-repeat;
+    }
+}

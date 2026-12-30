@@ -207,3 +207,19 @@
     .body h1 { animation: rise .24s $ease-journal both; }
     @keyframes rise { from { opacity: 0; transform: translateY(5px); } }
 }
+
+button.more {
+    margin-left: auto;
+    margin-right: calc(-1 * var(--space-8));
+    width: var(--touch-target);
+    padding: 0;
+}
+
+@media (max-width: 879px) {
+    .body[data-invite] {
+        padding-top: var(--space-16);
+        > :first-child { margin-top: auto; }
+        .inputs { margin-top: var(--space-24); }
+        .footer { padding-top: var(--space-40); }
+    }
+}

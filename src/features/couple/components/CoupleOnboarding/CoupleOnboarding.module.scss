@@ -31,42 +31,6 @@ p.notice { margin-top: $space-group; }
     max-width: 100%;
 }
 
-.invite {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: $radius-control;
-    background: $color-mint;
-    padding: var(--button-padding);
-    color: $color-pine;
-
-    input {
-        min-height: 0;
-        font-size: var(--type-intro);
-        font-variant-numeric: tabular-nums;
-        color: inherit;
-        font-weight: var(--weight-bold);
-        background: transparent;
-        letter-spacing: .11em;
-        border: 0;
-        padding: 0;
-        user-select: all;
-        -webkit-user-select: all;
-    }
-    button {
-        display: flex;
-        align-items: center;
-        flex: none;
-        gap: var(--button-icon-gap);
-        min-height: var(--touch-target);
-        font-weight: var(--weight-bold);
-        font-size: var(--type-body);
-        padding: 0;
-        color: inherit;
-        background: transparent;
-    }
-}
-
 .pair {
     display: grid;
     grid-template-columns: 1fr 26px 1fr;

@@ -57,7 +57,7 @@ export const useMembershipUpdates = ({ state, joined, enabled, manual, inFlight,
                 if (stopped) return
                 channel.begin(key)
                 channel.finish(key, true)
-            }).catch(() => { /* Manual confirmation remains available. */ })
+            }).catch(() => { /* Membership also refreshes on focus and reconnect. */ })
         }
         return () => {
             stopped = true

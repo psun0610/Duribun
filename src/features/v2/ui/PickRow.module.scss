@@ -107,10 +107,10 @@
     background:var(--surface);
     display:flex;
     align-items:center;
-    margin-right:2px;
-    padding:4px 8px;
+    margin-right:var(--space-2);
+    padding:var(--button-padding-tight);
     transition:opacity .15s, transform .22s $ease-journal;
-    >span { display:flex; align-items:baseline; min-width:0; gap:3px; white-space:nowrap; }
+    >span { display:flex; align-items:baseline; min-width:0; gap:calc(var(--space-6) / 2); white-space:nowrap; }
     b { overflow:hidden; text-overflow:ellipsis; font-weight:inherit; }
     &::after {
         position:absolute; right:-4px; top:50%;
@@ -122,7 +122,7 @@
     [data-interest=both] & { opacity:0; transform:translateX(9px) scale(.92); }
 }
 @media(max-width:359px) {
-    .bubble { padding-inline:5px; font-size:var(--type-badge); }
+    .bubble { padding-inline:calc(var(--space-10) / 2); font-size:var(--type-badge); }
     .heading .info { gap:var(--space-6); padding-inline:var(--space-4); }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -146,7 +146,7 @@
     grid-template-columns:minmax(0,1fr);
     gap:var(--space-10);
     p { display:flex; align-items:flex-start; gap:var(--space-8); font-size:var(--type-label); overflow-wrap:anywhere; }
-    p svg { flex:none; margin-top:2px; }
+    p svg { flex:none; margin-top:var(--space-2); }
 }
 .photo {
     overflow:hidden;
