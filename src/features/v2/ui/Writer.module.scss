@@ -44,7 +44,10 @@
     >div>div[aria-valuenow="0"] + b { visibility:hidden; }
 }
 
-.preferences { margin-top:calc(-1 * var(--space-8)); }
+.preferences {
+    margin-top:calc(-1 * var(--space-8));
+    button[aria-pressed=false] svg { visibility:hidden; }
+}
 .chips {
     display:flex; flex-wrap:wrap; gap:var(--space-4);
 

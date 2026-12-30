@@ -146,7 +146,6 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
             </section>}
             <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>
             <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
-                {selected.length>=5 && <small>최대 5개까지 선택할 수 있어요.</small>}
                 <div className={w.chips}>
                     {rubric.choices.map(({id,label})=>{
                         const checked=selected.includes(id)
@@ -156,10 +155,11 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                                 const next=checked?selected.filter(v=>v!==id):[...selected,id]
                                 setDrafts(prev=>updateRubric(prev,rubric.category,{selected:next}))
                             }}>
-                            {checked && <Check size={14} aria-hidden/>}{label}
+                            <Check size={14} aria-hidden/>{label}
                         </Button>
                     })}
                 </div>
+                {selected.length>=5 && <small>최대 5개까지 선택할 수 있어요.</small>}
             </section>
             <section className={w.verdict}>
                 <RecommendationPicker value={recommendation}
