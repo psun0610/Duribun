@@ -63,7 +63,7 @@
 .sheet[data-compact] >header { padding-block:var(--space-8); }
 @keyframes slide { from { transform:translateY(28px); opacity:.7; } to { transform:none; opacity:1; } }
 @media(prefers-reduced-motion:no-preference) {
-    .sheet[open] { animation:slide .26s $ease-journal; }
+    .sheet[open]:not([data-page-path]) { animation:slide .26s $ease-journal; }
 }
 
 // Route surfaces share the dialog focus boundary, but fill the viewport.
@@ -95,9 +95,10 @@
     }
     &[data-compact] >header {padding-block:env(safe-area-inset-top) 0;}
 }
-@keyframes page-enter { from { transform:translateX(100%); } to { transform:none; } }
-@media(prefers-reduced-motion:no-preference) {
-    .sheet[open][data-page-path] { animation:page-enter var(--motion-panel) var(--ease-journal); }
+// pageEntry.ts keeps a single timeline while the loading dialog is replaced.
+.sheet[open][data-page-path] {
+    animation-duration:var(--motion-panel);
+    animation-timing-function:var(--ease-journal);
 }
 
 // Keep a single grip above the normal, photo-cover and full-screen headers.

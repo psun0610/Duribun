@@ -5,11 +5,13 @@ import dynamic from 'next/dynamic'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { entryPath } from './hooks/pagePath'
 import { PullRefresh } from './PullRefresh'
-import { placeLoading, PageLoading } from './PageLoading'
+import { PlacePage } from './PlacePage'
+import { PageLoading } from './PageLoading'
 import { ReportPage } from './reports/ReportPage'
 import { JournalLoading } from './JournalLoading'
 import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
+import { PickLoading } from './JournalLoading'
 import { BrandMark } from '@/components/BrandMark'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
@@ -53,11 +55,10 @@ const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.Wardrobe
 const PairRoom = dynamic(() => import('./pairRoom/PairRoom').then(m => m.PairRoom), {loading:()=> <Skeleton variant="room"/>})
 const Account = dynamic(() => import('./Account').then(m => m.Account), {loading:()=> <Skeleton variant="account"/>})
 const Ranking = dynamic(() => import('./Ranking').then(m => m.Ranking), {loading:()=> <Skeleton variant="ranking"/>})
-const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading:()=> <Skeleton variant="datePick"/>})
+const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading:PickLoading})
 const PairStatus = lazy(async () => ({default:(await import('./PairJourney')).PairStatus}))
 const Notebook = lazy(async () => ({default:(await import('./Notebook')).Notebook}))
 const Register = lazy(async () => ({default:(await import('./Register')).Register}))
-const Detail = lazy(async () => ({default:(await import('./Detail')).Detail}))
 
 interface Props { api: Api; initialRoute?: Entry }
 
@@ -225,7 +226,6 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     }
     const addChoices = ['visited','candidate'] as const
     const [addChoice,setAddChoice] = useState<typeof addChoices[number]>()
-    const targetLoading=target && placeLoading(target)
     const registration = sheet === 'add' ? addChoice :
         sheet === 'candidate' || sheet === 'visited' ? sheet : undefined
     const nav = (key:Tab, Icon:typeof Home) => {
@@ -301,11 +301,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <FirstVisit open={setSheet} hasPicks={!!candidates.places.length} picks={()=>show('wish')}/>
             </> : <section className={styles.panels}>
                 <div className={styles.side}>
-                    {visits.result?.ok && <PairIntro session={session} open={setSheet} empty={false} care={openRoom} onFed={setSnackFrom}/>}
+                    <PairIntro session={session} open={setSheet} empty={!visits.result?.ok} care={openRoom} onFed={setSnackFrom}/>
                     {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
                     {visits.result?.ok && !waitingForMap && !empty &&
                         <MapView {...map} home active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
-                    {visits.result?.ok && <HomeSummary rows={visits.places} open={setSheet}/>}
+                    {(!visits.result || visits.result.ok) && <HomeSummary loading={!visits.result} rows={visits.places} open={setSheet}/>}
                 </div>
                 <div className={styles.feed}>
                     <Diary {...common} data={visits} dayNotes={dayNotes} search={search && tab==='home'} closeSearch={closeSearch}
@@ -368,12 +368,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {sheet === 'legacy' && <BottomSheet title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
         </BottomSheet>}
-        {target && targetLoading && <Suspense fallback={<BottomSheet pagePath={targetLoading.pagePath} title={targetLoading.title} close={()=>setTarget(undefined)}>
-            <Skeleton variant={targetLoading.variant}/></BottomSheet>}>
-            <Detail key={target.id + (target.done ? ':saved' : ':detail')} target={target} session={session} onSameDay={addOnDate}
-            close={() => {
-                setTarget(undefined)
-            }} show={show} saved={saved} onMap={onMap}/></Suspense>}
+        {target && <PlacePage key={target.id + (target.done ? ':saved' : ':detail')} target={target}
+            visits={visits.places} candidates={candidates.places} session={session} onSameDay={addOnDate}
+            close={()=>setTarget(undefined)} show={show} saved={saved} onMap={onMap}/>}
         {!wardrobe && !ranking && !snackFrom && !transfer && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>

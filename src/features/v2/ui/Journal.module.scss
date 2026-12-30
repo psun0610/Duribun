@@ -75,6 +75,7 @@ $separator: $color-line;
     >div { display:grid; grid-template-columns:auto 44px 44px; flex:none; min-width:0; gap:var(--space-2); }
     >div>button:last-child { flex:0 0 40px; }
 }
+.title > span.brand { display:inline-flex; align-items:center; }
 .brand {
     font-size:var(--type-display); font-weight:var(--weight-brand); letter-spacing:-.07em; flex:none; gap:var(--brand-gap);
 }

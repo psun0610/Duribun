@@ -319,6 +319,7 @@ export const fixtures = (screen:string,first=false):Api => {
             return {ok:true,location:{...building,address:checkedAddress}}
         },
         run:async (action,input={}) => {
+            if (action==='detail' && switches.has('slowDetail')) await new Promise(resolve=>setTimeout(resolve,850))
             if(action==='state' && switches.has('pullTest')){
                 const count=++refreshReads
                 document.documentElement.dataset.stateReads=String(count)

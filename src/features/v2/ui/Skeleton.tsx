@@ -69,17 +69,6 @@ const PickRows = () => <span className={s.pickRows}>
     {Array.from({length:6},(_,i)=><span key={i} className={s.row}><i/><Lines/><i/></span>)}
 </span>
 
-const Pick = () => <span className={layout.pickPage}>
-    <span className={layout.picker}>
-        <span className={layout.bar}><i className={s.pickTitle}/><i className={s.pickDraw}/></span>
-        <span className={s.pick}><Controls count={4}/></span>
-    </span>
-    <span className={layout.choices}>
-        <span className={layout.bar}><i className={s.pickCount}/><i className={s.pickDraw}/></span>
-        <PickRows/>
-    </span>
-</span>
-
 export const PLACE_LOADING = '장소 불러오는 중'
 
 export const PlaceSkeleton = ({field}:{field:'name'|'region'|'date'|'meta'}) =>
@@ -88,18 +77,11 @@ export const PlaceSkeleton = ({field}:{field:'name'|'region'|'date'|'meta'}) =>
 
 const MapPanel = () => <span className={maps.home}>
     <span className={maps.cover}><i className={s.map}/></span>
-    <Controls count={3}/><Controls count={2}/>
+
 </span>
 
 const Shape = ({variant}:SkeletonProps) => {
     switch (variant) {
-        case 'home': return <span className={layout.app} data-journal-home>
-            <span className={layout.title}><i className={s.brand}/><i className={s.pair}/></span>
-            <span className={layout.panels}>
-                <MapPanel/>
-                <span><Controls/><Heading/><Album/></span>
-            </span>
-        </span>
         case 'atlas': return <span className={maps.atlas}>
             <span className={maps.frame}><i className={s.map}/></span>
             <span><Heading/><List/></span>
@@ -112,7 +94,6 @@ const Shape = ({variant}:SkeletonProps) => {
             <Toolbar/><Controls/><Controls count={4}/><RankingList/>
         </span>
         case 'rankingList': return <RankingList/>
-        case 'datePick': return <Pick/>
         case 'pickRows': return <PickRows/>
         case 'pickPhotos': return <i className={s.pickPhoto}/>
         case 'account': return <span className={s.account}>
@@ -130,8 +111,10 @@ const Shape = ({variant}:SkeletonProps) => {
         case 'guide': return <span className={s.guide}>
             <Toolbar/><Heading/><Lines/><i className={s.card}/><Action/>
         </span>
-        case 'writer': return <span className={s.stack}>
-            <Row/><span className={s.stars}><Controls count={5}/></span>
+        case 'recordBody': return <span className={s.stack}><Caption/><Lines/><Lines/></span>
+        case 'writer':
+        case 'reviewFields': return <span className={s.stack}>
+            {variant==='writer' && <Row/>}<span className={s.stars}><Controls count={5}/></span>
             <Field multiline/><Controls/><Heading/><Controls/><Heading/><Strip/><Action/>
         </span>
         case 'day': return <span className={s.stack}>

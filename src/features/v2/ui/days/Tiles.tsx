@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui'
 import { photoUrl } from '../../types'
 import { PlacePhoto } from '../PlaceCard'
+import { Skeleton } from '../Skeleton'
 import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, formatDay } from '../utils/journal.utils'
 import { placeName, visitDate } from '../utils/places.utils'
@@ -37,7 +38,7 @@ export function Collage({day,session}:DayCardProps) {
     </span>
 }
 
-export function DateCard({day,session,show}:DayCardProps & {show:()=>void}) {
+export function DateCard({day,session,show,loadingNote}:DayCardProps & {show:()=>void;loadingNote?:boolean}) {
     const note=day.note
     return <Button variant="custom" className={s.dateCard} onClick={show}>
         <span className={s.head}>
@@ -51,6 +52,7 @@ export function DateCard({day,session,show}:DayCardProps & {show:()=>void}) {
                 {index>0?', ':''}{placeName(place)}
             </span>)}</span>
         </span>
+        {loadingNote && !note && day.date && <Skeleton variant="action" label="하루 한 줄 불러오는 중"/>}
         {note?.line && <span className={s.brief}><DayQuote>{note.line}</DayQuote></span>}
     </Button>
 }

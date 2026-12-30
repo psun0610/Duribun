@@ -1,3 +1,4 @@
+import { enterPage } from './pageEntry'
 import { useLayoutEffect, useRef } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 
@@ -35,8 +36,10 @@ export const useModalDismiss = (
         if (!node) return
         const opener = document.activeElement
         node.showModal()
+        const releaseEntry = enterPage(node)
         node.querySelector('h2')?.focus({ preventScroll: true })
         return () => {
+            releaseEntry?.()
             node.close()
             reset(node)
             if (opener instanceof HTMLElement && opener.isConnected) {

@@ -1,3 +1,4 @@
+import { Skeleton } from '../Skeleton'
 import { useState } from 'react'
 import { Star, ChevronRight, Images, Pencil, Plus } from 'lucide-react'
 
@@ -77,6 +78,7 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
                 {editable && <Button variant="ghost" className={s.link} onClick={edit}><Pencil size={15}/>꾸미기</Button>}
             </div>
             <DayRoll session={session} day={day}/>
+            {dayNotes.loading && !day.note && day.date && <Skeleton variant="action" label="하루 한 줄 불러오는 중"/>}
             {day.note?.line ?
                 <Button variant="custom" disabled={!editable} aria-label={dayReference(day.date)+'의 한 줄 수정'} className={s.quote} onClick={edit}>
                     <DayQuote>{day.note.line}</DayQuote>

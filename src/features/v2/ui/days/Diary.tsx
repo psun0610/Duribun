@@ -47,6 +47,7 @@ export function Diary(props:DiaryProps) {
     const photos = useMemo(()=>mode==='갤러리' ? photosFor(sorted) : [],[mode,sorted])
 
     const pendingStart=pending && !result
+    const waitingForEdit=!!props.editDate && !!day && dayNotes.loading && !day.note
     return <section className={journal.records+' '+s.diary} data-footprints="home" aria-busy={pending}>
         <header className={orderUI.heading+' '+s.heading}>
             <h1>우리의 발자국</h1>
@@ -83,7 +84,7 @@ export function Diary(props:DiaryProps) {
             <p role="alert">하루 꾸미기를 불러오지 못했어요.</p>
             <Button variant="ghost" onClick={dayNotes.reload}>다시 시도하기</Button>
         </div>}
-        {pendingStart || (mode==='날짜별' && dayNotes.loading)
+        {pendingStart
             ? <Skeleton variant={mode==='장소별'?'list':'album'}/>
             : result?.ok && !rows.length ? <section className={journal.empty}>
                 <p>{term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':'아직 발자국이 없어요.'}</p>
@@ -91,7 +92,7 @@ export function Diary(props:DiaryProps) {
                     <Button variant="neutral" onClick={()=>open('add')}>{copy.add}</Button>}
             </section>
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
-                {entry=><DateCard key={entry.id} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
+                {entry=><DateCard key={entry.id} loadingNote={dayNotes.loading} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
             : mode==='갤러리' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
                 : <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
@@ -102,12 +103,12 @@ export function Diary(props:DiaryProps) {
                 className={journal.list}>
                 {place=><PlaceCard key={place.id} place={place} session={session} list detail={detail}/>}
             </VirtualList>}
-        {!day && externalDate && pendingStart && <BottomSheet
+        {externalDate && ((!day && pendingStart) || waitingForEdit) && <BottomSheet
             pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}
             title={props.editDate?'하루 꾸미기':'데이트 기록'} close={closeDay}>
             <Skeleton variant={props.editDate?'dayEdit':'day'}/>
         </BottomSheet>}
-        {day && <DayDetail startEditing={!!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
+        {day && !waitingForEdit && <DayDetail startEditing={!!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
             detail={detail} reload={data.reload} addOnDate={addOnDate}/>}
     </section>
 }

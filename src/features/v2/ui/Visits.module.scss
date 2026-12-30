@@ -17,7 +17,7 @@
     display:flex; align-items:center; gap:var(--space-8);
 }
 .meta {
-    margin-top:calc(-1 * var(--space-8)); justify-content:space-between; color:var(--text-secondary);
+    min-height:var(--touch-target); margin-top:calc(-1 * var(--space-8)); justify-content:space-between; color:var(--text-secondary);
     font-size:var(--type-caption);
     >div { flex-wrap:wrap; column-gap:var(--space-12); row-gap:var(--space-4); overflow-wrap:anywhere; }
 }

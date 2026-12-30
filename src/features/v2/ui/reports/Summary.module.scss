@@ -30,7 +30,12 @@
     dt {font-size:var(--type-caption);font-weight:var(--weight-semibold);color:var(--muted-foreground);}
     dd {display:flex;align-items:baseline;justify-content:center;gap:var(--space-2);margin:0;font-size:var(--type-caption);font-weight:var(--weight-bold);}
     b {font:400 var(--type-counter)/.92 var(--font-counter),sans-serif;letter-spacing:-.07em;-webkit-text-stroke:1px;position:relative;isolation:isolate;}
-    &[data-loading] dd {visibility:hidden;}
+    &[data-loading] dd {
+        color:transparent;
+        position:relative;
+        b {visibility:hidden;}
+        &::after {content:'';position:absolute;align-self:center;width:3em;height:1.4em;background:var(--muted);border-radius:6px;}
+    }
     b::before {content:'';position:absolute;inset:70% -15% 4% -18%;transform:rotate(-5deg);background:color-mix(in srgb,var(--primary) 25%,white);clip-path:polygon(3% 14%,100% 0,97% 56%,100% 88%,0 100%,5% 60%,0 50%);z-index:-1;}
     div:nth-child(2) b::before {background:#fff0c7;}
     div:nth-child(3) b::before {background:#cff0e3;}

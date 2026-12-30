@@ -136,7 +136,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
             <p>마지막 픽을 취소하면 ‘{placeName(confirm)}’이 둘의 후보에서 삭제돼요.</p>
             {error && <p role="alert">{error}</p>}
             <Button variant="neutral" disabled={session.busy} onClick={() => setConfirm(undefined)}>그대로 두기</Button>
-            <Button variant="dark" disabled={session.busy} onClick={() => toggle(confirm,true)}>후보에서 빼기</Button>
+            <Button variant="primary" disabled={session.busy} onClick={() => toggle(confirm,true)}>후보에서 빼기</Button>
         </BottomSheet>}
         {draw && <BottomSheet title="데이트 뽑기" close={() => setDraw(undefined)}>
             <ListState session={session} data={data}/>

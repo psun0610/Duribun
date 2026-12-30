@@ -2,17 +2,15 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { usePushSeen } from './hooks/usePushSeen'
 import { detailActivity } from './utils/push.utils'
-import { placeLoading } from './PageLoading'
+import { PlaceMeta, type DetailProps as Props } from './PlacePage'
 import { useEffect, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
 import { Ellipsis, Send, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
 import { photoUrl, type Pin, type Place } from '../types'
-import type { Session, Tab, Target } from './types/ui.types'
 import { copy, categories } from './const/journal.const'
 import { dayInKorea, message, formatDay } from './utils/journal.utils'
 import { isLocated } from './utils/map.utils'
-import { useQuery } from './hooks/useJournal'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Art } from './Art'
 import { PhotoCarousel } from './PhotoCarousel'
@@ -29,26 +27,6 @@ import { VisitDate } from './VisitDate'
 import { PinPicker } from './PinPicker'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
-
-interface Props {
-    session:Session;target:Target;close:()=>void;show:(tab:Tab,text?:string)=>void
-    onSameDay?:(date:string)=>void
-    saved:(id:string)=>void;onMap?:(id:string)=>void
-}
-
-export const Detail = (props:Props) => {
-    const {session,target,close}=props
-    const [selected,select]=useState(target.id)
-    const {result,pending}=useQuery(session,'detail',{id:selected})
-    const loading=placeLoading(selected===target.id?target:{id:selected})
-    if(!result?.ok||!result.place) return <BottomSheet pagePath={loading.pagePath} title={loading.title} close={close}>
-        {!result?<Skeleton variant={loading.variant}/>:<>
-            <p role="alert">{message(result)}</p>
-            <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
-        </>}
-    </BottomSheet>
-    return <RecordView {...props} key={selected} select={select} target={selected===target.id?target:{id:selected}} place={result.place} pending={pending} tags={result.tags??[]}/>
-}
 
 // Only mount the location request while the user is looking at this map.
 function DetailMap({session,place,sourceUrl,onMap}:Pick<Props,'session'|'onMap'> & {
@@ -86,7 +64,7 @@ function DetailMap({session,place,sourceUrl,onMap}:Pick<Props,'session'|'onMap'>
     </>
 }
 
-const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay}:Props & {
+export const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay}:Props & {
     select:(id:string)=>void;
     place:Place;pending:boolean;tags:import('../types').Tag[]
 }) => {
@@ -199,8 +177,7 @@ const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,se
                     <Button variant="ghost" onClick={()=>{more(false);share(true)}}><Send size={16} aria-hidden/>추천 카드 미리보기</Button>}
             </div>}
             <div className={v.meta}>
-                <div>{visited && <span>{formatDay(place.date)}{place.visitTime && ' '+place.visitTime}</span>}
-                    <span>{categories[category]} {place.region}</span></div>
+                <PlaceMeta place={place}/>
                 {location || live ? <Button variant="ghost" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>
                     <MapPin size={16} aria-hidden/>지도
                 </Button> : <Button variant="ghost" onClick={()=>begin(true)}><MapPin size={15} aria-hidden/>위치 지정</Button>}

@@ -88,10 +88,11 @@ function ReportIcon({calendar}:{calendar:boolean}){
         </g>}
     </svg>
 }
-export function HomeSummary({rows,open}:{rows:Place[];open:(sheet:Sheet)=>void}){
+export function HomeSummary({rows,open,loading=false}:{rows:Place[];open:(sheet:Sheet)=>void;loading?:boolean}){
     const {days,places,photos}=stats(rows)
     const counters=useRef<HTMLDListElement>(null)
-    const [ready,setReady]=useState(false)
+    const [fontReady,setReady]=useState(false)
+    const ready=fontReady && !loading
     useEffect(()=>{
         const counter=counters.current?.querySelector('b')
         if (!counter) return
@@ -108,8 +109,8 @@ export function HomeSummary({rows,open}:{rows:Place[];open:(sheet:Sheet)=>void})
                 <div key={label}><dt>{label}</dt><dd><b>{ready?<Count value={num}/>:0}</b>{suffix}</dd></div>)}
         </dl>
         <div className={s.links}>
-            <Button variant="custom" aria-haspopup="dialog" onClick={()=>open('monthly')}><ReportIcon calendar/>월간 리포트<ChevronRight size={16}/></Button>
-            <Button variant="custom" aria-haspopup="dialog" onClick={()=>open('taste')}><ReportIcon calendar={false}/>우리 취향<ChevronRight size={16}/></Button>
+            <Button variant="custom" disabled={loading} aria-haspopup="dialog" onClick={()=>open('monthly')}><ReportIcon calendar/>월간 리포트<ChevronRight size={16}/></Button>
+            <Button variant="custom" disabled={loading} aria-haspopup="dialog" onClick={()=>open('taste')}><ReportIcon calendar={false}/>우리 취향<ChevronRight size={16}/></Button>
         </div>
     </section>
 }

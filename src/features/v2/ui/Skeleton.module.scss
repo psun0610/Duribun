@@ -43,8 +43,6 @@
     >i {width:42px; border-radius:50%;}
 }
 .tile>i { aspect-ratio:1; margin-bottom:$space-label; border-radius:$radius-control; }
-.brand { width:88px; height:24px; }
-.pair { width:108px; height:18px; }
 .heading { width:132px; height:18px; margin:var(--space-16) 0 var(--space-20); }
 .shapes .button { height:48px; border-radius:$radius-control; margin-top:var(--space-12); }
 .shapes .card { aspect-ratio:1.13; border-radius:$radius-surface; margin-top:var(--space-12); }
@@ -178,11 +176,6 @@
     .tile>i { aspect-ratio:1.11; }
     @media(max-width:719.98px) { border-top:9px solid $color-muted-surface; padding-top:var(--space-12); }
 }
-.shapes .pickTitle, .shapes .pickDraw, .shapes .pickCount {
-    height:16px; width:64px; margin-block:calc((var(--touch-target) - 16px) / 2);
-}
-.shapes .pickDraw { width:80px; }
-.shapes .pickCount { width:44px; }
 .shapes .pick {
     .controls { max-width:250px; margin-bottom:$space-label; }
     .controls i { height:28px; border-radius:$radius-pill; }
