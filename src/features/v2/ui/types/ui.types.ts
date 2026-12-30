@@ -95,13 +95,14 @@ export interface PlaceCardProps {
 }
 
 export interface ListFilterButtonProps {
+    view?:boolean
     ref?:import('react').Ref<HTMLButtonElement>
     label:string
     accessibleName?:string
     open:boolean
     active:boolean
     pressed?:boolean
-    onOpen:()=>void
+    onOpen?:()=>void
 }
 
 export interface PickProps extends CollectionProps {
@@ -129,7 +130,7 @@ export interface PickSheetProps extends PlaceCardProps {
 }
 
 export interface NotebookProps {
-    wardrobe: () => void
+    inRoom?:boolean
     session:Session
     places: Place[]
     sheet?: Sheet

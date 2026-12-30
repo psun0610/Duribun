@@ -7,4 +7,4 @@ export type NewActivities = {
     picks: Set<string>
     candidates: Set<string>
 }
-export type SeenSubject = Pick<PushItem, 'kind' | 'target'>
+export type SeenSubject = {kind: PushItem['kind'] | 'pick'; target: PushItem['target']}
