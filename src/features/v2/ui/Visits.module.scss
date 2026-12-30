@@ -19,7 +19,7 @@
     h3 {margin:0;color:var(--foreground);font-size:var(--type-heading);}
 }
 .place .actions {
-    display:grid;gap:var(--space-8);padding-block:var(--space-16) env(safe-area-inset-bottom,0px);
+    display:grid;gap:var(--space-8);padding-block:var(--space-16) env(safe-area-inset-bottom);
     >button {width:100%;}
 }
 .meta, .meta > div {
