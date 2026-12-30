@@ -79,11 +79,11 @@
 }
 
 @mixin primary {
-    background: var(--primary);
+    background: var(--primary-fill);
     color: var(--primary-foreground);
     font-size: var(--type-control);
     font-weight: var(--weight-strong);
-    text-shadow: var(--primary-label-shadow);
+    text-shadow: none;
 
     &:disabled {
         background: var(--selected-surface);

@@ -117,7 +117,7 @@
 }
 
 .registrationTabActive {
-    background: $color-primary;
+    background: var(--primary-fill);
     color: $color-primary-foreground;
     font-weight: var(--weight-bold);
 }

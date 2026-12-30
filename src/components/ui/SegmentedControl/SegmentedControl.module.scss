@@ -49,7 +49,7 @@
 }
 
 .active {
-    background: $color-primary;
+    background: var(--primary-fill);
     box-shadow: $shadow-lifted;
     color: $color-primary-foreground;
 

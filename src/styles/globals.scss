@@ -100,7 +100,7 @@
     --field-focus: var(--ring);
     --line: #{$color-line};
     --surface: #{$color-surface};
-    --primary-label-shadow: 0 1px 3px #48001b66;
+    --primary-fill: #ce326c;
     --primary: #{$color-primary};
     --primary-foreground: #{$color-primary-foreground};
     --accent: #{$color-accent};
@@ -150,6 +150,8 @@ body {
 }
 
 // The light pink accent is for marks. Keep labels readable on the tinted surface.
+html[data-theme]:not([data-theme='pink']) { --primary-fill: var(--primary); }
+
 html[data-theme='pink'] body {
     --choice-text: var(--foreground);
     --choice-mark: var(--primary);

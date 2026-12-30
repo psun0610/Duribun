@@ -145,9 +145,9 @@ $separator: $color-line;
     button[aria-current] svg { color:var(--tab-icon); fill:var(--tab-fill); stroke-width:2.2; }
     .add {
         --add-size:max(57px,3.75em);
-        flex:0 0 var(--add-size); height:var(--add-size); border-radius:50%; background:var(--primary); color:var(--primary-foreground);
+        flex:0 0 var(--add-size); height:var(--add-size); border-radius:50%; background:var(--primary-fill); color:var(--primary-foreground);
         box-shadow:0 3px 12px rgba($color-text,.12);
-        text-shadow:var(--primary-label-shadow); font-weight:var(--weight-strong);
+        font-weight:var(--weight-strong);
         svg { stroke-width:2.35; }
     }
 }
@@ -284,7 +284,7 @@ $separator: $color-line;
 .result strong { color:$ink; font-size:var(--type-caption); }
 .ratings { grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-8); }
 .ratings button { padding:0; }
-.ratings button[aria-pressed=true] { background:var(--primary); color:var(--primary-foreground); }
+.ratings button[aria-pressed=true] { background:var(--primary-fill); color:var(--primary-foreground); }
 .chips { display:flex; gap:var(--space-8); flex-wrap:wrap; }
 .chips button { font-size:var(--type-label); padding:var(--chip-padding); }
 .scores { display:flex; gap:var(--space-8); }

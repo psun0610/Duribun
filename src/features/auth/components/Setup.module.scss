@@ -63,7 +63,7 @@
     }
 
     .primary, .soft { min-height: $height-button; padding: var(--button-padding); }
-    .primary { background: var(--primary); color: $color-primary-foreground; text-shadow:var(--primary-label-shadow); }
+    .primary { @include buttons.primary; }
     .soft { background: $color-mint; color: $color-pine; }
 }
 

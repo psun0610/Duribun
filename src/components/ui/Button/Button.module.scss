@@ -51,7 +51,7 @@
 }
 
 @media (hover: hover) {
-    :is(.primary, .dark, .soft, .ghost):hover:enabled { opacity: .9; }
+    :is(.soft, .ghost):hover:enabled { opacity: .9; }
 }
 
 .sm {
