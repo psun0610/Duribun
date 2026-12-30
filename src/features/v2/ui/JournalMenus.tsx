@@ -1,4 +1,4 @@
-import { CalendarCheck, Heart, HeartHandshake, Share2, SlidersHorizontal, UserRound } from 'lucide-react'
+import { CalendarCheck, Heart, HeartHandshake, Share2, SlidersHorizontal } from 'lucide-react'
 import { MenuItem, MenuList } from '@/components/ui'
 import { copy } from './const/journal.const'
 import type { AddPlaceMenuProps, AccountLinksProps } from './types/journalMenus.types'
@@ -12,7 +12,6 @@ export function AddPlaceMenu({choose}:AddPlaceMenuProps) {
 
 export function CoupleLinks({open}:AccountLinksProps) {
     return <>
-        <MenuItem icon={<UserRound aria-hidden/>} label="커플 정보 보기" disabled={!open} onClick={()=>open?.('couple')}/>
         <MenuItem icon={<Share2 aria-hidden/>} label="우리가 공유한 후기" disabled={!open} onClick={()=>open?.('sharedPosts')}/>
     </>
 }

@@ -11,7 +11,7 @@ export const ThemeMenu=({open}:{open:()=>void})=>{
     const {theme}=useTheme()
     return <MenuItem icon={<Palette aria-hidden/>} label="테마" aria-label="테마" aria-describedby="current-theme" onClick={open}>
         <strong id="current-theme" className={styles.current}>
-            <span className={styles.dot}/>{THEMES[theme].name}
+            {THEMES[theme].name}
         </strong>
     </MenuItem>
 }

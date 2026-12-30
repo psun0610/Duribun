@@ -26,7 +26,7 @@
 }
 .form {
     display:grid;
-    gap:var(--space-16);
+    gap:var(--space-group);
     text-align:left;
     & label { display:flex; font-size:var(--type-body); font-weight:var(--weight-bold); margin-bottom:var(--space-8); justify-content:space-between; }
     & label small { color:var(--muted-foreground); font-size:var(--type-label); font-weight:var(--weight-medium); }
@@ -49,7 +49,11 @@
     }
     & svg:last-child { margin-left:auto; }
     & strong { color:var(--choice-text); }
-    & footer { margin-top:clamp(4px,6svh,52px); display:grid; gap:var(--space-8); }
+    & footer { display:grid; gap:var(--space-8); margin-top:var(--guide-action-gap); }
+    &:has(>footer[data-sheet-actions]) { row-gap:0; >div+div {margin-top:var(--space-group);} >footer[data-sheet-actions] {margin-top:var(--form-action-gap);} }
+}
+.editSheet[data-keyboard] {
+    padding-bottom:0;
 }
 .picker {
     text-align:center;

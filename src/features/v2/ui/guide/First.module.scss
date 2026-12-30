@@ -8,7 +8,6 @@
     > div {
         position:absolute;
         background:var(--surface);
-        --art-inset:2.5%;
         padding:var(--art-inset);
         width:59%;
         box-sizing:border-box;
@@ -33,7 +32,7 @@
     display:flex;
     align-items:center;
     gap:var(--space-12);
-    margin:var(--space-8) auto clamp(4px,3vh,30px);
+    margin:var(--space-8) auto var(--guide-gap);
     text-align:left;
     font-weight:var(--weight-semibold);
     line-height:1.5;
@@ -66,7 +65,7 @@ p.description { font-size:var(--type-body); }
     filter:drop-shadow(0 4px 7px #37332230);
     & b { padding:var(--space-6) var(--space-12); background:var(--pine); border-radius:24px; font-size:var(--type-label); }
     & img { object-fit:cover; border-radius:50%; border:5px solid var(--surface); }
-    &:after { content:''; border:10px solid transparent; border-top:16px solid var(--surface); --tail-join:11px; margin-top:calc(-1 * var(--tail-join)); }
+    &:after { content:''; border:10px solid transparent; border-top:16px solid var(--surface);  margin-top:calc(-1 * var(--tail-join)); }
 }
 .examples { text-align:left; display:grid; gap:var(--space-8); overflow-wrap:anywhere; }
 .caption {
