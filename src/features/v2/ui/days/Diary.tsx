@@ -17,7 +17,7 @@ import { dayOrders, sortVisits, type Order } from '../utils/footprintSort'
 import { matchesPlace } from '../utils/places.utils'
 import { PhotoTile, DateCard } from './Tiles'
 import { DayDetail } from './DayDetail'
-import { daysFrom, photosFor, uniquePlaces } from './utils/day.utils'
+import { daysFrom, galleryPhotos, uniquePlaces } from './utils/day.utils'
 import type { DiaryProps, Mode } from './types/day.types'
 import journal from '../Journal.module.scss'
 import s from './Diary.module.scss'
@@ -57,7 +57,7 @@ export function Diary(props:DiaryProps) {
     ), order),[places,order,due,term])
     const rows=useMemo(()=>mode==='장소별'?uniquePlaces(sorted):sorted,[mode,sorted])
     const days=useMemo(()=>mode==='날짜별'?daysFrom(sorted,dayNotes.notes,dayOrder):[],[mode,sorted,dayNotes.notes,dayOrder])
-    const photos = useMemo(()=>mode==='갤러리' ? photosFor(sorted) : [],[mode,sorted])
+    const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted) : [],[mode,sorted])
 
     const total=mode==='날짜별'?days.length:mode==='갤러리'?photos.length:rows.length
     const pendingStart=pending && !result

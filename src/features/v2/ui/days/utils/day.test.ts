@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../../../types'
-import { dayLabel, dayScene, daysFrom, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
+import { dayLabel, dayScene, daysFrom, galleryPhotos, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
 
 const first: Place = {
     id:'A',venueId:'V1',name:'첫 방문',address:'서울 마포구 합정동',region:'서울 마포구',category:'cafe',
@@ -12,6 +12,31 @@ const next: Place = {
     photos:[{path:'b.webp',id:'b',mine:false},{path:'c.webp',id:'c',mine:true}],
 }
 const unknown:Place = {...first,id:'C',venueId:'V3',visitTime:null,photos:[],thumbnail:null}
+
+describe('galleryPhotos',()=>{
+    const revisit = {...next,venueId:first.venueId,thumbnail:'c.webp',
+        photos:next.photos?.map(photo=>({...photo,cover:photo.id==='c'}))}
+    it('keeps venue order and opens the visit owning the first visible designated cover',()=>{
+        const branch={...first,id:'branch',venueId:'other',photos:[{id:'z',path:'z',mine:true}]}
+        const rows=galleryPhotos([first,branch,revisit])
+        expect(rows.map(row=>[row.id,row.visit.id])).toEqual([['c','B'],['z','branch']])
+        expect(rows[0].visit.photos).toHaveLength(2)
+        expect(photosFor([first,revisit])).toHaveLength(3)
+        expect(galleryPhotos([revisit,{...first,photos:first.photos?.map(p=>({...p,cover:true}))}])[0].id).toBe('c')
+    })
+    it('matches detail order without a cover, never promoting a hidden thumbnail',()=>{
+        expect(galleryPhotos([{...next,thumbnail:'c.webp'}])[0].id).toBe('c')
+        expect(galleryPhotos([{...next,thumbnail:'hidden'}])[0].id).toBe('b')
+        expect(galleryPhotos([{...unknown,thumbnail:'hidden'},{...first,photos:undefined}])).toEqual([])
+    })
+    it('uses only current scope and groups fallback venue identifiers after filtering',()=>{
+        const visible=[first,revisit].filter(p=>p.id!=='B')
+        expect(galleryPhotos(visible).map(row=>row.id)).toEqual(['a'])
+        const provider={...first,venueId:undefined,providerId:'same',photos:[]}
+        expect(galleryPhotos([provider,next,{...provider,id:'P',photos:first.photos}]).map(row=>row.id)).toEqual(['a','b'])
+        expect(galleryPhotos([first,next].map(p=>({...p,venueId:undefined,providerId:undefined})))).toHaveLength(2)
+    })
+})
 
 describe('하루의 방문 기록',()=>{
     it('날짜 정렬을 바꿔도 날짜 미상은 마지막에 두고 하루 안의 순서는 유지한다',()=>{

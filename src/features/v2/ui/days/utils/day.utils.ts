@@ -54,6 +54,23 @@ export function inTimeOrder(items:Place[],order:string[] = []) {
         a.id.localeCompare(b.id, 'ko', {numeric:true}))
 }
 
+// Keep the first sorted visit's slot even when a later visit supplies the cover.
+// Only use photos returned for this viewer. A thumbnail alone grants no access.
+export function galleryPhotos(visits:readonly Place[]):DayPhoto[] {
+    const choices = new Map<string,DayPhoto | undefined>()
+    for (const visit of visits) {
+        const key = venue(visit)
+        const current = choices.get(key)
+        if (current?.cover) continue
+        const photos = visit.photos ?? []
+        const cover = photos.find(photo=>photo.cover)
+        if (current && !cover) continue
+        const selected = cover ?? photos.find(photo=>photo.path===visit.thumbnail) ?? photos[0]
+        choices.set(key,selected && {...selected,visit})
+    }
+    return Array.from(choices.values()).filter(photo=>photo!==undefined)
+}
+
 export function photosFor(visits:Place[],cover?:string|null):DayPhoto[] {
     const out:DayPhoto[]=[]
     for (const place of visits) {
