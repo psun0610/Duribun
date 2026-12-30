@@ -19,7 +19,7 @@ const intercept = async page => {
         const response = await route.fetch()
         const source = await response.text()
         // Webpack's development chunk embeds the fixture in a quoted string.
-        const marker = /run:\s*async\s*\(action,\s*input\s*=\s*\{\}\)\s*=>\s*\{(?=(?:\\n)?\s*if\s*\(action === 'state' && listFailed\))/
+        const marker = /run:\s*async\s*\(action,\s*input\s*=\s*\{\}\)\s*=>\s*\{(?=(?:\\n)?\s*if\s*\(action === 'state' && (?:switches\.has\(|listFailed\)))/
         const body = source.replace(marker, `$&
             if (window.saveProbe?.action === action) {
                 const probe = window.saveProbe;
@@ -111,7 +111,7 @@ const verify = async (width,height,mobile) => {
         await page.evaluate(result=>window.saveProbe.finish(result),outcome)
         await status.waitFor({state:'detached'})
         if (outcome!=='ok') {
-            await page.getByRole('alert').filter({hasText:outcome==='throw'?'저장 결과를 아직':'입력한 내용을'}).waitFor()
+            await (count ? sheets.last() : page).getByRole('alert').filter({hasText:outcome==='throw'?'저장 결과를 아직':'입력한 내용을'}).waitFor()
             assert.ok(await target.isEnabled())
         }
         console.log('PASS',width,label,action,outcome)
@@ -172,19 +172,22 @@ const verify = async (width,height,mobile) => {
     assert.equal(await memo.inputValue(),'나중에 만나기')
     await submit('데이트 후보 추가','register')
     await see('데이트 픽에 저장했어요.')
-    await submit('다녀왔어요','visit','ok','visit')
+    await page.locator('article button[aria-expanded]').first().click()
+    await click('방문 기록 남기기')
+    await submit('기록 저장','visit','ok','visit')
     await success.waitFor()
 
     await open('wish')
     await page.evaluate(()=>{window.saveProbe={action:'interest',calls:0}})
-    await click('내 픽 취소')
+    const firstPick = page.locator('article:has(button[aria-expanded])').first()
+    await firstPick.getByRole('button',{name:'내 픽 취소'}).click()
     await page.waitForFunction(()=>window.saveProbe.calls>0)
     await idle()
     await page.evaluate(()=>window.saveProbe.finish('ok'))
-    await button('나도 픽하기').waitFor()
-    await click('후보 자세히 보기')
-    await page.locator('dialog[open]').getByRole('button',{name:'다녀왔어요'}).waitFor()
-    await submit('다녀왔어요','visit')
+    await firstPick.getByRole('button',{name:'나도 픽하기'}).waitFor()
+    await firstPick.locator('button[aria-expanded]').click()
+    await click('방문 기록 남기기')
+    await submit('기록 저장','visit')
     await success.waitFor()
     await open('detail')
     await click('장소 관리'); await click('방문 수정')

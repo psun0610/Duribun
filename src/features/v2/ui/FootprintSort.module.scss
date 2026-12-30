@@ -1,5 +1,16 @@
 @use '../../../styles/variables' as *;
 
+button.trigger[data-default] {
+    border:0; background:transparent; color:$color-text;
+    min-height:var(--touch-target); min-width:var(--touch-target); padding:0 var(--feedback-inset);
+    white-space:nowrap; border-radius:12px; letter-spacing:var(--tracking-body);
+    margin-left:auto; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);
+    svg {color:$color-muted;}
+    &:active {background:$color-muted-surface;}
+    &[aria-pressed=true] {color:var(--tab-fg); background:var(--tab-bg);}
+    &[aria-pressed=true] svg {color:var(--tab-icon);}
+}
+
 .heading {
     display:flex; align-items:center; gap:var(--control-gap); margin:0 0 var(--heading-inset); min-height:var(--section-title-height);
     container-type:inline-size; flex-wrap:wrap;
@@ -11,7 +22,7 @@
         margin:0;
         small {line-height:var(--section-title-line); font-size:var(--type-label); color:$color-muted; font-weight:var(--weight-medium); letter-spacing:-.015em;}
     }
-    button.segment,button.trigger,button.mode {
+    button.segment,button.mode {
         border:0; background:transparent; color:$color-text;
         min-height:var(--touch-target); min-width:var(--touch-target); padding:0; white-space:nowrap;
         border-radius:12px; letter-spacing:var(--tracking-body);
@@ -22,11 +33,6 @@
         b {font-variant-numeric:tabular-nums; font-weight:var(--weight-semibold); margin-left:var(--space-2);}
         &[aria-pressed=true] span {background:var(--tab-bg);color:var(--tab-fg);}
         &[aria-pressed=true] span::before {content:'✓ ';}
-    }
-    button.trigger {
-        margin-left:auto; padding-inline:var(--feedback-inset); gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);
-        svg {color:$color-muted;}
-        &:active {background:$color-muted-surface;}
     }
     >small {margin-left:auto; color:$color-muted; font-size:var(--type-label);}
 }

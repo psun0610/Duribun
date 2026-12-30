@@ -4,7 +4,7 @@ import type { PlaceEntry, VirtualEntry } from '../types/virtualList.types'
 import { OVERSCAN_PX, VIRTUAL_THRESHOLD } from '../const/virtualList.const'
 import { placeKey, sameEntries, virtualEntries } from '../utils/virtualList.utils'
 
-export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: number) => {
+export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: number, retainId?: string) => {
     const list = useRef<HTMLOListElement>(null)
     const [entries, setEntries] = useState<VirtualEntry[]>([])
     const scheduled = useRef<VirtualEntry[]>([])
@@ -40,7 +40,7 @@ export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: n
             const gap = parseFloat(style.rowGap) || 0
             const columnGap = parseFloat(style.columnGap) || 0
             const albumPhoto = columns > 1 ? (box.width - (columns - 1) * columnGap) / columns : 0
-            let focused: number | undefined
+            let focused = retainId ? items.findIndex(item=>placeKey(item)===retainId) : undefined
             for (const child of node.children) {
                 const index = Number(child.getAttribute('aria-posinset')) - 1
                 if (index < 0) continue
@@ -69,7 +69,7 @@ export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: n
             })
         }
         // Reserve the full scroll area before the first paint.
-        if (!node.childElementCount) measure()
+        if (!node.childElementCount || retainId) measure()
         const observer = new ResizeObserver(measure)
         observer.observe(node)
         if (dialog) observer.observe(dialog)
@@ -84,6 +84,6 @@ export const useVirtualList = (items: PlaceEntry[], columns: number, estimate: n
             window.removeEventListener('resize', schedule)
             node.removeEventListener('focusout', schedule)
         }
-    }, [items, columns, estimate, enabled])
+    }, [items, columns, estimate, enabled, retainId])
     return {list, entries, enabled}
 }

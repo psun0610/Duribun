@@ -4,9 +4,9 @@ import { useVirtualList } from './hooks/useVirtualList'
 import styles from './VirtualList.module.scss'
 
 export const VirtualList = <T extends PlaceEntry,>({
-    items, estimate, columns = 1, ordered, className, children,
+    items, estimate, columns = 1, ordered, retainId, className, children,
 }: VirtualListProps<T>) => {
-    const {list, entries, enabled} = useVirtualList(items, columns, estimate)
+    const {list, entries, enabled} = useVirtualList(items, columns, estimate, retainId)
     if (!enabled && !ordered) {
         const content = items.map(children)
         return className ? <div className={className}>{content}</div> : <>{content}</>

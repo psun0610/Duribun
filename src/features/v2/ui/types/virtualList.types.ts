@@ -9,6 +9,7 @@ export interface VirtualListProps<T extends PlaceEntry> {
     columns?: number
     estimate: number
     ordered?: boolean
+    retainId?: string
 }
 
 export type VirtualEntry = { index: number } | { space: number }

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { Check, SlidersHorizontal } from 'lucide-react'
 
 import { BottomSheet } from '@/components/ui/BottomSheet'
+import type { ListFilterButtonProps } from './types/ui.types'
 import { type Order, orderNames } from './utils/footprintSort'
 import s from './FootprintSort.module.scss'
 
@@ -10,6 +11,17 @@ interface Props<T extends string> {
     scope: string
     order: T
     setOrder: (order: T) => void
+}
+
+export function ListFilterButton({label,accessibleName,open,active,onOpen,ref,pressed}:ListFilterButtonProps) {
+    return <Button variant="neutral" ref={ref} className={s.trigger} data-default={!active}
+        aria-label={accessibleName ?? label} aria-pressed={pressed} aria-haspopup="dialog" aria-expanded={open}
+        onClick={event=>{
+            event.currentTarget.focus({preventScroll:true})
+            onOpen()
+        }}>
+        <span aria-live="polite">{label}</span><SlidersHorizontal size={16} strokeWidth={1.9} aria-hidden/>
+    </Button>
 }
 
 export const FootprintSort = (props: Props<Order>) => <SortButton {...props} options={orderNames}/>
@@ -26,13 +38,8 @@ export const SortButton = <T extends string,>({ scope, order, setOrder, options 
         }
     }
     return <>
-        <Button variant="neutral" ref={trigger} type="button" className={s.trigger} data-default={order === options[0]} aria-label={scope + ' 정렬, ' + order}
-            aria-haspopup="dialog" aria-expanded={open} onClick={event => {
-                event.currentTarget.focus({ preventScroll: true })
-                setOpen(true)
-            }}>
-            <span aria-live="polite">{order}</span><SlidersHorizontal size={16} strokeWidth={1.9} aria-hidden/>
-        </Button>
+        <ListFilterButton ref={trigger} label={order} accessibleName={scope+' 정렬, '+order}
+            active={order!==options[0]} open={open} onOpen={()=>setOpen(true)}/>
         {open && <BottomSheet title="정렬 기준" className={s.sheet} close={handleClose}>
             <div className={s.options} role="group" aria-label="정렬 기준">
                 {options.map(value => <Button variant="neutral" type="button" key={value} aria-pressed={order === value}

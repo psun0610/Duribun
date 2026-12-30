@@ -178,13 +178,22 @@
     .tile>i { aspect-ratio:1.11; }
     @media(max-width:719.98px) { border-top:9px solid $color-muted-surface; padding-top:var(--space-12); }
 }
-.shapes .pick {
-    .controls { max-width:270px; margin-bottom:var(--space-8); }
-    .controls i { height:28px; border-radius:$radius-pill; }
-    .row { padding:var(--space-12); min-height:120px; border-radius:$radius-surface; background:$color-muted-surface; }
-    .row>i { width:clamp(80px,28%,104px); }
+.shapes .pickTitle, .shapes .pickDraw, .shapes .pickCount {
+    height:16px; width:64px; margin-block:calc((var(--touch-target) - 16px) / 2);
 }
-.shapes .choices .row>i { width:48px; }
+.shapes .pickDraw { width:80px; }
+.shapes .pickCount { width:44px; }
+.shapes .pick {
+    .controls { max-width:250px; margin-bottom:$space-label; }
+    .controls i { height:28px; border-radius:$radius-pill; }
+}
+.shapes .pickRows {
+    display:block;
+    .row { padding:var(--space-12) var(--space-8); border-bottom:1px solid $color-line; }
+    .row>i:first-child { width:48px; flex:none; }
+    .row>i:last-child { width:44px; aspect-ratio:auto; height:16px; }
+}
+.shapes .pickPhoto { display:block; width:min(32%,114px); aspect-ratio:1; margin-top:30px; border-radius:$radius-control; }
 .shapes .account {
     width:min(100%,510px); margin-inline:auto;
     .portrait { width:96px; }

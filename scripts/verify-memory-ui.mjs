@@ -172,7 +172,8 @@ try {
     await see('이 장소 보기')
     assert.equal(await button('다시 뽑기').count(),0)
     await click('이 장소 보기')
-    await click('다녀왔어요')
+    await click('방문 기록 남기기')
+    await click('기록 저장')
     await reopenVisit()
     await click('장소 관리')
     await click('방문 수정')
@@ -383,7 +384,9 @@ try {
     const visitMilestone=async count=>{
         await open('growth'+count)
         await click('데이트 픽')
-        await click('다녀왔어요')
+        await page.locator('article button[aria-expanded]').first().click()
+        await click('방문 기록 남기기')
+        await click('기록 저장')
         await success.waitFor()
         assert.equal(await button('확인').count(),0)
     }

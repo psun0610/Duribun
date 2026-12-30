@@ -11,7 +11,6 @@ import { JournalLoading } from './JournalLoading'
 import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import { BrandMark } from '@/components/BrandMark'
-import type { Place } from '../types'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
@@ -144,7 +143,6 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [resetIndex,setResetIndex] = useState(0)
     const [focusId,setFocusId] = useState<string>()
     const [notice,setNotice] = useState(batch?.kind === 7 ? '현재 두 사람이 연결돼 있어요.' : '')
-    const [error,setError] = useState('')
     const [walking,setWalk] = useState(() => {
         try { return localStorage.getItem('duribun.walk') !== 'off' } catch { return true }
     })
@@ -192,7 +190,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const progress = state.growth
     const celebration = seen && progress ? growthMoment(seen,progress) : ''
     useIdleRelease(tab==='home' && !transfer && !queue.resume && !suggestion && !wardrobe && !ranking && !journey && !sheet && !target &&
-        !search && !due && !notice && !error && !busy && !snackFrom && !celebration &&
+        !search && !due && !notice && !busy && !snackFrom && !celebration &&
         category==='restaurant' && !!visits.result?.ok && !visits.pending && !waitingForMap)
     // Seed from the authorized snapshot. Keep the old baseline until every sheet
     // above the journal closes, including the optional review after a visit.
@@ -206,20 +204,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         setTarget(undefined)
         close()
         setNotice(text)
-        setError('')
         showTab(next)
     }
     const saved = (id:string) => {
         show('home')
         setTarget({id,done:true})
-    }
-    const visit = async (place:Place) => {
-        setError('')
-        const {id,version} = place
-        const result = await session.save('visit',{id,version,date:dayInKorea()})
-        if (result.ok) saved(id)
-        else if (result.error === 'visited') setTarget({id})
-        else setError(message(result))
     }
     const onMap = (id?:string) => {
         if (!id) setResetIndex(v => v+1)
@@ -305,7 +294,6 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 pending={visits.pending || (tab==='wish' && candidates.pending) || (tab==='home' && dayNotes.loading)}/>
         </header>
         {notice && !busy && !target && !sheet && <p role="status" className={styles.notice}>{notice}</p>}
-        {error && <p role="alert">{error}</p>}
         {(tab==='home'||tab==='map') && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
             {visits.result?.ok && empty && !search && !due ? <>
@@ -326,7 +314,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </section>}
         </div>}
         {mounted.includes('wish') && <div hidden={tab !== 'wish'}>
-            <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} visit={visit} batch={batch}/>
+            <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} saved={saved} batch={batch}/>
         </div>}
         {mounted.includes('discover') && <div hidden={tab!=='discover'}>
             <Discover session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>

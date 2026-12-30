@@ -93,10 +93,38 @@ export interface PlaceCardProps {
     place: Place
 }
 
+export interface ListFilterButtonProps {
+    ref?:import('react').Ref<HTMLButtonElement>
+    label:string
+    accessibleName?:string
+    open:boolean
+    active:boolean
+    pressed?:boolean
+    onOpen:()=>void
+}
+
 export interface PickProps extends CollectionProps {
     memories?: Place[]; visible?: boolean
     batch?: import('./push.types').PushDestination
-    visit: (place:Place) => void
+    saved: (id:string) => void
+}
+
+export interface PickRowProps extends PlaceCardProps {
+    expanded:boolean
+    disabled:boolean
+    reveal:boolean
+    onRevealed:()=>void
+    select:()=>void
+    more:()=>void
+    visit:()=>void
+    toggle:()=>void
+}
+
+export interface PickSheetProps extends PlaceCardProps {
+    initial:'menu'|'visit'
+    close:()=>void
+    saved:()=>void
+    visited:()=>void
 }
 
 export interface NotebookProps {

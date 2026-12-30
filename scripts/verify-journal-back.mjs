@@ -50,7 +50,8 @@ try {
         await hint.waitFor({state:'hidden',timeout:3500})
     }
     await click('데이트 픽')
-    await click('후보 자세히 보기')
+    await page.locator('article button[aria-expanded]').first().click()
+    await click('후보 더보기')
     await check('wish',1)
     await prev('wish')
     await click('지도')

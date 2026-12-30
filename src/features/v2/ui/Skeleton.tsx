@@ -65,9 +65,19 @@ const RankingList = () => <span className={s.rankRows}>
     <i className={s.winner}/><Lines/><List/>
 </span>
 
-const Pick = () => <span className={layout.panels}>
-    <span className={s.pick}><Heading/><Controls count={4}/><Row/><Action/></span>
-    <span className={s.choices}><Heading/><List count={4}/></span>
+const PickRows = () => <span className={s.pickRows}>
+    {Array.from({length:6},(_,i)=><span key={i} className={s.row}><i/><Lines/><i/></span>)}
+</span>
+
+const Pick = () => <span className={layout.pickPage}>
+    <span className={layout.picker}>
+        <span className={layout.bar}><i className={s.pickTitle}/><i className={s.pickDraw}/></span>
+        <span className={s.pick}><Controls count={4}/></span>
+    </span>
+    <span className={layout.choices}>
+        <span className={layout.bar}><i className={s.pickCount}/><i className={s.pickDraw}/></span>
+        <PickRows/>
+    </span>
 </span>
 
 export const PLACE_LOADING = '장소 불러오는 중'
@@ -103,6 +113,8 @@ const Shape = ({variant}:SkeletonProps) => {
         </span>
         case 'rankingList': return <RankingList/>
         case 'datePick': return <Pick/>
+        case 'pickRows': return <PickRows/>
+        case 'pickPhotos': return <i className={s.pickPhoto}/>
         case 'account': return <span className={s.account}>
             <Portrait/><Heading/><List count={4}/><List count={3}/>
         </span>
