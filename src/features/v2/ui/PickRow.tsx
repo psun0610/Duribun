@@ -1,7 +1,8 @@
+import { PairMark } from './PairMark'
 import { PlaceSummary } from './PlaceSummary'
 import { Button, MenuItem, MenuList, MoreButton } from '@/components/ui'
 import { useEffect, useId, useRef, useState } from 'react'
-import { CalendarCheck, ChevronDown, Heart, Images, MapPin, Pencil } from 'lucide-react'
+import { CalendarCheck, ChevronDown, Images, MapPin, Pencil } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Input } from '@/components/ui/Field'
 import type { Pin } from '../types'
@@ -9,10 +10,9 @@ import type { PickRowProps, PickSheetProps, PlaceCardProps } from './types/ui.ty
 import { categories } from './const/journal.const'
 import { PUSH_COPY } from './const/push.const'
 import { dayInKorea, message } from './utils/journal.utils'
-import { picks, placeName, shortRegion } from './utils/places.utils'
+import { picks, placeName, placeRegion, shortRegion } from './utils/places.utils'
 import { isLocated } from './utils/map.utils'
-import { detailActivity } from './utils/push.utils'
-import { usePushSeen } from './hooks/usePushSeen'
+import { extraAddress } from './utils/screenReads'
 import { useQuery } from './hooks/useJournal'
 import { PickSource } from './social/Discover'
 import { PlacePhoto } from './PlaceCard'
@@ -25,34 +25,17 @@ import push from './Push.module.scss'
 import s from './PickRow.module.scss'
 
 export function PickRow({place,session,expanded,disabled,reveal,onRevealed,select,more,visit,toggle}:PickRowProps) {
-    const {id,mine,partner,category,address,memo,thumbnail}=place
+    const {id,mine,partner,category,memo,thumbnail}=place
+    const address=extraAddress(place.address,placeRegion(place),shortRegion(place))
     const name=placeName(place)
     const panel=useId()
     // Keep the photo and attribution in the layout until the closing animation ends.
     const [keepContent,setKeepContent]=useState(false)
     const row=useRef<HTMLElement>(null)
-    const seen=usePushSeen<HTMLDivElement>(session.push,expanded?detailActivity(place):0,id)
     const partnerName=session.state.partner?.displayName || '상대'
     const who=mine ? partner?'둘 다':'나' : partnerName
     const fresh=session.push?.fresh.picks.has(id)
-    const mark=useRef<HTMLSpanElement>(null)
-    const sparks=useRef<SVGSVGElement>(null)
     const state=picks(place)
-    const previous=useRef(state)
-    useEffect(()=>{
-        const joined=previous.current==='partner' && state==='both'
-        previous.current=state
-        if (!joined || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        const pop=mark.current?.animate([
-            {transform:'scale(.87)'},{transform:'scale(1.22)',offset:.38},
-            {transform:'scale(.95)',offset:.75},{transform:'scale(1)'},
-        ],{duration:440,easing:'ease-out'})
-        const flash=sparks.current?.animate([
-            {opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(.93)',offset:.4},
-            {opacity:0,transform:'scale(1.15)'},
-        ],{duration:550,easing:'ease-out'})
-        return ()=>{ pop?.cancel(); flash?.cancel() }
-    },[state])
     useEffect(()=>{
         if (!reveal) return
         const frame=requestAnimationFrame(()=>{
@@ -64,12 +47,16 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
     },[reveal,onRevealed])
     return <article ref={row} className={s.item} data-expanded={expanded}>
         <div className={s.top} data-interest={state}>
-            <Button variant="custom" className={s.heading} aria-expanded={expanded} aria-controls={panel} onClick={select}>
+            <Button variant="custom" className={s.heading} aria-expanded={expanded} aria-controls={panel} onClick={select}
+                aria-description={fresh ? PUSH_COPY.newActivity : undefined}>
                 <span className={s.info}>
-                    <span className={styles.thumbnail}><PlacePhoto session={session} place={place}/></span>
+                    <span className={styles.thumbnail}>
+                        <PlacePhoto session={session} place={place}/>
+                        {fresh && <span className={push.reviewDot+' '+s.newPick} aria-hidden/>}
+                    </span>
                     <span className={styles.summary}>
                         <b>{name}</b>
-                        <small>{shortRegion(place)} · {categories[category]}</small>
+                        <small>{shortRegion(place)} {categories[category]}</small>
                     </span>
                 </span>
                 {partner && <span className={s.bubble} aria-hidden>
@@ -79,18 +66,9 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
             </Button>
             <Button variant="custom" className={s.heart} aria-pressed={mine} disabled={disabled}
                 aria-label={mine?'내 픽 취소':'나도 픽하기'}
-                aria-description={[name,who+' 픽',fresh && PUSH_COPY.newActivity].filter(Boolean).join(' · ')} onClick={toggle}>
+                aria-description={[name,who+' 픽'].filter(Boolean).join(' · ')} onClick={toggle}>
                 <span className={s.icon} aria-hidden>
-                    {fresh && <span className={push.badge}/>}
-                    <span ref={mark} className={s.mark}>
-                        <Heart className={s.mainHeart} size={27} strokeWidth={1.8}/>
-                        {partner && <Heart className={s.partnerHeart} size={19} strokeWidth={2.4}/>}
-                    </span>
-                    {state==='both' && <svg ref={sparks} className={s.sparks} viewBox="-28 -28 56 56">
-                        <path d="M0 -5 Q.6 -.6 4 0 Q.6 .6 0 5 Q-.6 .6 -4 0 Q-.6 -.6 0 -5" transform="translate(-10 -19)"/>
-                        <path d="M0 -4 Q.5 -.5 3 0 Q.5 .5 0 4 Q-.5 .5 -3 0 Q-.5 -.5 0 -4" transform="translate(17 10)"/>
-                        <path d="M-22 -4l1 3 3 1-3 1-1 3-1-3-3-1 3-1z M3 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
-                    </svg>}
+                    <PairMark kind="heart" state={state} partner={partner}/>
                 </span>
             </Button>
         </div>
@@ -102,10 +80,10 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
                 if (expanded) row.current?.scrollIntoView({block:'nearest',behavior:'smooth'})
             }}>
             <div>
-                <div ref={seen} className={s.body}>
-                    {address && <p><MapPin size={16} aria-hidden/>{address}</p>}
+                <div className={s.body}>
+                    {!address && place.live==='loading' ? <Skeleton variant="action" label="주소 불러오는 중"/> : address && <p><MapPin size={16} aria-hidden/>{address}</p>}
                     {memo && <p><Pencil size={15} aria-hidden/>{memo}</p>}
-                    {(expanded || keepContent) && <PickSource session={session} placeId={id}/>}
+                    <PickSource session={session} placeId={id} enabled={expanded || keepContent}/>
                     {(expanded || keepContent) && thumbnail && <div className={s.photo}><PlacePhoto session={session} place={place} large/></div>}
                     <div className={s.actions}>
                         <Button variant="secondary" onClick={visit} disabled={disabled}>

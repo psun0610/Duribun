@@ -14,7 +14,7 @@
 }
 .top {
     display:grid;
-    grid-template-columns:minmax(0,1fr) fit-content(26%) var(--touch-target) 34px;
+    grid-template-columns:minmax(0,1fr) fit-content(26%) var(--tool-target) 2rem;
     align-items:center;
 }
 .top .heading {
@@ -24,7 +24,7 @@
     align-items:center;
     text-align:left;
     padding:0;
-    min-height:72px;
+    min-height:4.5rem;
     width:100%;
     gap:0;
     background:none;
@@ -43,14 +43,17 @@
     small { font-size:var(--type-caption); }
 }
 .heading .info { padding:var(--space-12) var(--space-8); }
+.info .newPick {
+    top:1px;right:1px;pointer-events:none;background:var(--primary);
+}
 .top .heart {
     position:relative;
     grid-area:1 / 3;
     display:flex;
     align-items:center;
     justify-content:flex-end;
-    min-width:var(--touch-target);
-    min-height:var(--touch-target);
+    min-width:var(--tool-target);
+    min-height:var(--tool-target);
     padding:0;
     background:none;
     border-radius:$radius-pill;
@@ -64,10 +67,9 @@
     display:grid;
     place-items:center;
     flex:none;
-    width:var(--touch-target);
-    height:var(--touch-target);
+    width:var(--tool-target);
+    height:var(--tool-target);
     pointer-events:none;
-    >span:first-child:not(.mark) { position:absolute; top:3px; left:1px; }
 }
 .mainHeart, .partnerHeart {
     grid-area:1 / 1;
@@ -76,7 +78,7 @@
 .mainHeart {
     color:$color-input-border;
     fill:transparent;
-    [aria-pressed=true] & { color:var(--choice-mark); fill:currentColor; }
+    [aria-pressed=true] &, [data-score] & { color:var(--choice-mark); fill:currentColor; }
     [data-interest=both] & { transform:translate(-4px,1px) rotate(-9deg) scale(.9); }
 }
 .partnerHeart {
@@ -93,6 +95,16 @@
     opacity:0;
     fill:var(--secondary);
     path:last-child { fill:var(--primary); }
+}
+[data-score] {
+    .mark {width:2rem;height:2rem;grid-area:1/1;}
+    .mainHeart {fill:var(--primary);color:var(--primary);width:19px;height:19px;}
+    .partnerHeart {width:15px;height:15px;}
+    &[data-interest=both] {
+        .mainHeart {width:1.6875rem;height:1.6875rem;transform:translate(-.25rem,0) rotate(-9deg) scale(.9);}
+        .partnerHeart {width:1.1875rem;height:1.1875rem;transform:translate(.4375rem,-.3125rem) rotate(13deg);}
+    }
+    .sparks {position:absolute;width:40px;height:40px;}
 }
 .bubble {
     grid-column:2;
@@ -130,7 +142,7 @@
 }
 @media(forced-colors:active) {
     .mainHeart,.partnerHeart { forced-color-adjust:none; color:ButtonText; }
-    [aria-pressed=true] .mainHeart,.partnerHeart { fill:ButtonText; stroke:Canvas; }
+    [aria-pressed=true] .mainHeart,[data-score] .mainHeart,.partnerHeart { fill:ButtonText; stroke:Canvas; }
 }
 .panel {
     display:grid;
@@ -149,7 +161,7 @@
     p svg { flex:none; margin-top:var(--space-2); }
 }
 .photo {
-    overflow:hidden;
+    position:relative;overflow:hidden;
     border-radius:$radius-control;
     height:clamp(120px,38vw,200px);
     img,svg { width:100%; height:100%; object-fit:cover; }
@@ -158,7 +170,7 @@
     display:grid;
     grid-template-columns:minmax(0,1fr) 46px;
     gap:var(--space-8);
-    button { min-height:46px; background:$color-surface; color:var(--foreground); border:1px solid $color-line; }
+    button { min-height:2.875rem; background:$color-surface; color:var(--foreground); border:1px solid $color-line; }
     button:last-child { padding:0; }
 }
 .content {
@@ -170,4 +182,18 @@
 @media (prefers-reduced-motion:reduce) {
     .item, .panel, .top .heading>svg { transition:none; }
     .content { animation:none; }
+}
+
+@container picks (max-width:20rem) {
+    .top {grid-template-columns:minmax(0,1fr) var(--tool-target) 1.25rem;}
+    .top .heading {
+        grid-column:1/-1;
+        padding-block:var(--heading-gap);
+        row-gap:var(--caption-gap);
+        >svg {grid-area:1/3;}
+    }
+    .top .heart {grid-area:1/2;align-self:center;}
+    .heading .info {padding:0;gap:var(--control-gap);grid-area:1/1;}
+    [data-interest=both] .bubble {display:none;}
+    .heading .bubble {grid-area:2/1; margin:0;justify-self:start;max-width:100%;}
 }

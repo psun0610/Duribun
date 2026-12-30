@@ -1,12 +1,11 @@
-import { EmptyState } from '@/components/ui/EmptyState'
-import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { DuriEmpty } from './DuriEmpty'
+import { PickChips, PickHeader } from './JournalLoading'
 import { ConfirmSheet } from '@/components/ui'
 import { PickRow, PickSheet } from './PickRow'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Field'
 import { useRef, useState } from 'react'
-import Image from 'next/image'
-import { Dices, Heart, Plus, Shuffle } from 'lucide-react'
+import { Dices, Heart, Shuffle } from 'lucide-react'
 
 import type { Place } from '../types'
 import type { PickProps } from './types/ui.types'
@@ -14,7 +13,6 @@ import { categories, categoryKeys, copy, interests } from './const/journal.const
 import { message } from './utils/journal.utils'
 import { chooseDate, drawPool, matchesPick, picks, placeName, placeRegion } from './utils/places.utils'
 import { MemoryHint } from './pairMemory/MemoryHint'
-import { ListFilterButton } from './FootprintSort'
 import { ListState } from './Collection'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PlacePhoto } from './PlaceCard'
@@ -39,6 +37,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
     const labels = {all:'전체',mine:'내 PICK',both:'커플 PICK',partner:partner + ' PICK'}
     const [drawing,setDrawing] = useState(false)
     const filtered = !!region || !!category
+    const initial=pending && !result
     const disabled = pending || session.busy || drawing
     const pool = drawPool(places)
     const winner = pool.find(p => p.id === draw?.id)
@@ -78,33 +77,24 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
         <div className={styles.picker}>
             <div className={styles.bar}>
                 <h1>데이트 픽</h1>
-                <Button variant="neutral" className={styles.dice} disabled={disabled || !result?.ok} onClick={choose}>
-                    <Dices size={18}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '데이트 뽑기'}
+                <Button variant="neutral" className={styles.dice} aria-busy={drawing} disabled={disabled || !result?.ok} onClick={choose}>
+                    <Dices size={18}/><span className={styles.drawLabel}>{drawing ? <Skeleton variant="action" label="뽑는 중"/> : '데이트 뽑기'}</span>
                 </Button>
             </div>
-            <SegmentedControl variant="neutral" className={styles.pickTabs} ariaLabel="픽한 사람"
-                value={segment} onChange={value=>{setSegment(value);select('')}}
-                options={interests.map(value=>({value,label:<span>{labels[value]}</span>}))}/>
+            <PickChips partner={partner} segment={segment} change={value=>{setSegment(value);select('')}}/>
             <ListState session={session} data={data}/>
         </div>
         <section className={styles.choices}>
             {visible && memories && <MemoryHint session={session} places={memories}
                 active={!filters && !draw && !confirm && !menu && !direct && !disabled}
                 show={id=>detail({id})}/>}
-            <div className={styles.bar}>
-                <h2>후보 <span aria-live="polite">{result?.ok ? items.length : ''}</span></h2>
-                <div>
-                    <ListFilterButton label="필터" open={filters}
-                        active={filtered} pressed={filtered} onOpen={()=>setFilters(true)}/>
-                    <Button variant="neutral" aria-label="후보 추가" onClick={() => open('candidate')}><Plus size={20}/></Button>
-                </div>
-            </div>
-            {!items.length && result?.ok && <EmptyState variant="compact" className={styles.empty}
-                icon={<Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>}
+            <PickHeader loading={initial} count={result?.ok?items.length:undefined}
+                filters={filters} filtered={filtered} showFilters={()=>setFilters(true)} add={()=>open('candidate')}/>
+            {!items.length && result?.ok && <DuriEmpty
                 description={places.length?'조건에 맞는 후보가 없어요.':'아직 후보가 없어요.'}
                 action={places.length ? <Button variant="neutral" onClick={reset}>전체 후보 보기</Button> :
                     <Button variant="neutral" onClick={() => open('candidate')}>후보 추가</Button>}/>}
-            {pending && !result && <Skeleton variant="pickRows" label="후보 불러오는 중"/>}
+            {initial && <Skeleton variant="pickRows" label="후보 불러오는 중"/>}
             {error && !confirm && <p role="alert">{error}</p>}
             <VirtualList items={items} estimate={73} retainId={active}>
                 {p => <PickRow key={p.id} place={p} session={session} disabled={disabled}
@@ -118,17 +108,17 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
             visited={()=>{setMenu(undefined);detail({id:menu.place.id})}}/>}
 
         {filters && <BottomSheet title="후보 필터" close={() => setFilters(false)}>
-            <label>지역<Select aria-label="지역" value={region} onChange={e => { setRegion(e.target.value); select('') }}>
+            {initial ? <label>지역<Skeleton variant="action" label="지역 불러오는 중"/></label> : result?.ok && <label>지역<Select aria-label="지역" value={region} onChange={e => { setRegion(e.target.value); select('') }}>
                 <option value="">전체 지역</option>
                 {[...new Set(places.map(placeRegion))].map(r => r && <option key={r}>{r}</option>)}
-            </Select></label>
+            </Select></label>}
             <label>분류<Select aria-label="분류" value={category} onChange={e => { setCategory(e.target.value); select('') }}>
                 <option value="">모든 분류</option>
                 {categoryKeys.map(c => <option key={c} value={c}>{categories[c]}</option>)}
             </Select></label>
             <div className={styles.row}>
                 <Button variant="neutral" onClick={() => {setRegion('');setCategory('');select('')}}>초기화</Button>
-                <Button variant="primary" onClick={() => setFilters(false)}>{items.length}곳 보기</Button>
+                <Button variant="primary" onClick={() => setFilters(false)}>{initial ? <Skeleton variant="action" label="후보 수 불러오는 중"/> : result?.ok ? items.length+'곳 보기' : '닫기'}</Button>
             </div>
         </BottomSheet>}
         {confirm && <ConfirmSheet title="후보에서 뺄까요?" busy={session.busy} close={()=>setConfirm(undefined)}
@@ -153,7 +143,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                     }}>이 장소 보기</Button>
                 </div>
             </> : pool.length ? <Button variant="neutral" disabled={disabled} onClick={choose}>다시 뽑기</Button> :
-                <EmptyState variant="compact" className={styles.empty} icon={<Image unoptimized loading="eager" src="/duri/hello.webp" alt="" width={100} height={112}/>}
+                <DuriEmpty
                     description="뽑을 후보가 없어요."
                     action={<Button variant="neutral" onClick={() => { setDraw(undefined); open('candidate') }}>{copy.candidate}</Button>}/>)}
         </BottomSheet>}
