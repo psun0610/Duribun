@@ -11,13 +11,16 @@
     align-items:center;
     gap:var(--space-8);
     padding-block:calc(env(safe-area-inset-top) + var(--space-8)) var(--space-8);
-    i {
-        display:grid;
-        place-items:center;
-        width:var(--touch-target);
-        height:var(--touch-target);
-        margin-inline-start:calc(-1 * var(--space-8));
-        &::before { content:''; width:var(--space-16); height:var(--space-16); border-radius:50%; background:var(--muted); }
-    }
-    span { width:min(42%, 9rem); height:var(--space-20); border-radius:6px; background:var(--muted); }
+    a {display:grid;place-items:center;color:inherit;width:var(--touch-target);height:var(--touch-target);margin-left:calc(-1 * var(--space-8));}
+    h1 {font-size:var(--type-subtitle);font-weight:var(--weight-strong);}
 }
+.page {display:flex;flex-direction:column;gap:var(--space-16);}
+.page h3 {font-size:var(--type-body);}
+.row,.stars {display:flex;align-items:center;gap:var(--space-8);min-height:var(--touch-target);}
+.row {justify-content:space-between;flex-wrap:wrap;
+    button {flex:1;}
+    small {display:block;color:var(--text-secondary);}
+    >span:has(small) {flex:1;}
+    >[data-skeleton] {width:var(--touch-target);}
+}
+.stars {justify-content:center;color:var(--muted);}

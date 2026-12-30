@@ -5,6 +5,8 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button, Input } from '@/components/ui'
 import { FootprintSort, SortButton } from '../FootprintSort'
 import { PlaceCard } from '../PlaceCard'
+import { PendingBody } from '../PageLoading'
+import { dayLabel } from './utils/day.utils'
 import { Skeleton } from '../Skeleton'
 import { VirtualList } from '../VirtualList'
 import { copy } from '../const/journal.const'
@@ -105,10 +107,10 @@ export function Diary(props:DiaryProps) {
             </VirtualList>}
         {externalDate && ((!day && pendingStart) || waitingForEdit) && <BottomSheet
             pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}
-            title={props.editDate?'하루 꾸미기':'데이트 기록'} close={closeDay}>
-            <Skeleton variant={props.editDate?'dayEdit':'day'}/>
+            title={props.editDate?'하루 꾸미기':dayLabel(externalDate)} close={closeDay}>
+            <PendingBody variant={props.editDate?'dayEdit':'day'}/>
         </BottomSheet>}
-        {day && !waitingForEdit && <DayDetail startEditing={!!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
+        {day && !waitingForEdit && <DayDetail startEditing={!dayNotes.failed && !!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
             detail={detail} reload={data.reload} addOnDate={addOnDate}/>}
     </section>
 }

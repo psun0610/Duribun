@@ -23,7 +23,7 @@ function DayRoll({day,session}:DayCardProps) {
     const [zoom,show]=useState(false)
     const index=Math.max(0,day.photos.findIndex(p=>p.id===selected))
     const current=day.photos[index]
-    if (!current) return <div className={s.roll}><div className={s.preview}><DayScene day={day} session={session}/></div></div>
+    if (!current) return <div className={s.roll}><div className={s.preview}><DayScene items={day.items} session={session}/></div></div>
     return <div className={s.roll}>
         <Button variant="custom" className={s.preview} aria-label="하루 사진 크게 보기" onClick={()=>show(true)}>
             <ViewedPhotos photos={day.photos} current={current}>

@@ -1,43 +1,66 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 
-const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'msedge'})
+const safari=process.argv.includes('--webkit')
+const browser=await (safari?webkit:chromium).launch(safari?{}:{channel:process.env.BROWSER_CHANNEL || 'msedge'})
+const base='http://127.0.0.1:'+(process.env.PORT || 3176)+'/dev/v2-qa?screen='
+const viewport={width:390,height:844}
+async function local(page) {
+    await page.route('**/*',route=>{
+        const url=new URL(route.request().url())
+        if(url.hostname!=='127.0.0.1') return route.abort()
+        return url.pathname.startsWith('/api/')?route.fulfill({status:204}):route.continue()
+    })
+}
 try {
-    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+    // Check server HTML without allowing hydration to mask the initial frame.
+    const initial=await browser.newPage({viewport,javaScriptEnabled:false})
+    await local(initial)
+    const cases=[
+        ['home','우리의 발자국'],['wish','데이트 픽'],['discover','친구 관리'],['me','앱 설정'],
+        ['map','지역 선택'],['care&wardrobe=1','옷장'],['care&room=1','둘의 방'],
+        ['detail','장소 상세'],['write','간편 별점'],['add','어디에 남길까요?'],
+        ['home&page=monthly','월간 리포트'],['home&page=taste','취향 일치도'],
+        ['me&page=push','개별 알림'],['me&page=sharing','공유할 정보'],
+        ['discover&page=friends','친구 초대 또는 코드 입력'],['home&page=book','수첩'],
+        ['home&page=add/visited','어디에 다녀왔나요?'],['home&page=add/candidate','어디에 가고 싶나요?'],
+        ['home&page=place/0','장소 상세'],['home&page=place/0/photos','사진 공개 설정'],
+        ['home&page=place/0/write','간편 별점'],['home&page=day/2026-12-30','12월 30일'],
+        ['home&page=day/2026-12-30/edit','방문 순서'],
+    ]
+    for(const [query,title] of cases) {
+        await initial.goto(base+query,{waitUntil:'domcontentloaded'})
+        const text=await initial.locator('body').innerText()
+        assert.ok(text.includes(title),query+' '+text.slice(0,150))
+        assert.ok(await initial.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),query)
+    }
+    console.log('PASS',cases.length,'server frames')
+    const page=await browser.newPage({viewport})
+    await local(page)
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    const base='http://127.0.0.1:'+(process.env.PORT || 3176)+'/dev/v2-qa?screen=care'
-    await page.route('**/api/tiles/**',route=>route.fulfill({status:204}))
-    await page.route('**/_next/static/chunks/**',async route=>{
-        if (/(WardrobePage|CareRoom|Account|Ranking|DatePick|Register|Notebook|PairJourney|Detail)_tsx/.test(route.request().url()))
-            await new Promise(resolve=>setTimeout(resolve,1100))
-        await route.continue()
+    await page.addInitScript(()=>{
+        window.entries=[]
+        const animate=Element.prototype.animate
+        Element.prototype.animate=function(frames,options) {
+            if(this.matches('dialog[data-page-path]')) window.entries.push(this.dataset.pagePath)
+            return animate.call(this,frames,options)
+        }
     })
-    const click=name=>page.getByRole('button',{name,exact:typeof name==='string'}).first().click()
-    const check=async(name,variant)=>{
-        await click(name)
-        const shape=page.locator('[data-skeleton="'+variant+'"]:visible').first()
-        await shape.waitFor({timeout:5000})
-        const bounds=await shape.boundingBox()
-        assert.ok(bounds.width>0 && bounds.height>0,variant)
-        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),variant)
-        await shape.waitFor({state:'hidden'})
-        console.log('PASS',variant)
+    page.setDefaultTimeout(14000)
+    for (const query of ['detail&slowDetail','home&page=place/0/write&slowDetail','home&page=place/0/photos&slowDetail','home&page=day/2026-12-30/edit','home&page=monthly','home&page=taste','home&page=add/visited']) {
+        await page.goto(base+query)
+        for (const reload of [false,true]) {
+            if(reload) await page.reload()
+            const path=new URL(base+query).searchParams.get('page') || 'place/0'
+            await page.locator('dialog[open][data-page-path="/app/journal/'+path+'"]').waitFor()
+            if(query.includes('slowDetail')) await page.getByRole('button',{name:'장소 관리',includeHidden:true}).first().waitFor({state:'attached'})
+            await page.locator('dialog[open] [data-skeleton=recordBody],dialog[open] [data-skeleton=results]').first().waitFor({state:'hidden'})
+            await page.waitForTimeout(300)
+            assert.deepEqual(await page.evaluate(()=>window.entries),[],query)
+        }
+        console.log('PASS',query,'direct and refresh')
     }
-    await page.goto(base)
-    await check('마이','account')
-    await check(/옷장/,'wardrobe')
-    await page.goBack()
-    await check('데이트 픽','datePick')
-    await click('홈')
-    await check(/우리 랭킹/,'ranking')
-    await page.goBack()
-    await check(/^소담, 서울/,'detail')
-    await page.goBack()
-    await page.locator('dialog[open]').first().waitFor({state:'hidden'})
-    await check(/모찌 돌보기/,'room')
-    await page.goto(base+'&room=1')
-    await page.getByRole('button',{name:'옷장'}).waitFor()
     assert.deepEqual(errors,[])
 } finally {
     await browser.close()

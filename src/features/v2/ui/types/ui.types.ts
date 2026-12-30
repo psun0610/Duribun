@@ -55,6 +55,7 @@ export type Target = { startPanel?:string; id: string; write?: boolean; fromPush
 export interface Saved { id: string; kind: Kind }
 
 export interface MapViewProps {
+    loading?: boolean
     session: Session
     places: Place[]
     active?: boolean

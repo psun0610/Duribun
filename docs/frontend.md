@@ -106,3 +106,10 @@ When modifying code, prioritize in this order:
 3. Readability
 4. Consistency with existing code
 5. Minimal diff
+
+## 화면 로딩
+
+- 직접 진입과 새로고침에서도 실제 화면과 같은 제목, 메뉴, 입력 항목을 먼저 보여 준다. 권한과 기존 값을 확인할 때까지 저장 동작은 비활성화한다.
+- 같은 요청으로 도착하는 값은 묶고 이미지와 별도 요청은 독립적으로 표시한다. 재조회 중인 같은 기록은 유지하되 계정과 공개 범위가 바뀌면 이전 내용을 재사용하지 않는다.
+- 스켈레톤은 공간을 먼저 확보하고 150ms 후에 표시한다. 로딩이 끝날 때 진입 모션을 되풀이하지 않는다.
+- 개발 서버에서 `node scripts/verify-journal-loading.mjs`와 `node scripts/verify-page-entry.mjs`로 초기 화면과 전환을 확인한다. PORT는 개발 서버와 맞춘다.

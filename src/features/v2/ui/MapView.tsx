@@ -1,5 +1,6 @@
 'use client'
 
+import { Skeleton } from './Skeleton'
 import { Button } from '@/components/ui/Button'
 import { useId, useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, LocateFixed, Map as AtlasIcon, MapPin, Sparkle } from 'lucide-react'
@@ -232,7 +233,7 @@ const Atlas = (props:MapViewProps) => {
                             <ChevronLeft size={18}/>
                         </Button>}
                         <Button variant="neutral" type="button" className={s.chooseArea} aria-label={'지역 선택, '+(country?'전국':region || '현재 지도')}
-                            aria-haspopup="dialog" onClick={()=>setSheet('regions')}>
+                            aria-haspopup="dialog" disabled={props.loading} onClick={()=>setSheet('regions')}>
                             <AtlasIcon size={16}/>{country?'전국':region || '현재 지도'}<ChevronDown size={14}/>
                         </Button>
                     </div>
@@ -253,15 +254,15 @@ const Atlas = (props:MapViewProps) => {
         </div>
         <div className={s.places} data-footprints="map">
             <div className={orderUI.heading}>
-                <h2>{heading} <small aria-live="polite">{visible.length}</small></h2>
+                <h2>{heading} <small aria-live="polite">{props.loading?<Skeleton variant="action"/>:visible.length}</small></h2>
                 {country && !failed && visited.length>0 && <Button variant="neutral" type="button" className={orderUI.segment}
                     onClick={()=>setByArea(!byArea)}>
                     <span>{grouped?'장소별 보기':'지역별 보기'}</span>
                 </Button>}
                 {grouped?<small>방문 많은 순</small>:<FootprintSort scope={heading} order={order} setOrder={setOrder}/>}
             </div>
-            {grouped ? visited.map(areaRow) : <VirtualList items={visible} estimate={115}>{row}</VirtualList>}
-            {resolving ? <p role="status">위치를 확인하고 있어요.</p>
+            {props.loading ? <Skeleton variant="list"/> : grouped ? visited.map(areaRow) : <VirtualList items={visible} estimate={115}>{row}</VirtualList>}
+            {props.loading ? null : resolving ? <p role="status">위치를 확인하고 있어요.</p>
                 : !visits.length?<p>아직 다녀온 곳이 없어요.</p>:!failed && !country && !visible.length && <p>화면 안에 기록이 없어요.</p>}
             {more>0 && <div className={s.filters}>
                 <Button variant="neutral" disabled={resolving} onClick={showMore}>지도에 {more}곳 더 표시</Button>

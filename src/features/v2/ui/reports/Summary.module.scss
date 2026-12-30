@@ -34,7 +34,7 @@
         color:transparent;
         position:relative;
         b {visibility:hidden;}
-        &::after {content:'';position:absolute;align-self:center;width:3em;height:1.4em;background:var(--muted);border-radius:6px;}
+        &::after {content:'';animation:waitForCount 150ms step-end backwards;position:absolute;align-self:center;width:3em;height:1.4em;background:var(--muted);border-radius:6px;}
     }
     b::before {content:'';position:absolute;inset:70% -15% 4% -18%;transform:rotate(-5deg);background:color-mix(in srgb,var(--primary) 25%,white);clip-path:polygon(3% 14%,100% 0,97% 56%,100% 88%,0 100%,5% 60%,0 50%);z-index:-1;}
     div:nth-child(2) b::before {background:#fff0c7;}
@@ -55,3 +55,5 @@
 @media(min-width:720px){
     .summary {margin-block:var(--section-title-space) 0;}
 }
+
+@keyframes waitForCount { from { visibility:hidden; } to { visibility:visible; } }

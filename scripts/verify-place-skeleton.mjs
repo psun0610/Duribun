@@ -76,7 +76,7 @@ try {
     await button(home,'장소별 정렬, 별점 낮은 순').waitFor()
     await ready(row(home,1),120)
     await button(home,'갤러리').tap()
-    await button(home,'사진 정렬, 별점 낮은 순').waitFor()
+    await button(home,'갤러리 정렬, 별점 낮은 순').waitFor()
     await button(page.getByRole('navigation'),'지도').tap()
     await map.getByText('전국 발자국',{exact:false}).first().waitFor()
     await map.locator('[data-virtual-list]').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))

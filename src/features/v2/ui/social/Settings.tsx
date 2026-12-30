@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button, Checkbox, Input, Textarea } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { type Options, type Reply, scopes, permissions, errors } from '../../social/model'
+import { PendingBody } from '../PageLoading'
 import { Skeleton } from '../Skeleton'
 import type { Session } from '../types/ui.types'
 import { useSocial } from './client'
@@ -35,7 +36,7 @@ export function Settings({session,close,placeId}:Props) {
     }
     return <BottomSheet pagePath={placeId?undefined:"/app/journal/sharing"} title={profile?'공개 프로필':placeId?'추천 카드 미리보기':'추천 공유 설정'} close={close} back={profile}
         onBack={profile?()=>setProfile(false):undefined} busy={busy}>
-        {!data && !error && <Skeleton variant="sharing"/>}
+        {!data && !error && (placeId?<Skeleton variant="results"/>:<PendingBody variant="sharing"/>)}
         {data && <div className={s.settings}>
             {profile?<><label>공개 커플명<Input value={data.title} maxLength={24}
                 onChange={e=>set({...data,title:e.target.value})}/></label>

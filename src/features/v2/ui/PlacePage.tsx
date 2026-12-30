@@ -6,8 +6,9 @@ import { photoUrl, type Place } from '../types'
 import type { Session, Tab, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
 import { useQuery } from './hooks/useJournal'
-import { placeLoading } from './PageLoading'
+import { placeLoading, PendingBody } from './PageLoading'
 import { PlacePhoto } from './PlaceCard'
+import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
 import { formatDay, message } from './utils/journal.utils'
 import v from './Visits.module.scss'
@@ -55,6 +56,7 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
             <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
         </> : preview && detail ? <div className={v.place}>
             <div className={v.meta}><PlaceMeta place={preview}/></div>
+            {!preview.thumbnail && preview.kind==='visited' && <PlaceScene place={preview} session={session}/>}
             {preview.thumbnail && <div className={s.hero}>
                 <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(preview.thumbnail)} fill unoptimized loading="eager" alt=""/></span></span>
             </div>}
@@ -64,8 +66,8 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
                 <PlacePhoto session={session} place={preview}/>
                 <div><small>{formatDay(preview.date)} {categories[preview.category]}</small><strong>{preview.name} 어땠어요?</strong></div>
             </div>
-            <Skeleton variant="reviewFields" label="후기 불러오는 중"/>
-        </> : <Skeleton variant={loading.variant}/>}
+            <PendingBody variant="reviewFields"/>
+        </> : <PendingBody variant={loading.variant}/>}
     </BottomSheet>
     return <Suspense fallback={placeholder}>
         <Record fallback={placeholder} record={place ? {

@@ -1,23 +1,7 @@
-@use '../../../styles/variables' as *;
-
-.frame {
-    display:grid;
-    align-items:center;
-    width:min(420px,100%);
-    min-height:100svh;
-    margin:auto;
-    padding:var(--space-24) var(--gutter);
-    &[data-screen=profile] .picture {height:96px;width:96px;border-radius:50%;margin:var(--space-16) auto;}
-}
-.start {
+.fields {
     display:grid;
     gap:var(--space-12);
-    span {height:52px;border-radius:$radius-control;background:$color-selected;}
-    .title {height:28px;width:55%;border-radius:6px;}
-    .intro {height:15px;width:78%;border-radius:5px;margin-bottom:var(--space-12);}
-    .picture {height:clamp(152px,30svh,260px);margin-bottom:var(--space-12);}
-    @media (prefers-reduced-motion:no-preference) {
-        animation:soften 1.3s ease-in-out alternate infinite;
-    }
+    label {display:grid;gap:var(--space-4);}
+    [data-skeleton] {margin-inline:auto;width:96px;}
+    [data-skeleton] i {width:96px;border-radius:50%;margin:0;}
 }
-@keyframes soften {to{opacity:.55}}

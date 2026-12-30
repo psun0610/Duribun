@@ -1,3 +1,7 @@
+'use client'
+
+import { Button, Input } from '@/components/ui'
+import { HomeSummary } from './reports/HomeSummary'
 import { BrandMark } from '@/components/BrandMark'
 import type { Entry } from './types/ui.types'
 import { PageLoading, pageShape } from './PageLoading'
@@ -5,20 +9,51 @@ import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 
 export function JournalLoading({route}: {route:Entry}) {
-    if (route.wardrobe || route.room) return <Skeleton variant={route.wardrobe?'wardrobe':'room'}/>
+    if (route.wardrobe || route.room) return <PageLoading variant={route.wardrobe?'wardrobe':'room'}/>
     const variant=route.journalPath ? pageShape(route.journalPath) :
         route.add?'register':route.id?(route.write?'writer':'detail'):undefined
-    if (variant) return <PageLoading variant={variant}/>
+    const path=route.journalPath ?? (route.add?'add':route.id?'place/'+route.id+(route.write?'/write':''):undefined)
+    if (variant) return <PageLoading variant={variant} path={path}/>
     const tab=route.tab ?? 'home'
     return <main className={styles.app} data-journal-home={tab==='home'?true:undefined} aria-busy="true">
         <header className={styles.title}><span className={styles.brand}><BrandMark/>두리번</span></header>
         {tab==='home' ? <div className={styles.panels}>
             <Skeleton variant="cover"/>
+            <HomeSummary loading rows={[]} open={()=>{}}/>
             <section className={styles.records}><h1>우리의 발자국</h1><Skeleton variant="album"/></section>
-        </div> : tab==='wish' ? <PickLoading/> : tab==='discover' ? <>
-            <h2>발견</h2><Skeleton variant="deck"/>
-        </> : <Skeleton variant={tab==='map'?'atlas':'account'}/>}
+        </div> : tab==='wish' ? <PickLoading/> : tab==='discover' ? <DiscoverLoading/> :
+            tab==='map'?<AtlasLoading/>:<AccountLoading/>}
     </main>
+}
+
+export function DiscoverLoading(){
+    return <section className={styles.stack} aria-busy="true">
+        <div className={styles.bar}><h2>발견</h2><Button variant="ghost" disabled>친구 관리</Button></div>
+        <div className={styles.row}>
+            <Input type="search" disabled aria-label="동네, 장소, 커플 검색" placeholder="동네, 장소, 커플 검색"/>
+            <Button variant="neutral" disabled>필터</Button>
+        </div>
+        <Skeleton variant="deck"/>
+    </section>
+}
+
+function AtlasLoading(){
+    return <section className={styles.stack} aria-busy="true">
+        <div className={styles.bar}><h2>둘의 지도</h2><Button variant="neutral" disabled>지역 선택</Button></div>
+        <Skeleton variant="cover"/>
+        <h2>전국 발자국</h2><Skeleton variant="list"/>
+    </section>
+}
+
+export function AccountLoading(){
+    return <section className={styles.stack} aria-busy="true">
+        <Skeleton variant="results"/>
+        <Button variant="neutral" disabled>커플 정보 보기</Button>
+        <Button variant="neutral" disabled>우리가 공유한 후기</Button>
+        <h2>앱 설정</h2>
+        <Button variant="neutral" disabled>추천 공유 설정</Button>
+        <Button variant="neutral" disabled>홈 지도 설정</Button>
+    </section>
 }
 
 export function PickLoading() {

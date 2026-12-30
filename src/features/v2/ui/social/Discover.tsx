@@ -20,7 +20,7 @@ type Dialog='friends'|'filter'|'profile'|'detail'|'pick'|'menu'|'block'|'withdra
 export function Discover({session,active,mine=false}:Props) {
     const {request,run,busy,error,setError}=useSocial(session)
     const [rows,setRows]=useState<Post[]>([])
-    const [dialog,show]=useState<Dialog|undefined>(()=>!mine && entryPath()==='friends'?'friends':undefined)
+    const [dialog,show]=useState<Dialog|undefined>(()=>!mine && (entryPath()==='friends'||location.pathname==='/app/friends')?'friends':undefined)
     const [person,setPerson]=useState<PublicPair>()
     const [selected,choose]=useState<string>()
     const [text,query]=useState('')

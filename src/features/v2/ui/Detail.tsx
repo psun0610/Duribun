@@ -4,6 +4,7 @@ import { usePushSeen } from './hooks/usePushSeen'
 import { detailActivity } from './utils/push.utils'
 import { PlaceMeta, type DetailProps as Props } from './PlacePage'
 import { useEffect, useState } from 'react'
+import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
 import { Ellipsis, Send, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
@@ -186,6 +187,7 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
                 <DetailMap key={providerId || id} session={session} place={place} sourceUrl={kakaoUrl} onMap={onMap}/>
             </div>}
             {!visited && <PickSource session={session} placeId={place.id}/>}
+            {!photos.length && visited && <PlaceScene place={place} session={session}/>}
             {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
                 manage={visited?showPhotos:undefined}
                 placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}

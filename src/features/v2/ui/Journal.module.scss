@@ -216,6 +216,11 @@ $separator: $color-line;
     border-radius:15px; background:$color-secondary-tint; color:$color-secondary-ink;
     img { width:100%; height:auto; object-fit:cover; aspect-ratio:1; border-radius:inherit; }
 }
+.thumbnail:has(> .seal) > [data-art] image {
+    transform-origin:center;
+    transform-box:view-box;
+    transform:scale(.89);
+}
 .seal {
     display:flex; align-items:center; justify-content:center; gap:var(--space-4); position:absolute; right:5px; bottom:5px;
     min-height:26px; min-width:26px; padding:var(--space-4) var(--space-6); font-size:var(--type-badge); font-weight:var(--weight-strong);
@@ -253,7 +258,6 @@ $separator: $color-line;
 .winner {
     overflow:hidden;
     img,svg[data-art] { display:block; width:100%; height:100%; object-fit:cover; }
-    svg[data-art] { background:var(--paper); }
 }
 .badge {
     display:flex; align-items:center; gap:var(--space-4); background:var(--surface); padding:var(--space-8) var(--space-12);
@@ -296,9 +300,6 @@ $separator: $color-line;
 .full { width:100%; height:auto; max-height:65dvh; object-fit:contain; border-radius:22px; }
 .app [data-art] {
     display:block; border-radius:inherit; width:100%; height:auto;
-    --paper:#ffebe2; --light:#fff3ed; --tone:#f37a6e; color:#b4494c;
-    &[data-art=restaurant] { --paper:#fff1c9; --light:#ffe5a3; --tone:#ffb732; color:#af712e; }
-    &[data-art=activity] { --paper:#ede8ff; --light:#e2dbff; --tone:#9980db; color:#6b52ac; }
 }
 .placeHeading,.identity { display:flex; align-items:center; gap:var(--space-12); }
 .placeHeading {

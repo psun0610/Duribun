@@ -1,4 +1,4 @@
-import { Skeleton } from './Skeleton'
+import { PendingBody } from './PageLoading'
 import { Button } from '@/components/ui/Button'
 import { useEffect, useState } from 'react'
 import { BellOff, Info } from 'lucide-react'
@@ -26,7 +26,7 @@ export const PushPanel = ({push, close}: {push: NonNullable<Session['push']>; cl
         void save(next.length > 0, next, migrate)
     }
     return <BottomSheet pagePath="/app/journal/push" title={PUSH_COPY.settings} close={close} className={styles.page} back="뒤로 가기">
-        {!value && !error && <Skeleton variant="push"/>}
+        {!value && !error && <PendingBody variant="push"/>}
         {value && <div className={styles.options} aria-busy={saving}>
             <Button variant="neutral" type="button" role="switch" aria-checked={all} disabled={saving || unsupported}
                 aria-description={!all && active.length ? '선택한 항목만 받고 있어요.' : undefined}
