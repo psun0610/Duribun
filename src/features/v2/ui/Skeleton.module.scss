@@ -12,7 +12,6 @@
 .shapes i,.image,.map,.action,.field {
     display:block;
     border-radius:6px;
-    background:$color-selected;
     pointer-events:none;
 }
 .field {
@@ -60,27 +59,11 @@
 }
 .preview { position:relative; }
 .avatar { position:relative; display:flex; border-radius:50%; }
-.dark { --image-placeholder:#{$color-text}; }
-.image { background:var(--image-placeholder, #{$color-selected}); }
-.map,.shapes .map {
-    background:$color-mint;
-    &::before,&::after {
-        content:'';
-        position:absolute;
-        inset:-25%;
-        background:repeating-linear-gradient(0deg, transparent 0 48px, rgba($color-surface,.8) 48px 55px);
-        transform:rotate(-23deg);
-    }
-    &::after { transform:rotate(67deg); }
-}
 .placeholder[data-skeleton=action] {
     width:min(100%,5rem);
     color:inherit;
 }
-.action { height:12px; background:currentColor; opacity:.55; }
-
-// Shared, non-interactive primitives. The parent shapes layer pulses once,
-// so a complex skeleton does not start separate animations for each block.
+.action { height:12px; }
 .shapes {
     .portrait { width:clamp(80px,25vw,132px); border-radius:50%; aspect-ratio:1; margin:var(--space-16) auto; }
 }
@@ -93,7 +76,12 @@
     display:block;
     .row { padding:var(--space-12) var(--space-8); border-bottom:1px solid $color-line; }
     .row>i:first-child { width:48px; flex:none; }
-    .row>i:last-child { width:44px; aspect-ratio:auto; height:16px; }
+    .row {min-height:calc(4.5rem + 1px);}
+    .row>i:nth-last-child(2) {width:22px;height:20px;flex:none;}
+    .row>i:last-child {width:14px;height:12px;flex:none;}
+    @container picks (max-width:20rem) {
+        .row {padding-inline:0;gap:var(--control-gap);}
+    }
 }
 .shapes .pickPhoto { display:block; width:min(32%,114px); aspect-ratio:1; margin-top:calc(var(--space-60) / 2); border-radius:$radius-control; }
 .shapes .couple {
@@ -120,12 +108,3 @@
 @media(min-width:720px) {
     .shapes .card { aspect-ratio:1/1.04; }
 }
-// Reserve space immediately, without flashing a placeholder for fast responses.
-.shapes,.action,.field,.image,.map[data-skeleton=map] {
-    animation:waitForData 150ms step-end backwards;
-    @media(prefers-reduced-motion:no-preference) {
-        animation:waitForData 150ms step-end backwards, pulse 1.4s 150ms ease-in-out infinite alternate;
-    }
-}
-@keyframes waitForData { from { visibility:hidden; } to { visibility:visible; } }
-@keyframes pulse { to { opacity:.57; } }

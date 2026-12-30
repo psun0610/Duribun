@@ -1,7 +1,7 @@
 'use client'
+import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
 import { PushGroups } from './PushGroups'
-import { ReviewComment } from './ReviewComment'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { ScopePicker } from './social/ScopePicker'
 import { AddPlaceMenu } from './JournalMenus'
@@ -13,7 +13,7 @@ import { dayLabel } from './days/utils/day.utils'
 import { dayInKorea } from './utils/journal.utils'
 import { PUSH_COPY } from './const/push.const'
 import { copy } from './const/journal.const'
-import { permissions } from '../social/model'
+import social from './social/Social.module.scss'
 import type { Target } from './types/ui.types'
 import type { PageVariant } from './types/skeleton.types'
 import { Skeleton } from './Skeleton'
@@ -37,11 +37,11 @@ export function placeLoading(target:Target) {
     const panel=target.startPanel ?? (target.write?'write':'')
     const path='place/'+target.id+(panel?'/'+panel:'')
     return {pagePath:'/app/journal/'+path, variant:pageShape(path) ?? 'detail',
-        title:panel==='write'?'후기':panel==='photos'?'장소 사진':'장소 상세'}
+        title:panel==='write'?'후기':panel==='photos'?'사진 추가 및 관리':'장소 상세'}
 }
 
 const titles:Partial<Record<PageVariant,string>>={
-    detail:'장소 상세',writer:'후기',photoSettings:'장소 사진',day:'데이트 기록',dayEdit:'하루 꾸미기',
+    detail:'장소 상세',writer:'후기',photoSettings:'사진 추가 및 관리',day:'데이트 기록',dayEdit:'하루 꾸미기',
     monthly:'월간 리포트',taste:'우리 취향',push:PUSH_COPY.settings,sharing:'추천 공유 설정',
     friends:'친구 관리',notebook:'수첩',register:'다녀온 곳 남기기',room:'둘의 방',wardrobe:'옷장',
     guide:'두리와의 첫 만남',
@@ -56,15 +56,19 @@ export function PendingBody({variant,path}:PendingProps) {
         case 'register': return path==='add' ? <>
             <AddPlaceMenu/>
         </> : <>
-            <h3>{candidate?'어디에 가고 싶나요?':'어디에 다녀왔나요?'}</h3>
-            <Input disabled aria-label="지역" placeholder="지역"/>
-            <Input disabled aria-label="장소명" placeholder="장소 이름을 입력해 주세요"/>
+            <div className={styles.registration} role="status" aria-label="장소 입력란 불러오는 중">
+                <h3>{candidate?'어디에 가고 싶나요?':'어디에 다녀왔나요?'}</h3>
+                <div>장소명<Bone/></div>
+                <div>지역<Bone/></div>
+                <Bone/><Bone/>
+            </div>
         </>
         case 'writer': case 'reviewFields': return <>
             {variant==='writer' && <Skeleton variant="results"/>}
             <h3>간편 별점</h3>
             <QuickRating/>
-            <ReviewComment count={0} value=""/>
+            <Button variant="neutral" disabled>상세 평가</Button>
+            <Button variant="ghost" disabled>한 줄 후기 남기기</Button>
             <section className={w.verdict}><RecommendationPicker/></section>
         </>
         case 'day': return <><Skeleton variant="results"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
@@ -86,14 +90,13 @@ export function PendingBody({variant,path}:PendingProps) {
             <div className={styles.row}><strong>{PUSH_COPY.master}</strong><Skeleton variant="action"/></div>
             <PushGroups/>
         </div>
-        case 'sharing': return <>
-            <strong>내 후기를 활용한 추천</strong>
+        case 'sharing': return <div className={social.settings} role="status" aria-label="공유 설정 불러오는 중">
+            <div className={social.row}><strong>내 후기를 활용한 추천</strong>
+                <span className={styles.row}><Bone className={styles.link}/></span></div>
             <ScopePicker/>
-            <div className={styles.row}>상대가 허용한 범위<Skeleton variant="action"/></div>
-            <strong>공유할 정보</strong>
-            {permissions.map(v=><div className={styles.row} key={v}>{v}<Skeleton variant="action"/></div>)}
-        </>
-        case 'photoSettings': return <><h3>사진 공개 설정</h3><Skeleton variant="album"/></>
+            <Bone className={styles.note}/>
+        </div>
+        case 'photoSettings': return <><Skeleton variant="cover"/><Skeleton variant="pickPhotos"/><h3>내 사진</h3></>
         case 'detail': return <><Skeleton variant="results"/><Skeleton variant="recordBody"/></>
         case 'notebook': return <Skeleton variant="list"/>
         case 'wardrobe': return <><Skeleton variant="pickPhotos"/><h3>꾸미기</h3><Skeleton variant="album"/></>

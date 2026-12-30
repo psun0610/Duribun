@@ -5,6 +5,6 @@ export type PageVariant = 'detail' | 'reviewFields' | 'receipt' | 'wardrobe' | '
 export interface SkeletonProps {
     variant: 'album' | 'list' | 'deck' | 'results' | 'cover' | 'map' | 'location' |
         'recordBody' | 'receipt' | 'image' | 'action' | 'rankingList' |
-        'pickRows' | 'pickPhotos' | 'couple' | 'friendList'
+        'footprints' | 'pickRows' | 'pickPhotos' | 'couple' | 'friendList'
     label?: string
 }

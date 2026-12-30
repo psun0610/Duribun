@@ -1,0 +1,11 @@
+:where(.block) {
+    display:block;
+    background:var(--skeleton-fill);
+    border-radius:var(--space-6);
+    pointer-events:none;
+    opacity:1;
+    @media (prefers-reduced-motion:no-preference) {
+        animation:reveal 150ms step-end backwards;
+    }
+}
+@keyframes reveal { from {visibility:hidden;} to {visibility:visible;} }

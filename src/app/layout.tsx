@@ -46,6 +46,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
         <html className={appFont.variable+' '+counterFont.variable} lang="ko" suppressHydrationWarning>
             <head>
                 <style>{themeStyles}</style>
+                <script dangerouslySetInnerHTML={{__html:"if(location.pathname==='/app/places'&&['me','map'].includes(history.state?.journalTab))document.documentElement.dataset.resumeTab=history.state.journalTab"}}/>
                 <script dangerouslySetInnerHTML={{__html:androidPushMarker}}/>
                 <script dangerouslySetInnerHTML={{__html:snackHandshake}}/>
                 <script dangerouslySetInnerHTML={{__html:initializeTheme}}/>
