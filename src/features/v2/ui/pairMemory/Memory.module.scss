@@ -1,15 +1,15 @@
 .hint {
     padding:var(--space-8) var(--space-12); border-radius:14px; background:var(--choice);
     margin-block:var(--space-8); color:var(--ink);
-    button {color:inherit; min-height:44px; text-align:left; font-weight:var(--weight-semibold); background:none;
+    button {color:inherit; min-height:var(--touch-target); text-align:left; font-weight:var(--weight-semibold); background:none;
         display:flex; align-items:center; gap:var(--space-8); font-size:var(--type-control); padding:0; overflow-wrap:anywhere;}
     >div{display:flex;align-items:center;justify-content:space-between;}
-    >div>button+button {min-width:44px;justify-content:center;}
+    >div>button+button {min-width:var(--touch-target);justify-content:center;}
     svg {flex:none;}
 }
 .evidence {display:flex;flex-direction:column;gap:var(--space-4);
     button {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--space-8); text-align:left;
-        background:var(--surface); color:var(--ink); min-height:48px; padding:var(--space-8);}
+        background:var(--surface); color:var(--ink); min-height:var(--control-height); padding:var(--space-8);}
     span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
     small {font-size:var(--type-caption);}
 }

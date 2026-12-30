@@ -31,6 +31,8 @@ describe('하루의 방문 기록',()=>{
     it('장소 조회 중에는 대기하고 미분류만 남으면 공원에서 두리를 보여 준다',()=>{
         const pending = {...unknown,category:'pending' as const,live:'loading' as const}
         expect(dayScene([pending,unknown])).toBe('loading')
+        expect(dayScene([pending],false)).toBe('park')
+        expect(dayScene([pending,unknown],false)).toBe('cafe')
         expect(dayScene([unknown,pending])).toBe('cafe')
         expect(dayScene([{...pending,live:'missing'},unknown])).toBe('cafe')
         expect(dayScene([{...pending,live:'missing'}])).toBe('park')

@@ -11,6 +11,8 @@ export interface DayNotes {
 }
 
 export interface DiaryProps extends CollectionProps {
+    scope?: Place[]
+    chooseArea?: (name:string)=>void
     editDate?:string
     addOnDate: (date:string) => void
     search: boolean
@@ -22,7 +24,7 @@ export interface DiaryProps extends CollectionProps {
     dayNotes: DayNotes
 }
 
-export type Mode = '날짜별' | '장소별' | '갤러리'
+export type Mode = '지역별' | '날짜별' | '장소별' | '갤러리'
 export interface DayPhoto extends Photo {
     visit: Place
 }

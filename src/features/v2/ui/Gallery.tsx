@@ -6,7 +6,6 @@ import { SkeletonImage } from './SkeletonImage'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
-import loadingStyle from './Skeleton.module.scss'
 import s from './Memory.module.scss'
 
 export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
@@ -24,7 +23,7 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
         onChange?.(next)
     }
     return <BottomSheet title="사진 크게 보기" className={s.gallery} close={close}>
-        <div className={`${s.viewer} ${loadingStyle.dark}`} tabIndex={0} role="group" aria-label="사진 보기"
+        <div className={s.viewer} tabIndex={0} role="group" aria-label="사진 보기"
             onKeyDown={e=>{
                 if (e.key==='ArrowRight'||e.key==='ArrowLeft') {
                     e.preventDefault()

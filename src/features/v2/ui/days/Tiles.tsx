@@ -38,14 +38,14 @@ export function Collage({day,session}:DayCardProps) {
     </span>
 }
 
-export function DateCard({day,session,show,loadingNote}:DayCardProps & {show:()=>void;loadingNote?:boolean}) {
+export function DateCard({day,session,show,loadingNote,resolving}:DayCardProps & {resolving?:boolean;show:()=>void;loadingNote?:boolean}) {
     const note=day.note
     return <Button variant="custom" className={s.dateCard} onClick={show}>
         <span className={s.head}>
             <b>{dayLabel(day.date)}</b>
             <small>{regionLabel(day.items)} {day.size}곳 <ChevronRight size={15}/></small>
         </span>
-        {day.photos.length ? <Collage day={day} session={session}/> : <DayScene items={day.items} session={session}/>}
+        {day.photos.length ? <Collage day={day} session={session}/> : <DayScene resolving={resolving} items={day.items} session={session}/>}
         <span className={s.caption}>
             {note?.title && <b>{note.title}</b>}
             <span className={s.names}>{day.items.map((place,index)=><span key={place.id}>

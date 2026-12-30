@@ -11,7 +11,7 @@ import { VisitDateTime } from './VisitDate'
 import { RegistrationPhotos } from './RegistrationPhotos'
 import { SaveProgress } from './SaveProgress'
 import type { PendingPhoto, Session } from './types/ui.types'
-import { dayInKorea, formatDay, message } from './utils/journal.utils'
+import { dayInKorea, formatVisitDay, message } from './utils/journal.utils'
 import { uploadRegistrationPhotos } from './utils/registrationPhotos'
 import v from './Visits.module.scss'
 
@@ -44,7 +44,7 @@ export const History = (props:Props) => {
                 disabled={waiting} aria-current={current?'true':undefined}>
                 {record.thumbnail?<SkeletonImage alt="" width={46} height={46} src={url(record.thumbnail,true)} unoptimized/>
                     :<Art category={place.category}/>}
-                <span><strong>{formatDay(record.date)}{current&&<small>현재</small>}</strong>
+                <span><strong>{formatVisitDay(record.date)}{current&&<small>현재</small>}</strong>
                     {preview&&<small>{preview}</small>}</span>
                 {record.average!=null && <b><RatingDisplay score={record.average} size={13} icon="star"/></b>}
                 {current ? <Check size={16} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}

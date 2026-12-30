@@ -65,7 +65,7 @@ function DetailMap({session,place,sourceUrl,onMap}:Pick<Props,'session'|'onMap'>
     </>
 }
 
-export const RecordView = ({session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay}:Props & {
+export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pending,tags,select,onSameDay}:Props & {
     select:(id:string)=>void;
     place:Place;pending:boolean;tags:import('../types').Tag[]
 }) => {
@@ -157,7 +157,7 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </BottomSheet>
     const showPhotos=()=>setAddPhotos(true)
-    return <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={name} fullMobile={visited && (place.myRated || place.partnerRated)} close={close} busy={busy||uploading} className={v.detail}
+    const detail = <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={name} fullMobile={visited && (place.myRated || place.partnerRated)} close={close} busy={busy||uploading} className={v.detail}
         headerAction={<MoreButton variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
             onClick={()=>more(!options)} iconSize={20}/>}>
         <div ref={seen} className={v.place}>
@@ -184,12 +184,20 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
                 placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
             {error&&<p role="alert">{error}</p>}
             {visited?<>
-                <Reviews session={session} place={place} tags={tags} waiting={waiting} write={write} setWrite={setWrite}/>
+                <div className={v.caption}>
+                    {place.date && notes?.[place.date]?.title && <h3>{notes[place.date].title}</h3>}
+                    <span>{[place.userRegionCode || place.region,categories[category]].filter(Boolean).join(' ')}</span>
+                </div>
+                <Reviews session={session} place={place} tags={tags} waiting={waiting} setWrite={setWrite}/>
                 {place.memo && <Button variant="ghost" className={v.memo} onClick={()=>begin()} disabled={waiting}>
                     <Pencil size={16} aria-hidden/><span>{place.memo}</span><ChevronRight size={16} aria-hidden/>
                 </Button>}
                 {sharing && <Sharing session={session} close={()=>share(false)} placeId={place.id}/>}
-                <History photoAction={!photos.length ? showPhotos : undefined} session={session} place={place} waiting={waiting} select={select} saved={saved}/>
+                <History session={session} place={place} waiting={waiting} select={select} saved={saved}/>
+                <div className={v.actions}>
+                    <Button variant="primary" size="lg" disabled={waiting} onClick={showPhotos}><Images size={17} aria-hidden/>사진 추가 및 관리</Button>
+                    {!place.myRated && <Button variant="neutral" size="lg" disabled={waiting} onClick={()=>setWrite(true)}><Star size={17} aria-hidden/>별점 남기기</Button>}
+                </div>
             </>:<>
                 {place.memo && <p>{place.memo}</p>}
                 {kind==='legacy'?<p>{copy.legacy}</p>:<>
@@ -201,6 +209,12 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
             </>}
         </div>
         {editor}
-        {addPhotos && <PlacePhotoSettings place={place} session={session} close={()=>setAddPhotos(false)}/>}
     </BottomSheet>
+    // A directly opened editor mounts in the same commit as the detail.
+    // Siblings call showModal in visual order. Nested dialogs would open child first.
+    return <>
+        {detail}
+        {visited && write && <Writer place={place} tags={tags} session={session} close={()=>setWrite(false)} pending={waiting}/>}
+        {addPhotos && <PlacePhotoSettings place={place} session={session} close={()=>setAddPhotos(false)}/>}
+    </>
 }

@@ -53,3 +53,8 @@ export const formatDay = (day?:string | null) => {
     const [year, month, date] = day.split('-')
     return year + '년 ' + Number(month) + '월 ' + Number(date) + '일'
 }
+
+export function formatVisitDay(day?:string|null, today=dayInKorea()){
+    const full=formatDay(day)
+    return day && day.slice(0,4)===today.slice(0,4) ? full.replace(/^\d{4}년 /,'') : full
+}

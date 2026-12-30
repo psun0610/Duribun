@@ -35,9 +35,9 @@ export function regionLabel(items:Place[]) {
 }
 
 // Preserve the order selected in the diary. Skip unclassified visits once resolved.
-export const dayScene = (items: Place[]) => {
+export const dayScene = (items: Place[], resolving=true) => {
     for (const place of items) {
-        if (place.category==='pending' && place.live==='loading') return 'loading'
+        if (resolving && place.category==='pending' && place.live==='loading') return 'loading'
         if (place.category === 'restaurant') return 'meal'
         if (place.category === 'cafe') return 'cafe'
         if (place.category === 'activity') return 'play'

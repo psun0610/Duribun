@@ -15,8 +15,8 @@ export function PlaceScene({place,session}: Pick<DayCardProps,'session'> & {plac
     </div>
 }
 
-export const DayScene = ({items, session}: SceneProps) => {
-    const scene = dayScene(items)
+export const DayScene = ({items, session, resolving=true}: SceneProps & {resolving?:boolean}) => {
+    const scene = dayScene(items,resolving)
     const {growth, pair} = session.state
     const pets = growth?.seat === 1 ? [growth.partner, growth] : [growth, growth?.partner]
     const shared = pair?.pet?.accepted ? pair.pet.species : 'hamster'

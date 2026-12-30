@@ -2,50 +2,19 @@
 
 .diary {
     container-type:inline-size;
-    .heading {justify-content:space-between;}
-    .modes {
-        margin:0 0 var(--section-title-space);
-        >div[role=group] {
-            display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4);
-            padding:var(--space-4); background:$color-muted-surface; border-radius:var(--space-16);
-            button {
-                display:flex; align-items:center; justify-content:center; gap:var(--space-6);
-                padding:var(--button-padding-tight); min-height:var(--touch-target); color:$color-muted;
-                font-size:var(--type-label); font-weight:var(--weight-semibold);
-                border-radius:var(--space-12); border:none; background:none;
-                &[aria-pressed=true] {
-                    color:$color-text; background:var(--surface);
-                    box-shadow:0 1px 3px #0001,0 0 0 1px #00000008;
-                    svg { color:var(--accent-ink); }
-                }
-                &:focus-visible {outline:2px solid var(--accent-ink);}
-            }
-        }
-    }
-    .filters {
-        justify-content:flex-end; margin-bottom:var(--space-6);
-        small {padding:0;}
-    }
     .message {
         display:flex; gap:var(--space-8); justify-content:space-between; align-items:center;
         font-size:var(--type-caption); margin-bottom:var(--space-8);
         button {flex:none;}
     }
 }
-@container (min-width: 17rem) {
-    .diary .heading button[aria-haspopup] span {display:inline;}
+.areas >section >button {
+    display:flex;width:100%;align-items:center;justify-content:start;gap:var(--space-8);
+    min-height:var(--touch-target);padding:var(--space-12) 0;
+    background:none;color:$color-text;border:0;border-bottom:1px solid $color-line;border-radius:0;
+    span {margin-inline-start:auto;font-size:var(--type-label);color:$color-muted;}
+    &[aria-expanded=true] svg {rotate:180deg;}
 }
-@container (max-width:340px) {
-    .diary .modes >div[role=group] button {gap:var(--space-4);}
-}
-@container (max-width:335px) {
-    .diary .modes >div[role=group] button svg {display:none;}
-}
-@container (max-width:17rem) {
-    .diary .modes >div[role=group] button {font-size:var(--type-caption);}
-
-}
-
 .dateCard {
     display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-8); width:100%;
     padding:0 0 var(--space-16); margin:0 0 var(--space-16); justify-items:stretch;
@@ -60,6 +29,7 @@
         }
     }
     .caption { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--caption-gap); }
+    @container (min-width:16rem) { .caption:has(> b) { padding-block-start:var(--space-2); } }
     .names { font-size:var(--type-label); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
     .brief >span>span {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 }

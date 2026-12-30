@@ -1,3 +1,4 @@
+import { useResolvedPicture } from './utils/SessionArtwork'
 import { PlaceSummary } from './PlaceSummary'
 import { ErrorState } from '@/components/ui'
 import { lazy, Suspense, useState } from 'react'
@@ -10,12 +11,13 @@ import { useQuery } from './hooks/useJournal'
 import { placeLoading, PendingBody } from './PageLoading'
 import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
-import { formatDay, message } from './utils/journal.utils'
+import { formatVisitDay, message } from './utils/journal.utils'
 import v from './Visits.module.scss'
 import s from './Memory.module.scss'
 
 export interface DetailProps {
     session:Session;target:Target;close:()=>void;show:(tab:Tab,text?:string)=>void
+    notes?:import('../days/days.types').Notes
     onSameDay?:(date:string)=>void
     saved:(id:string)=>void;onMap?:(id:string)=>void
 }
@@ -32,8 +34,8 @@ const Record = lazy(async () => {
 
 export function PlaceMeta({place}:{place:Place}) {
     return <div>
-        {place.kind==='visited' && <span>{formatDay(place.date)}{place.visitTime && ' '+place.visitTime}</span>}
-        <span>{categories[place.category]} {place.region}</span>
+        {place.kind==='visited' && <span>{formatVisitDay(place.date)}{place.date && ' '+ '일월화수목금토'[new Date(place.date+'T00:00:00Z').getUTCDay()]+'요일'}{place.visitTime && ' '+place.visitTime}</span>}
+        {place.kind!=='visited' && <span>{categories[place.category]} {place.region}</span>}
     </div>
 }
 
@@ -44,6 +46,7 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const {result,pending}=useQuery(session,'detail',{id:selected})
     const loading=placeLoading(current)
     const place=result?.ok ? result.place : undefined
+    useResolvedPicture(!pending && place?.id===selected ? place : undefined)
     const preview=place ?? visits.find(p=>p.id===selected) ?? candidates.find(p=>p.id===selected)
     const failed=!!result && !place
     const detail=loading.variant==='detail'
