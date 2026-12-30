@@ -1,8 +1,8 @@
 'use client'
 
 import { useLayoutEffect } from 'react'
-import { ChevronLeft, Star } from 'lucide-react'
-import { Button, Input, Textarea } from '@/components/ui'
+import { CalendarCheck, ChevronLeft, Heart, Star } from 'lucide-react'
+import { Button, Input, Textarea, MenuItem, MenuList } from '@/components/ui'
 import { settlePage } from '@/components/ui/BottomSheet/pageEntry'
 import { dayLabel } from './days/utils/day.utils'
 import { dayInKorea } from './utils/journal.utils'
@@ -47,8 +47,10 @@ export function PendingBody({variant,path}:PendingProps) {
     const candidate=date==='candidate'
     switch(variant){
         case 'register': return path==='add' ? <>
-            <Button variant="primary" disabled>{copy.visited}</Button>
-            <Button variant="neutral" disabled>{copy.candidate}</Button>
+            <MenuList>
+                <MenuItem icon={<CalendarCheck aria-hidden/>} label={copy.visited} disabled/>
+                <MenuItem icon={<Heart aria-hidden/>} label={copy.candidate} disabled/>
+            </MenuList>
         </> : <>
             <h3>{candidate?'어디에 가고 싶나요?':'어디에 다녀왔나요?'}</h3>
             <Input disabled aria-label="지역" placeholder="지역"/>

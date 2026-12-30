@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/components/ui/Button'
+import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Account } from './Account'
 import { Ranking } from './Ranking'
 import { Register } from './Register'
@@ -13,7 +13,7 @@ import { PlacePage } from './PlacePage'
 import { PageLoading, PendingBody } from './PageLoading'
 import { ReportPage } from './reports/ReportPage'
 import { JournalLoading, PickLoading, DiscoverLoading } from './JournalLoading'
-import { Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
+import { CalendarCheck, Compass, Heart, Home, Map, Plus, Search, UserRound } from 'lucide-react'
 
 import { BrandMark } from '@/components/BrandMark'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
@@ -223,8 +223,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         onPin:id => setTarget({id,pin:true}),onGrowth:openRoom,
         onAdd:() => setSheet('visited'),
     }
-    const addChoices = ['visited','candidate'] as const
-    const [addChoice,setAddChoice] = useState<typeof addChoices[number]>()
+    const [addChoice,setAddChoice] = useState<'visited'|'candidate'>()
     const registration = sheet === 'add' ? addChoice :
         sheet === 'candidate' || sheet === 'visited' ? sheet : undefined
     const nav = (key:Tab, Icon:typeof Home) => {
@@ -350,8 +349,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 catch { setNotice('설정은 이번 방문에만 적용돼요.') }
             }} onDue={onDue}/>}
         {sheet === 'add' && !addChoice && <BottomSheet placement="bottom" title="어디에 남길까요?" close={close}>
-            {addChoices.map((purpose,index) => <Button key={purpose} variant={index === 0 ? 'primary' : 'neutral'}
-                onClick={() => setAddChoice(purpose)}>{copy[purpose]}</Button>)}
+            <MenuList>
+                <MenuItem icon={<CalendarCheck aria-hidden/>} label={copy.visited} onClick={()=>setAddChoice('visited')}/>
+                <MenuItem icon={<Heart aria-hidden/>} label={copy.candidate} onClick={()=>setAddChoice('candidate')}/>
+            </MenuList>
         </BottomSheet>}
         {registration &&
             <Register session={session} initialDate={initialDate} initial={registration} steps={sheet === 'add' ? 2 : 1}

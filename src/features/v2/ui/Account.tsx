@@ -1,8 +1,8 @@
-import { Button } from '@/components/ui/Button'
+import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Input, Select } from '@/components/ui/Field'
 import { useState } from 'react'
 import {
-    Bell, BookOpen, CalendarHeart, Camera, ChevronRight, Coffee, Heart, LogOut, Shirt,
+    Bell, BookOpen, CalendarHeart, Camera, Coffee, Heart, LogOut, Shirt,
     Share2, HeartHandshake, MailOpen, NotebookPen, PawPrint, SlidersHorizontal, Unlink, UserRound, Utensils,
 } from 'lucide-react'
 
@@ -63,15 +63,10 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                 <span>{state.partner?.displayName}</span>
             </h1>
         </header>
-        <div className={account.group}>
-            <Button variant="neutral" onClick={()=>open('couple')}>
-                <UserRound aria-hidden/><span>커플 정보 보기</span><ChevronRight aria-hidden/>
-            </Button>
-            <Button variant="neutral" onClick={()=>open('sharedPosts')}>
-                <Share2 aria-hidden/><span>우리가 공유한 후기</span><ChevronRight aria-hidden/>
-            </Button>
-            <Button variant="neutral" onClick={() => open('book')} disabled={!result?.ok}>
-                <NotebookPen aria-hidden/><span>{name}의 수첩</span>
+        <MenuList>
+            <MenuItem icon={<UserRound aria-hidden/>} label="커플 정보 보기" onClick={()=>open('couple')}/>
+            <MenuItem icon={<Share2 aria-hidden/>} label="우리가 공유한 후기" onClick={()=>open('sharedPosts')}/>
+            <MenuItem icon={<NotebookPen aria-hidden/>} label={`${name}의 수첩`} onClick={() => open('book')} disabled={!result?.ok}>
                 {data.pending && !result && <Skeleton variant="action" label={copy.loading}/>}
                 {result?.ok && <small>
                     <span>도장 {places.length}개</span>
@@ -82,45 +77,29 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                     </span>
                     <span className={styles.sr}>{categoryKeys.filter(key => seen.has(key)).map(key => categories[key]).join(', ')}</span>
                 </small>}
-                <ChevronRight aria-hidden/>
-            </Button>
-            <Button variant="neutral" data-closet-trigger onClick={event=>{event.currentTarget.focus({preventScroll:true});wardrobe()}}>
-                <Shirt aria-hidden/><span>{name}의 옷장</span>
+            </MenuItem>
+            <MenuItem icon={<Shirt aria-hidden/>} label={`${name}의 옷장`} data-closet-trigger onClick={event=>{event.currentTarget.focus({preventScroll:true});wardrobe()}}>
                 {state.growth && <small>
                     <span className={account.gauge}><GrowthGauge xp={state.growth.xp}/></span>
                 </small>}
-                <ChevronRight aria-hidden/>
-            </Button>
-            {state.pair && (state.growth?.pet || !pet?.accepted) && <Button variant="neutral" onClick={choose}>
-                <PawPrint aria-hidden/><span>{state.growth?.pet ? name+'의 이름과 모습' : '캐릭터 고르기'}</span>
-                <ChevronRight aria-hidden/>
-            </Button>}
-        </div>
-        <section className={account.group}>
+            </MenuItem>
+            {state.pair && (state.growth?.pet || !pet?.accepted) && <MenuItem icon={<PawPrint aria-hidden/>} label={state.growth?.pet ? name+'의 이름과 모습' : '캐릭터 고르기'} onClick={choose}/>}
+        </MenuList>
+        <MenuList as="section">
             <h2>앱 설정</h2>
-            <Button variant="neutral" onClick={()=>open('sharing')}>
-                <HeartHandshake aria-hidden/><span>추천 공유 설정</span><ChevronRight aria-hidden/>
-            </Button>
-            <Button variant="neutral" onClick={() => open('settings')}>
-                <SlidersHorizontal aria-hidden/><span>홈 지도 설정</span><ChevronRight aria-hidden/>
-            </Button>
+            <MenuItem icon={<HeartHandshake aria-hidden/>} label="추천 공유 설정" onClick={()=>open('sharing')}/>
+            <MenuItem icon={<SlidersHorizontal aria-hidden/>} label="홈 지도 설정" onClick={() => open('settings')}/>
             <ThemeMenu open={()=>open('theme')}/>
-            {session.push && <Button variant="neutral" type="button" onClick={() => open('push')} aria-haspopup="dialog">
-                <Bell aria-hidden/><span>{PUSH_COPY.settings}</span>
+            {session.push && <MenuItem icon={<Bell aria-hidden/>} label={PUSH_COPY.settings} type="button" onClick={() => open('push')} aria-haspopup="dialog">
                 <small>{session.push.value ? session.push.value.enabled && session.push.value.subscribed ? '켜짐' : '꺼짐' : ''}</small>
-                <ChevronRight aria-hidden/>
-            </Button>}
-        </section>
-        <section className={account.group}>
+            </MenuItem>}
+        </MenuList>
+        <MenuList as="section">
             <h2>도움말</h2>
-            <Button variant="neutral" onClick={() => open('legend')}>
-                <MailOpen aria-hidden/><span>도장 읽는 법</span><ChevronRight aria-hidden/>
-            </Button>
-            {state.pair && <Button variant="neutral" onClick={replay}>
-                <BookOpen aria-hidden/><span>시작 가이드 다시 보기</span><ChevronRight aria-hidden/>
-            </Button>}
-        </section>
-        <article className={account.group}>
+            <MenuItem icon={<MailOpen aria-hidden/>} label="도장 읽는 법" onClick={() => open('legend')}/>
+            {state.pair && <MenuItem icon={<BookOpen aria-hidden/>} label="시작 가이드 다시 보기" onClick={replay}/>}
+        </MenuList>
+        <MenuList as="article">
             <header>
                 <h2>계정</h2>
                 <p id="partner-connection">
@@ -128,31 +107,22 @@ export const Account = ({data, session, sheet, open, choose, replay, wardrobe}: 
                     <span>{state.partner?.displayName}님과 연결돼 있어요.</span>
                 </p>
             </header>
-            <Button variant="neutral" aria-label="내 프로필 수정" aria-describedby="my-display-name" onClick={() => open('profile')}>
-                {state.self?.avatarUrl ? <span className={loadingStyle.avatar}>
+            <MenuItem icon={state.self?.avatarUrl ? <span className={loadingStyle.avatar}>
                     <SkeletonImage src={state.self.avatarUrl} width={24} height={24}
                         className={styles.avatar} alt="" unoptimized/>
-                </span> : <UserRound aria-hidden/>}
-                <span>{copy.profile}</span><small id="my-display-name">{state.self?.displayName}</small>
-                <ChevronRight aria-hidden/>
-            </Button>
-            {state.pair && <Button variant="neutral" onClick={() => open('pair')}>
-                <CalendarHeart aria-hidden/><span>커플 정보 수정</span>
+                </span> : <UserRound aria-hidden/>} label={copy.profile} aria-label="내 프로필 수정" aria-describedby="my-display-name" onClick={() => open('profile')}>
+                <small id="my-display-name">{state.self?.displayName}</small>
+            </MenuItem>
+            {state.pair && <MenuItem icon={<CalendarHeart aria-hidden/>} label="커플 정보 수정" onClick={() => open('pair')}>
                 <small>
                     {state.name && <span>{state.name}</span>}
                     {state.pair.startedOn && <time dateTime={state.pair.startedOn}>{state.pair.startedOn.replaceAll('-', '. ')}</time>}
                     {!state.name && !state.pair.startedOn && '이름과 사귄 날짜'}
                 </small>
-                <ChevronRight aria-hidden/>
-            </Button>}
-            <Button variant="neutral" onClick={() => open('disconnect')} aria-describedby="partner-connection">
-                <Unlink aria-hidden/><span>{copy.disconnect}</span>
-                <ChevronRight aria-hidden/>
-            </Button>
-            <Button variant="neutral" onClick={() => void api.logout()}>
-                <LogOut aria-hidden/><span>로그아웃</span>
-            </Button>
-        </article>
+            </MenuItem>}
+            <MenuItem icon={<Unlink aria-hidden/>} label={copy.disconnect} showChevron={false} onClick={() => open('disconnect')} aria-describedby="partner-connection"/>
+            <MenuItem icon={<LogOut aria-hidden/>} label="로그아웃" showChevron={false} onClick={() => void api.logout()}/>
+        </MenuList>
         {sheet === 'pair' && <PairForm session={session} editing onContinue={close}/>}
         {sheet === 'push' && session.push && <PushPanel push={session.push} close={close}/>}
         {sheet === 'theme' && <ThemePanel close={close}/>}

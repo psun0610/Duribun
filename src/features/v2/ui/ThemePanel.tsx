@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/Button'
+import { Button, MenuItem } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
-import { Check, ChevronRight, Palette } from 'lucide-react'
+import { Check, Palette } from 'lucide-react'
 import { useTheme } from '@/components/ThemeProvider'
 import { THEMES, themeNames } from '@/lib/themes'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -9,13 +9,11 @@ import journal from './Journal.module.scss'
 
 export const ThemeMenu=({open}:{open:()=>void})=>{
     const {theme}=useTheme()
-    return <Button variant="neutral" type="button" aria-label="테마" aria-describedby="current-theme" onClick={open}>
-        <Palette size={17}/><span>테마</span>
+    return <MenuItem icon={<Palette aria-hidden/>} label="테마" aria-label="테마" aria-describedby="current-theme" onClick={open}>
         <strong id="current-theme" className={styles.current}>
             <span className={styles.dot}/>{THEMES[theme].name}
         </strong>
-        <ChevronRight size={17}/>
-    </Button>
+    </MenuItem>
 }
 
 export const ThemePanel=({close}:{close:()=>void})=>{

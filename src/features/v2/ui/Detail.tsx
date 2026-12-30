@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/Button'
+import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
 import { usePushSeen } from './hooks/usePushSeen'
 import { detailActivity } from './utils/push.utils'
@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
-import { Ellipsis, Send, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
+import { Ellipsis, Send, StickyNote, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
 import { photoUrl, type Pin, type Place } from '../types'
 import { copy, categories } from './const/journal.const'
 import { dayInKorea, message, formatDay } from './utils/journal.utils'
@@ -170,13 +170,13 @@ export const RecordView = ({session,target,close,show,saved,onMap,place,pending,
         headerAction={<Button variant="ghost" aria-label="장소 관리" aria-expanded={options} disabled={waiting}
             onClick={()=>more(!options)}><Ellipsis size={20} aria-hidden/></Button>}>
         <div ref={seen} className={v.place}>
-            {options && <div className={v.tools}>
-                <Button variant="ghost" onClick={()=>{more(false);begin()}} disabled={waiting}><Pencil size={16} aria-hidden/>{visited?'방문 수정':'수정'}</Button>
-                {visited && !place.memo && <Button variant="ghost" onClick={()=>{more(false);begin()}}>둘만의 메모 남기기</Button>}
+            {options && <MenuList>
+                <MenuItem icon={<Pencil aria-hidden/>} label={visited?'방문 수정':'수정'} disabled={waiting} onClick={()=>{more(false);begin()}}/>
+                {visited && !place.memo && <MenuItem icon={<StickyNote aria-hidden/>} label="둘만의 메모 남기기" onClick={()=>{more(false);begin()}}/>}
                 <ReviewBookmark session={session} place={place}/>
                 {place.myRated && place.partnerRated && place.myReview && place.partnerReview &&
-                    <Button variant="ghost" onClick={()=>{more(false);share(true)}}><Send size={16} aria-hidden/>추천 카드 미리보기</Button>}
-            </div>}
+                    <MenuItem icon={<Send aria-hidden/>} label="추천 카드 미리보기" onClick={()=>{more(false);share(true)}}/>}
+            </MenuList>}
             <div className={v.meta}>
                 <PlaceMeta place={place}/>
                 {location || live ? <Button variant="ghost" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>

@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, Input } from '@/components/ui'
+import { UserRound, Share2, HeartHandshake, SlidersHorizontal } from 'lucide-react'
+import { Button, Input, MenuItem, MenuList } from '@/components/ui'
 import { HomeSummary } from './reports/HomeSummary'
 import { BrandMark } from '@/components/BrandMark'
 import type { Entry } from './types/ui.types'
@@ -48,11 +49,15 @@ function AtlasLoading(){
 export function AccountLoading(){
     return <section className={styles.stack} aria-busy="true">
         <Skeleton variant="results"/>
-        <Button variant="neutral" disabled>커플 정보 보기</Button>
-        <Button variant="neutral" disabled>우리가 공유한 후기</Button>
-        <h2>앱 설정</h2>
-        <Button variant="neutral" disabled>추천 공유 설정</Button>
-        <Button variant="neutral" disabled>홈 지도 설정</Button>
+        <MenuList>
+            <MenuItem icon={<UserRound aria-hidden/>} label="커플 정보 보기" disabled/>
+            <MenuItem icon={<Share2 aria-hidden/>} label="우리가 공유한 후기" disabled/>
+        </MenuList>
+        <MenuList as="section">
+            <h2>앱 설정</h2>
+            <MenuItem icon={<HeartHandshake aria-hidden/>} label="추천 공유 설정" disabled/>
+            <MenuItem icon={<SlidersHorizontal aria-hidden/>} label="홈 지도 설정" disabled/>
+        </MenuList>
     </section>
 }
 

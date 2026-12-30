@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarCheck, ChevronDown, Ellipsis, Heart, Images, MapPin, Pencil } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Button } from '@/components/ui/Button'
+import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
 import type { Pin } from '../types'
 import type { PickRowProps, PickSheetProps, PlaceCardProps } from './types/ui.types'
@@ -159,10 +159,10 @@ export function PickSheet({session,place,close,saved,visited,initial}:PickSheetP
     return <BottomSheet title={titles[step]} close={close} busy={waiting} steps={back?2:1} back={back?'후보 메뉴로 돌아가기':false}
         onBack={back?()=>{setStep('menu');setError('')}:undefined}>
         <div key={step} className={s.content}>
-            {step==='menu'?<div className={s.menu}>
-                <Button variant="ghost" onClick={()=>setStep('edit')}><Pencil size={18}/>장소 정보 수정</Button>
-                <Button variant="ghost" onClick={()=>setStep('photos')}><Images size={18}/>사진 추가</Button>
-            </div>:<>
+            {step==='menu'?<MenuList>
+                <MenuItem icon={<Pencil aria-hidden/>} label={titles.edit} onClick={()=>setStep('edit')}/>
+                <MenuItem icon={<Images aria-hidden/>} label={titles.photos} onClick={()=>setStep('photos')}/>
+            </MenuList>:<>
                 <div className={s.identity}>
                     <span className={styles.thumbnail}><PlacePhoto session={session} place={place}/></span>
                     <span className={styles.summary}><b>{placeName(place)}</b><small>{address || shortRegion(place)} · {categories[category]}</small></span>

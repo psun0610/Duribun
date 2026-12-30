@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/Button'
+import { MenuItem } from '@/components/ui'
 import { Bookmark } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Place } from '../../types'
@@ -30,9 +30,9 @@ export function ReviewBookmark({session,place}:{session:Session;place:Place}) {
     }
     if(mark===undefined)return null
     return <>
-        <Button variant="ghost" disabled={busy} aria-pressed={mark} onClick={fold}>
-            <Bookmark size={16} aria-hidden fill={mark?'currentColor':'none'}/>{mark?'후기 북마크 해제':'후기 북마크'}
-        </Button>
+        <MenuItem icon={<Bookmark aria-hidden fill={mark?'currentColor':'none'}/>}
+            label={mark?'후기 북마크 해제':'후기 북마크'} showChevron={false}
+            disabled={busy} aria-pressed={mark} onClick={fold}/>
         {error && <p role="alert">저장하지 못했어요. 다시 시도해 주세요.</p>}
     </>
 }

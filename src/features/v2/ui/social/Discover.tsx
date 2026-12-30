@@ -2,8 +2,8 @@
 import { entryPath } from '../hooks/pagePath'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Search, SlidersHorizontal, UserPlus } from 'lucide-react'
-import { Button, Input } from '@/components/ui'
+import { Ban, EyeOff, Flag, Unlink, Search, SlidersHorizontal, UserPlus } from 'lucide-react'
+import { Button, Input, MenuItem, MenuList } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { type Command, type Post, type PublicPair, errors } from '../../social/model'
 import { Skeleton } from '../Skeleton'
@@ -145,10 +145,13 @@ export function Discover({session,active,mine=false}:Props) {
         {post && (dialog==='menu'||dialog==='withdraw'||dialog==='report'||dialog==='block') && <BottomSheet
             title={dialog==='menu'?post.title:dialog==='withdraw'?'공유를 중단할까요?':dialog==='report'?'이 후기를 신고할까요?':'이 커플을 차단할까요?'}
             close={close} busy={busy}>
-            {dialog==='menu'?post.mine?<Button variant="neutral" onClick={()=>show('withdraw')}>공유 중단</Button>:<>
-                <Button variant="neutral" onClick={()=>hide('hide')}>이 후기 숨기기</Button>
-                <Button variant="neutral" onClick={()=>show('block')}>커플 차단</Button>
-                <Button variant="neutral" onClick={()=>show('report')}>신고</Button></>:<>
+            {dialog==='menu'?<MenuList>
+                {post.mine ? <MenuItem icon={<Unlink aria-hidden/>} label="공유 중단" showChevron={false} onClick={()=>show('withdraw')}/> : <>
+                    <MenuItem icon={<EyeOff aria-hidden/>} label="이 후기 숨기기" showChevron={false} onClick={()=>hide('hide')}/>
+                    <MenuItem icon={<Ban aria-hidden/>} label="커플 차단" showChevron={false} onClick={()=>show('block')}/>
+                    <MenuItem icon={<Flag aria-hidden/>} label="신고" showChevron={false} onClick={()=>show('report')}/>
+                </>}
+            </MenuList>:<>
                 <p>{dialog==='withdraw'?'우리의 기록은 그대로 남아요.':dialog==='block'?'친구와 팔로우 관계가 모두 해제되고 서로의 글이 보이지 않아요.':'신고한 후기는 목록에서 숨겨져요.'}</p>
                 <Button variant="primary" onClick={()=>dialog==='block'?relation(post,'block'):hide(dialog)}>
                     {dialog==='block'?'차단':dialog==='withdraw'?'공유 중단':'신고'}</Button>

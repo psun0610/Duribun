@@ -117,8 +117,9 @@ for (const engine of [chromium, webkit]) {
         await page.keyboard.press('Escape')
         await list.waitFor({state:'hidden'})
         assert.equal(await select.getAttribute('data-value'),'restaurant')
+        await page.waitForFunction(()=>!history.state?.journalDialog || document.querySelector('dialog[open]'))
         await open('/dev/v2-qa?screen=write')
-        await inspect('review',page.locator('textarea'),0)
+        await inspect('review',page.locator('dialog[open] textarea:enabled'),0)
         assert.deepEqual(errors,[])
     } finally {
         await browser.close()

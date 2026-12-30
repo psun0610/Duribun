@@ -13,7 +13,7 @@
     p {overflow-wrap:anywhere;white-space:pre-wrap;}
 }
 
-.meta, .meta > div, .tools {
+.meta, .meta > div {
     display:flex; align-items:center; gap:var(--space-8);
 }
 .meta {
@@ -21,8 +21,7 @@
     font-size:var(--type-caption);
     >div { flex-wrap:wrap; column-gap:var(--space-12); row-gap:var(--space-4); overflow-wrap:anywhere; }
 }
-.tools {flex-wrap:wrap; border-bottom:1px solid var(--line);}
-.meta button,.tools button,.history header button {
+.meta button,.history header button {
     flex:none; min-height:var(--touch-target); min-width:var(--touch-target); padding:var(--space-4) 0; gap:var(--space-4);
     font-size:var(--type-caption); color:var(--choice-text);
 }

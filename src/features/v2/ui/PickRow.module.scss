@@ -165,11 +165,6 @@
     display:flex; flex-direction:column; gap:$space-group;
     animation:enter .18s $ease-journal;
 }
-.menu {
-    display:grid;
-    button { justify-content:flex-start; gap:var(--space-12); padding-inline:var(--space-4); color:var(--foreground); }
-    button+button { border-top:1px solid $color-line; border-radius:0; }
-}
 .note { font-size:var(--type-label); overflow-wrap:anywhere; }
 @keyframes enter { from { opacity:.4; transform:translateY(4px); } }
 @media (prefers-reduced-motion:reduce) {

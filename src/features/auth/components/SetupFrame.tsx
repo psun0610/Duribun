@@ -1,10 +1,10 @@
 'use client'
 
-import { Button } from '@/components/ui/Button'
+import { Button, MenuItem, MenuList } from '@/components/ui'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { useState } from 'react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { ChevronLeft, Ellipsis } from 'lucide-react'
+import { ChevronLeft, Ellipsis, LogOut } from 'lucide-react'
 import { useFormStatus } from 'react-dom'
 
 import { BrandMark } from '@/components/BrandMark'
@@ -13,8 +13,12 @@ import { StartDuri, StartScene } from './LoginPanel/StartScene'
 import type { SetupFrameProps } from './types/setupFrame.types'
 import styles from './Setup.module.scss'
 
-const Exit = ({busy}: Pick<SetupFrameProps, 'busy'>) => {
+const Exit = ({busy,menu}: Pick<SetupFrameProps, 'busy'> & {menu?:boolean}) => {
     const {pending} = useFormStatus()
+    if (menu) return <MenuList>
+        <MenuItem type="submit" icon={<LogOut aria-hidden/>} label={pending?'로그아웃 중':'로그아웃'}
+            showChevron={false} disabled={busy || pending} aria-busy={pending}/>
+    </MenuList>
     return <Button type="submit" variant="ghost" className={styles.textButton} disabled={busy || pending}>
         {pending ? <Skeleton variant="action" label="로그아웃 중"/> : '로그아웃'}
     </Button>
@@ -28,7 +32,7 @@ const AccountMenu = ({busy,logout}: Pick<SetupFrameProps, 'busy' | 'logout'>) =>
             <Ellipsis size={22} aria-hidden/>
         </Button>
         {open && <BottomSheet title="더보기" close={()=>setOpen(false)}>
-            <form action={logout}><Exit busy={busy}/></form>
+            <form action={logout}><Exit busy={busy} menu/></form>
         </BottomSheet>}
     </>
 }
