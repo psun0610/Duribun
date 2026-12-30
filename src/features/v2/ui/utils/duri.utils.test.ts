@@ -28,15 +28,15 @@ describe('두리 산책 목적지',()=>{
         expect(walkPoint(230,165,330,264,pins)).toEqual({x:230,y:131})
         expect(walkPoint(255,165,330,264,pins).x).toBeLessThanOrEqual(240)
     })
-    it('핀과 지도 버튼, 하단 출처와 도장을 가리지 않는다',()=>{
+    it('왼쪽 아래까지 걸어가고 핀과 지도 버튼, 하단 출처를 가리지 않는다',()=>{
         const pins=[{x:155,y:135}]
+        expect(walkPoint(16,206,344,264,pins)).toEqual({x:38,y:172})
         for(const [x,y] of [[0,0],[344,278],[157,132],[16,206]]){
             const p=walkPoint(x,y,344,264,pins)
             expect(p.x).toBeGreaterThanOrEqual(38)
             expect(p.x).toBeLessThanOrEqual(306)
             expect(p.y).toBeGreaterThanOrEqual(46)
             expect(p.y).toBeLessThanOrEqual(174)
-            expect(p.x<82 && p.y>127).toBe(false)
             expect(Math.abs(p.x-155)<53 && p.y<137 && p.y+60>84).toBe(false)
         }
     })

@@ -111,7 +111,7 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
         {progress==='loading' && <Skeleton variant="map"/>}
         {/* MapLibre tracks only fingers whose start target is inside its canvas container. */}
         {atlas && map.markerHost && createPortal(<>
-            <VisitMarkers map={map} atlas={atlas}/>
+            <VisitMarkers map={map} atlas={atlas} home={home}/>
             {placePins}
         </>,map.markerHost)}
         {!home && !atlas && names.map(p=><span aria-hidden="true" key={p.text} className={s.street}

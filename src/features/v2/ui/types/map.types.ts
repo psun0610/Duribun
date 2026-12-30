@@ -18,6 +18,7 @@ export type PinPickerProps = {
     onChange: (pin: Pin | null) => void
     address?: string
     expanded?: boolean
+    required?:boolean
 }
 export type MapScene = {
     mode: 'home' | 'map' | 'pick' | 'preview'

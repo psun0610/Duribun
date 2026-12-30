@@ -67,9 +67,12 @@ export function regionLabels(camera:Camera,width:number,height:number) {
     })
 }
 
+const metro = new Set(['인천','대전','광주','대구','울산','부산'])
+const priority = (name:string) => name==='서울' ? 0 : metro.has(name) ? 1 : 2
+
 // Resolve overlapping hit boxes without moving the map's geographic anchors.
 export function fitRegionTargets(anchors:ReturnType<typeof regionLabels>,width:number,height:number,
-    target:number,credits:number) {
+    target:number,credits:number,home=false) {
     const gap=target+1
     const half=target/2
     const placed:(typeof anchors[number] & {names:string[]})[]=[]
@@ -81,8 +84,8 @@ export function fitRegionTargets(anchors:ReturnType<typeof regionLabels>,width:n
         const cx=anchor.x+anchor.dx,cy=anchor.y+anchor.dy
         const offset=shifts.find(({a,b})=>{
             const x=cx+a,y=cy+b
-            return x>=half && x<=width-half && y>=56+half && y<=height-credits-half &&
-                (x<width-58-half || Math.abs(y-height/2)>48+half) &&
+            return x>=half && x<=width-half && y>=(home && x>=112+half?0:56)+half && y<=height-credits-half &&
+                (home || x<width-58-half || Math.abs(y-height/2)>48+half) &&
                 placed.every(p=>Math.abs(p.x+p.dx-x)>=target+.5 || Math.abs(p.y+p.dy-y)>=target+.5)
         })
         if (offset) placed.push({...anchor,dx:anchor.dx+offset.a,dy:anchor.dy+offset.b,names:[anchor.text]})
@@ -92,6 +95,7 @@ export function fitRegionTargets(anchors:ReturnType<typeof regionLabels>,width:n
         } else pending.push(anchor.text)
     }
     if (pending.length && placed.length) placed[0].names.push(...pending)
+    for (const {names} of placed) names.sort((a,b)=>priority(a)-priority(b))
     return placed
 }
 

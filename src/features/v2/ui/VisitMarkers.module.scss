@@ -21,16 +21,9 @@ button:is(.region,.group,.district,.province)[data-atlas] {
     text-shadow:0 0 3px white,1px 0 1px white,-1px 0 1px white,0 1px 1px white,0 -1px 1px white;
 
     &:focus-visible { z-index:6; outline:2px solid var(--ring); outline-offset:1px; }
-    &:hover span { background:white; border-radius:6px; }
-
     &.region[data-visited=true] span, &.district span {
         color:#292b30;
-        padding:0 var(--space-4);
-        background:#ffffffef;
-        box-shadow:0 1px 4px #59203512;
-        border-radius:6px;
         font-weight:var(--weight-strong);
-        text-shadow:none;
     }
     &.province {
         color:#2c3035;

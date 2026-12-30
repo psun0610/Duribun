@@ -79,6 +79,7 @@ export const useMap = (scene:MapScene) => {
     const [labels,setLabels] = useState<Label[]>([])
     const [progress,setProgress] = useState<'loading'|'ready'|'failed'>('loading')
     const [attempt,setAttempt] = useState(0)
+    const [picked,setPicked]=useState(false)
     const isHome = scene.mode==='home'
     const isAtlas = isHome || scene.mode==='map'
     const [instance,setInstance]=useState<LibreMap|null>(null)
@@ -104,7 +105,7 @@ export const useMap = (scene:MapScene) => {
         if (!scene.pendingFocus) releaseFocus.current?.()
     },[scene.pendingFocus])
     // Only explicit navigation may change the atlas camera. Receiving a visit never moves it.
-    const scope = [scene.reset,scene.region,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
+    const scope = [scene.reset,scene.region,isHome && scene.pendingFocus,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
         scene.mode==='preview'?scene.start?.longitude:null,scene.mode==='preview'?scene.start?.latitude:null,
         ...isAtlas?[]:scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
     const recenter = () => {
@@ -162,7 +163,7 @@ export const useMap = (scene:MapScene) => {
             isStarted = true
             const exit = documentExit()
             if (exit && (!await exit || isClosed)) return
-            timeout = setTimeout(fail,14000)
+            timeout = setTimeout(fail,currentScene().mode==='pick'?30000:14000)
             try {
                 const deadline=performance.now()+INITIAL_FOCUS_GRACE_MS
                 const { Map: MapLibre } = await import('maplibre-gl')
@@ -198,6 +199,17 @@ export const useMap = (scene:MapScene) => {
                 })
                 active.current = map
                 map.touchZoomRotate.disableRotation()
+                if(currentScene().mode==='pick'){
+                    map.on('click',event=>{
+                        if(!map || !map.isStyleLoaded() || isFailed) return
+                        map.jumpTo({center:event.lngLat,zoom:Math.max(15,map.getZoom())})
+                        setPicked(true)
+                    })
+                    map.on('dragend',()=>setPicked(true))
+                    map.getCanvas().addEventListener('keydown',event=>{
+                        if(event.key.startsWith('Arrow'))setPicked(true)
+                    })
+                }
                 map.on('style.load',() => {
                     if (isAtlas && map) setInstance(map)
                     for (const name of ['park','water']) {
@@ -297,6 +309,12 @@ export const useMap = (scene:MapScene) => {
             if (!width || !height) return
             const scene=currentScene()
             const map=active.current
+            // A refreshing location is not a request to show the national view.
+            // Keep the last camera until the lookup resolves, including a final miss.
+            if (scene.mode==='home' && scene.pendingFocus && map && homeAnchor.current) {
+                stopResize()
+                return
+            }
             const camera=(restorePending.current && beforeFocus.current) || frame(scene,width,height)
             if (scene.mode==='home') {
                 // A late record may replace the initial national view, never a user's own camera.
@@ -333,7 +351,7 @@ export const useMap = (scene:MapScene) => {
         return {text,point,...pixel}
     }) : viewport ? labels.map(l=>({...l,...project(l.point,viewport.camera,viewport.width,viewport.height)})) : []
     return {
-        container,viewport,pins,progress,markerHost:instance?.getCanvasContainer(),walkMap:isHome?instance:null,
+        container,viewport,pins,progress,picked,picker:active,markerHost:instance?.getCanvasContainer(),walkMap:isHome?instance:null,
         ...atlas,
         afterFocus:(region:string)=>{pendingArea.current=region},
         names:names.filter((l,i)=>
@@ -345,6 +363,6 @@ export const useMap = (scene:MapScene) => {
             !names.slice(0,i).some(p=>Math.abs(l.x-p.x)<46 && Math.abs(l.y-p.y)<24)),
         recenter,
         restore:()=>{restorePending.current=true},
-        retry:()=>{setInstance(null);setProgress('loading');setAttempt(n=>n+1)},
+        retry:()=>{setPicked(false);setInstance(null);setProgress('loading');setAttempt(n=>n+1)},
     }
 }

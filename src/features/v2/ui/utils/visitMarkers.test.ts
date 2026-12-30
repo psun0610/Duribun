@@ -15,6 +15,12 @@ const daegu = Array.from({length:9},(_,i)=>place('대구',128.6+i*.001,i))
 const north = [place('경북',128.75),place('경북',128.8,1),place('경북',128.81,2)]
 
 describe('atlas markers',()=>{
+    it('keeps all destinations and leads with Seoul or a metropolitan city',()=>{
+        const labels=['경기','인천','서울'].map(text=>({text,point:AREA_LABELS[text],x:50,y:80,dx:0,dy:0}))
+        const targets=(n:number)=>fitRegionTargets(labels.slice(0,n),100,112,44,0,true)
+        expect(targets(2)[0].names).toEqual(['인천','경기'])
+        expect(targets(3)[0].names).toEqual(['서울','인천','경기'])
+    })
     it('shows 17 province names and no individual pins in overview',()=>{
         expect(Object.keys(AREA_LABELS).sort()).toEqual([...REGION_NAMES].sort())
         expect(visitMarkers(daegu,camera,390,400,true)).toEqual([])
