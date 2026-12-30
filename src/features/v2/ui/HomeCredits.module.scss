@@ -30,7 +30,7 @@ aside.source[data-compact] {
 .links a {
     display:flex;
     align-items:center;
-    min-height:44px;
+    min-height:var(--touch-target);
     color:inherit;
     text-decoration:underline;
     text-underline-offset:var(--space-4);

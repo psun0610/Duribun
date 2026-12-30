@@ -10,7 +10,7 @@ $border: rgba(41,61,49,.11);
     position:relative; width:100%; border-radius:22px; overflow:hidden; isolation:isolate; background:#e8eddb;
 }
 .cover { height:264px; }
-.frame { aspect-ratio:1/1.09; min-height:360px; max-height:67dvh; }
+.frame { container: atlasFrame / inline-size; aspect-ratio:1/1.09; min-height:360px; max-height:67dvh; }
 .picker { height:244px; border-radius:14px; }
 // MapLibre adds position:relative at startup. Keep the map's height independent of CSS load order.
 .surface,.surface > .canvas { position:absolute; inset:0; overflow:hidden; }
@@ -55,12 +55,12 @@ $border: rgba(41,61,49,.11);
     &[data-region=true] {transform:translate(-50%,-65%);}
 }
 .surface :is(.region,.help,.missing,.tools button) {
-    min-height:var(--touch-target); font-size:var(--type-caption); font-weight:var(--weight-bold); background:white; color:$ink; border-radius:30px;
+    min-height:var(--tool-target); font-size:var(--type-caption); font-weight:var(--weight-bold); background:white; color:$ink; border-radius:30px;
     box-shadow:0 2px 10px #26322118; padding:0 var(--space-10); border:0;
     svg {color:$pine;}
 }
 .tools,.region,.help,.missing,.focus {position:absolute; top:11px; left:11px; z-index:3;}
-.surface .help,.surface .tools button[aria-label] {padding:0; width:var(--touch-target);}
+.surface .help,.surface .tools button[aria-label] {padding:0; width:var(--tool-target);}
 .tools {display:flex; gap:var(--space-4);}
 .help {right:11px; left:auto;}
 .missing,.focus {top:auto; bottom:23px;}
@@ -112,7 +112,7 @@ $border: rgba(41,61,49,.11);
     }
 }
 .thumb {
-    position:relative; display:block; flex:none; width:68px; height:68px; border-radius:14px;
+    position:relative; display:block; flex:none; width:var(--place-thumb); height:var(--place-thumb); border-radius:14px;
     img,svg[data-art] {display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit;}
 }
 button.stop {
@@ -135,7 +135,7 @@ button.stop {
     gap:calc(var(--space-24) - (var(--section-title-height) - var(--section-title-line)) / 2);
 }
 .filters button,.regions button,.editor>button {
-    border-radius:14px; min-height:36px; border:1px solid transparent; padding:var(--space-6) var(--space-8); color:$ink; background:$shade;
+    border-radius:14px; min-height:var(--touch-target); border:1px solid transparent; padding:var(--space-6) var(--space-8); color:$ink; background:$shade;
     font-size:var(--type-caption); font-weight:var(--weight-semibold);
 }
 .filters {
@@ -143,29 +143,20 @@ button.stop {
     button {min-height:var(--touch-target);}
 }
 .places {min-width:0;}
-.places > .row:nth-child(2) > button:first-child,
-.places > [data-virtual-list]:nth-child(2) > [aria-posinset="1"] .row > button:first-child {
-    padding-top:0;
-}
+.places [data-footprints] {min-width:0;}
 .frame .credits {padding-right:var(--space-12);}
 .frame .focus {bottom:32px;}
 .surface .tools button.chooseArea {width:auto; padding:0 var(--space-12); gap:var(--button-icon-gap);}
 .surface button.legend {
     position:absolute; top:11px; right:11px; display:flex; align-items:center; gap:var(--space-2);
     font-size:var(--type-micro); color:$ink; font-weight:var(--weight-semibold); background:#fffffff2; border-radius:20px;
-    padding:0 var(--space-8); min-height:var(--touch-target); border:0; z-index:3;
+    padding:0 var(--space-8); min-height:var(--tool-target); border:0; z-index:3;
     i {width:11px; height:11px; border-radius:3px; pointer-events:none;}
     span {padding:0 var(--space-2);}
     svg {margin-left:var(--space-2);}
     @media (max-width:365px) {i {width:8px;} padding-inline:var(--space-6);}
 }
-.places button.areaRow {
-    width:100%; min-height:54px; justify-content:flex-start; padding:var(--space-12) var(--space-2);
-    border:0; border-radius:0; background:transparent; border-bottom:1px solid $border; color:$ink;
-    strong {font-size:var(--type-body);}
-    span {margin-left:auto; font-size:var(--type-label); color:$pine;}
-    svg {color:$quiet;}
-}
+
 .missingList summary {padding:var(--space-12) 0; color:$quiet; cursor:pointer; font-size:var(--type-body);}
 .regions {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-8);
@@ -174,23 +165,57 @@ button.stop {
         &[aria-pressed=true] {border-color:var(--choice-mark); color:var(--tab-fg); background:var(--tab-bg);}
     }
 }
-.row {
+.row, .loadingRow {
+    --title-line:1.375rem;
+    --meta-line:1.125rem;
+    --review-line:1.25rem;
+    --thumb-side:calc(var(--title-line) + var(--meta-line) + 2 * var(--review-line) + 3 * var(--caption-gap));
+    .thumb {width:var(--thumb-side);height:var(--thumb-side);}
     border-bottom:1px solid $border;
-    >button {border:none; border-radius:0; background:transparent;}
-    >button:first-child {
-        width:100%; justify-content:start; gap:var(--row-gap); padding:var(--row-inset) 0; font-size:var(--type-caption); text-align:left; font-weight:var(--weight-medium); color:$ink;
-        >span:not(.thumb) {flex:1; display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:var(--caption-gap);}
-        >svg:not([data-art]) {flex:none;}
-        .snippet,.placeName {display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
-        .snippet {font-size:var(--type-label); line-height:1.42;}
-        .snippet b {font-weight:var(--weight-bold); color:$color-text;}
-        .snippet + .snippet b {color:var(--choice-text);}
-        small {font-size:var(--type-badge); color:$quiet;}
-        strong {font-size:var(--type-control); display:flex; align-items:center; justify-content:space-between; gap:var(--space-4);}
-        strong b {flex:none; display:flex; align-items:center; white-space:nowrap; gap:var(--space-4); font-size:var(--type-body);}
-        strong b svg {fill:var(--primary); stroke:var(--primary);}
+    >button, &.loadingRow {
+        display:flex; width:100%; align-items:center; justify-content:start; gap:var(--row-gap);
+        border:none; border-radius:0; padding:var(--row-inset) 0; background:transparent;
+        text-align:left; color:$ink; font-weight:var(--weight-medium);
     }
-    >button+button {color:$pine; font-size:var(--type-caption); min-height:38px; padding:0; margin:calc(-1 * var(--space-4)) 0 var(--space-8) calc(68px + var(--row-gap));}
+    .copy >small {line-height:var(--meta-line);}
+    .copy strong {line-height:var(--title-line);}
+    .copy {flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:var(--caption-gap);}
+    .copy strong,.copy small,.snippet b,.snippet span {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .copy strong {font-size:var(--type-control);font-weight:var(--weight-bold);}
+    small {font-size:var(--type-caption);color:$quiet;}
+    .snippet .reviewLine {
+        display:flex;align-items:center;gap:var(--space-2);
+        span {line-height:1;}
+        svg {width:1em;height:1em;flex:none;font-size:var(--type-caption);color:$quiet;}
+    }
+    .snippet {min-block-size:var(--review-line);display:flex;align-items:center;gap:var(--space-8);font-size:var(--type-label);line-height:var(--review-line);min-width:0;}
+    .snippet b {font-weight:var(--weight-bold);max-width:35%;flex:none;}
+    .snippet + .snippet b {color:var(--choice-text);}
+    // Fixed fallback when no pre-rendered row image is available.
+    .privateReview {
+        width:min(72%,7rem);height:1.25rem;
+        background:url('./review-mask.png') center / calc(100% - var(--space-8)) 100% no-repeat;
+        mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
+        filter:blur(.075rem);
+    }
+    .score {
+        display:grid;grid-template-columns:2rem 1.625em;align-items:center;flex:none;gap:var(--space-4);font-size:var(--type-body);
+        font-variant-numeric:tabular-nums;line-height:1;text-align:right;
+        >span {position:relative;display:grid;place-items:center;}
+    }
+}
+[data-footprints] > div:nth-child(2) > .row:first-child > button,
+[data-footprints] > [data-virtual-list]:nth-child(2) > [aria-posinset="1"] .row>button {padding-top:0;}
+@container (max-width:19rem) {
+    .row >button, .loadingRow.loadingRow {gap:var(--space-8);}
+
+    .row .score {font-size:var(--type-label);}
+}
+@container (max-width:15rem) {
+    .row .score {font-size:var(--type-caption);}
+    .row .snippet {font-size:var(--type-caption);}
+    .row .snippet small,.row .snippet .reviewLine svg {font-size:var(--type-badge);}
+    .row >button, .loadingRow.loadingRow {gap:var(--space-4);}
 }
 .editor {
     display:grid; gap:var(--space-8);
@@ -203,11 +228,6 @@ button.stop {
     &::before,&::after {content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
         height:2px; width:30px; background:$pine;}
     &::after {transform:translate(-50%,-50%) rotate(90deg);}
-}
-.stamp {
-    position:absolute; bottom:12px; left:10px; width:48px; height:48px; border:2px solid #fdfdf7;
-    outline:1px dashed #537e708a; outline-offset:2px; border-radius:50%; transform:rotate(-10deg);
-    background:#c9e7e9; box-shadow:0 1px 5px #404f3533; overflow:hidden; pointer-events:none;
 }
 .surface .walker {
     position:absolute; width:65px; min-width:0; padding:0; border:0; background:none; translate:-50% 0;
@@ -326,7 +346,7 @@ svg.duri {
 }
 @media(min-width:720px) {
     .atlas {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:var(--space-24); align-items:start;}
-    .atlas>div:first-child {position:sticky; top:16px;}
+    .atlas>div:first-child {position:sticky; top:5rem;}
     .frame {min-height:440px; max-height:78dvh;}
 }
 @media(min-width:871px) {
@@ -340,3 +360,20 @@ svg.duri {
     position:absolute; right:12px; bottom:24px; width:78px; height:78px; pointer-events:none; z-index:3;
 }
 .surface .walker[data-eating] {pointer-events:none; z-index:3;}
+
+@container atlasFrame (max-width:20rem) {
+    .surface button.legend {
+        padding-inline:var(--space-8);
+        gap:var(--space-2);
+        span {display:none;}
+    }
+    .surface .tools button.chooseArea {padding-inline:var(--space-8);gap:var(--space-4);}
+}
+@container atlasFrame (max-width:14rem) {
+    .surface button.legend {min-width:var(--tool-target);padding:0;i {display:none;}svg{margin:0;width:1em;height:1em;}}
+    .surface .tools button.chooseArea >svg:first-child {display:none;}
+}
+@container workspace (max-width:38rem) {
+    .atlas {grid-template-columns:minmax(0,1fr);gap:calc(var(--section-gap) - (var(--section-title-height) - var(--section-title-line)) / 2);}
+    .atlas>div:first-child {position:static;}
+}

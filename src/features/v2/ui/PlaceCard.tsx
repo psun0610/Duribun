@@ -10,9 +10,10 @@ import { ChevronRight, Clock3, Mail } from 'lucide-react'
 import { photoUrl } from '../types'
 import type { PlaceCardProps, Target } from './types/ui.types'
 import { categories } from './const/journal.const'
-import { dayInKorea, message, formatDay } from './utils/journal.utils'
+import { dayInKorea, message, formatVisitDay } from './utils/journal.utils'
 import { placeName, placeRegion, shortRegion, visitDate } from './utils/places.utils'
 import { SkeletonImage } from './SkeletonImage'
+import { usePictureCategory } from './utils/SessionArtwork'
 import { Art } from './Art'
 import styles from './Journal.module.scss'
 
@@ -22,7 +23,8 @@ interface Props extends PlaceCardProps {
 }
 
 export const PlacePhoto = ({place,session,large,priority}:PlaceCardProps & {large?:boolean;priority?:boolean}) => {
-    const {id,thumbnail,category} = place
+    const {id,thumbnail} = place
+    const category=usePictureCategory(place)
     const [broken,setBroken] = useState('')
     const transfer = useContext(ReviewTransfer)?.transfer
     if (transfer?.job.place.id===id && !transfer.error) {
@@ -70,13 +72,15 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
     </small>
     const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
-    const scored = myRated && partnerRated && average != null
+    const mine=myRated && !partnerRated ? place.myReview?.rating ?? place.myRating : undefined
+    const score=myRated && partnerRated ? average : mine
+    const scored=score!=null
     return <Button variant="neutral" className={list ? styles.listItem : styles.tile} onClick={() => detail({id})}
-        aria-label={[name,region,formatDay(place.date),unreadLabel,status].filter(Boolean).join(', ')}>
+        aria-label={[name,region,formatVisitDay(place.date),unreadLabel,mine!=null?'내 별점 '+mine.toFixed(1)+'점':status].filter(Boolean).join(', ')}>
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>
             {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
-            {(!list || !scored) && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
+            {!list && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
                 {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
                     : average==null ? null : <RatingDisplay score={average} size={13}/>}
             </span>}
@@ -84,10 +88,10 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
         <span className={styles.summary}>
             <b>{name}</b>
             <small>{<>{list ? region?.replace(/^서울(?:특별시)? /,'') : shortRegion(place)}　{visitDate(place.date,dayInKorea())}</>}</small>
-            {list ? !activity && !scored && <small>{status}</small> : label}
+            {!list && label}
         </span>
-        {list && scored && <strong className={styles.visitScore}><RatingDisplay score={average} size={15} filled/></strong>}
-        {list && label}
+        {list && scored && <strong className={styles.visitScore}>{mine!=null && <small>내 별점</small>}<RatingDisplay icon="star" score={score} size={15} filled/></strong>}
+        {list && fresh && <span className={pushStyles.badge} aria-label={unreadLabel || undefined}/>}
         {list && <ChevronRight size={16}/>}
     </Button>
 }
