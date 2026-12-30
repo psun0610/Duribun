@@ -31,13 +31,13 @@
     >button {
         position:absolute;top:calc(50% - 22px);background:#17171abb;
         border-radius:50%;z-index:3;
-        &[aria-label="이전 사진"] {left:max(12px,env(safe-area-inset-left));}
-        &[aria-label="다음 사진"] {right:max(12px,env(safe-area-inset-right));}
+        &[aria-label="이전 사진"] {left:max(var(--space-12),env(safe-area-inset-left));}
+        &[aria-label="다음 사진"] {right:max(var(--space-12),env(safe-area-inset-right));}
     }
     @media(pointer:coarse) and (max-width:760px){>button{display:none;}}
 }
 .cover {
-    width:min(100%,540px); margin-inline:auto; height:44px;
+    width:min(100%,540px); margin-inline:auto; height:var(--touch-target);
     padding-inline:max(var(--gutter),env(safe-area-inset-left)) max(var(--gutter),env(safe-area-inset-right));
     display:flex;align-items:center;justify-content:space-between;
     button {display:flex;align-items:center;padding:0 var(--space-2);}
@@ -88,16 +88,16 @@
     }
 }
 .arrows {display:flex;align-items:center;gap:var(--space-2);
-    button {display:grid;place-items:center;min-height:var(--touch-target);width:44px;justify-content:center;}
+    button {display:grid;place-items:center;min-height:var(--touch-target);width:var(--touch-target);justify-content:center;}
     button:disabled {opacity:.34;}
 }
 .caption {
-    display:flex;justify-content:space-between;align-items:center;min-height:38px;margin-bottom:var(--space-2);
+    display:flex;justify-content:space-between;align-items:center;min-height:var(--touch-target);margin-bottom:var(--space-2);
     strong {font-size:var(--type-body);font-weight:var(--weight-semibold);color:#f2f2f5;}
-    button {min-height:38px;font-size:var(--type-label);color:#ededef;text-decoration:underline;text-underline-offset:3px;}
+    button {min-height:var(--touch-target);font-size:var(--type-label);color:#ededef;text-decoration:underline;text-underline-offset:3px;}
 }
 .options {display:grid;grid-template-columns:1fr 1fr;gap:var(--control-gap);
-    button {display:flex;align-items:center;gap:var(--button-icon-gap);justify-content:center;min-height:48px;padding:var(--button-padding-tight);border:1.5px solid transparent;
+    button {display:flex;align-items:center;gap:var(--button-icon-gap);justify-content:center;min-height:var(--control-height);padding:var(--button-padding-tight);border:1.5px solid transparent;
         background:#242426;color:#ededf2;font-size:var(--type-body);font-weight:var(--weight-semibold);border-radius:$radius-control;white-space:nowrap;}
     @media (max-width:359px) { button { gap:var(--space-4);font-size:var(--type-label); } }
     button[aria-pressed=true] {background:white;color:#161619;font-weight:var(--weight-bold);}
@@ -109,14 +109,14 @@
 }
 @media(max-height:610px) {
     .top {padding-bottom:0;}
-    .tools {padding-block:var(--space-4) max(8px,env(safe-area-inset-bottom));}
+    .tools {padding-block:var(--space-4) max(var(--space-8),env(safe-area-inset-bottom));}
     .tools .submit {margin-top:var(--control-gap);min-height:var(--touch-target);padding-block:var(--space-8);}
     .strip {margin-bottom:var(--space-2);button {width:48px;height:48px;}}
 }
 @media(orientation:landscape) and (max-height:520px) {
     .layout {grid-template-columns:minmax(0,1fr) 308px;grid-template-rows:auto minmax(0,1fr);}
     .top {grid-column:1/-1;}
-    .tools {align-self:center;padding-inline:var(--space-12) max(12px,env(safe-area-inset-right));}
+    .tools {align-self:center;padding-inline:var(--space-12) max(var(--space-12),env(safe-area-inset-right));}
     .options button {font-size:var(--type-label);}
 }
 @media(prefers-reduced-motion:no-preference) {

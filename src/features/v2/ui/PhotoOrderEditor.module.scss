@@ -8,3 +8,9 @@
         button[aria-current] {border-color:var(--primary);}
     }
 }
+
+.sheet.sheet .toolbar label {display:inline-flex;align-items:center;gap:var(--space-8);}
+.sheet.sheet [data-sortable] button {border-color:transparent;}
+.sheet.sheet [data-sortable] button[aria-current] {border-color:var(--primary);}
+
+.sheet.sheet .save {padding-top:var(--space-12);}
