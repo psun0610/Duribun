@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { entryPath } from './hooks/pagePath'
 import { PullRefresh } from './PullRefresh'
+import { SessionArtwork } from './utils/SessionArtwork'
 import { PlacePage } from './PlacePage'
 import { PageLoading, PendingBody } from './PageLoading'
 import { ReportPage } from './reports/ReportPage'
@@ -31,6 +32,8 @@ import { useNavigation } from './hooks/useNavigation'
 import { trackLayers } from './hooks/journalBack'
 import { usePlaces } from './hooks/usePlaces'
 import { usePushEntry } from './hooks/usePushEntry'
+import { useScreenExit } from './hooks/usePushSeen'
+import type { ReadScreen } from './utils/screenReads'
 import { hasNew } from './utils/push.utils'
 import { PUSH_COPY } from './const/push.const'
 import { PushReviews, ReviewBell } from './PushReviews'
@@ -128,7 +131,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         if (batch) return undefined
         if (pair?.guide === 'new') return (session.state.growth?.pet?.configured ?? pair.pet?.accepted) ? 'guide' : pair.ready ? 'pet' : 'welcome'
     })
-    const {exitHint,tab,mounted,showTab,wardrobe,room,openRoom,openWardrobe,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home', !!journey)
+    const {exitHint,tab,mounted,showTab,wardrobe,room,openRoom,ranking,openRanking,category,setCategory} = useNavigation(route.tab ?? 'home', !!journey)
     const [sheet,setSheet] = useState<Sheet | undefined>(() => {
         if (batch?.kind === 6) return 'couple'
         if (batch && [2, 3].includes(batch.kind) && batch.targets.length > 1) return 'pushReviews'
@@ -166,6 +169,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         else setSearch(false)
     }
     const [due,setDue] = useState(false)
+    const [mapDue,setMapDue]=useState(false)
     const dayNotes=useDayNotes(session)
     const [externalDate,setExternalDate]=useState<string|undefined>(screen==='day'?record:undefined)
     const [initialDate,setInitialDate]=useState<string>()
@@ -184,6 +188,18 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const loadPicks = needsRecord
     const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId ||
         (loadPicks && visits.result?.counts?.candidate !== 0)))
+    const screens:ReadScreen[]=[]
+    if(tab==='wish')screens.push('wish')
+    const bell=sheet==='unreadReviews' || sheet==='pushReviews'
+    if(bell)screens.push('bell')
+    if(ranking)screens.push('ranking')
+    if(target && !bell && !ranking && tab!=='wish')screens.push('detail')
+    useScreenExit(session.push,screens)
+    useEffect(()=>{
+        if(tab==='wish' && !target && !sheet && !journey && !ranking && !wardrobe &&
+            candidates.result?.ok && !document.hidden)
+            session.push?.screens.expose('wish',candidates.places.map(p=>p.id),'pick')
+    },[tab,target,sheet,journey,ranking,wardrobe,candidates.result,candidates.places,session.push])
     const recentRecord = needsRecord ? latestRecord(visits.places,loadPicks ? candidates.places : []) : undefined
     const waitingForMap = !visits.result || (loadPicks && visits.result.counts?.candidate !== 0 && !candidates.result)
     const {busy,state} = session
@@ -244,10 +260,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             setJourney(undefined)
         }}/>
     </main>
-    return <ReviewTransfer.Provider value={queue}>
-    {wardrobe && (room ? <RoomStack session={session} back={()=>history.back()}/>
+    return <ReviewTransfer.Provider value={queue}><SessionArtwork>
+    {wardrobe && (room ? <RoomStack session={session} visits={visits} back={()=>history.back()}/>
         : <WardrobePage session={session} back={() => history.back()}/>)}
-    <main className={styles.app} hidden={wardrobe} data-journal-workspace>
+    <main className={styles.app} hidden={wardrobe} data-journal-workspace data-tab={tab}>
         {exitHint && <div role="status" className={styles.exitHint}>한 번 더 누르면 앱이 종료돼요</div>}
         {transfer && !transfer.error && <span className={styles.sr} role="status">{transfer.job.place.name} 후기 저장 중</span>}
         {transfer?.error && !target && !sheet && <aside className={styles.saveFailed} role="alert">
@@ -315,12 +331,13 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <DatePick {...common} memories={visits.places} visible={tab==='wish' && !wardrobe && !ranking && !target && !sheet} data={candidates} saved={saved} batch={batch}/>
         </div>}
         {mounted.includes('discover') && <div hidden={tab!=='discover'}>
-            <Discover session={session} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
+            <Discover session={session} initialFriends={screen==='friends'} active={tab==='discover' && !wardrobe && !ranking && !sheet && !target}/>
         </div>}
         {mounted.includes('map') && (!visits.result || visits.result.ok) && <div hidden={tab !== 'map'}>
-            <MapView {...map} loading={!visits.result} active={atlasVisible && !ranking && !sheet && !target} places={focused ? [...mapPlaces,focused] : mapPlaces} focusId={focusId} resetIndex={resetIndex}/>
+            <MapView {...map} feed={{...common,data:visits,dayNotes,addOnDate,due:mapDue,setDue:setMapDue}}
+                loading={!visits.result} active={atlasVisible && !ranking && !sheet && !target} places={focused ? [...mapPlaces,focused] : mapPlaces} focusId={focusId} resetIndex={resetIndex}/>
         </div>}
-        {tab === 'me' && <Account wardrobe={openWardrobe} choose={() => setJourney('choose')} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
+        {tab === 'me' && <Account room={openRoom} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
             <div>
                 {nav('home',Home)}{nav('wish',Heart)}{nav('discover',Compass)}{nav('map',Map)}
@@ -342,7 +359,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
             <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
-        <Notebook wardrobe={() => { close(); openRoom() }} session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
+        <Notebook session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {
                 setWalk(next)
                 try { localStorage.setItem('duribun.walk',next ? 'on':'off') }
@@ -360,7 +377,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {sheet === 'legacy' && <BottomSheet title={copy.legacy} close={close} busy={busy}>
             <Legacy session={session} detail={setTarget}/>
         </BottomSheet>}
-        {target && <PlacePage key={target.id + (target.done ? ':saved' : ':detail')} target={target}
+        {target && <PlacePage notes={dayNotes.notes} key={target.id + (target.done ? ':saved' : ':detail')} target={target}
             visits={visits.places} candidates={candidates.places} session={session} onSameDay={addOnDate}
             close={()=>setTarget(undefined)} show={show} saved={saved} onMap={onMap}/>}
         {!wardrobe && !ranking && !snackFrom && !transfer && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
@@ -371,15 +388,19 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             setJourney(undefined)
             if(journey==='replay')show('home')
         }}/>}
-    </ReviewTransfer.Provider>
+    </SessionArtwork></ReviewTransfer.Provider>
 }
 
 // A native dialog participates in the same Back stack as the other room layers.
 // Keep both scene and peer channel alive underneath the changing room.
-function RoomStack({session,back}:{session:Session;back:()=>void}) {
+function RoomStack({session,back,visits}:{session:Session;back:()=>void;visits?:ReturnType<typeof usePlaces>}) {
+    const [book,setBook]=useState(false)
+    const direct=usePlaces(session,'visited',book&&!visits)
     const [dressing,setDressing]=useState(false)
     return <>
-        <PairRoom session={session} back={back} suspended={dressing} wardrobe={()=>setDressing(true)}/>
+        <PairRoom session={session} back={back} suspended={dressing||book} wardrobe={()=>setDressing(true)} notebook={()=>setBook(true)}/>
+        {book && <Notebook inRoom sheet="book" session={session} places={(visits??direct).places}
+            walking={false} open={()=>setBook(false)} onDue={()=>setBook(false)} setWalking={()=>{}} onMap={()=>{}}/>}
         {dressing && <ChangingRoom session={session} close={()=>setDressing(false)}/>}
     </>
 }
