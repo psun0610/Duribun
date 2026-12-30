@@ -46,7 +46,12 @@
 
 .preferences {
     margin-top:calc(-1 * var(--space-8));
-    button[aria-pressed=false] svg { visibility:hidden; }
+    --check-size:14px;
+    svg { width:var(--check-size); height:var(--check-size); }
+    button[aria-pressed=false] {
+        svg { visibility:hidden; }
+        >span { translate:calc((var(--check-size) + var(--button-icon-gap)) / -2) 0; }
+    }
 }
 .chips {
     display:flex; flex-wrap:wrap; gap:var(--space-4);

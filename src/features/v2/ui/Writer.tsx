@@ -149,13 +149,13 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 <div className={w.chips}>
                     {rubric.choices.map(({id,label})=>{
                         const checked=selected.includes(id)
-                        return <Button variant="neutral" key={id} aria-pressed={checked} disabled={!checked&&selected.length>=5}
+                        return <Button variant="neutral" key={id} leftIcon={<Check aria-hidden/>} aria-pressed={checked} disabled={!checked&&selected.length>=5}
                             onClick={()=>{
                                 setDirty(true)
                                 const next=checked?selected.filter(v=>v!==id):[...selected,id]
                                 setDrafts(prev=>updateRubric(prev,rubric.category,{selected:next}))
                             }}>
-                            <Check size={14} aria-hidden/>{label}
+                            {label}
                         </Button>
                     })}
                 </div>
