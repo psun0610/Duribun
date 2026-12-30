@@ -84,8 +84,8 @@ $breakpoint-sm: 480px;
 $breakpoint-md: 768px;
 $breakpoint-lg: 1024px;
 
-$space-page-inline: clamp(1rem, 5vw, 2rem);
-$space-page-block: clamp(1.5rem, 6vw, 4rem);
+$space-page-inline: var(--page-inline);
+$space-page-block: var(--page-block);
 
 // Home and map section titles share one breakpoint, independent of scrollbar width.
 @mixin section-title {

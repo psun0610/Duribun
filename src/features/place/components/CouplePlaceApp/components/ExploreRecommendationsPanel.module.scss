@@ -33,7 +33,7 @@
 }
 
 .searchInput {
-    @include search.icons(17px, $trailing: true);
+    @include search.icons(var(--icon-small), $trailing: true);
 }
 
 .chipRow,

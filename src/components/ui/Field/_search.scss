@@ -6,6 +6,8 @@
     min-width: 0;
 
     svg {
+        width: $size;
+        height: $size;
         position: absolute;
         left: var(--space-12);
         color: var(--muted-foreground);

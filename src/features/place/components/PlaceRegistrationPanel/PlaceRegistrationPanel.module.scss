@@ -139,7 +139,7 @@
 }
 
 .searchField {
-    @include search.icons(18px);
+    @include search.icons(var(--icon-label));
 }
 
 .content {
@@ -175,7 +175,7 @@
     display: grid;
     gap: var(--row-gap);
     justify-items: center;
-    padding: clamp(3rem, 12vh, 6rem) 0 var(--space-32);
+    padding: var(--registration-inset) 0 var(--space-32);
     text-align: center;
 }
 
@@ -245,7 +245,7 @@
     border-color: $color-primary;
     border-width: 1.5px;
     box-shadow: 0 8px 20px rgba(255, 107, 157, 0.14);
-    padding: calc(var(--space-12) - 0.5px);
+    padding: var(--stroke-inset);
 }
 
 .resultThumb {

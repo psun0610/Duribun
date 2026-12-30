@@ -5,7 +5,7 @@
         $wash-top no-repeat top / 100% $wash-top-height,
         $color-background;
     min-height: 100vh;
-    padding: clamp(1rem, 4vw, 1.25rem) $space-page-inline 0;
+    padding: var(--intro-inset) $space-page-inline 0;
 
     .content {
         display: flex;
@@ -516,7 +516,6 @@
         color: $color-primary-foreground;
         cursor: pointer;
         display: inline-flex;
-        --fab-size: 3.625rem;
         height: var(--fab-size);
         justify-content: center;
         margin-top: calc(var(--fab-size) / -2);

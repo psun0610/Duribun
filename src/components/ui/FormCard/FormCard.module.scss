@@ -5,7 +5,7 @@
     border: 1px solid $color-line;
     border-radius: $radius-photo-card;
     box-shadow: $shadow-soft;
-    padding: clamp(1.25rem, 5vw, 1.75rem);
+    padding: var(--form-inset);
     text-align: center;
 }
 

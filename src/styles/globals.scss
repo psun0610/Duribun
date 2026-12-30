@@ -1,6 +1,7 @@
 @use '../styles/variables' as *;
 
 :root {
+    --skeleton-fill: #F6F5F7;
     --type-micro: 0.6875rem;
     --type-badge: 0.75rem;
     --type-caption: 0.8125rem;
@@ -39,10 +40,64 @@
     --tracking-body: -.02em;
     --motion-press: 120ms;
     --motion-panel: 220ms;
-    --touch-target: 44px;
+    --touch-target: max(44px, 2.75rem);
+
+    // Keep the hit floor on compact toolbars even when the text grows.
+    --tool-target: clamp(44px, 13vw, var(--touch-target));
+    --section-title-line: 1.5rem;
+    --page-heading-gap: clamp(var(--heading-gap), 3.7vw, var(--feature-gap));
+    --media-title-gap: clamp(var(--heading-gap), 2cqi, 1.25rem);
+    --page-bottom: 6.875rem;
+    --desktop-action-space: 6.5rem;
+    --reading-inset: max(var(--gutter), (100% - 37.5rem) / 2, env(safe-area-inset-left), env(safe-area-inset-right));
+    --column-gap: clamp(var(--section-gap), 4vw, 4rem);
+    --form-action-gap: var(--space-28);
+    --search-glyph: 1.1875rem;
+    --search-filter: calc(3.25rem + 1rem + var(--button-icon-gap) + var(--space-16));
+    --place-thumb: clamp(3rem, 20vw, 4.25rem);
+    --icon-small: 1.0625rem;
+    --icon-label: 1.125rem;
+    --icon-leading: 1.25rem;
+    --avatar-small: 2.25rem;
+    --switch-height: 1.75rem;
+    --switch-knob: 1.375rem;
+    --grip-height: 1.75rem;
+    --grip-compact: 1.375rem;
+    --code-spacing: .14em;
+    --fab-size: 3.625rem;
+    --art-inset: 2.5%;
+    --tail-join: 11px;
+    --pet-column: 39%;
+    --print-overlap: -16%;
+    --heart-separation: 2%;
+    // Room artwork uses its scene, not the page, as its coordinate system.
+    --scene-note-inset: 2.5cqw 4cqw;
+    --scene-sky-inset: 2cqw;
+    --scene-tools-gap: 1.2cqw;
+    --scene-sky-floor: max(10.4dvh, calc(78px + env(safe-area-inset-bottom)));
+    --scene-sky-ceiling: max(37dvh, 161px);
+    --empty-inset: clamp(2.5rem, 12vw, 5rem);
+    --form-inset: clamp(1.25rem, 5vw, 1.75rem);
+    --intro-inset: clamp(1rem, 4vw, 1.25rem);
+    --page-inline: clamp(1rem, 5vw, 2rem);
+    --page-block: clamp(1.5rem, 6vw, 4rem);
+    --auth-intro: clamp(var(--space-28), 8svh, 5.625rem);
+    --auth-fields: clamp(var(--space-28), 5.4svh, 3.25rem);
+    --auth-footer: clamp(var(--space-24), 6svh, 4.5rem);
+    --auth-columns: clamp(3.375rem, 7vw, 7.125rem);
+    --auth-slogan: clamp(var(--section-gap), 4.2svh, var(--space-44)) 0 max(var(--space-6), 1.8svh);
+    --auth-provider-gap: clamp(var(--space-20), 4svh, var(--space-40));
+    --auth-art-gap: clamp(var(--space-14), 2.5svh, 1.625rem);
+    --setup-intro: clamp(3rem, 14svh, 9.25rem);
+    --guide-gap: clamp(var(--caption-gap), 3vh, 1.875rem);
+    --guide-action-gap: clamp(var(--caption-gap), 6svh, 3.25rem);
+    --summary-inset: clamp(var(--section-inset), 5vh, 4rem);
+    --registration-inset: clamp(3rem, 12vh, 6rem);
+    --code-cell-inset: calc((100cqw - 5 * var(--control-gap)) / 12 - .5ch);
+    --stroke-inset: calc(var(--space-12) - 0.5px);
 
     @each $step in 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 60 {
-        --space-#{$step}: #{$step * 1px};
+        --space-#{$step}: #{$step * 0.0625rem};
     }
     // Relative frame insets and the page-curl controls scale with the artwork.
     --illustration-4: 4%;
@@ -58,8 +113,7 @@
     --feature-gap: var(--space-32);
     --section-divider: var(--space-8);
     // A 44px touch row contains a 24px title and a 36px visible chip.
-    --section-title-height: 44px;
-    --section-title-line: 24px;
+    --section-title-height: var(--touch-target);
     --heading-inset: var(--space-8);
     --section-title-space: calc(var(--heading-inset) + (var(--section-title-height) - var(--section-title-line)) / 2);
     --heading-clearance: var(--space-4);
@@ -91,8 +145,8 @@
     --muted: #{$color-muted-surface};
     --muted-foreground: #{$color-muted};
     --border: #{$color-line};
-    --control-height: 48px;
-    --button-height-lg: #{$height-field};
+    --control-height: max(44px, 3rem);
+    --button-height-lg: max(44px, #{$height-field});
     --focus-width: 2px;
     --field-border: 1px solid #{$color-input-border};
     --check-border: 2px solid #{$color-input-border};
@@ -150,8 +204,6 @@ body {
 }
 
 // The light pink accent is for marks. Keep labels readable on the tinted surface.
-html[data-theme]:not([data-theme='pink']) { --primary-fill: var(--primary); }
-
 html[data-theme='pink'] body {
     --choice-text: var(--foreground);
     --choice-mark: var(--primary);
@@ -174,3 +226,5 @@ a {
 }
 
 html:has([data-journal-workspace]:not([hidden]) [data-pull-refresh]) { overscroll-behavior-y:none; }
+
+html[data-theme]:not([data-theme='pink']) { --primary-fill: var(--primary); }

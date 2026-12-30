@@ -24,8 +24,8 @@
     font-weight: var(--weight-bold);
     gap: var(--button-icon-gap);
     justify-content: center;
-    min-height: 2rem;
-    min-width: 2rem;
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
     padding: var(--space-8) var(--space-12);
     transition:
         background 160ms ease,

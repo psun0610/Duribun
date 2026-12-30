@@ -25,7 +25,7 @@
 
     > .item {
         display: grid;
-        grid-template-columns: 20px minmax(0, 1fr) fit-content(48%) 16px;
+        grid-template-columns: var(--icon-leading) minmax(0, 1fr) fit-content(48%) 1rem;
         gap: var(--button-icon-gap);
         width: calc(100% + 2 * var(--feedback-inset));
         margin-inline: calc(-1 * var(--feedback-inset));
@@ -40,15 +40,15 @@
         > span { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
         > svg {
             justify-self: center;
-            width: 20px;
-            height: 20px;
+            width: var(--icon-leading);
+            height: var(--icon-leading);
             color: $color-muted;
             stroke-width: 1.8;
         }
         > .chevron {
             grid-column: 4;
-            width: 14px;
-            height: 14px;
+            width: .875rem;
+            height: .875rem;
             color: $color-muted-light;
             stroke-width: 1.5;
         }

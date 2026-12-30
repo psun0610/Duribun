@@ -1,0 +1,11 @@
+.group {
+    display:grid;
+    label {display:flex;align-items:center;gap:var(--control-gap);min-height:var(--touch-target);cursor:pointer;}
+    input[type=radio] {
+        margin:0;width:1.3125rem;height:1.3125rem;flex:none;appearance:none;border:2px solid var(--text-secondary);
+        padding:var(--space-4);border-radius:50%;background:var(--surface);
+        &:checked {border-color:var(--primary);background:var(--primary);background-clip:content-box;}
+        &:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
+        @media(forced-colors:active){appearance:auto;}
+    }
+}

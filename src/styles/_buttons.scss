@@ -15,10 +15,6 @@
 
 // Shared shell for the sign-in, email, profile and invitation flows.
 @mixin auth-layout {
-    --auth-intro: clamp(var(--space-28), 8svh, 90px);
-    --auth-fields: clamp(var(--space-28), 5.4svh, 52px);
-    --auth-footer: clamp(var(--space-24), 6svh, 72px);
-    --auth-columns: clamp(54px, 7vw, 114px);
     padding: max(var(--space-6), env(safe-area-inset-top)) var(--gutter) max(var(--space-12), env(safe-area-inset-bottom));
 }
 
@@ -36,6 +32,7 @@
     line-height: 1.35;
     text-align: center;
     > svg, > img { flex: none; }
+    > svg:where(.lucide) { width: 1.25em; height: 1.25em; }
 }
 
 @mixin secondary {

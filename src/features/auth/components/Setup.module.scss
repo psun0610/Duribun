@@ -81,7 +81,7 @@
     align-items: center;
 }
 
-.header { min-height: 54px; }
+.header { min-height: 3.375rem; }
 .logo {
     font-size: var(--type-display);
     font-weight: var(--weight-strong);
@@ -109,7 +109,7 @@
     border-radius: $radius-control;
 }
 
-.back { margin-left: calc(-1 * var(--space-10)); width: 44px; color: $color-text; }
+.back { margin-left: calc(-1 * var(--space-10)); width: var(--touch-target); color: $color-text; }
 .scene { display: none; }
 .stage, .body, .form {
     display: flex;
@@ -123,7 +123,7 @@
 .body {
     padding-top: var(--auth-intro);
     text-align: center;
-    &[data-choosing='true'] { padding-top: clamp(48px, 14svh, 148px); }
+    &[data-choosing='true'] { padding-top: var(--setup-intro); }
     h1 {
         font-size: var(--type-intro);
         letter-spacing: -.052em;

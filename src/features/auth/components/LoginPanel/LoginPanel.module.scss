@@ -37,7 +37,7 @@
     display: flex;
     align-items: center;
     flex: none;
-    height: 54px;
+    min-height: 3.375rem;
     gap: var(--brand-gap);
     font-size: var(--type-display);
     font-weight: var(--weight-brand);
@@ -55,7 +55,7 @@
 .content {
     width: 100%;
     text-align: center;
-    padding: clamp(var(--space-24), 4.2svh, var(--space-44)) 0 max(var(--space-6), 1.8svh);
+    padding: var(--auth-slogan);
     margin-bottom: auto;
 }
 
@@ -70,7 +70,7 @@
 .providerList {
     width: 100%;
     gap: $space-label;
-    margin-top: clamp(var(--space-20), 4svh, var(--space-40));
+    margin-top: var(--auth-provider-gap);
 }
 
 .providerButton {
@@ -122,7 +122,7 @@
 
 @media (max-width: 879px) and (max-height: 715px) {
     .art { padding-top: var(--space-6); }
-    .providerButton, .emailLink { padding-block: var(--space-6); scroll-margin-block: var(--space-8); }
+    .providerButton, .emailLink { min-height: var(--button-height-lg); padding-block: var(--space-6); scroll-margin-block: var(--space-8); }
     .providerList { margin-top: var(--space-16); }
 }
 

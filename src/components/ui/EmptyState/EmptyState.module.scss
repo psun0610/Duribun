@@ -5,7 +5,7 @@
     display: grid;
     gap: var(--space-20);
     justify-items: center;
-    padding: clamp(2.5rem, 12vw, 5rem) var(--space-16);
+    padding: var(--empty-inset) var(--space-16);
     text-align: center;
 }
 

@@ -13,7 +13,7 @@
         width: 100%;
         min-width: 0;
         height: 100%;
-        padding: 0 calc((100cqw - 5 * var(--control-gap)) / 12 - .5ch);
+        padding: 0 var(--code-cell-inset);
         letter-spacing: calc((100cqw + var(--control-gap)) / 6 - 1ch);
         font-family: monospace;
         font-size: var(--type-heading);
@@ -34,7 +34,7 @@
     span {
         display: grid;
         place-items: center;
-        height: clamp(52px, 15.2vw, 65px);
+        height: clamp(var(--button-height-lg), 15.2vw, 4.0625rem);
         font-size: var(--type-display);
         font-weight: var(--weight-bold);
         border-radius: var(--field-radius);
