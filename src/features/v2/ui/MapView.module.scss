@@ -55,12 +55,12 @@ $border: rgba(41,61,49,.11);
     &[data-region=true] {transform:translate(-50%,-65%);}
 }
 .surface :is(.region,.help,.missing,.tools button) {
-    min-height:37px; font-size:var(--type-caption); font-weight:var(--weight-bold); background:white; color:$ink; border-radius:30px;
+    min-height:var(--touch-target); font-size:var(--type-caption); font-weight:var(--weight-bold); background:white; color:$ink; border-radius:30px;
     box-shadow:0 2px 10px #26322118; padding:0 var(--space-10); border:0;
     svg {color:$pine;}
 }
 .tools,.region,.help,.missing,.focus {position:absolute; top:11px; left:11px; z-index:3;}
-.surface .help,.surface .tools button[aria-label] {padding:0; width:38px;}
+.surface .help,.surface .tools button[aria-label] {padding:0; width:var(--touch-target);}
 .tools {display:flex; gap:var(--space-4);}
 .help {right:11px; left:auto;}
 .missing,.focus {top:auto; bottom:23px;}
@@ -153,7 +153,7 @@ button.stop {
 .surface button.legend {
     position:absolute; top:11px; right:11px; display:flex; align-items:center; gap:var(--space-2);
     font-size:var(--type-micro); color:$ink; font-weight:var(--weight-semibold); background:#fffffff2; border-radius:20px;
-    padding:0 var(--space-8); min-height:37px; border:0; z-index:3;
+    padding:0 var(--space-8); min-height:var(--touch-target); border:0; z-index:3;
     i {width:11px; height:11px; border-radius:3px; pointer-events:none;}
     span {padding:0 var(--space-2);}
     svg {margin-left:var(--space-2);}
