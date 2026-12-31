@@ -2,7 +2,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { PairMark } from './PairMark'
 import { IconButton } from '@/components/ui/IconButton'
-import { ChevronDown, Hourglass, LockKeyhole, Pencil, Star } from 'lucide-react'
+import { PendingReview } from './PendingReview'
+import { ChevronDown, LockKeyhole, Pencil, Star } from 'lucide-react'
 import type { Place, Review, Tag } from '../types'
 import type { Session } from './types/ui.types'
 import { scoreRows } from './utils/ratings'
@@ -76,7 +77,7 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
                 <Pencil size={19} aria-hidden/>이 장소는 어땠나요?
             </Button> : locked ? <div className={s.locked} role="img" aria-label="내 후기를 남기면 상대의 별점과 후기가 열려요">
                 <LockKeyhole size={22} aria-hidden/>
-            </div> : <div className={s.wait}><Hourglass size={16} aria-hidden/>아직 후기를 남기지 않았어요.</div>}
+            </div> : <div className={s.wait}><PendingReview size={19}/>아직 후기를 남기지 않았어요.</div>}
         </article>
     }
     const sharedTags = common.size>0 && <small>공통 태그&ensp;{Array.from(common,tag=>'#'+tag).join(' ')}</small>
