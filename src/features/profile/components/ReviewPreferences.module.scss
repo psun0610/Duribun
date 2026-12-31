@@ -1,0 +1,10 @@
+.field {
+    display:grid;
+    min-width:0;
+    gap:var(--control-gap);
+    font-size:var(--type-label);
+    text-align:left;
+    small {color:var(--text-secondary);font-size:var(--type-caption);line-height:var(--leading-body);}
+    [role=group] {display:flex;flex-wrap:wrap;}
+    [role=group] button {flex:1 0 auto;min-height:var(--touch-target);padding-inline:var(--space-6);}
+}

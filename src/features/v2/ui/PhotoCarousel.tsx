@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button'
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Images } from 'lucide-react'
+import { PhotoScopeButton } from './PhotoScopeButton'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { PhotoOrderEditor } from './PhotoOrderEditor'
 import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
 import { CoverAction } from './CoverAction'
@@ -13,7 +13,7 @@ import { carouselPhotos } from './utils/carouselPhotos.utils'
 import s from './Memory.module.scss'
 
 interface Props {
-    manage?:()=>void
+    add?:()=>void
     photos:Photo[]
     name:string
     placeId:string
@@ -24,7 +24,7 @@ interface Props {
     url:(path:string,thumb?:boolean)=>string
 }
 
-export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail,session,locked,manage}:Props) => {
+export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail,session,locked,add}:Props) => {
     // Match the list when opening. Keep the current slide in place during selection.
     const lead=visible.find(photo=>photo.path===thumbnail) ?? visible.at(-1)!
     const ordered=[lead,...visible.filter(p=>p!==lead)]
@@ -40,10 +40,9 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
         selected={photo.path===thumbnail} version={version} session={session} locked={locked}/>
     const track=useRef<HTMLSpanElement>(null)
     const [current,setCurrent]=useState(lead.id)
-    const [edit,setEdit]=useState(false)
-    const [managing,setManaging]=useState(false)
     const [expanded,expand]=useState(false)
     const count=photos.length
+    const canAdd=add && photos.filter(photo=>photo.mine).length<10
     const index=Math.max(0,photos.findIndex(photo=>photo.id===current))
     const [requested,setRequested]=useState(()=>carouselPhotos(photos,index,new Set()))
     const slides=carouselPhotos(photos,index,requested)
@@ -76,9 +75,9 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
         if (instant) setCurrent(photos[next].id)
     }
     return <>
-        <div className={s.hero} role="group" aria-label="장소 사진" aria-roledescription="캐러셀" data-managing={managing || undefined}
+        <div className={s.hero} role="group" aria-label="장소 사진" aria-roledescription="캐러셀"
             onKeyDown={e=>{
-                if (count<2 || !['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return
+                if (!e.currentTarget.contains(e.target as Node) || count<2 || !['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return
                 e.preventDefault()
                 select(e.key==='Home'?0:e.key==='End'?count-1:index+(e.key==='ArrowRight'?1:-1))
             }}>
@@ -101,14 +100,9 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                 </span>
             </Button>
             <CapturedOn date={photos[index].capturedOn}/>
-            {manage && <Button variant="custom" type="button" className={s.manage}
-                aria-expanded={count>1?managing:undefined} onClick={count>1?()=>setManaging(value=>!value):manage} disabled={locked}>
-                <span>{managing && count>1?'관리 닫기':'사진 관리'}</span>
-            </Button>}
+            {add && <PhotoScopeButton photo={photos[index]} placeId={placeId} version={version}
+                session={session} locked={locked} url={url}/>}
             {count>1&&<>
-                {manage && managing && action(photos[index])}
-                {manage && managing && (count>2 || !lead.cover) && <Button variant="neutral" type="button" aria-label="사진 순서 변경" className={s.sortPhotos}
-                    disabled={locked} onClick={()=>setEdit(true)}><ArrowLeftRight size={16} aria-hidden/>순서</Button>}
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
                 <Button variant="neutral" type="button" className={s.previous} aria-label="이전 장소 사진"
                     aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></Button>
@@ -116,17 +110,14 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></Button>
             </>}
         </div>
-        {count>1 && <div ref={thumbs} className={s.thumbs} role="group" aria-label="사진 선택">
+        {(count>1 || canAdd) && <div ref={thumbs} className={s.thumbs} role="group" aria-label="사진 선택">
             {photos.map((photo,i)=><Button key={photo.id} aria-pressed={index===i} aria-label={(i+1)+'번째 사진'} variant="custom"
                 onClick={()=>select(i,true)}>
                 <SkeletonImage src={url(photo.path,true)} width={48} height={48} unoptimized alt=""/>
             </Button>)}
+            {canAdd && <Button variant="custom" className={s.addTile} aria-label="사진 추가"
+                disabled={locked} onClick={add}><Plus size={22} aria-hidden/></Button>}
         </div>}
-        {manage && managing && count>1 && <Button variant="neutral" type="button" onClick={manage} disabled={locked}>
-            <Images size={16} aria-hidden/>사진 추가 및 공개 설정
-        </Button>}
-        {edit && count>1 && <PhotoOrderEditor photos={ordered} locked={locked} session={session} selected={photos[index].id}
-            placeId={placeId} version={version} url={url} close={()=>setEdit(false)}/>}
         {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)} coverAction={action}
             onChange={position=>select(position,true)}/>}
     </>

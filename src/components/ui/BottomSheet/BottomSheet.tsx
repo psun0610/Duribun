@@ -17,7 +17,7 @@ export interface BottomSheetProps {
     multiStep?: boolean
     placement?: 'adaptive' | 'bottom'
     className?: string
-    heading?: string
+    heading?: ReactNode
     headerAction?: ReactNode
     title: string
     close: () => void

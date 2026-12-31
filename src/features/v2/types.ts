@@ -1,6 +1,6 @@
 export const actions = [
     'state', 'list', 'match', 'detail', 'receipt', 'create', 'join', 'cancelInvite',
-    'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'review',
+    'disconnect', 'restore', 'register', 'interest', 'visit', 'undo', 'deleteVisit', 'review',
     'deleteReview', 'deletePhoto', 'setCover', 'orderPhotos', 'profile', 'updatePlace',
     'pairSettings', 'guide', 'proposePet', 'acceptPet', 'equip', 'snack',
 ] as const
@@ -111,6 +111,7 @@ export type Hit = {
 type Partner = { birthMonthDay?: string | null; displayName: string; avatarUrl: string | null }
 export type PetSpecies = 'dog' | 'cat' | 'hamster' | 'bear' | 'mochi'
 export type PairState = {
+    reviewStyle?: import('../profile/preferences').ReviewStyle
     birthDays?: {self:string|null; partner:string|null}
     ready: boolean
     startedOn: string | null

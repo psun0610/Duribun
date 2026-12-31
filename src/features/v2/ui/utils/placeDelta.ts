@@ -14,7 +14,7 @@ export function localChange(action: Action | 'upload', result: Result, input: In
     case 'review': case 'deleteReview': return {kind:'reviews',id}
     case 'interest': return {kind:'picks',id}
     case 'register': return {kind:(result.kind ?? input.kind) === 'candidate' ? 'picks' : 'places',id}
-    case 'visit': case 'undo': case 'updatePlace':
+    case 'visit': case 'undo': case 'deleteVisit': case 'updatePlace':
     case 'upload': case 'deletePhoto': case 'setCover': case 'orderPhotos': return {kind:'places',id}
     }
 }

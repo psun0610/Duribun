@@ -23,9 +23,11 @@ export const saveProfile = async (_: ProfileFormState, form: FormData): Promise<
         if (!name || [...name].length > 20) return { error: 'name' }
         const birth = String(form.get('birthDate') ?? '')
         if (!validBirthday(birth)) return {error:'birthDate'}
+        const gender=form.get('gender') || null
+        if (gender!==null && gender!=='female' && gender!=='male') return {error:'failed'}
         const avatar = form.get('photo') === 'provider' ? initial.avatarUrl : null
         const { error } = await db.rpc('complete_pair_profile', {
-            p_name:name, p_email:email, p_avatar:avatar || null, p_birth:birth,
+            p_name:name, p_email:email, p_avatar:avatar || null, p_birth:birth,...(gender ? {p_gender:gender} : {}),
         })
         if (error) return { error: 'failed' }
     } catch {

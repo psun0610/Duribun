@@ -10,6 +10,7 @@ import { message, unavailable } from './utils/journal.utils'
 import { consentChanged, photoConsents } from './utils/photoVisibility.utils'
 
 interface Props {
+    picker?:React.RefObject<HTMLInputElement|null>
     place: Place
     session: Session
     close: () => void
@@ -17,7 +18,7 @@ interface Props {
 
 // Uses the same local preview as the review writer. The independent save
 // updates only owned photos, with no changes to reviews, tags or ratings.
-export function PlacePhotoSettings({place,session,close}: Props) {
+export function PlacePhotoSettings({place,session,close,picker}: Props) {
     const [sharing,setSharing]=useState(false)
     const [uploading,setUploading]=useState(false)
     const [selectionError,setSelectionError]=useState('')
@@ -76,7 +77,7 @@ export function PlacePhotoSettings({place,session,close}: Props) {
     }
     return <BottomSheet pagePath={`/app/journal/place/${place.id}/photos`} title="장소 사진" back close={close} busy={locked}
         canDismiss={()=>!dirty || window.confirm('저장하지 않은 사진과 변경 사항을 버릴까요?')}>
-        <Photos session={session} place={place} uploading={uploading || saving} setUploading={setUploading}
+        <Photos picker={picker} session={session} place={place} uploading={uploading || saving} setUploading={setUploading}
             review={{pending,setPending,draft,selectionError,setSelectionError,
                 apply:update=>setDraft(old=>({...old,...update}))}}/>
         <Button variant="neutral" disabled={locked} onClick={()=>setSharing(true)}>

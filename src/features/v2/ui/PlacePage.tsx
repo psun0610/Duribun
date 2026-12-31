@@ -43,8 +43,8 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const {session,target,close}=props
     const [selected,select]=useState(target.id)
     const current=selected===target.id?target:{id:selected}
-    const {result,pending}=useQuery(session,'detail',{id:selected})
     const loading=placeLoading(current)
+    const {result,pending}=useQuery(session,'detail',{id:selected,...(loading.variant==='detail'?{location:true}:{})})
     const place=result?.ok ? result.place : undefined
     useResolvedPicture(!pending && place?.id===selected ? place : undefined)
     const preview=place ?? visits.find(p=>p.id===selected) ?? candidates.find(p=>p.id===selected)

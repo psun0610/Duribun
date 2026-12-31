@@ -425,7 +425,7 @@ export type Database = {
             journal_month: { Args:{p_space:string; p_month:string; p_line?:string; p_revision?:number}; Returns:Json }
             pair_books: { Args:{p_actor:string; p_space:string; p_op:string; p_data:Json}; Returns:Json };
             complete_pair_profile: {
-                Args: {p_name:string; p_email:string; p_avatar:string|null; p_birth:string};
+                Args: {p_name:string; p_email:string; p_avatar:string|null; p_birth:string; p_gender?:'female'|'male'};
                 Returns: boolean;
             };
             pair_memory: {

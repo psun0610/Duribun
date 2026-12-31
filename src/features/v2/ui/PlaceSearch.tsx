@@ -111,7 +111,7 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting
                     <span className={r.placeText}>
                         <b>{item.name}</b>
                         <small>{item.roadAddress || item.address}</small>
-                        {match && <strong>{match.kind==='visited' ? (visiting?'다시 방문 기록하기':'방문 기록 보기') :
+                        {match && <strong>{match.kind==='visited' ? (visiting?'재방문 기록하기':'방문 기록 보기') :
                             match.kind==='legacy' ? copy.legacy : '이미 데이트 픽에 있어요'}</strong>}
                     </span>
                     <ChevronRight size={18} aria-hidden/>

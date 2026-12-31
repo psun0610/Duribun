@@ -303,26 +303,15 @@
     min-height:158px;
     width:100%;
     border-radius:14px;
-    .manage {
-        position:absolute;
-        top:var(--space-2);right:var(--space-8);
-        display:flex;align-items:center;
-        color:var(--primary-foreground);
-        font-size:var(--type-caption);
-        min-height:var(--touch-target);
-        max-width:calc(100% - var(--space-16));
-        pointer-events:none;
-        span {
-            display:inline-flex; align-items:center; gap:var(--space-4); background:#000a;
-            padding:var(--button-padding-compact);
-            border-radius:16px;
-            font-weight:var(--weight-semibold);
-        }
+    .scopeButton {
+        position:absolute;left:var(--space-4);bottom:var(--space-4);
+        display:grid;place-items:center;width:var(--touch-target);height:var(--touch-target);
+        svg {box-sizing:content-box;padding:var(--space-8);background:#000a;border-radius:50%;}
     }
-    .captured { top:auto;bottom:var(--space-12);left:var(--space-8);right:auto; }
-    &[data-managing] .captured {bottom:var(--touch-target);}
+    .captured {top:auto;bottom:var(--space-12);left:var(--space-8);right:auto;}
+    &:has(.scopeButton) .captured {left:calc(var(--touch-target) + var(--space-8));}
     @media (hover:none) and (pointer:coarse) {
-        &:not([data-managing]) :is(.previous,.next):not(:focus-visible) {
+        & :is(.previous,.next):not(:focus-visible) {
             opacity:0;
             pointer-events:none;
         }
@@ -343,6 +332,11 @@
         &[aria-pressed=true] { border-color:var(--primary); }
     }
     img {width:48px;height:48px;object-fit:cover;display:block;border-radius:10px;}
+}
+.thumbs .addTile {
+    display:grid;place-items:center;
+    color:var(--text-secondary);background:var(--background);
+    border:1px dashed color-mix(in srgb,var(--text-secondary) 50%,transparent);
 }
 .identity img { object-fit:cover; border-radius:12px; }
 

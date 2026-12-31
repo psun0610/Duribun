@@ -1,3 +1,4 @@
+import { androidInstallation, androidPermission } from '@/lib/androidPush'
 import { createScreenReads } from '../utils/screenReads'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AndroidPushUnavailable, type PushState } from '../../pushClient'
@@ -5,6 +6,11 @@ import type { Result } from '../../types'
 import type { Api, Session } from '../types/ui.types'
 import { PUSH_COPY } from '../const/push.const'
 import { newActivities, reconcileReads } from '../utils/push.utils'
+
+const devicePermission = () => [
+    'Notification' in window ? Notification.permission : 'unsupported',
+    androidPermission(), androidInstallation()
+].join(':')
 
 export const useJournalPush = (
     client: Api['push'], state: Result | undefined, revision: number, updates: Session['updates']
@@ -21,8 +27,11 @@ export const useJournalPush = (
     const value = snapshot?.scope === scope ? snapshot.value : undefined
     const fresh = useMemo(() => newActivities(value?.unread), [value])
 
+    const deferred = useRef(false)
     const reload = useCallback(async () => {
-        if (!scope || !client || writing.current || document.hidden) return
+        if (!scope || !client || writing.current) return
+        deferred.current=document.hidden
+        if (deferred.current) return
         const request = ++sequence.current
         confirmed.current.clear()
         try {
@@ -39,15 +48,22 @@ export const useJournalPush = (
         const token = sequence
         const seen = reading.current
         const controller = writing
-        document.addEventListener('visibilitychange', reload)
-        window.addEventListener('focus', reload)
+        let permission=devicePermission()
+        const resume=()=>{
+            if (document.hidden) return
+            const next=devicePermission()
+            if (next!==permission || deferred.current) void reload()
+            permission=next
+        }
+        document.addEventListener('visibilitychange', resume)
+        window.addEventListener('focus', resume)
         return () => {
             token.current++
             controller.current?.abort()
             controller.current = null
             seen.clear()
-            document.removeEventListener('visibilitychange', reload)
-            window.removeEventListener('focus', reload)
+            document.removeEventListener('visibilitychange', resume)
+            window.removeEventListener('focus', resume)
         }
     }, [reload])
 

@@ -5,6 +5,7 @@ export interface PhotoAddButtonProps {
     busy: boolean
     disabled: boolean
     onChange: ChangeEventHandler<HTMLInputElement>
+    picker?: React.RefObject<HTMLInputElement|null>
     trigger?: Ref<HTMLButtonElement>
     errorId?: string
     invalid?: boolean

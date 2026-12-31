@@ -9,7 +9,7 @@ import { nextDelta } from '../utils/placeDelta'
 import { awaitingLocal } from '../utils/watchJournal'
 import { unavailable } from '../utils/journal.utils'
 
-export const usePlaces = ({api,revision,check,updates,commits,recoverDetail}:Session, kind:Kind, enabled = true):PlaceList => {
+export const usePlaces = ({api,revision,blockingRevision,check,updates,commits,recoverDetail}:Session, kind:Kind, enabled = true):PlaceList => {
     const version = kind === 'legacy' ? updates?.all : updates?.[kind]
     const patch = kind === 'legacy' ? undefined : updates?.patches?.[kind]
     const [data,setData] = useState<{revision:number;version?:number;result:Result;epoch:number;interrupted?:boolean}>()
@@ -85,7 +85,33 @@ export const usePlaces = ({api,revision,check,updates,commits,recoverDetail}:Ses
             request.current?.abort()
         }
     }, [load,enabled])
-    const pending = data?.revision !== revision ||
+    // A loading row can be waiting for a map that has never been opened.
+    // After visibility clears the stream, restart it only for requested pins.
+    useEffect(()=>{
+        const demand=api.demand
+        if (!enabled || !api.list || !demand) return
+        const unresolved=new Map(data?.result.items?.filter(p=>p.live==='loading').map(p=>[p.id,p]))
+        if (!unresolved.size) return
+        let hidden=document.hidden
+        let waiter:AbortController | undefined
+        const resume=()=>{
+            if (document.hidden) waiter?.abort()
+            else if (hidden) {
+                const controller=new AbortController()
+                waiter=controller
+                void demand.next(unresolved,controller.signal).then(({ids})=>{
+                    if (ids.length && !controller.signal.aborted) void reload()
+                })
+            }
+            hidden=document.hidden
+        }
+        document.addEventListener('visibilitychange',resume)
+        return ()=>{
+            waiter?.abort()
+            document.removeEventListener('visibilitychange',resume)
+        }
+    },[enabled,api.list,api.demand,data,reload])
+    const pending = !data || awaitingLocal(data.revision,blockingRevision ?? revision) ||
         (kind !== 'legacy' && awaitingLocal(data?.version,updates?.local?.[kind]))
     return {result:data?.result, places:data?.result.items ?? [], pending,
         interrupted:data?.interrupted, reload}

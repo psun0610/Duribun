@@ -7,10 +7,10 @@ import styles from './Journal.module.scss'
 import tile from './RegistrationPhotos.module.scss'
 import s from './Memory.module.scss'
 
-export function PhotoAddButton({variant,busy,disabled,onChange,trigger,errorId,invalid}:PhotoAddButtonProps) {
+export function PhotoAddButton({picker,variant,busy,disabled,onChange,trigger,errorId,invalid}:PhotoAddButtonProps) {
     const field = useRef<HTMLInputElement>(null)
     const hidden = variant==='tile'
-    const input = <Input ref={field} type="file" multiple hidden={hidden} aria-label={hidden?'사진 선택':'사진 추가'}
+    const input = <Input ref={hidden ? field : picker ?? field} type="file" multiple hidden={hidden} aria-label={hidden?'사진 선택':'사진 추가'}
         accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
         disabled={disabled} aria-invalid={invalid} aria-describedby={errorId} onChange={onChange}/>
     if (hidden) return <>

@@ -18,6 +18,7 @@ import loadingStyle from './Skeleton.module.scss'
 import s from './Memory.module.scss'
 
 interface Props {
+    picker?:React.RefObject<HTMLInputElement|null>
     session:Session
     place:Place
     review?:{
@@ -32,7 +33,7 @@ interface Props {
     setUploading:(value:boolean)=>void
 }
 
-export const Photos = ({session, place, review, uploading, setUploading}: Props) => {
+export const Photos = ({picker,session, place, review, uploading, setUploading}: Props) => {
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
     const pending=review?.pending ?? []
@@ -188,7 +189,7 @@ export const Photos = ({session, place, review, uploading, setUploading}: Props)
                 <Button variant="neutral" type="button" aria-label={'새 사진 '+(index+1)+' 삭제'} disabled={locked}
                     onClick={()=>review.setPending(pending.filter(p=>p.id!==item.id))}><X size={16} aria-hidden/></Button>
             </div>)}
-            {remaining>0 && <PhotoAddButton variant="overlay" disabled={locked} busy={uploading} onChange={handleSelection}/>}
+            {remaining>0 && <PhotoAddButton picker={picker} variant="overlay" disabled={locked} busy={uploading} onChange={handleSelection}/>}
         </div>
         {review?.selectionError && <>
             <p role="alert">{review.selectionError}</p>

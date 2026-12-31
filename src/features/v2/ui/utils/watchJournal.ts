@@ -50,23 +50,37 @@ export function watchJournal(subscribe:typeof subscribeJournal, coupleId:string,
     let stop: (()=>void) | undefined
     let flush:ReturnType<typeof setTimeout> | undefined
     let connected = false
+    let offline = false
+    let gap = false
     let generation = 0
     const changes:JournalEvent[] = []
+    const deferred:JournalEvent[] = []
     const close = () => {
         generation++
         clearTimeout(flush)
         changes.length = 0
+        deferred.length = 0
         connected = false
         stop?.()
         stop = undefined
     }
-    const open = (resume?:Event) => {
+    const drain = () => {
+        if (!document.hidden && !offline && changes.length) update(changes.splice(0))
+    }
+    let replay:()=>void
+    const open = (resume=false) => {
         close()
-        if (document.hidden) return
+        if (document.hidden || offline) return
         const active = generation
-        let awaitingResume=!!resume
-        stop = subscribe(coupleId, event => {
-            if (active !== generation) return
+        let awaitingResume=resume
+        const receive = (event:JournalEvent) => {
+            if (active !== generation || offline) return
+            // Delivery handlers (notably wardrobe) cannot read in the background.
+            if (document.hidden && event.kind !== 'applied' && (event.delivery || event.kind === 'state')) {
+                if (deferred.length < 128) deferred.push(event)
+                else gap = true
+                return
+            }
             if (deliver && event.delivery!==undefined) {
                 deliver(event.kind,event.delivery,event.id)
                 return
@@ -80,27 +94,58 @@ export function watchJournal(subscribe:typeof subscribeJournal, coupleId:string,
                 else void refresh()
                 return
             }
+            if (document.hidden && changes.length >= 128) {
+                changes.length = 0
+                gap = true
+            }
             changes.push(event)
             clearTimeout(flush)
-            flush = setTimeout(() => update(changes.splice(0)), 120)
-        }, ready => {
+            if (!document.hidden) flush = setTimeout(drain, 120)
+        }
+        replay = () => deferred.splice(0).forEach(receive)
+        stop = subscribe(coupleId, receive, ready => {
             if (active !== generation) return
             // A resumed tab can still use HTTP when its socket cannot subscribe.
-            if (!ready && awaitingResume) void refresh()
+            if (!ready && awaitingResume && !document.hidden && !offline) void refresh()
             awaitingResume=false
             if (ready===connected) return
             connected = ready
             if (!ready) return
+            if (document.hidden || offline) {
+                gap = true
+                return
+            }
             // Close the gap between the initial snapshot and subscribing, also after a reconnect.
             void refresh()
         })
     }
+    // Visibility alone is not a disconnect. Keep the authenticated channel
+    // and drain only changes that arrived while the page was out of view.
+    const visible = () => {
+        if (document.hidden || offline) return
+        if (!stop) return open(true)
+        if (gap || !connected) {
+            gap = false
+            changes.length = 0
+            void refresh()
+        } else drain()
+        replay()
+    }
+    const lost = () => { offline = true }
+    const online = () => {
+        if (!offline && connected) return
+        offline = false
+        gap = false
+        open(true)
+    }
     open()
-    document.addEventListener('visibilitychange',open)
-    window.addEventListener('online',open)
+    document.addEventListener('visibilitychange',visible)
+    window.addEventListener('offline',lost)
+    window.addEventListener('online',online)
     return () => {
-        document.removeEventListener('visibilitychange',open)
-        window.removeEventListener('online',open)
+        document.removeEventListener('visibilitychange',visible)
+        window.removeEventListener('offline',lost)
+        window.removeEventListener('online',online)
         close()
     }
 }

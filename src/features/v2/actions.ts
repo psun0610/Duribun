@@ -1,6 +1,7 @@
 'use server'
 
 import { getServerUser } from '@/lib/supabase/server'
+import { validPreferences } from '@/features/profile/preferences'
 import { getProfileInitialValues } from '@/features/profile/utils/profileMetadata.utils'
 import { failure, gateway, isId } from './gateway'
 import { isVerified } from './kakao'
@@ -131,6 +132,10 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
             if (typeof displayName !== 'string' || !displayName.trim() ||
                 Array.from(displayName.trim()).length > 20) return failure('invalid')
             const fields: Input = { displayName: displayName.trim(), requestId }
+            if ('reviewPreferences' in input) {
+                if (!validPreferences(input.reviewPreferences)) return failure('invalid')
+                fields.reviewPreferences=input.reviewPreferences
+            }
             if (avatar === 'default') fields.avatarUrl = null
             else if (avatar === 'provider') {
                 fields.avatarUrl = await providerPhoto(db)

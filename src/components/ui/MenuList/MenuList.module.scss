@@ -53,6 +53,11 @@
             stroke-width: 1.5;
         }
 
+        &[data-danger="true"] {
+            color: var(--danger-ink);
+            > svg { color: inherit; }
+        }
+
         > small, > strong {
             display: flex;
             flex-wrap: wrap;

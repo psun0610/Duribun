@@ -1,5 +1,7 @@
 'use client'
 
+import { GenderField } from '../ReviewPreferences'
+import type { Gender } from '../../preferences'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
@@ -19,6 +21,7 @@ import styles from './ProfileSetupForm.module.scss'
 export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps) => {
     usePrivateScreen()
     const [email, setEmail] = useState(initialValues.email)
+    const [gender,setGender]=useState<Gender|null>(null)
     const [birthDate,setBirthDate] = useState(initialValues.birthDate ?? '')
     const [name, setName] = useState(initialValues.displayName)
     const [preview, setPreview] = useState(false)
@@ -100,6 +103,7 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                             onChange={event=>setBirthDate(event.target.value)}/>
                         <small id="birthday-privacy">상대에게는 생일의 월과 일만 보여요.</small>
                     </div>
+                    <GenderField value={gender} change={setGender} disabled={pending}/>
                     {problem && <p role="alert" id="problem">{copy[problem]}</p>}
                 </div>
                 <div className={shared.footer}>

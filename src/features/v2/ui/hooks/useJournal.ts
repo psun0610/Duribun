@@ -25,7 +25,13 @@ export const useJournal = (api: Api) => {
     const [applied,setApplied]=useState(0)
     const deliveries=useRef<ReturnType<typeof journalDelivery>|undefined>(undefined)
     const [state, setState] = useState<Result>()
-    const [revision, setRevision] = useState(0)
+    const [{revision,blockingRevision}, setRevision] = useState({revision:0,blockingRevision:0})
+    const advance = useCallback((quiet=false) => {
+        // A reconnect must not unlock an earlier local write still awaiting its snapshot.
+        setRevision(prev=>({revision:prev.revision+1,
+            blockingRevision:quiet ? prev.blockingRevision : prev.revision+1}))
+    },[])
+    const activePair = useRef<string | undefined>(undefined)
     // Recovery of a missed event refreshes the open detail only. It must
     // never invalidate the full list request already repairing that gap.
     const [detailRecovery,setDetailRecovery] = useState(0)
@@ -40,10 +46,12 @@ export const useJournal = (api: Api) => {
     const saving = useRef(false)
     const sequence = useRef(0)
     // A targeted update can supersede an in-flight reconnect read.
-    const needsFullRefresh = useRef(false)
+    const needsFullRefresh = useRef<false | 'quiet' | 'blocking'>(false)
     const uncertain = useRef(new Map<string, string>())
-    const readState = useCallback(async (background:boolean, growthOnly=false) => {
-        if (!growthOnly) needsFullRefresh.current = true
+    const readState = useCallback(async (background:boolean, growthOnly=false, recovery=false) => {
+        if (!growthOnly && needsFullRefresh.current !== 'blocking') {
+            needsFullRefresh.current = recovery ? 'quiet' : 'blocking'
+        }
         const version=commits.version()
         const current = ++sequence.current
         const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
@@ -65,10 +73,14 @@ export const useJournal = (api: Api) => {
         }
         if (next.ok) setApplied(version)
         setState(previous=>keepNewerGrowth(previous,next))
-        if (!needsFullRefresh.current && next.status === 'active') return
+        const pair = next.status === 'active' && next.coupleId && next.self?.id
+            ? JSON.stringify([next.coupleId,next.self.id]) : undefined
+        const samePair = !!pair && pair === activePair.current
+        activePair.current = pair
+        if (!needsFullRefresh.current && samePair) return
+        advance(samePair && needsFullRefresh.current === 'quiet')
         needsFullRefresh.current = false
-        setRevision(value => value + 1)
-    }, [api,commits])
+    }, [api,commits,advance])
     const refresh = useCallback(() => readState(false), [readState])
     const delivery=useRef<ReturnType<typeof wardrobeDelivery>|undefined>(undefined)
     const coupleId = state?.coupleId
@@ -84,7 +96,7 @@ export const useJournal = (api: Api) => {
         return ()=>clearTimeout(timer)
     },[day,serverTime,readState])
     const subscribed=!!coupleId && !!api.subscribe
-    const resumeVisible=useCallback(()=>{ if (!document.hidden && !subscribed) void refresh() },[subscribed,refresh])
+    const resumeVisible=useCallback(()=>{ if (!document.hidden && !subscribed) void readState(true,false,true) },[subscribed,readState])
     useEffect(()=>{
         document.addEventListener('visibilitychange',resumeVisible)
         return ()=>document.removeEventListener('visibilitychange',resumeVisible)
@@ -144,7 +156,7 @@ export const useJournal = (api: Api) => {
             },
         })
         delivery.current=channel
-        const stop=watchJournal(api.subscribe, coupleId, () => readState(true),
+        const stop=watchJournal(api.subscribe, coupleId, () => readState(true,false,true),
             events => {
                 const epoch = batching.current ? -1 : commits.version()
                 setUpdates(current => invalidate(current,events,epoch))
@@ -209,7 +221,7 @@ export const useJournal = (api: Api) => {
             if (response.ok || missingCover || ['conflict', 'has_data', 'visited', 'photo_limit'].includes(response.error ?? '')) {
                 if (pending) await readState(false,true)
                 else if (['profile', 'disconnect', 'restore', 'pairSettings', 'proposePet', 'acceptPet', 'guide', 'visit', 'register', 'review', 'updatePlace'].includes(action)) await readState(background)
-                else setRevision(count => count + 1)
+                else advance()
             }
             return check(response)
         } catch (error) {
@@ -221,7 +233,7 @@ export const useJournal = (api: Api) => {
         }
     }
     const push = useJournalPush(api.push, state, revision, updates)
-    return { state, push, commits, refresh, busy, savingForm, revision, updates, api, save, check, restored,
+    return { state, push, commits, refresh, busy, savingForm, revision, blockingRevision, updates, api, save, check, restored,
         detailRecovery, recoverDetail, acknowledge: () => setRestored(false) }
 }
 
@@ -246,7 +258,7 @@ export const useQuery = (session: Session, action: Action, input: Input) => {
     }, [api, action, check, key, revision, version,commits,session.detailRecovery])
     return {
         result: data?.key === key ? data.result : undefined,
-        pending: data?.key !== key || data?.revision !== revision ||
+        pending: data?.key !== key || awaitingLocal(data?.revision,session.blockingRevision ?? revision) ||
             (!!local && local.id === input.id && awaitingLocal(data?.version,local.stamp)),
     }
 }

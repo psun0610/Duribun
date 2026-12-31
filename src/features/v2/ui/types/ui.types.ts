@@ -36,6 +36,7 @@ export interface Session {
     state: Result
     busy: boolean
     revision: number
+    blockingRevision?: number
     updates?: { visited:number; candidate:number; all:number; details:Map<string,number>
         local?: { visited?:number; candidate?:number; id:string; stamp:number }
         patches?: Partial<Record<Purpose,ChangeSet>> }

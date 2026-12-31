@@ -34,7 +34,7 @@ export const History = (props:Props) => {
             {visits.length>1 && <h3>방문 기록 <b>{visits.length}회</b></h3>}
             {props.photoAction && <Button variant="ghost" disabled={waiting} onClick={props.photoAction}><Images aria-hidden size={16}/>사진 추가</Button>}
             <Button variant="ghost" onClick={()=>setAdding(true)} disabled={waiting}>
-                <Plus aria-hidden size={16}/>다시 방문 기록하기
+                <Plus aria-hidden size={16}/>재방문 기록하기
             </Button>
         </header>
         {visits.length>1 && visits.map(record=>{
@@ -95,7 +95,7 @@ function NewVisit({session,place,select,saved,close}:Props & {close:()=>void}) {
             setWorking(false)
         }
     }
-    return <BottomSheet title="다시 방문 기록하기" back busy={busy} close={()=>receipt?saved(receipt):close()}>
+    return <BottomSheet title="재방문 기록하기" back busy={busy} close={()=>receipt?saved(receipt):close()}>
         <h3>{place.name}</h3>
         {!receipt&&<>
             <VisitDateTime time={time} onTime={setTime} value={date} change={value=>{setDate(value);setExisting(undefined);setError('')}}/>

@@ -1,3 +1,4 @@
+import { ReviewPreferences } from '@/features/profile/components/ReviewPreferences'
 import { togetherDays } from './guide/utils/pair.utils'
 import { dayInKorea } from './utils/journal.utils'
 import { CoupleLinks, SettingsLinks } from './JournalMenus'
@@ -44,7 +45,9 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
         const displayName = String(data.get('displayName')).trim()
         if (!displayName) return setError('닉네임을 입력해 주세요.')
         setError('')
-        const result = await save('profile', {displayName, avatar:data.get('avatar')})
+        const reviewPreferences=state.pair?.reviewStyle && data.has('gender')
+            ? {gender:data.get('gender')||null,tint:null} : undefined
+        const result = await save('profile', {displayName, avatar:data.get('avatar'),...(reviewPreferences?{reviewPreferences}:{})})
         if (result.ok) close()
         else setError(message(result))
     }
@@ -125,6 +128,7 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
                     {state.providerAvatar && <option value="provider">로그인한 계정 사진으로 바꾸기</option>}
                 </Select></label>
                 <label>닉네임<Input name="displayName" maxLength={20} required defaultValue={state.self?.displayName}/></label>
+                {state.pair?.reviewStyle && <ReviewPreferences initial={state.pair.reviewStyle} disabled={busy}/>}
                 <label>내 이메일<Input disabled value={state.self?.email ?? ''}/></label>
                 {error && <p role="alert">{error}</p>}
                 <div data-sheet-actions><Button type="submit" variant="primary" disabled={busy}>저장하기</Button></div>
