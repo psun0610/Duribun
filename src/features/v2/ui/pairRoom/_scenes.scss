@@ -29,7 +29,18 @@
     svg {width:min(100%,12cqw); height:auto; aspect-ratio:1;}
     &.twinCookie svg {width:min(100%,11.4cqw);}
 }
-.twinBite{z-index:12}
+.twinBite{z-index:12;pointer-events:none}
+.twinScene button.twinTreat {
+    position:absolute;translate:-50% -50%;cursor:pointer;overflow:visible;
+    width:11.4%;background:transparent;color:#55362c;
+    span {
+        position:absolute;bottom:100%;left:50%;translate:-50% 0;
+        background:white;border-radius:1rem;padding:var(--space-4) var(--space-10);
+        white-space:nowrap;font-size:var(--type-caption);font-weight:var(--weight-bold);
+        box-shadow:0 2px 6px #60382424;
+        &::after {content:'';position:absolute;top:100%;left:50%;translate:-50% 0;border:5px solid transparent;border-top-color:white;}
+    }
+}
 .mitten{position:absolute;top:40%;width:97%;height:61%;background:#fff0da;border:1.7px solid #925537;border-radius:22px;box-shadow:inset -10px -2px #ff9e9e}
 .hand0{left:60%;rotate:26deg}
 .hand1{right:60%;rotate:8deg;scale:-1 1;box-shadow:inset -10px -2px #92d5bf}

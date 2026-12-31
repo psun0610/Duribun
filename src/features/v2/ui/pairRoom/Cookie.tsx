@@ -1,26 +1,17 @@
 import * as React from 'react'
 import type { PetSpecies as Species } from '../../types'
 import style from './Buddy.module.scss'
-export const Biscuit = () => <g strokeWidth="3.5" stroke="#8a501e" fill="#efb668">
-    <circle r="23"/>
-    <circle cx="-1" cy="-2" r="19" fill="#ffd889" stroke="none"/>
-    <path d="M-17 -7Q-13 -17 -3 -18" fill="none" stroke="#fff1bb" strokeLinecap="round"/>
-    <g stroke="none" fill="#854828">
-        <circle cx="-7" cy="-8" r="4"/><circle cx="9" cy="-10" r="3"/>
-        <circle cx="-11" cy="7" r="3.6"/><circle cx="2" cy="3" r="4.2"/>
-        <circle cx="13" cy="6" r="2.7"/><circle cy="15" r="2"/>
-    </g>
-</g>
+import { FoodIcon } from '../pet/FoodIcon'
 
 const mouths:Record<Species,[number,number]> = {
     cat:[86,76],dog:[87,78],hamster:[87,75],bear:[83,79],mochi:[84,96],
 }
 
-export function SnackBite({species}:{species:Species}) {
+export function SnackBite({species,food}:{species:Species;food:React.ComponentProps<typeof FoodIcon>['food']}) {
     const [x,y] = mouths[species]
     return <>
         <g transform={'translate('+x+' '+y+')'}>
-            <g transform='translate(0 12)'><g className={style.cookie}><Biscuit/></g></g>
+            <g transform='translate(0 12)'><g className={style.cookie}><svg x="-27" y="-27" width="54" height="54" data-mouth-food={food}><FoodIcon food={food}/></svg></g></g>
             <g className={style.paws} fill={species==='mochi'?'#fffaf1':'#fff2da'} strokeWidth="3.4">
                 <ellipse cx="-19" cy="21" rx="10" ry="9"/>
                 <ellipse cx="19" cy="21" rx="10" ry="9"/>

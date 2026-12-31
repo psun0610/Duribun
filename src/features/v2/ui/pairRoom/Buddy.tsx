@@ -13,6 +13,7 @@ export type BuddyMotion = 'idle'|'walk'|'happy'|'eat'|'sleep'|'jump'|'rub'
 interface Props {
     species: PetSpecies
     motion?: BuddyMotion
+    food?:React.ComponentProps<typeof SnackBite>['food']
     face?: 'left'|'right'
     item?: string
     stage?: 1|2|3|4
@@ -21,7 +22,7 @@ interface Props {
     reaction?: string
 }
 
-export function Buddy({species,motion='idle',face='right',item='none',stage:level=2,count,pose='none',reaction}:Props) {
+export function Buddy({species,food,motion='idle',face='right',item='none',stage:level=2,count,pose='none',reaction}:Props) {
     const hat = Object.hasOwn(ornaments,item) ? item as Ornament : 'none'
     const stage = count==null ? level : stageFor(count)
     const chosenPose = pose==='wave'||pose==='special' ? pose : 'none'
@@ -30,7 +31,7 @@ export function Buddy({species,motion='idle',face='right',item='none',stage:leve
     const ribbon = !isCamera(hat) && stageRibbon(stage)
     const bow = ribbon && <g transform={`translate(${x} ${y}) rotate(-3)`} strokeWidth="2.3">{ribbon}</g>
     const blush = ['#ffb3a7','#ffada1','#ffa49a','#ff948e'][stage-1]
-    const marks = motion==='eat' ? <SnackBite species={species}/> : motion!=='idle' ? null :
+    const marks = motion==='eat' && food ? <SnackBite species={species} food={food}/> : motion!=='idle' ? null :
         chosenPose==='wave' ? <path d="M132 66l9-11m-3 17 13-3" fill="none" strokeWidth="4"/> :
         chosenPose==='special' ? <g fill="#ff819e" strokeWidth="3">
             <path d="M138 54C112 39 131 28 138 39C149 27 162 41 138 54Z"/>

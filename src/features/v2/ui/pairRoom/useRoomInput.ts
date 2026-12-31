@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState,type PointerEvent,type KeyboardEvent} from 'react'
-import {W,H,toy,dist,tapPet,type Action,type Command,type Input,type Snapshot,type Dot} from './roomEngine'
+import {W,H,toy,tray,dist,tapPet,type Action,type Command,type Input,type Snapshot,type Dot} from './roomEngine'
 import type {Meal} from '../types/careRoom.types'
 
 interface Controls {
@@ -124,7 +124,7 @@ export function useRoomInput({s,seat,locked,blocked,act,food,feed,wake,report,wi
             act({type:'aim',x:p.x})
         }else if(g.kind==='cookie'&&food){
             if(g.moved&&dist(p,{x:pet.x,y:pet.y-44})>113){setMiss(true);return}
-            feed(g.moved?p:{x:78,y:625},food)
+            feed(g.moved?p:tray,food)
         }
     }
     function keys(e:KeyboardEvent<HTMLDivElement>){

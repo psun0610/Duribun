@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/Button'
 import { Photo } from '../pairBooks/House'
 import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
-import {BookHeart,NotebookPen,ChevronLeft,Hand,Heart,House,PawPrint,Play,Settings,X} from 'lucide-react'
+import {BookHeart,NotebookPen,ChevronLeft,Hand,Heart,House,PawPrint,Settings,X} from 'lucide-react'
 
 import type {Session} from '../types/ui.types'
 import type {CareStageProps,Meal,TrialSnackProps} from '../types/careRoom.types'
@@ -38,6 +38,8 @@ type Layer='history'|'growth'|'special'
 const ordered=<T,>(seat:number,mine:T,other:T)=>seat?[other,mine]:[mine,other]
 const at=(p:Dot)=>({left:p.x/W*100+'%',top:p.y/H*100+'%'})
 const Pet=memo(Buddy)
+type Food=ComponentProps<typeof FoodIcon>['food']
+const mealIcon=(meal:NonNullable<Snapshot['snacks'][number]>,special:Food)=>meal.kind==='special'?special:meal.kind
 const Room=memo(RoomArt)
 const River=memo(RiverArt)
 const Decoration=memo(Events)
@@ -108,7 +110,7 @@ function Pets({pets,people,names,frame,seat,act,food,locked}:{
             onClick={e=>{if(e.detail===0)act({type:tapPet(seat,i)})}}
             style={{...at(p),zIndex:frame.holder===i?7:p.y>frame.pets[1-i].y?6:5}}>
             <span className="twinBody" style={{transform:'translateY('+(-p.jump/90*100)+'%)'}}>
-                <Pet {...pets[i]} motion={p.motion} face={p.face}/>
+                <Pet {...pets[i]} food={frame.snacks[i]?mealIcon(frame.snacks[i],food):undefined} motion={p.motion} face={p.face}/>
                 {p.motion==='happy'&&!frame.bond&&<Heart className="tinyBeat" fill="#ff7699" aria-hidden/>}
                 {p.motion==='rub'&&<span className="twinRub"><Hand fill="#fff1de"/><Heart fill="#ff729b"/></span>}
                 {p.motion==='sleep'&&<span className="dream">z Z</span>}
@@ -120,10 +122,11 @@ function Pets({pets,people,names,frame,seat,act,food,locked}:{
             if(!meal||meal.time>=590)return null
             const p=frame.pets[i],start=i===seat?meal.start:{x:i?-28:W+28,y:p.y-12}
             const t=meal.time/590,k=t*t*(3-2*t)
-            const position={x:start.x+(p.x-start.x)*k,y:start.y+(p.y-39-start.y)*k-46*Math.sin(Math.PI*t)}
+            const lift=Math.min(46,Math.hypot(start.x-p.x,start.y-p.y+39)*.22)
+            const position={x:start.x+(p.x-start.x)*k,y:start.y+(p.y-39-start.y)*k-lift*Math.sin(Math.PI*t)}
             return <div key={i} style={at(position)} className="twinBite" data-delivery={seat===i?'give':'receive'}>
                 {i!==seat&&<span className={'mitten hand'+i}/>}
-                <FoodIcon food={meal.kind==='special'?food:meal.kind}/>
+                <FoodIcon food={mealIcon(meal,food)}/>
             </div>
         })}
     </>
@@ -166,7 +169,14 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
         const timer=setTimeout(()=>celebrate(''),1250)
         return ()=>clearTimeout(timer)
     },[burst])
+    const [delivery,setDelivery]=useState<{origin:Dot;kind:Meal;sent?:boolean}>()
+    useEffect(()=>{
+        if(!delivery?.sent)return
+        const timer=setTimeout(()=>setDelivery(undefined),4000)
+        return ()=>clearTimeout(timer)
+    },[delivery])
     const onFrame=(f:Snapshot)=>{
+        if(delivery&&f.snacks[seat])setDelivery(undefined)
         // Both screens celebrate the same rally. Participation and daily XP are checked separately.
         if(f.ball&&reachesTen(f,celebrated.current)){
             celebrated.current=f.ball.round
@@ -194,8 +204,9 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
         paused:!!(suspended||books||layer||homeward&&outside),leaving:homeward&&outside,asleep:!!growth.asleep,onOutside:goOutside,outside,onFrame,
     })
     const walking=!!s.trip
-    const blocked=session.busy||!!s.snacks[seat]
-    const busy=paused||walking||!!s.ball||s.snacks.some(Boolean)||s.holder!==-1
+    const eating=!!s.snacks[seat]
+    const blocked=session.busy||eating||!!delivery
+    const busy=!!delivery||paused||walking||!!s.ball||s.snacks.some(Boolean)||s.holder!==-1
     const selected=growth.pet??(pair?.pet?.accepted?pair.pet:null)
     const friend=growth.partner
     const mine:Art={species:selected?.species??'hamster',item:growth.item,reaction:growth.reaction??'heart',count:growth.xp,pose:growth.pose}
@@ -214,13 +225,21 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
     const snack=useTrialSnack(trial,care,()=>open(undefined),trialButton)
     const petRecorded=care.day.events.some(e=>e.kind==='pet'&&e.actor===care.actor)
     const canOffer=care.kind&&!blocked&&!s.ball&&!walking
+    const feed=async(origin:Dot,kind:Meal)=>{
+        if(!canOffer)return
+        setDelivery({origin,kind})
+        if(!await record(kind)||!alive.current||today.current!==care.date){
+            setDelivery(undefined)
+            return
+        }
+        setDelivery({origin,kind,sent:true})
+        act({type:'feed',x:origin.x,y:origin.y,meal:kind})
+        if(kind==='cookie')gleam(true)
+    }
     const input=useRoomInput({s,seat,locked:paused||walking||sketch,blocked,act,food:care.kind,
         willing:id=>{pending.current=id},wake:()=>{if(!blocked)void record('wake')},
         report:()=>{if(!petRecorded&&!blocked&&!s.ball)void record('pet')},
-        feed:async(p:Dot,kind:Meal)=>{
-            if(!canOffer)return
-            if(await record(kind)&&alive.current){act({type:'feed',x:p.x,y:p.y,meal:kind});if(kind==='cookie')gleam(true)}
-        }})
+        feed})
     const nowAct=useRef(act)
     useLayoutEffect(()=>{nowAct.current=act})
     const watch=useCallback((show:boolean)=>nowAct.current({type:show?'watch':'finish'}),[])
@@ -297,11 +316,18 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
                             <Pet {...pets[i]} motion="walk" face={entering?"right":"left"}/>
                         </div>)}
                     </div>:<Pets {...{pets,people,names,seat,act,food}} frame={s} locked={walking||paused}/>}
-                    {care.kind&&!s.snacks[seat]&&<Button variant="neutral" data-use="cookie" type="button" className="twinCookie twinThing"
+                    {delivery&&!eating&&<div className="twinBite twinPending" style={at(delivery.origin)}>
+                        <FoodIcon food={delivery.kind}/>
+                    </div>}
+                    {snack.isEligible&&trial&&!snack.done&&!special&&!delivery&&!eating&&
+                        <Button variant="neutral" type="button" ref={trialButton} className="twinThing twinTreat"
+                            style={at(care.kind?{x:tray.x+64,y:tray.y}:tray)}
+                            disabled={busy||sketch} onClick={trial.open} aria-label={label+' 특별 간식 광고'}>
+                            <FoodIcon food={food}/><span>광고</span>
+                        </Button>}
+                    {care.kind&&!eating&&!delivery&&<Button variant="neutral" data-use="cookie" type="button" className="twinCookie twinThing"
                         aria-label={care.kind==='cookie'?'쿠키 주기':'우유 주기'} disabled={!canOffer}
-                        onClick={async e=>{if(!e.detail&&care.kind&&await record(care.kind)&&alive.current){
-                            act({type:'feed',...tray,meal:care.kind});gleam(true)
-                        }}}
+                        onClick={e=>{if(!e.detail&&care.kind)void feed(tray,care.kind)}}
                         style={at(input.drag?.kind==='cookie'?input.drag:tray)}><FoodIcon food={care.kind}/></Button>}
                     <Button variant="neutral" data-use="ball" type="button" className="twinBall twinThing" aria-label="공 던지기"
                         disabled={busy&&s.holder!==seat||!!s.ball||blocked}
@@ -332,9 +358,6 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
                         disabled={busy||sketch} onClick={()=>open('growth')}>
                         <span>{name}</span><GrowthGauge xp={growth.xp} label={name+' 성장'}/>
                     </Button>
-                    {snack.isEligible&&trial&&<Button variant="neutral" type="button" ref={trialButton} className="treat"
-                        disabled={busy||sketch||snack.done} onClick={trial.open} aria-label={label+' 특별 간식'}>
-                        <Play size={14}/>{snack.done?'완료':'광고'}</Button>}
                     {!s.ball&&<Button variant="neutral" type="button" disabled={busy||sketch} onClick={()=>open('history')}><BookHeart/>돌봄 기록</Button>}
                 </footer>
             </div>
