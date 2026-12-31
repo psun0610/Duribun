@@ -36,7 +36,10 @@
     }
 }
 
-.collage, .scene {
+.dayTitle {width:58%;height:1.45em;}
+.dateLine,.countLine {height:1.5em;width:7.25em;}
+.countLine {width:6.75em;}
+.collage, .scene, .dayCover {
     aspect-ratio:2.06; border-radius:var(--space-16); overflow:hidden; width:100%;
 }
 .collage {
@@ -107,3 +110,5 @@
     time {font-size:var(--type-caption); color:$color-muted; font-weight:var(--weight-medium);}
 }
 .missing {position:absolute; inset:0; display:grid; place-items:center; color:$color-muted; font-size:var(--type-badge);}
+
+.daysPending.daysPending {padding:0;}

@@ -1,3 +1,4 @@
+import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import type { ReactNode } from 'react'
 import { ListHeading } from '../ListHeading'
 import header from '../ListHeading.module.scss'
@@ -35,6 +36,15 @@ export function FootprintHeader({mode,pending,total,due,dueCount=0,toggleDue,cho
 }
 
 export function FootprintBodyLoading({mode}:{mode:Mode}){
+    if(mode==='날짜별') return <div className={s.daysPending} role="status" aria-label="날짜별 기록 불러오는 중" data-skeleton="days">
+        {[0,1].map(i=><div className={s.dateCard} key={i}>
+            <Bone className={s.dayCover}/>
+            <span className={s.caption}>
+                <Bone className={s.dayTitle}/>
+                <span className={s.meta}><Bone className={s.dateLine}/><Bone className={s.countLine}/></span>
+            </span>
+        </div>)}
+    </div>
     return <Skeleton variant={mode==='장소별'||mode==='지역별'?'footprints':'album'}/>
 }
 

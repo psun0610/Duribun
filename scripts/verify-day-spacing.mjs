@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const base='http://127.0.0.1:'+(process.env.PORT||3914)
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge'})
 const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
-const cards=p.locator('[data-footprints=home] [class*="dateCard"]')
+const cards=p.locator('[data-footprints=home] button[class*="dateCard"]')
 const pause=()=>p.waitForTimeout(550)
 const top=p.locator('dialog[open]').last()
 await p.route('**/*',route=>{

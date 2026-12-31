@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui'
 import { photoUrl } from '../../types'
 import { PlacePhoto } from '../PlaceCard'
-import { Skeleton } from '../Skeleton'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, formatDay } from '../utils/journal.utils'
 import { placeName, visitDate } from '../utils/places.utils'
@@ -45,7 +45,7 @@ export function DateCard({day,session,show,loadingNote,resolving}:DayCardProps &
     return <Button variant="custom" className={s.dateCard} onClick={show}>
         {day.photos.length ? <Collage day={day} session={session}/> : <DayScene resolving={resolving} items={day.items} session={session}/>}
         <span className={s.caption}>
-            {waiting ? <Skeleton variant="action" label="제목 불러오는 중"/> : <b>{title || fallback}</b>}
+            {waiting ? <Skeleton className={s.dayTitle} label="제목 불러오는 중"/> : <b>{title || fallback}</b>}
             <span className={s.meta}>
                 <time dateTime={day.date || undefined}><CalendarDays aria-hidden/>{dayLabel(day.date,dayInKorea())}</time>
                 <span><MapPin aria-hidden/>다녀온 장소 {day.size}곳</span>
