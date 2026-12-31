@@ -8,7 +8,7 @@ import {blank,frameFile} from './utils/bookData'
 import type {DetailsProps,Picture} from './types/books.types'
 
 const frames=['나무','폴라로이드','꽃잎','타원','돼지꼬리','하트','테이프','발바닥']
-function Photo({pic}:{pic:Picture}){
+export function Photo({pic}:{pic:Picture}){
  if(!pic.src)return null
  const w=Math.max(1,pic.ratio)*pic.scale,h=Math.max(1,1/pic.ratio)*pic.scale
  return <img alt="액자에 담은 사진" draggable={false} src={pic.src} style={{width:w*100+'%',height:h*100+'%',left:50+pic.x*100+'%',top:50+pic.y*100+'%'}}/>

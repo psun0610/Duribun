@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/Button'
-import Image from 'next/image'
+import { Photo } from '../pairBooks/House'
 import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
 import {BookHeart,NotebookPen,ChevronLeft,Hand,Heart,House,PawPrint,Play,Settings,X} from 'lucide-react'
 
@@ -83,7 +83,7 @@ function Outdoor({busy,linked,sketch,watch,sunset,toggle}:{
             <Letter dual={linked} locked={busy} onSketch={sketch} onWatch={watch} sunset={sunset}/>
         </div>
         <Button variant="neutral" className="print" type="button" aria-label="우리 사진 보기" disabled={busy} onClick={()=>open({kind:'frame',i:0})}>
-            <span>{pic?.src?<Image src={pic.src} width={100} height={100} unoptimized alt=""/>:<Heart size={24} fill="#ff91a0" aria-hidden/>}</span>
+            <span>{pic?.src?<span className="picnicCrop"><Photo pic={pic}/></span>:<Heart size={24} fill="#ff91a0" aria-hidden/>}</span>
         </Button>
     </>
 }

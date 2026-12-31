@@ -136,7 +136,12 @@
 .print{position:absolute;left:52%;top:77%;translate:-50% -50%;height:10.5%;aspect-ratio:.92;rotate:10deg;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.27,.87,.2,1.1);z-index:4;touch-action:none}
 .print.turned{transform:rotateY(180deg) rotate(12deg)}
 .print>span{position:absolute;inset:0;background:#fffcf4;padding:var(--illustration-6);border-radius:3px;box-shadow:0 3px 2px #604a3340;backface-visibility:hidden;pointer-events:none}
-.print img{width:100%;height:81%;object-position:50% 78%}
+.print>span {overflow:hidden;grid-template:minmax(0,1fr)/minmax(0,1fr);}
+.print .picnicCrop {
+    position:relative;display:block;width:100%;aspect-ratio:1;max-height:100%;
+    align-self:start;overflow:hidden;border-radius:2px;
+    img {position:absolute;translate:-50% -50%;max-width:none;max-height:none;object-fit:cover;}
+}
 .print b{font-size:var(--type-micro);color:#683725}
 .print>span+span{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--space-6);color:var(--pink)}
 .sky{position:absolute;inset:0;pointer-events:none;z-index:9}
