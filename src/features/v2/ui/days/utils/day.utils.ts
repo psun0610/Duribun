@@ -18,6 +18,24 @@ export function uniquePlaces(visits:Place[]) {
     })
 }
 
+// Location lookups are demand-driven. A date title must work even when no map pin is requested.
+export function dayTitle(day:Day) {
+    const title=day.note?.title?.trim()
+    if(title) return title
+    if(!day.date)return '함께한 데이트'
+    const [,month,date]=day.date.split('-').map(Number)
+    return month+'월 '+date+'일 데이트'
+}
+
+export function dayPlaces(items:Place[]) {
+    return uniquePlaces(items).map(place=>{
+        const authored=place.userPlaceName?.trim()
+        if(authored)return authored
+        const name=[place.name,place.liveName].map(n=>n?.trim()).find(n=>n && n!=='카카오맵 장소' && n!=='미상')
+        return name || '이름 없는 장소'
+    }).join(', ')
+}
+
 export const dayReference = (date:string) => date && date < todayKST() ? '이날' : '오늘'
 
 export function dayLabel(date:string, today?:string) {

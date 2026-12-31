@@ -22,7 +22,7 @@ try{
             const [media,caption]=card.children
             const meta=caption.lastElementChild
             if(card.children.length!==2 || !media.matches('[data-scene],[data-count]') ||
-                !meta.querySelector('time') || !meta.textContent.includes('다녀온 장소') ||
+                !meta.querySelector('time') || !meta.querySelector('[data-day-places]')?.textContent || getComputedStyle(meta.querySelector('[data-day-places]')).textOverflow!=='ellipsis' ||
                 meta.querySelectorAll('svg').length!==2) throw Error('Invalid date card hierarchy')
             const rect=el=>el.getBoundingClientRect()
             return [media.className.slice(0,24),rect(caption).top-rect(media).bottom,

@@ -16,7 +16,7 @@ import { DayQuote } from './DayQuote'
 import { DayScene } from './DayScene'
 import { PhotoImage } from './Tiles'
 import type { DayCardProps, DayDetailProps } from './types/day.types'
-import { dayLabel, dayReference, regionLabel } from './utils/day.utils'
+import { dayLabel, dayReference, dayTitle } from './utils/day.utils'
 import s from './Details.module.scss'
 
 function DayRoll({day,session}:DayCardProps) {
@@ -73,7 +73,7 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
         <BottomSheet pagePath={`/app/journal/day/${day.date}`} title={dayLabel(day.date)} className={s.detail} close={close}>
             <div className={s.row}>
                 <div>
-                    <h3>{day.note?.title || (day.date ? regionLabel(day.items) || '함께한 하루' : '날짜를 모르는 기록')}</h3>
+                    <h3>{dayTitle(day)}</h3>
                     <small>{day.items.length}곳 방문　사진 {day.photos.length}장</small>
                 </div>
                 {editable && <Button variant="ghost" className={s.link} onClick={edit}><Pencil size={15}/>꾸미기</Button>}

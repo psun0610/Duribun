@@ -29,16 +29,19 @@
         }
     }
     .meta {
-        display:flex; flex-wrap:wrap; gap:var(--space-4) var(--space-12);
+        display:flex; align-items:center; min-width:0; gap:var(--space-12);
         color:var(--text-secondary); font-size:var(--type-caption); line-height:1.5;
         > * {display:inline-flex; align-items:center; gap:var(--space-4); white-space:nowrap;}
-        svg {width:1.15em; height:1.15em; stroke-width:1.8;}
+        time,.dateLine {flex:none;}
+        >span {min-width:0;}
+        [data-day-places] {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        svg {flex:none;width:1.15em; height:1.15em; stroke-width:1.8;}
     }
 }
 
 .dayTitle {width:58%;height:1.45em;}
 .dateLine,.countLine {height:1.5em;width:7.25em;}
-.countLine {width:6.75em;}
+.countLine {width:45%;min-width:0;}
 .collage, .scene, .dayCover {
     aspect-ratio:2.06; border-radius:var(--space-16); overflow:hidden; width:100%;
 }

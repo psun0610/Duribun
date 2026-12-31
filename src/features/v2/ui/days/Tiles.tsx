@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { Button } from '@/components/ui'
 import { photoUrl } from '../../types'
 import { PlacePhoto } from '../PlaceCard'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, formatDay } from '../utils/journal.utils'
 import { placeName, visitDate } from '../utils/places.utils'
 import type { Session } from '../types/ui.types'
-import { dayLabel, uniquePlaces } from './utils/day.utils'
+import { dayLabel, dayPlaces, dayTitle } from './utils/day.utils'
 import { DayScene } from './DayScene'
 import type { DayCardProps, DayPhoto, GalleryItem } from './types/day.types'
 import s from './Diary.module.scss'
@@ -37,18 +36,14 @@ export function Collage({day,session}:DayCardProps) {
     </span>
 }
 
-export function DateCard({day,session,show,loadingNote,resolving}:DayCardProps & {resolving?:boolean;show:()=>void;loadingNote?:boolean}) {
-    const title=day.note?.title?.trim()
-    const waiting=!title && ((loadingNote && !day.note && !!day.date) ||
-        day.items.some(place=>place.live==='loading' && !place.userPlaceName))
-    const fallback=title || waiting ? '' : uniquePlaces(day.items).map(placeName).join(', ')
+export function DateCard({day,session,show,resolving}:DayCardProps & {resolving?:boolean;show:()=>void}) {
     return <Button variant="custom" className={s.dateCard} onClick={show}>
         {day.photos.length ? <Collage day={day} session={session}/> : <DayScene resolving={resolving} items={day.items} session={session}/>}
         <span className={s.caption}>
-            {waiting ? <Skeleton className={s.dayTitle} label="제목 불러오는 중"/> : <b>{title || fallback}</b>}
+            <b>{dayTitle(day)}</b>
             <span className={s.meta}>
                 <time dateTime={day.date || undefined}><CalendarDays aria-hidden/>{dayLabel(day.date,dayInKorea())}</time>
-                <span><MapPin aria-hidden/>다녀온 장소 {day.size}곳</span>
+                <span><MapPin aria-hidden/><span data-day-places>{dayPlaces(day.items)}</span></span>
             </span>
         </span>
     </Button>

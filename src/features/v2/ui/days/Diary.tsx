@@ -95,7 +95,7 @@ export function Diary(props:DiaryProps) {
                     <Button variant="neutral" onClick={()=>open('add')}>{copy.add}</Button>}/>
             : mode==='지역별' ? <Regions visits={sorted} session={session} onOpen={id=>detail({id})} chooseArea={props.chooseArea}/>
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
-                {entry=><DateCard key={entry.id} resolving={pending} loadingNote={dayNotes.loading} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
+                {entry=><DateCard key={entry.id} resolving={pending} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
             : mode==='갤러리' ?
                 <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>

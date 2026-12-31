@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../../../types'
-import { dayLabel, dayScene, daysFrom, galleryPhotos, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
+import { dayLabel, dayPlaces, dayTitle, dayScene, daysFrom, galleryPhotos, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
 
 const first: Place = {
     id:'A',venueId:'V1',name:'첫 방문',address:'서울 마포구 합정동',region:'서울 마포구',category:'cafe',
@@ -12,6 +12,24 @@ const next: Place = {
     photos:[{path:'b.webp',id:'b',mine:false},{path:'c.webp',id:'c',mine:true}],
 }
 const unknown:Place = {...first,id:'C',venueId:'V3',visitTime:null,photos:[],thumbnail:null}
+
+describe('날짜 카드 가제',()=>{
+    const waiting={...first,name:'카카오맵 장소',live:'loading' as const}
+    it('위치 조회 없이 확인된 이름만 사용한다',()=>{
+        expect(dayPlaces([next,first,next])).toBe('가게, 첫 방문')
+        expect(dayPlaces([waiting,next])).toBe('이름 없는 장소, 가게')
+        expect(dayPlaces([{...waiting,userPlaceName:'직접 쓴 이름'}])).toBe('직접 쓴 이름')
+        expect(dayPlaces([{...first,live:'loading'}])).toBe('첫 방문')
+    })
+    it('미확인 장소도 가제를 보여주고 입력된 제목을 우선한다',()=>{
+        const [day]=daysFrom([waiting],{})
+        expect(dayTitle({...day,date:'2026-07-31'})).toBe('7월 31일 데이트')
+        expect(dayTitle({...day,date:''})).toBe('함께한 데이트')
+        expect(dayTitle(day)).toBe('2월 29일 데이트')
+        expect(dayTitle({...day,note:{date:day.date,title:'우리의 첫날',line:'',cover:null,order:[],revision:1}})).toBe('우리의 첫날')
+        expect(dayTitle(daysFrom([{...waiting,address:'',region:'',live:'missing'}],{})[0])).toBe('2월 29일 데이트')
+    })
+})
 
 describe('galleryPhotos',()=>{
     const revisit = {...next,venueId:first.venueId,thumbnail:'c.webp',
