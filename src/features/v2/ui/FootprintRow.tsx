@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/Button'
-import { Clock3, Pencil } from 'lucide-react'
+import { CalendarDays, MapPin } from 'lucide-react'
 import { PlacePhoto } from './PlaceCard'
 import { PairMark } from './PairMark'
 import type { PlaceCardProps, MapViewProps } from './types/ui.types'
@@ -8,6 +8,14 @@ import { placeName, visitDate } from './utils/places.utils'
 import { district, regionOf } from './utils/map.utils'
 import push from './Push.module.scss'
 import s from './MapView.module.scss'
+
+function PendingReview({label}:{label:string}) {
+    return <svg className={s.pendingReview} role="img" aria-label={label} viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 2.5h12q1 0 1 1c0 4.7-3.2 6.7-5.1 8.5C15.8 13.8 19 15.8 19 20.5q0 1-1 1H6q-1 0-1-1c0-4.7 3.2-6.7 5.1-8.5C8.2 10.2 5 8.2 5 3.5q0-1 1-1Z"/>
+        <path d="M9 17.8Q12 14 15 17.8"/>
+    </svg>
+}
 
 export function FootprintRow({place,session,onOpen}:PlaceCardProps & Pick<MapViewProps,'onOpen'>) {
     const {self,partner}=session.state
@@ -24,17 +32,22 @@ export function FootprintRow({place,session,onOpen}:PlaceCardProps & Pick<MapVie
             </span>
             <span className={s.copy}>
                 <strong>{placeName(place)}</strong>
-                <small>{location && location+'　'}{visitDate(place.date,dayInKorea())}</small>
-                <span className={s.snippet}>
-                    <b>{self?.displayName || '나'}</b>
-                    {myRated ? <span>{place.preview || place.myReview?.comment || '별점만 남겼어요'}</span> : <small className={s.reviewLine}><Pencil aria-hidden/><span>아직 안 썼어요</span></small>}
-                </span>
-                <span className={s.snippet}>
-                    <b>{partner?.displayName || '상대'}</b>
-                    {both ? <span>{place.partnerPreview || place.partnerReview?.comment || '별점만 남겼어요'}</span>
-                        : partnerRated ? <span className={s.privateReview} role="img" aria-label="비공개 후기"
-                            />
-                        : <small className={s.reviewLine}><Clock3 aria-hidden/><span>기다리는 중</span></small>}
+                <small className={s.visitMeta}>
+                    {location && <span><MapPin aria-hidden/><span>{location}</span></span>}
+                    <span><CalendarDays aria-hidden/>{visitDate(place.date,dayInKorea())}</span>
+                </small>
+                <span className={s.reviews}>
+                    <span className={s.snippet}>
+                        <b>{self?.displayName || '나'}</b>
+                        {myRated ? <span>{place.preview || place.myReview?.comment || '별점만 남겼어요'}</span> : <PendingReview label="아직 안 썼어요"/>}
+                    </span>
+                    <span className={s.snippet}>
+                        <b>{partner?.displayName || '상대'}</b>
+                        {both ? <span>{place.partnerPreview || place.partnerReview?.comment || '별점만 남겼어요'}</span>
+                            : partnerRated ? <span className={s.privateReview} role="img" aria-label="비공개 후기"
+                                />
+                            : <PendingReview label="기다리는 중"/>}
+                    </span>
                 </span>
             </span>
             {rating!=null && <b className={s.score} role="img" aria-label={(both?'둘의 평균 ':'내 별점 ')+rating.toFixed(1)+'점'}>

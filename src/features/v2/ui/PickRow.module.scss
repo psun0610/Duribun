@@ -101,8 +101,8 @@
     .mainHeart {fill:var(--primary);color:var(--primary);width:19px;height:19px;}
     .partnerHeart {width:15px;height:15px;}
     &[data-interest=both] {
-        .mainHeart {width:1.6875rem;height:1.6875rem;transform:translate(-.25rem,0) rotate(-9deg) scale(.9);}
-        .partnerHeart {width:1.1875rem;height:1.1875rem;transform:translate(.4375rem,-.3125rem) rotate(13deg);}
+        .mainHeart {width:17px;height:17px;transform:translate(-3px,1px) rotate(-9deg);}
+        .partnerHeart {width:15px;height:15px;transform:translate(5px,-3px) rotate(13deg);}
     }
     .sparks {position:absolute;width:40px;height:40px;}
 }

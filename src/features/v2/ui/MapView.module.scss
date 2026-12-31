@@ -177,23 +177,33 @@ button.stop {
         border:none; border-radius:0; padding:var(--row-inset) 0; background:transparent;
         text-align:left; color:$ink; font-weight:var(--weight-medium);
     }
-    .copy >small {line-height:var(--meta-line);}
-    .copy strong {line-height:var(--title-line);}
-    .copy {flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:var(--caption-gap);}
-    .copy strong,.copy small,.snippet b,.snippet span {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .copy strong {font-size:var(--type-control);font-weight:var(--weight-bold);}
-    small {font-size:var(--type-caption);color:$quiet;}
-    .snippet .reviewLine {
-        display:flex;align-items:center;gap:var(--space-2);
-        span {line-height:1;}
-        svg {width:1em;height:1em;flex:none;font-size:var(--type-caption);color:$quiet;}
+    .copy {
+        flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--caption-gap);
     }
-    .snippet {min-block-size:var(--review-line);display:flex;align-items:center;gap:var(--space-8);font-size:var(--type-label);line-height:var(--review-line);min-width:0;}
-    .snippet b {font-weight:var(--weight-bold);max-width:35%;flex:none;}
+    .copy strong,.visitMeta span span,.snippet b,.snippet span {
+        display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .copy strong {font-size:var(--type-control);font-weight:var(--weight-bold);line-height:var(--title-line);}
+    .visitMeta {
+        display:flex;align-items:center;gap:var(--space-10);min-width:0;overflow:hidden;
+        font-size:var(--type-caption);color:$quiet;line-height:var(--meta-line);
+        >span {display:flex;align-items:center;gap:var(--space-4);min-width:0;white-space:nowrap;}
+        >span:last-child {flex:none;}
+        svg {flex:none;width:1em;height:1em;stroke-width:1.75;}
+    }
+    .reviews {
+        display:grid;grid-template-columns:fit-content(35%) minmax(0,1fr);gap:var(--caption-gap) var(--space-8);
+    }
+    .snippet {
+        display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;
+        font-size:var(--type-label);line-height:var(--review-line);min-width:0;
+    }
+    .snippet b {font-weight:var(--weight-bold);}
+    .pendingReview {width:1rem;height:1rem;color:#737f78;}
     .snippet + .snippet b {color:var(--choice-text);}
     // Fixed fallback when no pre-rendered row image is available.
     .privateReview {
-        width:min(72%,7rem);height:1.25rem;
+        width:min(100%,7rem);height:1.25rem;
         background:url('./review-mask.png') center / calc(100% - var(--space-8)) 100% no-repeat;
         mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
         filter:blur(.075rem);
@@ -206,16 +216,34 @@ button.stop {
 }
 [data-footprints] > div:nth-child(2) > .row:first-child > button,
 [data-footprints] > [data-virtual-list]:nth-child(2) > [aria-posinset="1"] .row>button {padding-top:0;}
+@container (max-width:21rem) {
+    .row >button {
+        display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+        gap:var(--caption-gap) var(--space-8);
+    }
+    .row {
+        .copy {display:contents;}
+        .thumb {grid-area:1/1/4/2;}
+        .score {grid-area:1/3;grid-template-rows:var(--title-line);}
+        .copy strong {grid-area:1/2;}
+        .copy:last-child strong {grid-column-end:-1;}
+        .visitMeta,.reviews {grid-column:2/-1;}
+        .visitMeta {gap:var(--space-6);}
+    }
+    .loadingRow.loadingRow {gap:var(--space-8);}
+}
 @container (max-width:19rem) {
-    .row >button, .loadingRow.loadingRow {gap:var(--space-8);}
-
     .row .score {font-size:var(--type-label);}
 }
+@container (max-width:16rem) {
+    .row {
+        .thumb {grid-row:1;width:2.25rem;height:2.25rem;border-radius:var(--space-8);}
+        .visitMeta,.reviews {grid-column:1/-1;}
+    }
+}
 @container (max-width:15rem) {
-    .row .score {font-size:var(--type-caption);}
-    .row .snippet {font-size:var(--type-caption);}
-    .row .snippet small,.row .snippet .reviewLine svg {font-size:var(--type-badge);}
-    .row >button, .loadingRow.loadingRow {gap:var(--space-4);}
+    .row .score,.row .snippet {font-size:var(--type-caption);}
+    .row >button, .loadingRow.loadingRow {column-gap:var(--space-4);}
 }
 .editor {
     display:grid; gap:var(--space-8);
