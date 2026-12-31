@@ -85,6 +85,9 @@ describe('하루의 방문 기록',()=>{
         expect(days[1].size).toBe(2)
         expect(uniquePlaces(days.flatMap(d=>d.items)).map(p=>p.id)).toEqual(['D','B','C'])
         expect(dayLabel(days[1].date)).toBe('2024년 2월 29일 목요일')
+        expect(dayLabel('2024-02-29','2024-12-31')).toBe('2월 29일 목요일')
+        expect(dayLabel('2024-02-29','2025-01-01')).toBe('2024년 2월 29일 목요일')
+        expect(dayLabel('','2025-01-01')).toBe('날짜 미상')
         expect(dayLabel('')).toBe('날짜 미상')
     })
     it('직접 정한 순서, 시각 없는 기록, 보이지 않는 과거 표지의 대체를 분리한다',()=>{

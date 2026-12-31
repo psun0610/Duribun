@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { CalendarDays, MapPin } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui'
@@ -9,8 +9,7 @@ import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, formatDay } from '../utils/journal.utils'
 import { placeName, visitDate } from '../utils/places.utils'
 import type { Session } from '../types/ui.types'
-import { dayLabel, regionLabel } from './utils/day.utils'
-import { DayQuote } from './DayQuote'
+import { dayLabel, uniquePlaces } from './utils/day.utils'
 import { DayScene } from './DayScene'
 import type { DayCardProps, DayPhoto, GalleryItem } from './types/day.types'
 import s from './Diary.module.scss'
@@ -39,21 +38,19 @@ export function Collage({day,session}:DayCardProps) {
 }
 
 export function DateCard({day,session,show,loadingNote,resolving}:DayCardProps & {resolving?:boolean;show:()=>void;loadingNote?:boolean}) {
-    const note=day.note
+    const title=day.note?.title?.trim()
+    const waiting=!title && ((loadingNote && !day.note && !!day.date) ||
+        day.items.some(place=>place.live==='loading' && !place.userPlaceName))
+    const fallback=title || waiting ? '' : uniquePlaces(day.items).map(placeName).join(', ')
     return <Button variant="custom" className={s.dateCard} onClick={show}>
-        <span className={s.head}>
-            <b>{dayLabel(day.date)}</b>
-            <small>{regionLabel(day.items)} {day.size}곳 <ChevronRight size={15}/></small>
-        </span>
         {day.photos.length ? <Collage day={day} session={session}/> : <DayScene resolving={resolving} items={day.items} session={session}/>}
         <span className={s.caption}>
-            {note?.title && <b>{note.title}</b>}
-            <span className={s.names}>{day.items.map((place,index)=><span key={place.id}>
-                {index>0?', ':''}{placeName(place)}
-            </span>)}</span>
+            {waiting ? <Skeleton variant="action" label="제목 불러오는 중"/> : <b>{title || fallback}</b>}
+            <span className={s.meta}>
+                <time dateTime={day.date || undefined}><CalendarDays aria-hidden/>{dayLabel(day.date,dayInKorea())}</time>
+                <span><MapPin aria-hidden/>다녀온 장소 {day.size}곳</span>
+            </span>
         </span>
-        {loadingNote && !note && day.date && <Skeleton variant="action" label="하루 한 줄 불러오는 중"/>}
-        {note?.line && <span className={s.brief}><DayQuote>{note.line}</DayQuote></span>}
     </Button>
 }
 

@@ -19,15 +19,18 @@ try{
     const measure=async label=>{
         await pause()
         const result=await cards.evaluateAll(rows=>rows.slice(0,4).map(card=>{
-            const [,media,caption,quote]=card.children
-            const name=caption.lastElementChild
+            const [media,caption]=card.children
+            const meta=caption.lastElementChild
+            if(card.children.length!==2 || !media.matches('[data-scene],[data-count]') ||
+                !meta.querySelector('time') || !meta.textContent.includes('다녀온 장소') ||
+                meta.querySelectorAll('svg').length!==2) throw Error('Invalid date card hierarchy')
             const rect=el=>el.getBoundingClientRect()
             return [media.className.slice(0,24),rect(caption).top-rect(media).bottom,
-                caption.children.length>1?rect(name).top-rect(caption.firstElementChild).bottom:null,
-                quote?rect(quote).top-rect(caption).bottom:null,rect(card).height,card.scrollWidth-card.clientWidth]
+                rect(meta).top-rect(caption.firstElementChild).bottom,
+                rect(card).height,card.scrollWidth-card.clientWidth]
         }))
         console.log(label,JSON.stringify(result))
-        assert.ok(result.length && result.every(([,gap,title,line,,overflow])=>gap===8 && (title===null||title===4) && (line===null||line===8) && overflow<=1))
+        assert.ok(result.length && result.every(([,gap,title,height,overflow])=>gap===8 && title===4 && height>0 && overflow<=1))
         return result
     }
     await measure('initial')
@@ -38,14 +41,14 @@ try{
         await top.getByLabel(/의 한 줄/).fill(line)
         await top.getByRole('button',{name:'저장하기',exact:true}).click()
         await top.getByRole('button',{name:'꾸미기'}).waitFor()
-        await top.getByRole('button',{name:'닫기',exact:true}).first().click()
+        await top.getByRole('button',{name:/^(뒤로|뒤로 가기|닫기)$/}).first().click()
         await p.locator('dialog[open]').first().waitFor({state:'hidden'})
     }
-    for(const width of [320,390]){
+    for(const width of [320,390,768]){
         await p.setViewportSize({width,height:844})
         await cards.first().evaluate(n=>n.scrollIntoView({block:'center'}))
         const rows=await measure(width)
-        assert.equal(rows[0][2],4)
+        assert.equal(await cards.first().locator('[class*=caption] > b').innerText(),'집에 가기 아쉬워서 한 바퀴 더')
         assert.equal(rows[1][2],4)
         if(process.env.VISIT_SHOTS)await cards.first().screenshot({path:process.env.VISIT_SHOTS+'/day-'+width+'.png'})
     }

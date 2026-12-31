@@ -1,7 +1,7 @@
 import { todayKST } from '@/features/profile/utils/birthday'
 import type { DayInput, Notes } from '../../../days/days.types'
 import type { Place } from '../../../types'
-import { formatDay } from '../../utils/journal.utils'
+import { formatDay, formatVisitDay } from '../../utils/journal.utils'
 import { placeRegion } from '../../utils/places.utils'
 import type { dayOrders } from '../../utils/footprintSort'
 import type { Day, DayPhoto, GalleryItem } from '../types/day.types'
@@ -20,9 +20,9 @@ export function uniquePlaces(visits:Place[]) {
 
 export const dayReference = (date:string) => date && date < todayKST() ? '이날' : '오늘'
 
-export function dayLabel(date:string) {
+export function dayLabel(date:string, today?:string) {
     if (!date) return formatDay(null)
-    return formatDay(date)+' '+'일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()]+'요일'
+    return (today ? formatVisitDay(date,today) : formatDay(date))+' '+'일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()]+'요일'
 }
 
 export function regionLabel(items:Place[]) {
