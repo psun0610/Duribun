@@ -11,7 +11,7 @@
         cursor:pointer;
         display:flex;
         align-items:center;
-        gap:var(--space-4);
+        gap:var(--button-icon-gap);
         list-style:none;
         color:var(--text-secondary);
         min-height:var(--touch-target);
@@ -24,14 +24,24 @@
 
 .comparison {
     min-width:0;
+    @media (prefers-reduced-motion:no-preference) {
+        &::details-content {
+            overflow:clip;
+            interpolate-size:allow-keywords;
+            block-size:0;
+            transition:block-size var(--motion-panel) var(--ease-journal),
+                content-visibility var(--motion-panel) allow-discrete;
+        }
+        &[open]::details-content {block-size:auto;}
+        summary svg {transition:transform var(--motion-panel) var(--ease-journal);}
+    }
     summary {display:grid;gap:var(--row-gap);}
     .comparisonHeader {
         display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
         gap:var(--space-4);min-height:var(--touch-target);
         strong {font-size:var(--type-body);color:var(--foreground);}
-        > span {display:flex;align-items:center;gap:var(--space-4);white-space:nowrap;}
+        > span {display:flex;align-items:center;gap:var(--button-icon-gap);white-space:nowrap;}
     }
-    summary:has(small) + table {margin-top:var(--row-gap);}
     table {
         width:100%;table-layout:fixed;text-align:center;
         padding-bottom:var(--space-8);
@@ -64,6 +74,7 @@
 }
 .overview {
     display:grid;
+    gap:var(--row-gap);
     min-width:0;
     padding-bottom:var(--space-4);
     >strong {min-height:var(--touch-target);font-size:var(--type-body);}

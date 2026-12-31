@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, MapPin } from 'lucide-react'
 import { DetailHeading, DetailLoading } from './DetailLoading'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import { useResolvedPicture } from './utils/SessionArtwork'
@@ -55,6 +55,8 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const detail=loading.variant==='detail'
     const writing=loading.variant==='writer'
     const visitLoading=detail && !failed && (!preview || preview.kind==='visited')
+    const address=preview?.address
+    const knownAddress=address && !['미상','장소 정보 확인 불가',preview?.region,preview?.userRegionCode].includes(address)
     const waitingName=preview?.live==='loading' && !preview.userPlaceName
     const placeholder=<BottomSheet pagePath={loading.pagePath} title={loading.title} close={close}
         fullMobile={visitLoading}
@@ -65,11 +67,13 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
         {failed ? <>
             <ErrorState message={message(result)} variant="neutral" retry={session.refresh} label="다시 불러오기"/>
         </> : visitLoading ? <DetailLoading photos={preview?.photos?.length || (preview?.thumbnail ? 1 : 0)}
-            common={!!preview?.commonTags?.length && preview.myRated && preview.partnerRated}
+            common={preview?.myRated && preview.partnerRated ? preview.commonTags : undefined}
             mine={preview?.myRated} partner={preview?.partnerRated}
             caption={preview?.date ? props.notes?.[preview.date]?.title : undefined}
-            date={preview && !waitingName ? <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={preview}/></div> : undefined}
-            media={preview && !waitingName ? preview.thumbnail ? <div className={s.hero}>
+            address={knownAddress ? <div><MapPin size={15} aria-hidden/><span>{address}</span></div> : undefined}
+            average={preview?.myRated && preview.partnerRated ? preview.average : undefined}
+            date={preview ? <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={preview}/></div> : undefined}
+            media={preview ? preview.thumbnail ? <div className={s.hero}>
                 <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(preview.thumbnail)} fill unoptimized loading="eager" alt=""/></span></span>
             </div> : <PlaceScene place={preview} session={session}/> : undefined}/>
         : preview && detail ? <div className={v.place}>

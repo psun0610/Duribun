@@ -88,14 +88,15 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
     return <section className={s.reviews} key={place.id} aria-label="후기">
         {(rows.length>0 || average || common.size>0) && <div className={s.overview}>
             {rows.length ? <details className={s.comparison}>
-                <summary><span className={s.comparisonHeader}>{average}<span>{open?'항목별 별점 비교':'내 항목별 별점'}<ChevronDown size={16} aria-hidden/></span></span>{sharedTags}</summary>
+                <summary><span className={s.comparisonHeader}>{average}<span>{open?'항목별 별점 비교':'내 항목별 별점'}<ChevronDown size={16} aria-hidden/></span></span></summary>
                 <table className={ratings.table}><thead><tr><th scope="col">항목</th><th scope="col">나</th>{open&&<th scope="col">{partner}</th>}</tr></thead>
                     <tbody>{rows.map(r=><tr key={r.label}><th scope="row">{r.label}</th>
                         <td>{hearts(r.mine)}</td>{open&&<td>{hearts(r.other)}</td>}</tr>)}</tbody>
                 </table>
                 {mine?.previousRating!=null&&<small>내 이전 총점 {mine.previousRating.toFixed(1)}</small>}
                 {open&&other?.previousRating!=null&&<small>{partner} 이전 총점 {other.previousRating.toFixed(1)}</small>}
-            </details> : <>{average}{sharedTags}</>}
+            </details> : average}
+            {sharedTags}
         </div>}
         {mine ? card(me,mine,true) : empty(me,true)}
         {open && other && card(partner,other,false)}

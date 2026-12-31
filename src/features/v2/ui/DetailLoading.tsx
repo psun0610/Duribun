@@ -1,3 +1,4 @@
+import { PairScore } from './PairScore'
 import memory from './Memory.module.scss'
 import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -9,12 +10,12 @@ export function DetailHeading() {
     return <span className={v.title}><Skeleton className={s.title}/><Skeleton className={s.category}/></span>
 }
 
-export function DetailLoading({date,media,caption,mine,partner,photos=0,common}:{
-    date?:ReactNode;media?:ReactNode;caption?:string;mine?:boolean;partner?:boolean;photos?:number;common?:boolean
+export function DetailLoading({address,average,date,media,caption,mine,partner,photos=0,common}:{
+    address?:ReactNode;average?:number|null;date?:ReactNode;media?:ReactNode;caption?:string;mine?:boolean;partner?:boolean;photos?:number;common?:string[]
 }) {
     return <div className={v.place+' '+s.pending} role="status" data-skeleton="recordBody" aria-label="장소 기록 불러오는 중">
         <div className={v.visitMeta+' '+s.meta}>
-            <Skeleton className={s.address}/>
+            {address ?? <Skeleton className={s.address}/>}
             {date ?? <Skeleton className={s.date}/>}
         </div>
         <div className={v.media}>
@@ -27,10 +28,10 @@ export function DetailLoading({date,media,caption,mine,partner,photos=0,common}:
         <div className={r.reviews}>
             {mine!==false && <div className={r.overview}>
                 <div className={s.summary} data-comparison>
-                    {partner!==false && <Skeleton className={s.rating}/>}
+                    {average!=null ? <strong>둘의 평균<PairScore score={average}/></strong> : partner!==false && <Skeleton className={s.rating}/>}
                     <Skeleton className={s.compare}/>
                 </div>
-                {common && <Skeleton className={s.tag}/>}
+                {!!common?.length && <small>공통 태그&ensp;{Array.from(new Set(common),tag=>'#'+tag).join(' ')}</small>}
             </div>}
             {[mine,partner].map((rated,i)=><div className={s.person} key={i}>
                 <Skeleton className={s.avatar}/>
