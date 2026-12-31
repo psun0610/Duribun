@@ -1,5 +1,7 @@
 'use client'
 
+import { PairScore } from '@/features/v2/ui/PairScore'
+
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import Image from 'next/image'
@@ -10,7 +12,6 @@ import {
     MapPin,
     Search,
     SlidersHorizontal,
-    Star,
 } from 'lucide-react'
 
 import { Pill } from '@/components/ui'
@@ -266,15 +267,9 @@ export const ExploreRecommendationsPanel = ({
 
                                     <div className={styles.ratingRow}>
                                         <Pill
-                                            icon={
-                                                <Star
-                                                    fill="currentColor"
-                                                    size={12}
-                                                />
-                                            }
                                             tone="primary"
                                         >
-                                            {recommendation.averageRating.toFixed(1)}
+                                            <PairScore score={recommendation.averageRating} compact/>
                                         </Pill>
                                         <span>전체 공개</span>
                                     </div>

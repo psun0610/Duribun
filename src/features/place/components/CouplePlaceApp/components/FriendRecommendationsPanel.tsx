@@ -1,9 +1,11 @@
 'use client'
 
+import { PairScore } from '@/features/v2/ui/PairScore'
+
 import { Input } from '@/components/ui/Field'
 import Image from 'next/image'
 import { useActionState, useState } from 'react'
-import { Check, Copy, Lock, RefreshCw, Star, Users } from 'lucide-react'
+import { Check, Copy, Lock, RefreshCw, Users } from 'lucide-react'
 
 import { Badge, Button, FieldMessage, Pill, TextField } from '@/components/ui'
 import {
@@ -168,10 +170,9 @@ export const FriendRecommendationsPanel = ({
                                 )}
                                 <Pill
                                     className={styles.rating}
-                                    icon={<Star fill="currentColor" size={12} />}
                                     tone="primary"
                                 >
-                                    {recommendation.averageRating.toFixed(1)}
+                                    <PairScore score={recommendation.averageRating} compact/>
                                 </Pill>
                             </div>
                             <div className={styles.recommendationBody}>
