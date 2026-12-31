@@ -18,7 +18,7 @@ export const Notebook = ({inRoom,session,sheet,open,places,walking,setWalking,on
     const xp = session.state.growth?.xp ?? 0
     const name=petName(session.state)
     const current = STAGES.filter(([n]) => n <= xp).at(-1)
-    if (sheet === 'settings') return <BottomSheet title="홈 지도 설정" close={close}>
+    if (sheet === 'settings') return <BottomSheet title="지도 설정" close={close}>
         <small>이 기기에만 적용돼요.</small>
         <div className={styles.menus}>
             {[true,false].map(value => <Button variant="neutral" key={String(value)} aria-pressed={value === walking}

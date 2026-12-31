@@ -21,8 +21,6 @@ import { BrandMark } from '@/components/BrandMark'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
-import { homeArea } from './utils/homeMap'
-import { latestRecord } from './utils/places.utils'
 import { growthMoment, type Progress } from './utils/growth.utils'
 import { petName } from './utils/petName'
 import { useModalDismiss } from '@/components/ui/BottomSheet/useModalDismiss'
@@ -150,12 +148,6 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [walking,setWalk] = useState(() => {
         try { return localStorage.getItem('duribun.walk') !== 'off' } catch { return true }
     })
-    const [snackFrom,setSnackFrom] = useState<{x:number;y:number}>()
-    useEffect(()=>{
-        if (!snackFrom) return
-        const timer=window.setTimeout(()=>setSnackFrom(undefined),2350)
-        return ()=>window.clearTimeout(timer)
-    },[snackFrom])
     const [search,setSearch] = useState(()=>!!history.state?.journalSearch)
     useEffect(()=>{
         const restoreSearch = ({state}:PopStateEvent) => {
@@ -183,17 +175,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         setInitialDate(date)
         setSheet('visited')
     }
-    const home = mounted.includes('home')
     const atlasVisible = tab === 'map' && !wardrobe && !journey
     // The unread review bell needs visited places even when opening directly on Date Pick.
     const visits = usePlaces(session,'visited', !journey)
     const mapPlaces=useMemo(()=>locations(visits.places),[visits.places])
-    const today = dayInKorea()
-    const area = useMemo(()=>home ? homeArea(visits.places,today) : undefined,[home,visits.places,today])
-    const needsRecord = home && !!visits.result?.ok && !area?.ids.length && !area?.target
-    const loadPicks = needsRecord && !area?.sampled
-    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId ||
-        (loadPicks && visits.result?.counts?.candidate !== 0)))
+    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId))
     const screens:ReadScreen[]=[]
     if(tab==='wish')screens.push('wish')
     const bell=sheet==='unreadReviews' || sheet==='pushReviews'
@@ -206,17 +192,12 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             candidates.result?.ok && !document.hidden)
             session.push?.screens.expose('wish',candidates.places.map(p=>p.id),'pick')
     },[tab,target,sheet,journey,ranking,wardrobe,candidates.result,candidates.places,session.push])
-    const recentRecord = needsRecord ? latestRecord(
-        area?.sampled ? visits.places.filter(p=>p.live!=='loading') : visits.places,
-        loadPicks ? candidates.places : [],
-    ) : undefined
-    const waitingForMap = !visits.result || (loadPicks && visits.result.counts?.candidate !== 0 && !candidates.result)
     const {busy,state} = session
     const progress = state.growth
     const celebration = seen && progress ? growthMoment(seen,progress) : ''
     useIdleRelease(tab==='home' && !transfer && !queue.resume && !suggestion && !wardrobe && !ranking && !journey && !sheet && !target &&
-        !search && !due && !notice && !busy && !snackFrom && !celebration &&
-        category==='restaurant' && !!visits.result?.ok && !visits.pending && !waitingForMap)
+        !search && !due && !notice && !busy && !celebration &&
+        category==='restaurant' && !!visits.result?.ok && !visits.pending)
     // Seed from the authorized snapshot. Keep the old baseline until every sheet
     // above the journal closes, including the optional review after a visit.
     useEffect(() => {
@@ -243,7 +224,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     }
     const focused = candidates.places.find(p => p.id === focusId)
     const map: MapViewProps = {
-        session,places:mapPlaces,walking,onMap,snackFrom,onFed:setSnackFrom,
+        session,places:mapPlaces,walking,onMap,
         onOpen:id => setTarget({id}),onVisit:id => setTarget({id,visit:true}),
         onPin:id => setTarget({id,pin:true}),onGrowth:openRoom,
         onAdd:() => setSheet('visited'),
@@ -320,14 +301,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(tab==='home'||tab==='map') && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
             {visits.result?.ok && empty && !search && !due ? <>
-                <PairIntro session={session} open={setSheet} empty care={openRoom} onFed={setSnackFrom}/>
-                <FirstVisit open={setSheet} hasPicks={!!candidates.places.length} picks={()=>show('wish')}/>
+                <PairIntro session={session} open={setSheet} empty care={openRoom}/>
+                <FirstVisit open={setSheet} hasPicks={!!(visits.result.counts?.candidate || candidates.places.length)} picks={()=>show('wish')}/>
             </> : <section className={styles.panels}>
                 <div className={styles.side}>
-                    <PairIntro session={session} open={setSheet} empty={!visits.result?.ok} care={openRoom} onFed={setSnackFrom}/>
-                    {waitingForMap && <Skeleton variant="cover" label="홈 지도 불러오는 중"/>}
-                    {visits.result?.ok && !waitingForMap && !empty &&
-                        <MapView {...map} home homeArea={area} active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
+                    <PairIntro session={session} open={setSheet} empty={!visits.result?.ok} care={openRoom}/>
                     {(!visits.result || visits.result.ok) && <HomeSummary loading={!visits.result} rows={visits.places} open={setSheet}/>}
                 </div>
                 <div className={styles.feed}>
@@ -344,7 +322,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         </div>}
         {mounted.includes('map') && (!visits.result || visits.result.ok) && <div hidden={tab !== 'map'}>
             <MapView {...map} feed={{...common,data:visits,dayNotes,addOnDate,due:mapDue,setDue:setMapDue}}
-                loading={!visits.result} active={atlasVisible && !ranking && !sheet && !target} places={focused ? [...mapPlaces,focused] : mapPlaces} focusId={focusId} resetIndex={resetIndex}/>
+                loading={!visits.result} active={atlasVisible && !ranking && !sheet && !target && !room} places={focused ? [...mapPlaces,focused] : mapPlaces} focusId={focusId} resetIndex={resetIndex}/>
         </div>}
         {tab === 'me' && <Account room={openRoom} replay={() => setJourney('replay')} session={session} sheet={sheet} open={setSheet} data={visits}/>}
         <nav aria-label="주 메뉴" className={styles.nav}>
@@ -389,7 +367,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {target && <PlacePage notes={dayNotes.notes} key={target.id + (target.done ? ':saved' : ':detail')} target={target}
             visits={visits.places} candidates={candidates.places} session={session} onSameDay={addOnDate}
             close={()=>setTarget(undefined)} show={show} saved={saved} onMap={onMap}/>}
-        {!wardrobe && !ranking && !snackFrom && !transfer && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
+        {!wardrobe && !ranking && !transfer && celebration && seen && progress && !target && !sheet && !busy && <GrowthMoment state={state} previous={seen.xp}
             title={celebration} close={() => setSeen(progress)}/>}
     </main>
     {overlay && state.pair && <JourneyLayer session={session} step={journey}

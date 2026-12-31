@@ -20,6 +20,6 @@ export function SettingsLinks({open}:AccountLinksProps) {
     return <>
         <h2>앱 설정</h2>
         <MenuItem icon={<HeartHandshake aria-hidden/>} label="추천 공유 설정" disabled={!open} onClick={()=>open?.('sharing')}/>
-        <MenuItem icon={<SlidersHorizontal aria-hidden/>} label="홈 지도 설정" disabled={!open} onClick={()=>open?.('settings')}/>
+        <MenuItem icon={<SlidersHorizontal aria-hidden/>} label="지도 설정" disabled={!open} onClick={()=>open?.('settings')}/>
     </>
 }

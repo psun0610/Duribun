@@ -19,7 +19,7 @@ async function measure(page, width, target) {
 async function checkMenu(page) {
     await page.goto(base + 'push-migrate')
     await page.getByText('마이', { exact: true }).first().click()
-    const row = page.getByRole('button', { name: '홈 지도 설정' })
+    const row = page.getByRole('button', { name: '지도 설정' })
     for (const width of widths) {
         await measure(page, width, row)
         await row.scrollIntoViewIfNeeded()

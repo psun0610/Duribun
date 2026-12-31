@@ -1,6 +1,6 @@
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronRight, Heart, PawPrint } from 'lucide-react'
+import { ChevronRight, Heart } from 'lucide-react'
 import { Button } from '@/components/ui'
 import type { Place } from '../../types'
 import type { Session, Sheet } from '../types/ui.types'
@@ -8,7 +8,8 @@ import { dayInKorea } from '../utils/journal.utils'
 import { togetherDays } from '../guide/utils/pair.utils'
 import { petName } from '../utils/petName'
 import { GrowthGauge } from '../GrowthGauge'
-import { GrowthSnack } from '../GrowthSnack'
+import { Companion } from '../Companion'
+import { PetArt } from '../pet/PetArt'
 import { SkeletonImage } from '../SkeletonImage'
 import { countAt, stats } from './summary'
 import s from './Summary.module.scss'
@@ -41,12 +42,12 @@ interface PairProps {
     session:Session
     open:(sheet:Sheet)=>void
     care:()=>void
-    onFed:(origin:{x:number;y:number})=>void
     empty:boolean
 }
-export function PairIntro({session,open,care,onFed,empty}:PairProps){
+export function PairIntro({session,open,care,empty}:PairProps){
     const {state}=session
     const name=petName(state)
+    const partner=state.growth?.partner
     const started=state.pair?.startedOn
     return <section className={s.pair} data-empty={empty}>
         <Button variant="custom" className={s.names} onClick={()=>open('couple')} aria-haspopup="dialog" aria-label="커플 정보 보기">
@@ -54,10 +55,12 @@ export function PairIntro({session,open,care,onFed,empty}:PairProps){
             {started && <span>함께한 지 <b>{togetherDays(started,dayInKorea()).toLocaleString('ko-KR')}일째</b></span>}
         </Button>
         {!empty && <div className={s.actions}>
-            <GrowthSnack session={session} onFed={onFed}/>
             <Button variant="custom" className={s.room} data-room-trigger aria-label={name+' 돌보기'}
                 onClick={event=>{event.currentTarget.focus({preventScroll:true});care()}}>
-                <PawPrint size={17} aria-hidden/>
+                <span className={s.pets} data-home-pets aria-hidden>
+                    <Companion state={state}/>
+                    {partner && <PetArt species={partner.pet.species} item={partner.item} count={partner.xp} pose={partner.pose}/>}
+                </span>
                 <span><b>{name} 돌보기</b>{state.growth && <GrowthGauge compact xp={state.growth.xp}/>}</span>
             </Button>
         </div>}

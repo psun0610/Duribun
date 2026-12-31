@@ -48,8 +48,8 @@ export function JournalLoading({route}: {route:Entry}) {
                         <strong><span className={styles.pairPlaceholder}><Bone/></span></strong>
                         <span className={styles.pairPlaceholder}><Bone/></span>
                     </div>
+                    <Bone className={summary.roomPlaceholder}/>
                 </div>
-                <Skeleton variant="cover"/>
                 <HomeSummary loading rows={[]} open={()=>{}}/>
             </div>
             <div className={styles.feed}><FootprintsLoading/></div>

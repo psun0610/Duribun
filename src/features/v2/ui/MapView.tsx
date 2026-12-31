@@ -5,7 +5,7 @@ import type { DiaryProps } from './days/types/day.types'
 import { FootprintRow } from './FootprintRow'
 import { Button } from '@/components/ui/Button'
 import { useId, useMemo, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, LocateFixed, Map as AtlasIcon, Sparkle } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Heart, Info, Map as AtlasIcon, Sparkle } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import type { Place } from '../types'
@@ -60,81 +60,6 @@ const Stop = ({session,place,onOpen,compact}:PlaceCardProps & Pick<MapViewProps,
     </Button>
 }
 
-const HomeMap = (props:MapViewProps) => {
-    const {session,onOpen,walking,snackFrom}=props
-    const pet=session.state.pair?.pet
-    const other=session.state.growth?.partner
-    const name=session.state.growth?.pet?.name ?? (pet?.accepted?pet.name:'두리')
-    const {map,counts,target:latest,focus,pins,group,selectGroup,closeGroup}=useVisitMap(props)
-    const {country}=map.position
-    const label=props.recentRecord?'최근 기록':props.homeArea?.center?'우리 동네':'최근 방문'
-    const [chosen,setChosen]=useState<string>()
-    const stops=map.pins.filter(marker=>marker.places.length===1)
-    const hasWalk=walking && !session.state.growth?.asleep && !!map.markerHost && stops.length>0
-    const gestureHelp=useId()
-    const {mascot,companion,note,call,petting,partnerPetting}=useWalk(stops,map.walkMap,hasWalk,!!snackFrom,!!other)
-    const speaker=other?.pet.name===name?'내 두리 '+name:name
-    const partnerName=other?.pet.name===name?'상대 두리 '+name:other?.pet.name
-    const current=pins.find(p=>p.id===chosen) ?? latest
-    const openStop=(id:string)=>{
-        closeGroup()
-        const stop=stops.find(m=>m.places[0].id===id)
-        if (stop && hasWalk) call(stop,id)
-        setChosen(id)
-        onOpen(id)
-    }
-    return <section className={s.home} aria-label={latest || props.homeArea?.ids.length ? label : '방문 지도'}>
-        <div data-pull-ignore className={s.cover}>
-            <MapSurface map={map} home={latest?label:'방문'}
-                onTap={hasWalk && (map.viewport?.camera.zoom ?? 0)>=DETAIL_ZOOM?call:undefined}
-                atlas={{wide:country,counts,onRegion:map.choose,onGroup:selectGroup}}
-                placePins={<>
-                    <PhotoPins markers={map.pins} session={session} current={current?.id} select={m=>openStop(m.places[0].id)}/>
-                    {hasWalk && <Button variant="neutral" type="button" ref={mascot} className={s.walker} data-walker="self"
-                        data-speaker={other?speaker:undefined}
-                        data-eating={snackFrom?true:undefined} aria-disabled={!!snackFrom}
-                        aria-label={(other?speaker:'두리')+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
-                        aria-describedby={gestureHelp}>
-                        <Companion state={session.state} snackFrom={snackFrom} petting={petting} walker/>
-                        <span className={s.sparks} aria-hidden="true">
-                            <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
-                        </span>
-                    </Button>}
-                    {hasWalk && other && <Button variant="neutral" type="button" ref={companion} className={s.walker}
-                        data-walker="partner" data-speaker={partnerName} aria-disabled={!!snackFrom}
-                        aria-label={partnerName+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
-                        aria-describedby={gestureHelp}>
-                        {partnerPetting && !snackFrom
-                            ? <PetReaction {...partnerPetting} species={other.pet.species} count={other.xp}
-                                item={other.item} pose={other.pose} reaction={other.reaction}/>
-                            : <PetArt species={other.pet.species} item={other.item} count={other.xp} pose={other.pose} walker/>}
-                        <span className={s.sparks} aria-hidden="true">
-                            <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
-                        </span>
-                    </Button>}
-                </>}>
-                {hasWalk && <>
-                    <span id={gestureHelp} hidden>누르면 인사하고, 문지르거나 좌우 방향키를 누르면 두리가 좋아해요.</span>
-                    <span ref={note} role="status" aria-atomic="true" className={s.note}/>
-                </>}
-                {snackFrom && !hasWalk && <span className={s.snackGuest} aria-hidden>
-                    <Companion state={session.state} snackFrom={snackFrom}/>
-                </span>}
-                {focus && <Button variant="neutral" type="button" className={s.region} onClick={()=>{setChosen(undefined);map.recenter()}}
-                    aria-label={label+(props.homeArea?.center?'로':'으로')+' 돌아가기'}><LocateFixed size={16}/>{label}</Button>}
-            </MapSurface>
-        </div>
-        {current && <MemoryHint key={current.id} session={session} places={props.places} active={!!chosen && !snackFrom} target={current.id} show={onOpen}/>}
-        <span className={s.snackStatus} role="status">{snackFrom?'간식 주기 완료':''}</span>
-        <MapFailure map={map}/>
-        {group && <BottomSheet title="모여 있는 장소" close={closeGroup}>
-            <VirtualList items={pins.filter(p=>group.includes(p.id))} estimate={115}>
-                {place=><FootprintRow key={place.id} place={place} session={session} onOpen={openStop}/>}
-            </VirtualList>
-        </BottomSheet>}
-    </section>
-}
-
 type Props=MapViewProps & {
     feed?: Omit<DiaryProps,'search'|'closeSearch'|'clearDate'>
 }
@@ -143,6 +68,17 @@ const Atlas = (props:Props) => {
     const {session,onMap,onOpen,focusId,feed}=props
     const [sheet,setSheet]=useState<'help'|'regions'|'districts'>()
     const {visits,counts,target,focus,pins,map,group,selectGroup,closeGroup,more,showMore,resolving}=useVisitMap(props)
+    const pet=session.state.pair?.pet
+    const other=session.state.growth?.partner
+    const name=session.state.growth?.pet?.name ?? (pet?.accepted?pet.name:'두리')
+    const stops=map.pins.filter(marker=>marker.places.length===1)
+    const detailed=!map.position.country && (map.viewport?.camera.zoom ?? 0)>=DETAIL_ZOOM
+    const hasWalk=detailed && props.walking && props.active!==false && !sheet && !group &&
+        !session.state.growth?.asleep && !!map.markerHost
+    const gestureHelp=useId()
+    const {mascot,companion,note,call,petting,partnerPetting}=useWalk(stops,map.walkMap,hasWalk,false,!!other)
+    const speaker=other?.pet.name===name?'내 두리 '+name:name
+    const partnerName=other?.pet.name===name?'상대 두리 '+name:other?.pet.name
     const regions=REGION_NAMES.slice().sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b,'ko'))
     const {country,region}=map.position
     const failed=map.progress==='failed'
@@ -171,9 +107,36 @@ const Atlas = (props:Props) => {
     return <section className={s.atlas}>
         <div>
             <div data-pull-ignore className={s.frame}>
-                <MapSurface map={map} atlas={{wide:country,counts,onRegion:choose,onGroup:selectGroup}}
-                    placePins={<PhotoPins markers={map.pins} session={session} current={focus?.id}
-                        select={m=>onOpen(m.places[0].id)}/>}>
+                <MapSurface map={map} onTap={hasWalk?call:undefined} atlas={{wide:country,counts,onRegion:choose,onGroup:selectGroup}}
+                    placePins={<>
+                    <PhotoPins markers={map.pins} session={session} current={focus?.id}
+                        select={m=>onOpen(m.places[0].id)}/>
+                    {hasWalk && <Button variant="neutral" type="button" ref={mascot} className={s.walker} data-walker="self"
+                        data-speaker={other?speaker:undefined}
+                        aria-label={(other?speaker:'두리')+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
+                        aria-describedby={gestureHelp}>
+                        <Companion state={session.state} petting={petting} walker/>
+                        <span className={s.sparks} aria-hidden="true">
+                            <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
+                        </span>
+                    </Button>}
+                    {hasWalk && other && <Button variant="neutral" type="button" ref={companion} className={s.walker}
+                        data-walker="partner" data-speaker={partnerName}
+                        aria-label={partnerName+' 쓰다듬기'} aria-keyshortcuts="ArrowLeft ArrowRight"
+                        aria-describedby={gestureHelp}>
+                        {partnerPetting
+                            ? <PetReaction {...partnerPetting} species={other.pet.species} count={other.xp}
+                                item={other.item} pose={other.pose} reaction={other.reaction}/>
+                            : <PetArt species={other.pet.species} item={other.item} count={other.xp} pose={other.pose} walker/>}
+                        <span className={s.sparks} aria-hidden="true">
+                            <Heart size={16}/><Sparkle size={13}/><Heart size={11}/>
+                        </span>
+                    </Button>}
+                </>}>
+                {hasWalk && <>
+                    <span id={gestureHelp} hidden>누르면 인사하고, 문지르거나 좌우 방향키를 누르면 두리가 좋아해요.</span>
+                    <span ref={note} role="status" aria-atomic="true" className={s.note}/>
+                </>}
                     <div className={s.tools}>
                         {target && <Button variant="neutral" type="button" aria-label="이전 지도" onClick={()=>{map.restore();onMap()}}><ChevronLeft size={18}/></Button>}
                         {!country && !target && <Button variant="neutral" type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
@@ -234,4 +197,4 @@ const Atlas = (props:Props) => {
     </section>
 }
 
-export const MapView = (props:Props) => props.home ? <HomeMap {...props}/> : <Atlas {...props}/>
+export const MapView = Atlas

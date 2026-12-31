@@ -151,7 +151,7 @@ async function verify(width,blocked=false){
         console.log('Checking',width,theme,blocked?'storage blocked':'')
         await button('마이').click()
         await button('테마').waitFor()
-        for (const item of ['홈 지도 설정','테마','내 프로필 수정','로그아웃']) {
+        for (const item of ['지도 설정','테마','내 프로필 수정','로그아웃']) {
             assert.ok(await button(item).evaluate(node=>node.offsetHeight>=52),item)
         }
         original??=await identity()

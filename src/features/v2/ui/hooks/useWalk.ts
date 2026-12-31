@@ -42,7 +42,9 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
         let visible=false, moving=false, talking=false
         let walks:Animation[]=[]
         const aim=(x:number,y:number)=>walkPoint(x,y,map.clientWidth,map.clientHeight,latest.current,spread)
-        const stops=()=>walkingStops(latest.current,map.clientHeight).map(p=>aim(p.x,p.y+34))
+        const stops=()=>latest.current.length
+            ? walkingStops(latest.current,map.clientHeight).map(p=>aim(p.x,p.y+34))
+            : [aim(map.clientWidth*.5,map.clientHeight-64)]
         const unavailable=()=>!visible || moving || document.hidden || element.dataset.eating ||
             document.querySelector('dialog[open]') || walkers.some(w=>w.matches(':focus-visible') || w.dataset.held || w.dataset.reaction)
         const endChat=()=>{
@@ -178,7 +180,7 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
             moving=false
             previous=camera()
             settling=window.setTimeout(()=>{
-                if (moving || !latest.current.length || element.dataset.eating || touches.some(t=>t.touching())) return
+                if (moving || element.dataset.eating || touches.some(t=>t.touching())) return
                 const to=aim(element.offsetLeft-spread,element.offsetTop+34)
                 go(closest(latest.current,to),to,'return')
             },120)
@@ -188,7 +190,7 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
             else resume()
         }
         action.current=(at,selected)=>{
-            if (moving || element.dataset.eating || touches.some(t=>t.touching()) || !latest.current.length) return
+            if (moving || element.dataset.eating || touches.some(t=>t.touching())) return
             clearTimeout(settling)
             const nearest=closest(latest.current,at)
             touches.forEach(t=>t.reset())
@@ -196,7 +198,7 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
         }
         const reset=()=>{
             touches.forEach(t=>t.reset())
-            if (!moving && latest.current.length) go(0,stops()[0],'initial')
+            if (!moving) go(0,stops()[0],'initial')
         }
         const visibility=new IntersectionObserver(([entry])=>{
             visible=entry.isIntersecting
