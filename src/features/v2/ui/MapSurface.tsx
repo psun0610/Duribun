@@ -105,10 +105,12 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
             host.removeEventListener('click',click)
         }
     },[map.markerHost,interactive])
-    return <div className={s.surface} data-preview={preview?true:undefined}>
+    const loadingHome=!!home && progress==='loading'
+    return <>
+    <div className={s.surface} data-preview={preview?true:undefined} aria-busy={loadingHome || undefined}>
         <div ref={container} className={s.canvas} role={preview?'group':undefined}
             aria-label={preview?preview.address+' 위치 지도':home?home+' 지도':'확대할 수 있는 전국 지도'}/>
-        {progress==='loading' && <Skeleton variant="map"/>}
+        {!home && progress==='loading' && <Skeleton variant="map"/>}
         {/* MapLibre tracks only fingers whose start target is inside its canvas container. */}
         {atlas && map.markerHost && createPortal(<>
             <VisitMarkers map={map} atlas={atlas} home={home}/>
@@ -122,6 +124,8 @@ export const MapSurface = ({map,home,preview,children,onTap,atlas,placePins}:Map
         {atlas ? <AtlasCredits live={live} home={!!home} ready={progress==='ready'}/> :
             <MapCredits sourceUrl={preview?.sourceUrl} live={live}/>}
     </div>
+    {loadingHome && <Skeleton variant="map" label="홈 지도 불러오는 중"/>}
+    </>
 }
 
 export const MapFailure = ({map}:Pick<MapSurfaceProps,'map'>) => map.progress==='failed' ?

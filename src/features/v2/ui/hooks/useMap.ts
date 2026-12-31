@@ -83,6 +83,9 @@ export const useMap = (scene:MapScene) => {
     const isHome = scene.mode==='home'
     const isAtlas = isHome || scene.mode==='map'
     const [instance,setInstance]=useState<LibreMap|null>(null)
+    // Keep pin demand mounted, but don't create a national map while the
+    // initial home location is unresolved. Later lookups keep the user's map.
+    const waitingForHome=isHome && !instance && !!scene.pendingFocus
     const atlas=useAtlas(instance,scene.counts)
     const pendingArea=useRef<string|undefined>(undefined)
     const anchors=useRef<Anchor[]>([])
@@ -117,7 +120,7 @@ export const useMap = (scene:MapScene) => {
     }
     useEffect(() => {
         const element = container.current
-        if (!element) return
+        if (!element || waitingForHome) return
         let isClosed = false
         let map: LibreMap | undefined
         let isStarted = false
@@ -170,7 +173,7 @@ export const useMap = (scene:MapScene) => {
                 if (isClosed) return
                 // Let a pending recent location arrive alongside MapLibre instead
                 // of fetching national tiles immediately before the local tiles.
-                if (currentScene().pendingFocus && performance.now()<deadline) {
+                if (!isHome && currentScene().pendingFocus && performance.now()<deadline) {
                     await new Promise<void>(resolve=>{
                         const release=()=>{
                             clearTimeout(timer)
@@ -298,12 +301,12 @@ export const useMap = (scene:MapScene) => {
             active.current=null
             map?.remove()
         }
-    },[attempt,isAtlas,isHome])
+    },[attempt,isAtlas,isHome,waitingForHome])
     const chooseArea=useEffectEvent((region:string)=>atlas.choose(region))
     useEffect(() => {
         // Hidden tabs have no layout box. Reframe on first reveal without resetting ordinary tab changes.
         const element=container.current
-        if (!element) return
+        if (!element || waitingForHome) return
         const stopResize = afterResize(element,() => {
             const width = element.clientWidth, height = element.clientHeight
             if (!width || !height) return
@@ -338,7 +341,7 @@ export const useMap = (scene:MapScene) => {
             stopResize()
         })
         return stopResize
-    },[scope])
+    },[scope,waitingForHome])
 
     const atlasPins=useMemo(()=>!viewport || !isAtlas?[]:
         visitMarkers(scene.pins,viewport.camera,viewport.width,viewport.height,atlas.position.country),
