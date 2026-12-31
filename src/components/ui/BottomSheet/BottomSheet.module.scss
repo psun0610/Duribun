@@ -41,25 +41,23 @@
     padding-bottom:0;
     >header { padding-block:var(--space-12); }
 }
-.sheet [data-sheet-actions] {
-    position:sticky;
-    bottom:0;
-    z-index:3;
-    background:var(--surface);
-}
-.sheet [data-sheet-actions] >button:only-child {width:100%;}
-.sheet[data-multi-step] [data-sheet-actions] {
-    padding-block:var(--space-12) max(var(--space-16),env(safe-area-inset-bottom));
-    &::before {
-        content:'';
-        position:absolute;
-        inset:auto 0 100%;
-        height:var(--space-12);
-        background:linear-gradient(transparent,var(--surface));
-        pointer-events:none;
+// Only a page's own CTA may stretch its content. A nested dialog owns its own actions.
+.sheet.dialog[open][data-page-path]:has(> .stack > :is([data-bottom-cta=fixed],[data-cta-form])) {
+    display:flex;
+    flex-direction:column;
+    padding-bottom:0;
+    > header {flex:none;}
+    > .stack {
+        flex:1 0 auto;
+        > * {flex-shrink:0;}
+        > [data-cta-form], > [data-cta-form] > fieldset {
+            flex:1 0 auto;
+            display:flex;
+            flex-direction:column;
+            min-width:0;
+        }
     }
 }
-.sheet[data-keyboard] [data-sheet-actions] { padding-bottom:var(--space-12); }
 .sheet[data-compact] >header { padding-block:var(--space-8); }
 @keyframes slide { from { transform:translateY(28px); opacity:.7; } to { transform:none; opacity:1; } }
 @media(prefers-reduced-motion:no-preference) {

@@ -1,0 +1,30 @@
+.actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--control-gap);
+    width:100%;
+    min-width:0;
+    flex:none;
+
+    &[data-layout=row] {grid-template-columns:repeat(2,minmax(0,1fr));}
+    > :is(button,a) {width:100%; min-width:0;}
+    > :is(p,[role=alert],[role=status]) {grid-column:1/-1;}
+    &[data-bottom-cta=fixed] {
+        position:sticky;
+        bottom:0;
+        z-index:3;
+        margin-block-start:auto;
+        padding-block:var(--space-12) var(--space-16);
+        background:var(--surface);
+        &[data-safe-area] {padding-bottom:max(var(--space-16),env(safe-area-inset-bottom));}
+    }
+}
+
+// The dialog already tracks visualViewport. Keep both actions in DOM order.
+:global(dialog[data-keyboard]) .actions[data-bottom-cta=fixed] {
+    padding-block:var(--space-8);
+}
+:global(dialog[data-compact]) .actions[data-bottom-cta=fixed] {
+    padding-block:var(--space-4);
+    >button {min-height:var(--touch-target);padding-block:var(--space-6);}
+}

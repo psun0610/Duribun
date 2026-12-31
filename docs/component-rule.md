@@ -1,5 +1,7 @@
 # Component Writing Rules
 
+모바일 UI는 구현 전에 [TDS Mobile 공식 문서](https://tossmini-docs.toss.im/tds-mobile/)에서 해당 동작을 가장 먼저 확인한다. [하단 행동 배치](../DESIGN.md#하단-행동-배치)에 따라 전체 화면에서는 FixedBottomCTA.Single, 짧은 시트에서는 BottomCTA.Single을 쓴다. 두 버튼은 Double에 leftButton과 rightButton을 전달한다. 세로 배치는 layout="stack"을 쓴다. 기존 Button의 제출과 비활성 상태는 유지한다.
+
 ## 공통 폼 컨트롤
 
 - 새 화면과 기존 화면 모두 `@/components/ui`에서 `Button`, `IconButton`, `Input`, `Select`, `Textarea`, `Checkbox`를 가져온다. 라벨을 함께 구성할 때는 `TextField`, `SelectField`, `TextareaField`를 쓸 수 있다. 도메인 컴포넌트는 이 요소들을 조합한다.

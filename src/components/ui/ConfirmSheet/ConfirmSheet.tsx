@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button } from '../Button'
 import type { ConfirmSheetProps } from './types/confirmSheet.types'
@@ -12,7 +13,9 @@ export function ConfirmActions({description, confirmLabel, cancelLabel='취소',
     return <>
         <p>{description}</p>
         {error && <p role="alert">{error}</p>}
-        <Button variant="neutral" disabled={busy} onClick={close}>{cancelLabel}</Button>
-        <Button variant="primary" disabled={busy} onClick={onConfirm}>{confirmLabel}</Button>
+        <BottomCTA.Double layout="stack"
+            leftButton={<Button variant="neutral" disabled={busy} onClick={close}>{cancelLabel}</Button>}
+            rightButton={<Button variant="primary" disabled={busy} onClick={onConfirm}>{confirmLabel}</Button>}
+        />
     </>
 }

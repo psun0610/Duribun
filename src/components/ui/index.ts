@@ -1,3 +1,5 @@
+export { BottomCTA, FixedBottomCTA } from './BottomCTA'
+export type { BottomCTAProps, FixedBottomCTAProps } from './BottomCTA'
 export { MenuItem, MenuList } from './MenuList'
 export type { MenuItemProps, MenuListProps } from './MenuList'
 export { BottomSheet } from './BottomSheet'
