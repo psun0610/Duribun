@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PlaceSummary } from './PlaceSummary'
 import { Button, ConfirmSheet, MenuItem, MenuList, MoreButton } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
@@ -131,9 +132,9 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
         </>}
         {error&&<p role="alert">{error}</p>}
         {edit.version!==place.version&&<Button variant="neutral" onClick={()=>begin(pinOpen)}>최신 기록 다시 확인하기</Button>}
-        <div data-sheet-actions><Button variant="primary" disabled={waiting || edit.version!==place.version ||
+        <BottomCTA><Button variant="primary" disabled={waiting || edit.version!==place.version ||
             ((visited||visiting)&&(date===''||!!date&&date>dayInKorea()))}
-            onClick={()=>process(visiting?'visit':'updatePlace')}>{visiting?'방문 저장하기':'변경 저장하기'}</Button></div>
+            onClick={()=>process(visiting?'visit':'updatePlace')}>{visiting?'방문 저장하기':'변경 저장하기'}</Button></BottomCTA>
         {visited && (canUndo || place.myReview) && <div className={s.danger}>
             {canUndo && <Button variant="neutral" disabled={waiting} onClick={()=>setUndo(true)}>방문 취소</Button>}
             {place.myReview && <Button variant="neutral" disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</Button>}

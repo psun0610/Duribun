@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, MapPin, Pencil } from 'lucide-react'
@@ -286,8 +287,10 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         {receipt ? <div className={r.entry}>
             {!submitting && <>
                 <p role="alert">{photos.length>0 && '남은 사진 '+photos.length+'장. '}{error}</p>
+                <FixedBottomCTA>
                 <Button variant="primary" size="lg" onClick={submit} disabled={locked}>{pendingPin?'위치 다시 저장':'사진 다시 저장'}</Button>
                 <Button variant="ghost" onClick={back}>기록 보기</Button>
+                </FixedBottomCTA>
             </>}
         </div> : editing || stage==='entry' ?
             <RegistrationEntry mapEntry initial={entry} submit={start} cancel={editing ? ()=>setEditing(false) : undefined}/> :
@@ -309,7 +312,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                 }}/>
             </div> :
         stage==='manual' ?
-            <form className={r.entry} onSubmit={event=>{event.preventDefault();void locate()}}>
+            <form data-cta-form className={r.entry} onSubmit={event=>{event.preventDefault();void locate()}}>
                 <Button className={r.query} variant="neutral" aria-label="수정" onClick={()=>{cancelLocation();setEditing(true)}}>
                     <Pencil size={16} aria-hidden/><span>{keyword(entry)}</span><b>수정</b>
                 </Button>
@@ -327,12 +330,12 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                     {fullAddress.length>150 && <p role="alert">지역을 포함해 150자 이내로 입력해 주세요.</p>}
                     {error && <p role="alert">{error}</p>}
                 </div>
-                <div data-sheet-actions className={r.actions}><Button variant="primary" size="lg" type="submit" isLoading={locating}
+                <FixedBottomCTA className={r.actions}><Button variant="primary" size="lg" type="submit" isLoading={locating}
                     disabled={locked || mismatch || fullAddress.length>150 || !!street.trim() && !verified}>
                     {visiting?'방문 정보 입력하기':'후보 정보 입력하기'}
-                </Button></div>
+                </Button></FixedBottomCTA>
             </form> :
-            <form onSubmit={event=>{event.preventDefault();void submit()}}>
+            <form data-cta-form onSubmit={event=>{event.preventDefault();void submit()}}>
                 <fieldset className={r.fields} disabled={locked}>
                     <div className={r.selected}>
                         {location && (!revisit || hit) && <Button variant="ghost" aria-label="지도 보기" aria-expanded={showMap}
@@ -378,9 +381,9 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                         </Button>)}
                     </div>}
                     {error && <p role="alert">{error}</p>}
-                    <div data-sheet-actions className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate || !!sameDay || (!revisit && !manualCategory)}>
+                    <FixedBottomCTA className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate || !!sameDay || (!revisit && !manualCategory)}>
                         {matches ? '별개 장소로 저장하기' : visiting ? '기록 저장' : copy.candidate}
-                    </Button></div>
+                    </Button></FixedBottomCTA>
                 </fieldset>
             </form>}
         {submitting && <SaveProgress/>}

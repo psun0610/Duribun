@@ -1,5 +1,6 @@
 'use client'
 
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
@@ -27,7 +28,7 @@ const EmailOutcome = ({ next, mode, result, deliveryLimited, restart }: EmailOut
             {!updated && deliveryLimited && (
                 <p className={styles.summary}>{verify ? copy.limited : copy.resetLimited}</p>
             )}
-            <div className={styles.footer}>
+            <FixedBottomCTA className={styles.footer}>
                 {!updated && (
                     <form action={resend} aria-busy={pending}>
                         <Input type="hidden" name="mode" value={verify ? 'resend' : 'forgot'} />
@@ -43,7 +44,7 @@ const EmailOutcome = ({ next, mode, result, deliveryLimited, restart }: EmailOut
                 {mode === 'email'
                     ? <Button variant="primary" size="lg" type="button" onClick={restart}>{copy.returnToLogin}</Button>
                     : <Link href={loginPath(next, 'email')} className={styles.submit}>{copy.returnToLogin}</Link>}
-            </div>
+            </FixedBottomCTA>
         </>
     )
 }
@@ -99,7 +100,7 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
                 {reset && result.error && !pending &&
                     <Link href={loginPath(next, 'forgot')} className={styles.retry}>{copy.requestAgain}</Link>}
             </div>
-            <div className={styles.footer}>
+            <FixedBottomCTA className={styles.footer}>
                 <Button variant="primary" size="lg" type="submit" disabled={pending}>
                     {pending ? <Skeleton variant="action" label={copy.pending}/> : EMAIL_SUBMIT[mode]}
                 </Button>
@@ -109,7 +110,7 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
                         <Link href={loginPath(next, 'signup')}>{copy.signup}</Link>
                     </div>
                 )}
-            </div>
+            </FixedBottomCTA>
         </form>
     )
 }

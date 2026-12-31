@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { useRef, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui'
@@ -90,11 +91,11 @@ export function PlacePhotoSettings({place,session,close,picker}: Props) {
             </Button>
         </>}
         {error && <p role="alert">{error}</p>}
-        <div data-sheet-actions>
+        <FixedBottomCTA>
             <Button variant="primary" disabled={locked || !!selectionError || stale} onClick={submit}>
                 {dirty?'변경 저장하기':'완료'}
             </Button>
-        </div>
+        </FixedBottomCTA>
         {sharing && <Sharing session={session} close={()=>setSharing(false)} placeId={place.id}/>}
     </BottomSheet>
 }

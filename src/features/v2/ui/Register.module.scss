@@ -205,30 +205,6 @@
 }
 @keyframes arrive { from { opacity:0; transform:translateY(5px); } }
 
-.sheet .entryActions {
-    display:grid;
-    gap:var(--control-gap);
-    >button {width:100%;}
-    >[data-sheet-actions] {position:static;padding:0;}
-    >[data-sheet-actions]::before {display:none;}
-}
-.sheet[data-keyboard]:has(.entryActions) {
-    display:flex;
-    flex-direction:column;
-    >header, .progress {flex-shrink:0;}
-    >div {flex:1 0 auto;}
-    .entry {flex:1;}
-}
-.sheet[data-keyboard] .entryActions {
-    display:contents;
-    >[data-sheet-actions] {
-        position:sticky;
-        order:1;
-        margin-block-start:auto;
-        padding-block:var(--space-8) var(--heading-gap);
-        >button {width:100%;}
-    }
-}
 .sheet[data-compact]:has(.entryActions) {
     .progress {margin-block-end:var(--control-gap);}
     .question {font-size:var(--type-heading);margin-block-end:var(--heading-gap);}
@@ -237,16 +213,13 @@
         > label {display:grid;grid-template-columns:3.1em minmax(0,1fr);align-items:center;}
         input,[role=combobox] {padding-inline:var(--control-gap);min-width:0;}
     }
-    .entry input, .entry [role=combobox], .entryActions > button {scroll-margin-block:var(--touch-target) var(--page-bottom);}
+    .entry input, .entry [role=combobox] {scroll-margin-block:var(--touch-target) var(--page-bottom);}
 }
 @media (max-height:400px) {
     .sheet[data-compact]:has(.entryActions) .question {position:absolute;clip-path:inset(50%);height:1px;overflow:hidden;}
     .sheet[data-compact]:has(.entryActions) >header >button {flex-basis:var(--tool-target);min-height:var(--tool-target);}
     .sheet[data-compact]:has(.entryActions) .entry {gap:var(--space-4);}
     .sheet[data-compact]:has(.entryActions) .progress {margin-block-end:var(--space-4);}
-    .sheet[data-compact] .entryActions > [data-sheet-actions] {padding-block:var(--space-4) var(--space-6);}
-    .sheet[data-compact] .entryActions > [data-sheet-actions] >button {min-height:var(--tool-target);padding:var(--button-padding-compact);}
-    .sheet[data-compact] .entryActions > button {min-height:var(--tool-target);padding:var(--button-padding-compact);}
     .sheet[data-compact] .entry input,.sheet[data-compact] .entry [role=combobox] {padding-block:var(--space-4);min-height:var(--tool-target);}
 }
 @container (max-width:19rem) {

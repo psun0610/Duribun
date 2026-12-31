@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PairScore } from './PairScore'
 import { useState } from 'react'
 import { Check, Images, ChevronRight, Plus } from 'lucide-react'
@@ -103,14 +104,14 @@ function NewVisit({session,place,select,saved,close}:Props & {close:()=>void}) {
             <RegistrationPhotos items={photos} change={setPhotos} busy={working || session.busy} preparing={setPreparing}/>
         </>}
         {error&&<p role="alert">{error}</p>}
-        <div data-sheet-actions>
+        <BottomCTA>
             {same && !receipt ? <>
                 <p>{date?'이미 이날 방문한 기록이 있어요.':'이미 날짜 미상으로 남긴 기록이 있어요.'}</p>
                 <Button variant="neutral" disabled={busy} onClick={()=>{close();select(same)}}>기존 기록 보기</Button>
             </> : <Button variant="primary" disabled={busy || date==='' || !!date && date>dayInKorea()} onClick={submit}>
                 {receipt?'남은 사진 다시 저장':'기록 저장'}
             </Button>}
-        </div>
+        </BottomCTA>
         {working && <SaveProgress/>}
     </BottomSheet>
 }

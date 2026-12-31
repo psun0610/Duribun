@@ -50,7 +50,8 @@
     & svg:last-child { margin-left:auto; }
     & strong { color:var(--choice-text); }
     & footer { display:grid; gap:var(--space-8); margin-top:var(--guide-action-gap); }
-    &:has(>footer[data-sheet-actions]) { row-gap:0; >div+div {margin-top:var(--space-group);} >footer[data-sheet-actions] {margin-top:var(--form-action-gap);} }
+    &:has(>footer[data-bottom-cta=fixed]) { display:flex; flex-direction:column; flex:1; >footer {margin-top:auto;} }
+    &:has(>footer[data-bottom-cta=inline]) { row-gap:0; >div+div {margin-top:var(--space-group);} >footer[data-bottom-cta=inline] {margin-top:var(--form-action-gap);} }
 }
 .editSheet[data-keyboard] {
     padding-bottom:0;

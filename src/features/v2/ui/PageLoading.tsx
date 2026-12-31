@@ -1,5 +1,6 @@
 'use client'
 
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { ReviewComment } from './ReviewComment'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
@@ -61,20 +62,21 @@ export function PendingBody({variant,path}:PendingProps) {
         case 'register': return path==='add' ? <>
             <AddPlaceMenu/>
         </> : <>
-            <div className={styles.registration} role="status" aria-label="장소 입력란 불러오는 중">
+            <div className={styles.registration} data-cta-form role="status" aria-label="장소 입력란 불러오는 중">
                 <h3>{candidate?'어디에 가고 싶나요?':'어디에 다녀왔나요?'}</h3>
                 <div>장소명<Bone/></div>
                 <div>지역<Bone/></div>
-                <Bone/><Bone/>
+                <FixedBottomCTA><Bone/><Bone/></FixedBottomCTA>
             </div>
         </>
-        case 'writer': case 'reviewFields': return <div className={styles.writerFields}>
+        case 'writer': case 'reviewFields': return <div className={styles.writerFields} data-cta-form>
             {variant==='writer' && <Skeleton variant="results"/>}
             <QuickRating/>
             <div className={w.rubric}><Button variant="neutral" disabled>상세 평가</Button></div>
             <div className={w.commentGroup}><ReviewComment value="" count={0}/></div>
             <section className={w.verdict}><RecommendationPicker/></section>
             <section className={styles.photoField}><h3>사진과 공개 설정</h3><div className={memory.uploads}><Bone className={styles.photoTile}/></div></section>
+            <FixedBottomCTA><Bone className={styles.saveButton}/></FixedBottomCTA>
         </div>
         case 'day': return <><Skeleton variant="results"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
         case 'dayEdit': return <>

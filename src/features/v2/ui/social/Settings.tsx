@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { ScopePicker } from './ScopePicker'
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Checkbox, Input, Textarea } from '@/components/ui'
@@ -69,10 +70,10 @@ export function Settings({session,close,placeId}:Props) {
             </>}
         </div>}
         {error && <p role="alert">{error}</p>}
-        <div className={s.bottom} data-sheet-actions="">
+        <BottomCTA fixed={!placeId} className={s.bottom}>
             {data && placeId && (data.manual || data.complete && !data.publishedScope)?
                 <Button variant="primary" onClick={close}>확인</Button>:data?<Button variant="primary" isLoading={busy} disabled={profile&&!data.title.trim()} onClick={confirm}>
                 {profile?'프로필 저장':'설정 저장'}</Button>:error?<Button variant="neutral" onClick={()=>{setError('');retry(n=>n+1)}}>다시 시도하기</Button>:null}
-        </div>
+        </BottomCTA>
     </BottomSheet>
 }

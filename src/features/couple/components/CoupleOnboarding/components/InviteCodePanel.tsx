@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { useState } from 'react'
 import { InviteCode } from '@/features/invitation/components/InviteCode'
 import { InviteActions } from '@/features/invitation/components/InviteActions'
@@ -12,9 +13,9 @@ export const InviteCodePanel = ({state, busy, cancel}: InviteCodePanelProps) => 
             <InviteCode code={state.code || ''} label={COPY.code} disabled={busy} notify={setFeedback}/>
             <p role="status">{feedback || COPY.send}</p>
         </div>
-        <div className={shared.footer}>
+        <FixedBottomCTA className={shared.footer}>
             <InviteActions invitation={{kind:'couple', code:state.code || '', name:state.self?.displayName ?? '연인'}}
                 disabled={busy} notify={setFeedback} cancel={state.canCancelInvite ? cancel : undefined}/>
-        </div>
+        </FixedBottomCTA>
     </>
 }

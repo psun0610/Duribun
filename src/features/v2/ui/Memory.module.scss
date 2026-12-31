@@ -19,7 +19,6 @@
     >div {gap:var(--section-gap);padding-top:var(--space-16);}
     .identity {margin:0;padding-bottom:0;border:0;}
     .photoField {gap:var(--control-gap);}
-    .save {margin:0;}
     .save>button:disabled {opacity:1;text-shadow:none}
     section {scroll-margin:80px 0 148px}
     section h3 {font-size:var(--type-body);}
@@ -29,7 +28,6 @@
     overflow-y:auto;
 }
 .writer.writer[data-compact] {
-    .save {position:static;}
     textarea:focus {max-height:max(80px, calc(var(--sheet-visible-height) - 72px));}
 }
 .metric {
@@ -54,7 +52,7 @@
 }
 .tags.tags button[aria-pressed=true]{color:var(--choice-text,#134637);background:var(--choice,#e1f1e9);}
 .save {
-    position:sticky;bottom:0;z-index:3;padding:var(--space-8) 0 max(var(--section-inset),env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);
+    border-top:1px solid var(--line);
     >button{width:100%;}
     >div {justify-content:center;flex-wrap:wrap; font-size:var(--type-badge);gap:var(--space-4);margin-bottom:var(--space-4)}
     >div button {border:none;padding:var(--space-4) var(--space-8);min-height:var(--touch-target);color:var(--pine);text-decoration:underline;text-underline-offset:4px;}
@@ -276,7 +274,6 @@
     table{font-size:var(--type-label);width:100%;table-layout:fixed;text-align:center;padding:0 0 var(--space-12)}
     th,td {padding:var(--space-6) var(--space-2);}
 }
-@media(max-height:500px){.save {position:static}}
 @media(max-width:380px){.scale svg{width:23px;height:23px}}
 .facts {
     small,button,svg {flex:none;white-space:nowrap;}

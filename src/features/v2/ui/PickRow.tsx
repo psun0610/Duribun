@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PairMark } from './PairMark'
 import { PlaceSummary } from './PlaceSummary'
 import { Button, MenuItem, MenuList, MoreButton } from '@/components/ui'
@@ -151,11 +152,11 @@ export function PickSheet({session,place,close,saved,visited,initial}:PickSheetP
                 </>}
                 {step==='photos' && <PickPhotos session={session} place={place} uploading={uploading} setUploading={setUploading}/>}
                 {error && <p role="alert">{error}</p>}
-                {(visiting || step==='edit') && <div data-sheet-actions>
+                {(visiting || step==='edit') && <BottomCTA>
                     <Button disabled={waiting || (visiting && (date==='' || !!date && date>dayInKorea()))} onClick={submit}>
                         {visiting?'기록 저장':'변경 저장하기'}
                     </Button>
-                </div>}
+                </BottomCTA>}
             </>}
         </div>
     </BottomSheet>

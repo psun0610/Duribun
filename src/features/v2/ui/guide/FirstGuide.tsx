@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { Heart, LockKeyhole, Map, MapPin } from 'lucide-react'
 import Image from 'next/image'
@@ -83,7 +84,9 @@ export function FirstGuide({session, onFinish, onBack, replayMap}: GuideProps) {
                 <span>둘 다 후기를 남기면<br/>장소 사진과 후기를 함께 봐요.</span>
             </div>
         </>}
-        <Button variant="primary" size="lg" type="button" disabled={session.busy}
+        <FixedBottomCTA.Single>
+            <Button variant="primary" size="lg" type="button" disabled={session.busy}
             onClick={() => map ? onFinish('done') : setMap(true)}>{map ? '홈으로 가기' : '다음'}</Button>
+        </FixedBottomCTA.Single>
     </section>
 }

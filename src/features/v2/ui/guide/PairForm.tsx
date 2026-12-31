@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { Input, Select } from '@/components/ui/Field'
 import { CalendarDays, ChevronDown } from 'lucide-react'
@@ -80,7 +81,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
                 {date && <strong>D+{togetherDays(date, dayInKorea())}</strong>}<ChevronDown size={18}/>
             </Button>
         </div>
-        <footer data-sheet-actions={editing||undefined}>
+        <BottomCTA fixed={!editing} as="footer">
             {conflict ? <>
                 <span role="alert">커플 정보가 바뀌었어요.</span>
                 <Button variant="neutral" type="button" className={s.text} onClick={() => {
@@ -95,7 +96,7 @@ export function PairForm({session, editing, onContinue, onSkip}: PairProps) {
                 {!editing && <Button variant="neutral" type="button" className={s.secondary} disabled={busy}
                     onClick={() => save(true)}>나중에 정하기</Button>}
             </>}
-        </footer>
+        </BottomCTA>
     </form>
     return <>
         {editing ? <BottomSheet className={p.editSheet} steps={2} title="커플 정보 수정" close={onContinue} busy={busy}>{fields}</BottomSheet> :

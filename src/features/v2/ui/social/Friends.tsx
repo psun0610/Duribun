@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button, ConfirmActions, InviteCodeInput } from '@/components/ui'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Check, MailOpen, Send, UserPlus } from 'lucide-react'
@@ -90,7 +91,7 @@ export function Friends({session,received,close,profile,update}:Props) {
                     <small>24시간 안에 한 커플만 쓸 수 있어요.</small>
                 </>}
             </div>
-            <div data-sheet-actions="" className={s.actions}>
+            <FixedBottomCTA className={s.actions}>
                 {notice && <p role="status">{notice}</p>}
                 {page==='invite' && <>
                     <Button variant="primary" leftIcon={<Send size={18}/>} onClick={()=>code?go('code'):generate()}>
@@ -106,7 +107,7 @@ export function Friends({session,received,close,profile,update}:Props) {
                     <InviteActions invitation={invitation} disabled={busy} notify={notify}
                         cancel={()=>void run('cancel',{},()=>{setCode('');go('invite')})}/>
                 </>}
-            </div>
+            </FixedBottomCTA>
         </>}
         {error && <p role="alert">{error}</p>}
         {page==='friends' && received && <Button variant="ghost" leftIcon={<ArrowLeft/>} onClick={close}>발견으로</Button>}

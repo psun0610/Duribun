@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PairScore } from '../PairScore'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button, Input, MoreButton, Select } from '@/components/ui'
@@ -36,10 +37,10 @@ export function FilterPanel({items,text,current,close,apply,next,loading}:{
                 value={value[key]} onChange={id=>set({...value,[key]:id})}
                 options={Object.entries(values).map(([value,label])=>({value,label}))}/></div>)}
         {next && <Button variant="neutral" isLoading={loading} onClick={next}>다음 추천도 확인하기</Button>}
-        <div className={s.row} data-sheet-actions="">
+        <BottomCTA layout="row" className={s.row}>
             <Button variant="neutral" onClick={()=>set(initial)}>초기화</Button>
             <Button variant="primary" onClick={()=>apply(value)}>후기 {filtered(items,text,value).length}개 보기</Button>
-        </div>
+        </BottomCTA>
     </BottomSheet>
 }
 
@@ -121,8 +122,8 @@ export function AddPick({close,save,busy,error}:{close:()=>void;save:(label:stri
         <label>장소명<Input placeholder="우리만의 장소 이름" value={label} maxLength={76}
             onChange={e=>set(e.target.value)}/></label>
         {error && <p role="alert">{error}</p>}
-        <div data-sheet-actions=""><Button variant="primary" isLoading={busy} disabled={!label.trim()||!area}
-            onClick={()=>save(label,area)}>저장하기</Button></div>
+        <BottomCTA><Button variant="primary" isLoading={busy} disabled={!label.trim()||!area}
+            onClick={()=>save(label,area)}>저장하기</Button></BottomCTA>
     </BottomSheet>
 }
 

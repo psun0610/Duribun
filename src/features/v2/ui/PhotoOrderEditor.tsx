@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useRef, useState } from 'react'
 import type { Photo } from '../types'
@@ -58,7 +59,7 @@ export function PhotoOrderEditor({photos,version,placeId,session,url,selected,cl
             <PhotoStrip items={items} index={index} first={first} cover={first?ids[0]:undefined}
                 move={move} disabled={busy} select={i=>select(ids[i])}/>
             {error && <p role="alert">{error}</p>}
-            <Button variant="primary" type="button" onClick={save} disabled={!dirty||busy||locked}>순서 저장</Button>
+            <BottomCTA.Single><Button variant="primary" type="button" onClick={save} disabled={!dirty||busy||locked}>순서 저장</Button></BottomCTA.Single>
         </>}
         {busy && <SaveProgress/>}
     </BottomSheet>

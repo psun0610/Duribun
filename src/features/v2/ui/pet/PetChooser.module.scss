@@ -18,7 +18,9 @@
     input { display:block; scroll-margin-block:120px; }
     [role=alert]:not(:empty) { text-align:left; margin-top:var(--space-6); color:var(--danger-ink); font-size:var(--type-label); }
     form { margin:0; text-align:left; }
-    form > .primary { margin-top:var(--space-16); }
+    form > [data-bottom-cta=inline] { margin-top:var(--space-16); }
+    &:not([data-compact]) { padding-bottom:0; }
+    form:has(> [data-bottom-cta=fixed]) { display:flex; flex-direction:column; flex:1; }
     :where(dialog) { text-align:left; }
     dialog h2 { margin:0; }
 }

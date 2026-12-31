@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { ProfilePhotoPicker } from '../avatar/ProfilePhotoPicker'
 import { ReviewPreferences } from '@/features/profile/components/ReviewPreferences'
 import { togetherDays } from './guide/utils/pair.utils'
@@ -134,7 +135,7 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
                 {state.pair?.reviewStyle && <ReviewPreferences initial={state.pair.reviewStyle} disabled={busy}/>}
                 <label>내 이메일<Input disabled value={state.self?.email ?? ''}/></label>
                 {error && <p role="alert">{error}</p>}
-                <div data-sheet-actions><Button type="submit" variant="primary" disabled={busy}>저장하기</Button></div>
+                <BottomCTA><Button type="submit" variant="primary" disabled={busy}>저장하기</Button></BottomCTA>
             </form>
         </BottomSheet>}
         {sheet === 'disconnect' && <BottomSheet steps={confirm ? 2 : 1} title={copy.disconnect} close={confirm ? () => setConfirm(false) : close} busy={busy}>

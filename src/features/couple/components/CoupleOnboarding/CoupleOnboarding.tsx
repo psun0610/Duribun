@@ -1,5 +1,6 @@
 'use client'
 
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
 import { Heart } from 'lucide-react'
@@ -29,10 +30,10 @@ export const CoupleOnboarding = ({ initial, run, preview, home = '/app', logout 
         <h1 tabIndex={-1} ref={title}>{incoming?incoming.sender+'님과 연결할까요?':TITLE[mode]}</h1>
         {incoming && <>
             <p>연결하면 둘만의 데이트 기록을 함께 볼 수 있어요.</p>
-            <div className={shared.footer}>
+            <FixedBottomCTA className={shared.footer}>
                 <Button variant="primary" size="lg" onClick={accept} disabled={busy}>연인과 연결하기</Button>
                 <Button variant="secondary" size="lg" onClick={()=>navigate('select')} disabled={busy}>나중에</Button>
-            </div>
+            </FixedBottomCTA>
         </>}
         {notice && <p className={styles.notice} role="status">{notice}</p>}
         {error && (!editing || uncertain) && <p className={styles.notice} role="alert">{error}</p>}
@@ -46,11 +47,11 @@ export const CoupleOnboarding = ({ initial, run, preview, home = '/app', logout 
             busy={busy} cancel={() => navigate('cancel')}/>}
         {mode === 'cancel' && !uncertain && <>
             <p className={styles.notice}>{COPY.confirm}</p>
-            <div className={shared.footer}>
+            <FixedBottomCTA className={shared.footer}>
                 <Button variant="primary" size="lg" disabled={busy} onClick={handleBack}>{COPY.keep}</Button>
                 <Button variant="secondary" size="lg" disabled={busy} onClick={() => cancel('join')}>{COPY.cancelJoin}</Button>
                 <Button variant="secondary" size="lg" disabled={busy} onClick={() => cancel('select')}>{COPY.cancelRestart}</Button>
-            </div>
+            </FixedBottomCTA>
         </>}
         {mode === 'active' && <>
             {state.name && <strong className={styles.team}>{state.name}</strong>}
@@ -59,7 +60,7 @@ export const CoupleOnboarding = ({ initial, run, preview, home = '/app', logout 
                 <Heart size={24} aria-hidden/>
                 <Participant person={state.partner}/>
             </div>
-            <div className={shared.footer}><a className={shared.submit} href={home}>{state.pair?.guide==='new'?'다음':COPY.home}</a></div>
+            <FixedBottomCTA className={shared.footer}><a className={shared.submit} href={home}>{state.pair?.guide==='new'?'다음':COPY.home}</a></FixedBottomCTA>
         </>}
     </SetupFrame>
 }

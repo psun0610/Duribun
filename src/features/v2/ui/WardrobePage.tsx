@@ -1,5 +1,6 @@
 'use client'
 
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef } from 'react'
 import { Check, ChevronLeft, Coffee, Hand, Heart, LockKeyhole, Map, MapPin, Maximize2, Play, Shirt, Store } from 'lucide-react'
@@ -108,7 +109,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                     </section>
                 </>}
             </div>
-            <div className={s.footer}>
+            <FixedBottomCTA layout="row" className={s.footer}>
                 {conflict ? <p role="alert">두리가 달라졌어요. 최신 모습으로 다시 골라 주세요.</p> :
                     error ? <p role="alert">{error}</p> :
                     notice ? <p role="status">{notice}</p> :
@@ -123,7 +124,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                     <Button variant="primary" size="lg" type="button" className={s.save} disabled={!changed || !!locked || busy} onClick={save}>
                         우리 두리에 적용
                     </Button>)}
-            </div>
+            </FixedBottomCTA>
         </div>
     </>
 }

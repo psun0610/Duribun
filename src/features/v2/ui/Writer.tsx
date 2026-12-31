@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PlaceSummary } from './PlaceSummary'
@@ -214,7 +215,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                     setError(undefined)
                 }}>{sharingChanged ? '최신 공유 설정으로 이어가기' : '확인하고 작성 이어가기'}</Button>
             </section>}
-            <footer className={s.save} data-sheet-actions>
+            <FixedBottomCTA as="footer" className={s.save}>
                 {changed && !drafts[rubric.category] && <p role="status">
                     상대가 먼저 {categories[category]} 후기를 남겼어요. 별점과 태그를 확인해 주세요.
                 </p>}
@@ -223,7 +224,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                     {!ready ? (simple?'별점을 골라 주세요':'항목별 별점을 골라 주세요') :
                         place.myRated ? '변경 저장하기' : '별점 저장'}
                 </Button>
-            </footer>
+            </FixedBottomCTA>
         </>}
     </BottomSheet>
 }

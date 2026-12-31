@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { Skeleton } from '@/features/v2/ui/Skeleton'
@@ -45,10 +46,10 @@ export const JoinCoupleForm = ({join, error, busy, onSave, onEdit}: JoinCoupleFo
             </div>
             {message && <p id="problem" role="alert">{message}</p>}
         </div>
-        <div className={shared.footer}>
+        <FixedBottomCTA className={shared.footer}>
             <Button type="submit" variant="primary" size="lg" disabled={busy || !ready}>
                 {busy ? <Skeleton variant="action" label={COPY.pending}/> : join ? COPY.enter : COPY.create}
             </Button>
-        </div>
+        </FixedBottomCTA>
     </form>
 }

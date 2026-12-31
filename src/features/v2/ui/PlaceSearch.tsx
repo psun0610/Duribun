@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { SearchField } from '@/components/ui/SearchField'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, MapPin, Search } from 'lucide-react'
@@ -29,7 +30,7 @@ export function RegistrationEntry({initial,submit,cancel,mapEntry}:EntryProps) {
     const commit = (direct:boolean) => {
         if (ready && (direct || !tooLong)) submit({...value,name:value.name.trim()},direct)
     }
-    return <form className={r.entry} onSubmit={event => {event.preventDefault();commit(false)}}>
+    return <form data-cta-form className={r.entry} onSubmit={event => {event.preventDefault();commit(false)}}>
         <label>장소명
             <Input aria-label="장소명" placeholder="장소 이름을 입력해 주세요" value={value.name} required
                 enterKeyHint="search" autoComplete="off" maxLength={80}
@@ -44,17 +45,15 @@ export function RegistrationEntry({initial,submit,cancel,mapEntry}:EntryProps) {
             </Select>
         </label>
         {tooLong && <p role="alert" id="query-limit">검색하려면 장소명을 77자 이내로 줄여 주세요.</p>}
-        <div className={r.entryActions}>
-            <div data-sheet-actions>
+        <FixedBottomCTA className={r.entryActions}>
             <Button variant="primary" size="lg" type="submit" disabled={!ready || tooLong}>
                 <Search size={18} aria-hidden/>{unchanged ? '돌아가기' : '장소 검색하기'}
             </Button>
-            </div>
             {cancel ? <Button variant="ghost" onClick={cancel}>취소</Button> :
                 <Button variant="neutral" disabled={!ready} onClick={()=>commit(true)}>
                     <MapPin size={17} aria-hidden/>{mapEntry?'지도에서 직접 추가':'주소 직접 입력'}
                 </Button>}
-        </div>
+        </FixedBottomCTA>
     </form>
 }
 

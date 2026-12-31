@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button, MenuItem } from '@/components/ui'
 import { Input } from '@/components/ui/Field'
 import { Check, Palette } from 'lucide-react'
@@ -34,6 +35,6 @@ export const ThemePanel=({close}:{close:()=>void})=>{
             })}
         </fieldset>
         {unsaved && <p role="status">이 브라우저에서는 새로고침하면 선택한 색이 초기화돼요.</p>}
-        <Button variant="primary" type="button" onClick={close}>완료</Button>
+        <BottomCTA.Single><Button variant="primary" type="button" onClick={close}>완료</Button></BottomCTA.Single>
     </BottomSheet>
 }

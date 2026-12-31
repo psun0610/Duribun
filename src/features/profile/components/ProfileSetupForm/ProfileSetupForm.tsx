@@ -1,5 +1,6 @@
 'use client'
 
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { GenderField } from '../ReviewPreferences'
 import type { Gender } from '../../preferences'
 import { Button } from '@/components/ui/Button'
@@ -61,10 +62,10 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
             : <div className={styles.photo}>{avatar}</div>}
         {broken && <p className={styles.failed} role="status">{copy.failedPreview}</p>}
         {preview
-            ? <div className={shared.footer}>
+            ? <FixedBottomCTA className={shared.footer}>
                 {!broken && <Button variant="primary" size="lg" onClick={() => handleChoice(true)}>{copy.accept}</Button>}
                 <Button variant="secondary" size="lg" onClick={() => handleChoice(false)}>{copy.default}</Button>
-            </div>
+            </FixedBottomCTA>
             : <form className={shared.form} action={submit} ref={form} aria-busy={pending}>
                 <Input type="hidden" name="owner" value={owner}/>
                 <Input type="hidden" name="photo" value={selected ? 'provider' : 'default'}/>
@@ -106,12 +107,12 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                     <GenderField value={gender} change={setGender} disabled={pending}/>
                     {problem && <p role="alert" id="problem">{copy[problem]}</p>}
                 </div>
-                <div className={shared.footer}>
+                <FixedBottomCTA className={shared.footer}>
                     {state.error === 'session' ? <a className={shared.submit} href="/profile/setup">{copy.retry}</a> :
                         <Button type="submit" variant="primary" size="lg" disabled={pending || !length || tooLong || !email.trim() || !validBirthday(birthDate)}>
                             {pending ? <Skeleton variant="action" label={copy.pending}/> : copy.next}
                         </Button>}
-                </div>
+                </FixedBottomCTA>
             </form>}
     </SetupFrame>
 }

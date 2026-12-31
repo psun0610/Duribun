@@ -1,3 +1,4 @@
+import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { useState } from 'react'
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button, Input, Textarea } from '@/components/ui'
@@ -82,6 +83,6 @@ export function DayEdit({day,session,close,dayNotes,reload}:DayEditProps) {
             })}
         </section>
         {error && <p role="alert">{error}</p>}
-        <div data-sheet-actions><Button variant="primary" isLoading={busy} onClick={()=>void save()}>저장하기</Button></div>
+        <FixedBottomCTA><Button variant="primary" isLoading={busy} onClick={()=>void save()}>저장하기</Button></FixedBottomCTA>
     </BottomSheet>
 }
