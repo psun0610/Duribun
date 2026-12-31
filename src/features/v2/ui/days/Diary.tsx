@@ -27,7 +27,6 @@ export function Diary(props:DiaryProps) {
     const {data,session,search,closeSearch,due,setDue,detail,open,externalDate,clearDate,dayNotes,addOnDate}=props
     const {pending,result}=data
     const atlas=!!props.scope
-    const places=props.scope ?? data.places
     const [choosing,showModes]=useState(false)
     const [selected,setSelected]=useJournalChoice<Mode>(session,atlas?'map-view':'view',atlas
         ? ['장소별','지역별','날짜별','갤러리'] : ['날짜별','장소별','갤러리','지역별'])
@@ -38,6 +37,8 @@ export function Diary(props:DiaryProps) {
     const term=search ? query.trim().toLowerCase() : ''
     const [searchMode,setSearchMode]=useState<Mode>('장소별')
     const mode = search ? searchMode : selected
+    // Keep every region accessible after zooming into a group.
+    const places=mode==='지역별' ? data.places : (props.scope ?? data.places)
     const dueCount=places.filter(p=>!p.myRated).length
     const clear = () => {
         setQuery('')
