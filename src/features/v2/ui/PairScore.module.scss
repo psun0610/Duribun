@@ -17,7 +17,7 @@
 }
 .value {min-width:1.625em;text-align:right;}
 .rating[data-compact] {
-    gap:var(--space-2, .125rem);
+    gap:var(--space-2);
     .icon {width:1.5rem;height:1.5rem;transform:scale(.75);grid-template:2rem/2rem;align-content:center;justify-content:center;}
     .value {min-width:0;}
 }
