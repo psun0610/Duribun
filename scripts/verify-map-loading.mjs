@@ -7,7 +7,7 @@ const wk=process.argv.includes('--webkit')
 const port=process.env.PORT || '3236'
 const url='http://127.0.0.1:'+port+'/dev/v2-qa?screen=perf-feed'
 const browser=await (wk ? webkit.launch() : chromium.launch({channel:'msedge'}))
-const visit={id:'0',kind:'visited',version:1,live:'loading',name:'자리',address:'',region:'',
+const visit={id:'0',kind:'visited',version:1,live:'loading',name:'가까운 자리',address:'',region:'서울',
     category:'restaurant',date:'2026-01-01',myRated:true,partnerRated:true,average:4.5}
 const located={...visit,name:'가까운 자리',live:'found',longitude:126.914,latitude:37.5516,
     region:'서울',address:'서울 마포구'}
@@ -64,11 +64,11 @@ try {
     slow=true
     zooms.length=0
     await page.reload({waitUntil:'domcontentloaded'})
-    await button('대구 지역 확대').waitFor()
+    await button('부산 지역 확대').waitFor()
     await home.locator('[data-skeleton=map]').waitFor({state:'hidden'})
     assert.ok(zooms.some(z=>z<7),'Slow location never fell back to the national map')
-    await button('대구 지역 확대').click()
-    await button('대구 지역 확대').waitFor({state:'hidden'})
+    await button('부산 지역 확대').click()
+    await button('부산 지역 확대').waitFor({state:'hidden'})
     position.resolve()
     await button('최근 방문으로 돌아가기').waitFor()
     assert.equal(await button('가까운 자리 상세 보기').count(),0,'Late location overrode exploration')

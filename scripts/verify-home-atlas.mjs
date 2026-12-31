@@ -20,13 +20,13 @@ try {
     }
     const url='http://127.0.0.1:'+(process.env.PORT||3276)+'/dev/v2-qa?screen='
     await page.goto(url+'home')
-    const home=page.getByRole('region',{name:'최근 방문'})
+    const home=page.getByRole('region',{name:'우리 동네'})
     const button=name=>page.getByRole('button',{name,exact:true})
-    const canvas=home.locator('[aria-label="최근 방문 지도"]')
+    const canvas=home.locator('[aria-label="우리 동네 지도"]')
     const walker=button('두리 쓰다듬기')
     const pin=button('소담 상세 보기')
     const other=button('연남 책방 상세 보기')
-    const reset=button('최근 방문으로 돌아가기')
+    const reset=button('우리 동네로 돌아가기')
     await walker.waitFor()
     await home.locator('[data-skeleton=map]').waitFor({state:'hidden'})
     // Same development-only component ref as verify-map-motion.mjs.
@@ -45,22 +45,22 @@ try {
         await page.waitForFunction(([m,expected])=>!m.isMoving() &&
             [...m.getCenter().toArray(),m.getZoom()].every((value,i)=>Math.abs(value-expected[i])<.00001),[map,expected])
     }
-    const initial=[126.914,37.5516,14.5]
+    const initial=[(126.914+126.9105+126.9164)/3,(37.5516+37.5492+37.5478)/3,13.25]
     await matches(initial)
     if (!offline) assert.ok(tiles>0,'No home background tile loaded')
     await other.tap()
     const dialog=page.locator('dialog[open]')
     await dialog.getByText('연남 책방',{exact:true}).first().waitFor()
-    await dialog.getByRole('button',{name:'닫기'}).first().click()
+    await dialog.getByRole('button',{name:'뒤로'}).first().click()
     await dialog.waitFor({state:'hidden'})
     assert.equal(await other.getAttribute('data-selected'),'true')
     assert.equal(await button('전국 지도').count(),0)
     assert.equal(await page.getByRole('button',{name:/^지도 (확대|축소)$/}).count(),0)
     await matches(initial)
-    console.log('PASS latest position, other pin opens immediately, detail return')
+    console.log('PASS neighborhood center, other pin opens immediately, detail return')
     const keyboard=canvas.locator('canvas.maplibregl-canvas')
     await keyboard.press('Equal')
-    await matches([initial[0],initial[1],15.5])
+    await matches([initial[0],initial[1],initial[2]+1])
     await keyboard.press('Minus')
     await matches(initial)
     await walker.tap()
@@ -91,7 +91,7 @@ try {
     }
     for (const target of [pin,walker]) {
         await gesture(target,true)
-        assert.ok((await camera())[2]>14.6,'pinch did not zoom')
+        assert.ok((await camera())[2]>initial[2]+0.1,'pinch did not zoom')
         await reset.tap()
         await matches(initial)
     }
@@ -132,15 +132,17 @@ try {
     await page.waitForTimeout(230)
     await page.mouse.up()
     await page.waitForFunction(m=>!m.isMoving(),map)
-    const seoul=home.getByRole('button',{name:'서울 지역 확대',exact:true})
+    const seoul=home.getByRole('button',{name:/^서울.*지역 (선택|확대)$/})
     await seoul.waitFor()
     const labels=home.locator('[data-atlas=region]')
-    assert.equal(await labels.count(),17)
+    assert.equal(await labels.evaluateAll(nodes=>new Set(nodes.flatMap(n=>n.ariaLabel.split(' 지역 ')[0].split(', '))).size),17)
     assert.ok(await labels.evaluateAll(nodes=>nodes.every(node=>{
         const r=node.getBoundingClientRect()
         return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     })),'A region label is covered')
+    const grouped=await seoul.getAttribute('aria-haspopup')
     await seoul.tap()
+    if(grouped) await button('서울').tap()
     const group=home.locator('[data-atlas=group]')
     await group.waitFor()
     assert.equal(await group.innerText(),'3')
@@ -149,7 +151,7 @@ try {
     await reset.tap()
     await matches(initial)
     assert.deepEqual(errors,[])
-    console.log('PASS photo pan, independent tabs, national view, area, cluster, recent return')
+    console.log('PASS photo pan, independent tabs, national view, area, cluster, neighborhood return')
 } finally {
     await browser.close()
 }

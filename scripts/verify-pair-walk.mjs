@@ -17,7 +17,7 @@ try {
         const me=page.locator('button[data-walker=self]')
         const peer=page.locator('button[data-walker=partner]')
         const note=page.locator('[role=status][data-side]')
-        const canvas=page.locator('[aria-label="최근 방문 지도"] canvas').first()
+        const canvas=page.locator('[aria-label="우리 동네 지도"] canvas').first()
         await peer.waitFor()
         await page.locator('[data-skeleton=map]').waitFor({state:'hidden'})
         if (width===390) {

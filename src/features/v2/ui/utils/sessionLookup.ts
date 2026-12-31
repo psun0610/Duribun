@@ -56,13 +56,13 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
         reader.addEventListener('abort',abort,{once:true})
         void job.results.then(()=>reader.removeEventListener('abort',abort))
     }
-    function startWarmup(user:string,couple:string,ids:string[],pending:Map<string,Place>,reader:AbortSignal) {
+    function startWarmup(user:string,couple:string,ids:string[],home:boolean,pending:Map<string,Place>,reader:AbortSignal) {
         const stop = new AbortController()
         const signal = AbortSignal.any([stop.signal,lifetime.signal])
         const versions = new Map(ids.map(id=>[id,pending.get(id)!.version]))
         const collect = async () => {
             const results:Result[] = []
-            const feed = placeFeed('visited',user,couple,[],signal,ids)
+            const feed = placeFeed('visited',user,couple,[],signal,ids,undefined,home)
             for await (const batch of locations.track(feed,signal,versions)) results.push(batch)
             return results
         }
@@ -203,7 +203,7 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
                 if (missing.length && !active.aborted) yield {ok:true,items:missing}
                 continue
             }
-            const ids = await demand.next(pending,active)
+            const {ids,home} = await demand.next(pending,active)
             if (!ids.length || active.aborted) return
             const cache = current()
             for (const id of ids) {
@@ -218,11 +218,11 @@ export function sessionLookup(request: (action:Action, input?:Input, known?:stri
             for (const id of ids) if (cache.has(id)) pending.delete(id)
             if (warm && needed.length) {
                 warm = false
-                shared = startWarmup(userId,coupleId,needed,pending,active)
+                shared = startWarmup(userId,coupleId,needed,home,pending,active)
                 continue
             }
             if (needed.length) {
-                const feed = placeFeed(kind,userId,coupleId,[],active,needed)
+                const feed = placeFeed(kind,userId,coupleId,[],active,needed,undefined,home)
                 const versions = new Map(needed.map(id=>[id,pending.get(id)!.version]))
                 const outstanding = new Set(needed)
                 for await (const batch of locations.track(feed,active,versions)) {

@@ -321,3 +321,22 @@ it('cancels outbound requests and prevents new ones after the reader closes', as
     expect(fetcher).toHaveBeenCalledTimes(4)
     expect(fetcher.mock.calls.every(([,init]) => init.signal.aborted)).toBe(true)
 })
+
+it.each([[5,5],[3,5],[1,3]])('bounds home requests for %i unmatched queries including additional pages',async(count,expected)=>{
+    const records=Array.from({length:count},(_,i)=>place(i))
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(records))
+    fetcher.mockImplementation(async()=>Response.json({documents:[],meta:{is_end:false,pageable_count:45}}))
+    const [patch]=await lines(request({ids:records.map(p=>p.id)},{'X-Duribun-Map':'home'}))
+    expect(patch.items).toHaveLength(count)
+    expect(fetcher).toHaveBeenCalledTimes(expected)
+    const firstPages=fetcher.mock.calls.filter(([url])=>url.searchParams.get('page')==='1')
+    expect(firstPages).toHaveLength(count)
+})
+
+it('keeps the atlas pagination independent of the home limit',async()=>{
+    const records=Array.from({length:3},(_,i)=>place(i))
+    call.mockResolvedValueOnce(active).mockResolvedValueOnce(page(records))
+    fetcher.mockImplementation(async()=>Response.json({documents:[],meta:{is_end:false,pageable_count:45}}))
+    await lines(request({ids:records.map(p=>p.id)}))
+    expect(fetcher).toHaveBeenCalledTimes(9)
+})

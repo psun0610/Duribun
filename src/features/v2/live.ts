@@ -113,12 +113,14 @@ export function prepareLookups(places: Place[], known: Set<string>, requested?: 
     return [...groups].map(([key, records]) => ({ key, records, page:1 }))
 }
 
-export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, signal?: AbortSignal) {
+export async function resolveLookups(batch: ReturnType<typeof prepareLookups>, signal?: AbortSignal, budget=Infinity) {
     const pending = [...batch]
     let limited = false
     const deadline = Date.now() + 4500
     async function work() {
-        while (!signal?.aborted && !limited && Date.now() < deadline && pending.length) {
+        while (!signal?.aborted && !limited && Date.now() < deadline && pending.length && budget>0) {
+            // Reserve before awaiting. All workers and follow-up pages share this batch limit.
+            budget--
             const { key, records, page } = pending.shift()!
             const response = key.startsWith('k')
                 ? await searchKakao(key.slice(1), page, signal)

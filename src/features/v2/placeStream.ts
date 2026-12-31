@@ -1,10 +1,11 @@
+import { HOME_LOOKUP_LIMIT } from './homeMapLimit'
 import { failure, isId, type gateway } from './gateway'
 import { prepareLookups, resolveLookups } from './live'
 import type { Kind, Place, Result } from './types'
 
 type Session = Pick<NonNullable<Awaited<ReturnType<typeof gateway>>>, 'uid' | 'call'>
 export type PlaceRequest = {
-    userId: string; coupleId: string; kind: Kind; known: string[]; ids?: string[]; changedIds?: string[]
+    userId: string; coupleId: string; kind: Kind; known: string[]; home?:boolean; ids?: string[]; changedIds?: string[]
 }
 export type PlaceLine = Result | {ok:true; items:ReturnType<typeof display>[]}
 
@@ -130,7 +131,7 @@ export async function* placeStream(db: Session, scope: PlaceRequest, signal: Abo
     if (!scope.ids) yield result
     if (groups.length) {
         signal.throwIfAborted()
-        const limited = await resolveLookups(groups, signal)
+        const limited = await resolveLookups(groups, signal, scope.home ? HOME_LOOKUP_LIMIT : undefined)
         signal.throwIfAborted()
         // A disconnect during a slow provider request must stop further delivery.
         const changed = await checkScope(db, scope)

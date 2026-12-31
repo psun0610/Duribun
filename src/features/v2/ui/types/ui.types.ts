@@ -60,6 +60,7 @@ export interface MapViewProps {
     places: Place[]
     active?: boolean
     home?: boolean
+    homeArea?: import('./map.types').HomeArea
     recentRecord?: Place
     walking: boolean
     resetIndex?: number

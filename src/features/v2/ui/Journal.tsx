@@ -21,7 +21,7 @@ import { BrandMark } from '@/components/BrandMark'
 import type { Api, Entry, Session, Sheet, Tab, Target, MapViewProps } from './types/ui.types'
 import { copy } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
-import { isLocated, latestVisit, visitsByDate } from './utils/map.utils'
+import { homeArea } from './utils/homeMap'
 import { latestRecord } from './utils/places.utils'
 import { growthMoment, type Progress } from './utils/growth.utils'
 import { petName } from './utils/petName'
@@ -183,9 +183,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     // The unread review bell needs visited places even when opening directly on Date Pick.
     const visits = usePlaces(session,'visited', !journey)
     const mapPlaces=useMemo(()=>locations(visits.places),[visits.places])
-    const latest = latestVisit(visitsByDate(mapPlaces),dayInKorea())
-    const needsRecord = home && !!visits.result?.ok && latest?.live !== 'loading' && (!latest || !isLocated(latest))
-    const loadPicks = needsRecord
+    const today = dayInKorea()
+    const area = useMemo(()=>home ? homeArea(visits.places,today) : undefined,[home,visits.places,today])
+    const needsRecord = home && !!visits.result?.ok && !area?.ids.length && !area?.target
+    const loadPicks = needsRecord && !area?.sampled
     const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId ||
         (loadPicks && visits.result?.counts?.candidate !== 0)))
     const screens:ReadScreen[]=[]
@@ -200,7 +201,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             candidates.result?.ok && !document.hidden)
             session.push?.screens.expose('wish',candidates.places.map(p=>p.id),'pick')
     },[tab,target,sheet,journey,ranking,wardrobe,candidates.result,candidates.places,session.push])
-    const recentRecord = needsRecord ? latestRecord(visits.places,loadPicks ? candidates.places : []) : undefined
+    const recentRecord = needsRecord ? latestRecord(
+        area?.sampled ? visits.places.filter(p=>p.live!=='loading') : visits.places,
+        loadPicks ? candidates.places : [],
+    ) : undefined
     const waitingForMap = !visits.result || (loadPicks && visits.result.counts?.candidate !== 0 && !candidates.result)
     const {busy,state} = session
     const progress = state.growth
@@ -316,9 +320,9 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             </> : <section className={styles.panels}>
                 <div className={styles.side}>
                     <PairIntro session={session} open={setSheet} empty={!visits.result?.ok} care={openRoom} onFed={setSnackFrom}/>
-                    {waitingForMap && <Skeleton variant="cover" label="최근 방문 지도 불러오는 중"/>}
+                    {waitingForMap && <Skeleton variant="cover" label="홈 지도 불러오는 중"/>}
                     {visits.result?.ok && !waitingForMap && !empty &&
-                        <MapView {...map} home active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
+                        <MapView {...map} home homeArea={area} active={tab==='home' && !ranking && !wardrobe && !journey && !search && !sheet && !target} recentRecord={recentRecord}/>}
                     {(!visits.result || visits.result.ok) && <HomeSummary loading={!visits.result} rows={visits.places} open={setSheet}/>}
                 </div>
                 <div className={styles.feed}>

@@ -105,7 +105,7 @@ export const useMap = (scene:MapScene) => {
         if (!scene.pendingFocus) releaseFocus.current?.()
     },[scene.pendingFocus])
     // Only explicit navigation may change the atlas camera. Receiving a visit never moves it.
-    const scope = [scene.reset,scene.region,isHome && scene.pendingFocus,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
+    const scope = [scene.reset,scene.region,scene.homeCenter?.join(),isHome && scene.pendingFocus,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
         scene.mode==='preview'?scene.start?.longitude:null,scene.mode==='preview'?scene.start?.latitude:null,
         ...isAtlas?[]:scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
     const recenter = () => {

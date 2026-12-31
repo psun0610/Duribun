@@ -98,11 +98,11 @@ try {
         console.log('PASS',width,'active pick, hearts, shared filter and sort')
         if (process.argv.includes('--pick-only')) { await page.close(); continue }
         await page.goto(origin+'home')
-        const home=page.getByRole('region',{name:'최근 방문'})
+        const home=page.getByRole('region',{name:'우리 동네'})
         const pin=home.locator('button[data-selected=false]').first()
         await pin.waitFor()
         const name=(await pin.getAttribute('aria-label')).replace(/ 상세 보기$/,'')
-        const recent=home.getByRole('button',{name:'최근 방문으로 돌아가기'})
+        const recent=home.getByRole('button',{name:'우리 동네로 돌아가기'})
         await pin.click()
         const dialog=page.locator('dialog[open]')
         await dialog.getByText(name,{exact:true}).first().waitFor()

@@ -5,6 +5,7 @@ import type { Pin, Place } from '../../types'
 
 export type Point = [number, number]
 export type Located = Place & Pin
+export type HomeArea = { sampled:boolean; ids:string[]; target?:Located; center?:Point }
 export type Camera = { center: Point; zoom: number }
 export type Pixel = { x: number; y: number }
 export type Marker = Pixel & { places: Located[]; region?: string }
@@ -26,6 +27,7 @@ export type MapScene = {
     region: string
     focus?: Located
     pendingFocus?: boolean
+    homeCenter?: Point
     start?: Pin | null
     reset?: number
     counts?: Record<string, number>

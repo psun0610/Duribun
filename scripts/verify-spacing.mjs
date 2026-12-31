@@ -12,7 +12,7 @@ try {
     await home.locator('h1').waitFor()
     await page.locator('section[aria-label="우리 랭킹"] [aria-pressed=true]').waitFor()
     await home.locator('button[class*="listItem"]').first().waitFor()
-    await page.locator('section[aria-label="최근 방문"] button').first().waitFor()
+    await page.locator('section[aria-label="우리 동네"] button').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
     for (const width of [320, 360, 365, 366, 390, 400, 414, 719, 720, 768, 871, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 950 })

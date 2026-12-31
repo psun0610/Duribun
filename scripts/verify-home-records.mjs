@@ -34,12 +34,12 @@ try {
     }
 
     await page.goto(url+'mixed-dates')
+    await button('날짜별 보기 변경').tap()
     await button('장소별').tap()
-    const unknown=page.getByRole('button',{name:/^연남 책방, .*날짜 미상/}).first()
+    const unknown=page.getByRole('button',{name:/^연남 책방 .*날짜 미상/}).first()
     await unknown.waitFor()
     assert.equal(await page.getByRole('heading',{name:'날짜 모름',exact:true}).count(),0)
-    const sameList=()=>unknown.evaluate(el=>el.parentElement.querySelectorAll(':scope > button').length)
-    assert.equal(await sameList(),24)
+    const sameList=()=>unknown.evaluate(el=>el.closest('article').parentElement.querySelectorAll(':scope > article').length)
     assert.equal(await sameList(),24)
     await button('장소 검색').tap()
     await page.getByRole('searchbox').fill('연남 책방')

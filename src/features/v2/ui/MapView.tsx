@@ -67,7 +67,7 @@ const HomeMap = (props:MapViewProps) => {
     const name=session.state.growth?.pet?.name ?? (pet?.accepted?pet.name:'두리')
     const {map,counts,target:latest,focus,pins,group,selectGroup,closeGroup}=useVisitMap(props)
     const {country}=map.position
-    const label=props.recentRecord?'최근 기록':'최근 방문'
+    const label=props.recentRecord?'최근 기록':props.homeArea?.center?'우리 동네':'최근 방문'
     const [chosen,setChosen]=useState<string>()
     const stops=map.pins.filter(marker=>marker.places.length===1)
     const hasWalk=walking && !session.state.growth?.asleep && !!map.markerHost && stops.length>0
@@ -83,7 +83,7 @@ const HomeMap = (props:MapViewProps) => {
         setChosen(id)
         onOpen(id)
     }
-    return <section className={s.home} aria-label={latest?label:'방문 지도'}>
+    return <section className={s.home} aria-label={latest || props.homeArea?.ids.length ? label : '방문 지도'}>
         <div data-pull-ignore className={s.cover}>
             <MapSurface map={map} home={latest?label:'방문'}
                 onTap={hasWalk && (map.viewport?.camera.zoom ?? 0)>=DETAIL_ZOOM?call:undefined}
@@ -121,7 +121,7 @@ const HomeMap = (props:MapViewProps) => {
                     <Companion state={session.state} snackFrom={snackFrom}/>
                 </span>}
                 {focus && <Button variant="neutral" type="button" className={s.region} onClick={()=>{setChosen(undefined);map.recenter()}}
-                    aria-label={label+'으로 돌아가기'}><LocateFixed size={16}/>{label}</Button>}
+                    aria-label={label+(props.homeArea?.center?'로':'으로')+' 돌아가기'}><LocateFixed size={16}/>{label}</Button>}
             </MapSurface>
         </div>
         {current && <MemoryHint key={current.id} session={session} places={props.places} active={!!chosen && !snackFrom} target={current.id} show={onOpen}/>}
@@ -224,7 +224,7 @@ const Atlas = (props:Props) => {
         </BottomSheet>}
         {sheet==='help' && <BottomSheet title="둘의 지도" close={close}>
             <p>방문한 장소 수에 따라 지역 색이 진해져요. 위치를 모르는 기록도 지역이 있으면 포함해요.</p>
-            <p>두리는 최근 방문지 주변을 걸어요. 실제 이동 경로는 수집하지 않아요.</p>
+            <p>두리는 지도에 보이는 장소 주변을 걸어요. 실제 이동 경로는 수집하지 않아요.</p>
             <p>MapLibre&ensp;OpenFreeMap&ensp;© OpenMapTiles&ensp;© OpenStreetMap 기여자&ensp;ODbL</p>
             <a href="/maps/ux17/credits.txt" target="_blank" rel="noreferrer">지역 경계 출처와 가공 정보</a>
         </BottomSheet>}

@@ -21,7 +21,7 @@ try {
         const duri=button('두리 쓰다듬기')
         await duri.waitFor()
         await page.waitForTimeout(700)
-        const map=page.locator('[aria-label="최근 방문 지도"]')
+        const map=page.locator('[aria-label="우리 동네 지도"]')
         const insideMap=async target=>{
             const frame=await map.boundingBox(),item=await target.boundingBox()
             assert.ok(frame && frame.height>0 && item)

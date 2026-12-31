@@ -40,7 +40,7 @@ async function readInput(request: Request): Promise<PlaceRequest | undefined> {
         !isId(body.userId) || !isId(body.coupleId) ||
         !['visited','candidate','legacy'].includes(body.kind) ||
         !Array.isArray(body.known) || body.known.length > 500 || !body.known.every(isId)) return
-    return body
+    return {...body, home:request.headers.get('X-Duribun-Map')==='home'}
 }
 
 export async function POST(request: Request) {

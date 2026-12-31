@@ -30,34 +30,30 @@ export const lngLat = (p: Pin): Point => [p.longitude, p.latitude]
 export const visitsByDate = (places: Place[]) => places.filter(p => p.kind === 'visited')
     .sort((a,b) => (b.date ?? '').localeCompare(a.date ?? ''))
 
-const HOME_PINS = 3
 const REGIONAL_PINS = 6
 
 // Select a stable prefix before filtering out completed lookups. Taking the
 // first six pending rows on each render would silently fetch a whole region.
 export const mapLookups = (
-    visits: Place[], target: Place | undefined, home: boolean, region: string,
+    visits: Place[], target: Place | undefined, region: string,
     limit = REGIONAL_PINS
 ) => {
     const targetIds = target?.live === 'loading' ? [target.id] : []
-    const area = region || (home && target?.live === 'loading' ? regionOf(target) : '')
-    if (!area || (!home && target)) return { ids: targetIds, more: 0, next: 0 }
-    const rows = visits.filter(p => regionOf(p) === area && p.live && p.id !== target?.id)
-    const count = home ? HOME_PINS - (target ? 1 : 0) : limit
-    const ids = rows.slice(0, count).filter(p => p.live === 'loading').map(p => p.id)
+    if (!region || target) return { ids: targetIds, more: 0, next: 0 }
+    const rows = visits.filter(p => regionOf(p) === region && p.live)
+    const ids = rows.slice(0, limit).filter(p => p.live === 'loading').map(p => p.id)
     let more = 0
-    let next = count
-    if (!home) for (let i = count; i < rows.length && more < REGIONAL_PINS; i++) {
+    let next = limit
+    for (let i = limit; i < rows.length && more < REGIONAL_PINS; i++) {
         if (rows[i].live !== 'loading') continue
         more++
         next = i + 1
     }
-    return { ids: [...targetIds, ...ids], more, next }
+    return { ids, more, next }
 }
 
-// Never borrow another record's coordinates if the latest dated visit lacks a position.
-export const latestVisit = (visits: Place[], today: string) =>
-    visits.find(p => p.date && p.date <= today &&
+export const datedVisits = (visits: Place[], today: string) =>
+    visits.filter((p):p is Place & {date:string} => p.kind === 'visited' && !!p.date && p.date <= today &&
         /^\d{4}-\d{2}-\d{2}$/.test(p.date) && Number.isFinite(Date.parse(p.date)) &&
         new Date(p.date).toISOString().startsWith(p.date))
 
@@ -66,8 +62,9 @@ export const mercator = ([lon,lat]: Point): Point =>
 export const inverse = ([x,y]: Point): Point =>
     [x*360-180, Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI]
 
-export const frame = ({mode, region, pins, focus, start}: MapScene, w: number, h: number): Camera => {
+export const frame = ({mode, region, pins, focus, start, homeCenter}: MapScene, w: number, h: number): Camera => {
     // Show the neighbourhood when viewing a place. Keep precision for manual positioning.
+    if (focus && mode==='home') return {center:homeCenter ?? lngLat(focus), zoom:13.25}
     if (focus) return {center:lngLat(focus), zoom:14.5}
     if (start && hasPin(start)) return {center:lngLat(start), zoom:mode==='preview'?14:16}
     if (!region || !pins.length) {

@@ -153,3 +153,33 @@ it('falls back to the regular feed when the document promise fails',async()=>{
     fetcher.mockResolvedValueOnce(feed(snapshot([])))
     expect((await lookup.list('visited',new AbortController().signal).next()).value).toMatchObject(snapshot([]))
 })
+
+it.each([true,false])('sends one home batch and reuses it after switching tabs (seed: %s)',async seeded=>{
+    const rows=Array.from({length:200},(_,i)=>row(String(i)))
+    const take=seeded ? vi.fn().mockResolvedValue({snapshot:snapshot(rows)}) : undefined
+    if(!seeded) fetcher.mockResolvedValueOnce(feed(snapshot(rows)))
+    const lookup=sessionLookup(vi.fn().mockResolvedValue(state),take)
+    await lookup.run('state')
+    const stop=new AbortController()
+    const stream=lookup.list('visited',stop.signal)
+    await stream.next()
+    const ids=['0','1','2','3','4']
+    fetcher.mockResolvedValueOnce(feed(snapshot(ids.map(id=>found(id)))))
+    const pending=stream.next()
+    const cancel=lookup.demand.pins(ids,true)
+    cancel()
+    const leave=lookup.demand.pins(ids,true)
+    await vi.advanceTimersByTimeAsync(100)
+    expect((await pending).value).toMatchObject({items:ids.map(id=>({id}))})
+    const call=seeded?0:1
+    expect(body(call).ids).toEqual(ids)
+    expect(fetcher.mock.calls[call][1].headers['X-Duribun-Map']).toBe('home')
+    leave()
+    const waiting=stream.next()
+    lookup.demand.pins(ids)()
+    lookup.demand.pins(ids,true)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(fetcher).toHaveBeenCalledTimes(call+1)
+    stop.abort()
+    await waiting
+})

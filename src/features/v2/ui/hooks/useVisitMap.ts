@@ -3,11 +3,10 @@ import { useEffect, useMemo, useState } from 'react'
 import type { MapViewProps } from '../types/ui.types'
 import type { Marker } from '../types/map.types'
 import { REGION_NAMES } from '../const/map.const'
-import { dayInKorea } from '../utils/journal.utils'
-import { isLocated, latestVisit, mapLookups, regionOf, visitsByDate } from '../utils/map.utils'
+import { isLocated, mapLookups, regionOf, visitsByDate } from '../utils/map.utils'
 import { useMap } from './useMap'
 
-export const useVisitMap = ({places,home,focusId,resetIndex,recentRecord,active=true,session}:MapViewProps) => {
+export const useVisitMap = ({places,home,focusId,resetIndex,homeArea,recentRecord,active=true,session}:MapViewProps) => {
     const visits=useMemo(()=>visitsByDate(places),[places])
     const counts=useMemo(()=>{
         const totals=Object.fromEntries(REGION_NAMES.map(name=>[name,0]))
@@ -17,7 +16,7 @@ export const useVisitMap = ({places,home,focusId,resetIndex,recentRecord,active=
         }
         return totals
     },[visits])
-    const target=home ? recentRecord ?? latestVisit(visits,dayInKorea()) : places.find(p=>p.id===focusId)
+    const target=home ? recentRecord ?? homeArea?.target : places.find(p=>p.id===focusId)
     const focus=target && isLocated(target)?target:undefined
     const pins=useMemo(()=>{
         const located=visits.filter(isLocated).filter(p=>p.id!==focus?.id)
@@ -25,14 +24,17 @@ export const useVisitMap = ({places,home,focusId,resetIndex,recentRecord,active=
         return located
     },[visits,focus])
     const map=useMap({mode:home?'home':'map',region:'',pins,focus,counts,reset:resetIndex,
-        pendingFocus:target?.live==='loading'})
+        homeCenter:homeArea?.center, pendingFocus:!!homeArea?.ids.length || target?.live==='loading'})
     const [expanded,setExpanded]=useState<{region:string;limit:number}>()
     const region=focusId || map.position.country || map.progress==='failed' ? '' : map.position.region
     const limit=expanded?.region===region ? expanded.limit : undefined
-    const request=useMemo(()=>mapLookups(visits,target,!!home,region,limit),[visits,target,home,region,limit])
+    const request=useMemo(()=>home ? {
+        ids:recentRecord?.live==='loading' ? [recentRecord.id] : homeArea?.ids ?? [],
+        more:0, next:0,
+    } : mapLookups(visits,target,region,limit),[visits,target,home,region,limit,homeArea,recentRecord])
     const demand=session.api.demand
-    useEffect(()=>active && request.ids.length ? demand?.pins(request.ids) : undefined,
-        [active,demand,request])
+    useEffect(()=>active && request.ids.length ? demand?.pins(request.ids,home) : undefined,
+        [active,demand,request,home])
     const more=demand ? request.more : 0
     const showMore=()=>setExpanded({region,limit:request.next})
     const [group,setGroup]=useState<string[]>()

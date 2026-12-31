@@ -42,20 +42,19 @@ it('uses the typed name and area before, during and after an exact lookup', () =
     expect(mergeLocations({ok:true,items:[original]},[patch]).items?.[0]).toMatchObject({...original,live:'found',latitude:35.1,longitude:129.1})
 })
 
-it('bounds the home and regional pin sets without looking through 200 rows on each page', () => {
+it('bounds regional pin sets without looking through 200 rows on each page', () => {
     const rows = Array.from({length:200}, (_,i)=>place(i))
     const elsewhere = place(300,'부산')
-    expect(mapLookups(rows,rows[0],true,'').ids).toEqual(['0','1','2'])
-    expect(mapLookups(rows,undefined,false,'').ids).toEqual([])
-    expect(mapLookups(rows,elsewhere,false,'대구').ids).toEqual([elsewhere.id])
-    expect(mapLookups([...rows,elsewhere],undefined,false,'부산').ids).toEqual([elsewhere.id])
+    expect(mapLookups(rows,undefined,'').ids).toEqual([])
+    expect(mapLookups(rows,elsewhere,'대구').ids).toEqual([elsewhere.id])
+    expect(mapLookups([...rows,elsewhere],undefined,'부산').ids).toEqual([elsewhere.id])
     const observed: string[] = []
     let limit: number | undefined
     for (let n = 0; n < 34; n++) {
-        const page = mapLookups(rows,undefined,false,'대구',limit)
+        const page = mapLookups(rows,undefined,'대구',limit)
         observed.push(...page.ids)
         for (const id of page.ids) rows[Number(id)].live = 'found'
-        const settled = mapLookups(rows,undefined,false,'대구',limit)
+        const settled = mapLookups(rows,undefined,'대구',limit)
         expect(settled.ids).toEqual([])
         expect(settled.more).toBe(Math.min(6,200-observed.length))
         if (!settled.more) break
@@ -134,9 +133,9 @@ it('keeps pre-registration labels and unknown areas independent of pin resolutio
     const old = {...place(4),userPlaceName:null,userRegionCode:null,name:'기존 기록',region:'미상'}
     const legacy = {...old,id:'5',region:'대구'}
     const patch = {...old,live:'found' as const,name:'카카오 이름',address:'대구 수성구',region:'대구',latitude:35.8,longitude:128.6}
-    expect(mapLookups([old,legacy],undefined,false,'').ids).toEqual([])
-    expect(mapLookups([old,legacy],undefined,false,'대구').ids).toEqual(['5'])
-    expect(mapLookups([old,legacy],old,false,'').ids).toEqual(['4'])
+    expect(mapLookups([old,legacy],undefined,'').ids).toEqual([])
+    expect(mapLookups([old,legacy],undefined,'대구').ids).toEqual(['5'])
+    expect(mapLookups([old,legacy],old,'').ids).toEqual(['4'])
     const rows = mergeLocations({ok:true,items:[old,legacy]},[patch]).items!
     expect(rows).toHaveLength(2)
     expect(rows[0]).toMatchObject({name:'기존 기록',address:'미상',region:'미상',latitude:35.8})
