@@ -1,5 +1,5 @@
 import { PairScore } from '../PairScore'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Camera, ChevronLeft, ChevronRight, MapPin, Star } from 'lucide-react'
 import { Button, Select } from '@/components/ui'
 import type { Notes } from '../../days/days.types'
@@ -45,6 +45,22 @@ const fromMonth=(rows:Place[],now:string)=>{
     const list=[]
     for(let key=now;key>=first && list.length<1200;key=offset(key,-1)) list.push(key)
     return list
+}
+
+function ReportCard({kind,pose,title,heading,metric,counts,children}:{
+    kind:ReportProps['kind'];pose:string;title:string;heading:string
+    metric:ReactNode;counts?:ReactNode;children:ReactNode
+}) {
+    return <div className={s.paper} data-taste={kind==='taste'||undefined}>
+        <div className={s.hero}>
+            <strong>{title}</strong>
+            <h3>{heading}</h3>
+            {metric}
+            {counts}
+            <PaperPet pose={pose}/>
+        </div>
+        <p>{children}</p>
+    </div>
 }
 
 function PaperPet({pose}:{pose:string}) {
@@ -126,19 +142,14 @@ function Monthly({rows,notes,session,onDate,onDetail,setBusy,busy}:ReportProps &
             </Select>
             <Button variant="custom" aria-label="다음 달" disabled={busy||month>=today} onClick={()=>setMonth(offset(month,1))}><ChevronRight size={20}/></Button>
         </div>
-        <div className={s.paper} key={month}>
-            <div className={s.hero}>
-                <strong>{pairName(session)}의 {number}월</strong>
-                <h3>함께 보낸</h3>
-                <b className={s.big}><Count value={counts.days}/>일</b>
-                <PaperPet pose="trip"/>
-            </div>
-            <div className={s.counts}><span><MapPin size={14}/>다녀온 곳 <b><Count value={counts.places}/>곳</b></span>
+        <ReportCard key={month} kind="monthly" pose="trip" title={pairName(session)+'의 '+number+'월'} heading="함께 보낸"
+            metric={<b className={s.big}><Count value={counts.days}/>일</b>}
+            counts={<div className={s.counts}><span><MapPin size={14}/>다녀온 곳 <b><Count value={counts.places}/>곳</b></span>
                 <span><Camera size={14}/>사진 <b><Count value={counts.photos}/>장</b></span>
-            </div>
-            <p>{!most?'이달에 남긴 발자국이 없어요.':days.length===1 ? formatDay(days[0].date)+'의 기억을 꺼내 봐요.':
-                sameWeekday?<>{number}월엔 모두 <b>{most[0]}요일</b>에 만났어요.</>:<>가장 자주 만난 요일은 <b>{most[0]}요일</b>이에요.</>}</p>
-        </div>
+            </div>}>
+            {!most?'이달에 남긴 발자국이 없어요.':days.length===1 ? formatDay(days[0].date)+'의 기억을 꺼내 봐요.':
+                sameWeekday?<>{number}월엔 모두 <b>{most[0]}요일</b>에 만났어요.</>:<>가장 자주 만난 요일은 <b>{most[0]}요일</b>이에요.</>}
+        </ReportCard>
         <Memory key={'memory'+month} days={days} notes={notes} session={session} onDate={onDate}/>
         {!!types.length && <section className={s.section}>
             <h3>우리, 뭐 하며 보냈지?</h3>
@@ -167,16 +178,12 @@ function Taste({rows,session,onDetail,rank,onDue}:ReportProps) {
     const pose=['letter','trip','full','hello'][chapter]
     const p=items[0]
     return <>
-        <div className={s.paper} data-taste>
-            <div className={s.hero}>
-                <strong>{pairName(session)}의 취향 리포트</strong>
-                <h3>{percent===null?'취향을 알아가는 중':percent===100?'고른 별까지 똑같아':percent>=75?'우리, 꽤 닮았네':'닮은 듯 다른 우리'}</h3>
-                {percent!==null && <div className={s.match}><b className={s.big}><Count value={percent}/>%</b><small>취향 일치도</small></div>}
-            </div>
-            <PaperPet pose={pose}/>
-            <p>{percent===null?'같은 곳에 둘 다 별점을 남기면 리포트가 열려요.':<>
-                함께 평가한 <b>{pairs.length}곳 중 {data.alike}곳</b>에서<br/>별점이 비슷했어요.</>}</p>
-        </div>
+        <ReportCard kind="taste" pose={pose} title={pairName(session)+'의 취향 리포트'}
+            heading={percent===null?'취향을 알아가는 중':percent===100?'고른 별까지 똑같아':percent>=75?'우리, 꽤 닮았네':'닮은 듯 다른 우리'}
+            metric={percent!==null && <div className={s.match}><b className={s.big}><Count value={percent}/>%</b><small>취향 일치도</small></div>}>
+            {percent===null?'같은 곳에 둘 다 별점을 남기면 리포트가 열려요.':<>
+                함께 평가한 <b>{pairs.length}곳 중 {data.alike}곳</b>에서<br/>별점이 비슷했어요.</>}
+        </ReportCard>
         <div className={s.chapters} role="group" aria-label="취향별 추억">
             {tabs.map((name,i)=><Button variant="custom" key={name} aria-pressed={i===chapter} onClick={()=>setChapter(i)}>{name}</Button>)}
         </div>

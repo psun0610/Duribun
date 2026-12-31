@@ -10,7 +10,7 @@ import { ChevronLeft } from 'lucide-react'
 import { Button, Input, Textarea } from '@/components/ui'
 import { settlePage } from '@/components/ui/BottomSheet/pageEntry'
 import { dayLabel } from './days/utils/day.utils'
-import { dayInKorea } from './utils/journal.utils'
+import { ReportLoading } from './reports/ReportLoading'
 import { PUSH_COPY } from './const/push.const'
 import { copy } from './const/journal.const'
 import social from './social/Social.module.scss'
@@ -78,13 +78,7 @@ export function PendingBody({variant,path}:PendingProps) {
             <Textarea disabled rows={2} placeholder="한 줄" aria-label="한 줄"/>
             <h3>방문 순서</h3><Skeleton variant="list"/>
         </>
-        case 'monthly': {
-            const [year,month]=dayInKorea().split('-')
-            return <><Button variant="neutral" disabled>{year}년 {Number(month)}월</Button>
-                <Skeleton variant="results"/><h3>우리, 뭐 하며 보냈지?</h3><Skeleton variant="list"/></>
-        }
-        case 'taste': return <><h3>취향 일치도</h3><Skeleton variant="results"/>
-            <h3>우리 커플 인생 맛집</h3><Skeleton variant="list"/></>
+        case 'monthly': case 'taste': return <ReportLoading kind={variant}/>
         case 'friends': return <><Button variant="primary" disabled>친구 초대 또는 코드 입력</Button><Skeleton variant="friendList"/></>
         case 'push': return <div className={push.options}>
             <div className={styles.row}><strong>{PUSH_COPY.master}</strong><Skeleton variant="action"/></div>

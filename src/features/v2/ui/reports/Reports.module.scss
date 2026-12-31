@@ -45,7 +45,7 @@
     >svg {position:absolute;width:158%;height:100%;top:0;right:10%;color:var(--tape);}
     img {width:100%;height:auto;position:relative;object-fit:contain;}
 }
-.counts {flex-wrap:wrap;row-gap:var(--caption-gap);margin-top:var(--space-12);font-size:var(--type-caption);gap:var(--space-16);
+.counts {flex-wrap:wrap;gap:var(--caption-gap) var(--space-12);font-size:var(--type-caption);
     >span {display:flex;align-items:center;gap:var(--space-4);}
     svg {color:var(--mood);}
 }
@@ -120,4 +120,15 @@
     .hero {padding-right:0;}
     .paper:not([data-taste]) .hero >:not(:last-child) {max-width:64%;}
     .paper[data-taste] .big span {font-size:var(--type-report-compact);}
+}
+
+.monthPicker > i {width:var(--touch-target);height:var(--touch-target);}
+.monthPicker > i:nth-child(2) {width:7rem;height:1.25rem;}
+.paper.pending {
+    .hero >i:first-child {width:75%;height:1.2rem;}
+    .hero >i:nth-child(2) {width:85%;height:1.5rem;}
+    .hero >i:nth-child(3) {width:50%;height:var(--type-report);}
+    .counts i {width:4rem;height:1.25rem;}
+    .paperPet {border-radius:50%;}
+    p i {width:78%;height:1.25rem;}
 }
