@@ -12,7 +12,6 @@
         cursor:pointer; font-weight:var(--weight-semibold);
         &:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }
     }
-    :where(button:disabled) { opacity:.58; cursor:default; }
     > h1 { font-size:var(--type-display); letter-spacing:var(--tracking-heading); font-weight:var(--weight-strong); line-height:1.28; margin:var(--space-16) 0 0; }
     > p { margin:var(--space-8) 0 0; color:var(--text-secondary); font-size:var(--type-control); }
     input { display:block; scroll-margin-block:120px; }

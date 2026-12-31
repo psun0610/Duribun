@@ -59,7 +59,7 @@
         text-decoration: none;
         cursor: pointer;
         &:focus-visible { outline: var(--focus-width) solid var(--field-focus); outline-offset: 2px; }
-        &:disabled { opacity: .55; cursor: progress; }
+        &:disabled { cursor: not-allowed; }
     }
 
     .primary, .soft { min-height: $height-button; padding: var(--button-padding); }

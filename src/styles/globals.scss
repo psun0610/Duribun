@@ -146,6 +146,8 @@
     --card: #{$color-surface};
     --card-foreground: #{$color-text};
     --muted: #{$color-muted-surface};
+    --button-disabled-bg: #f2f3f5;
+    --button-disabled-fg: #9ca3af;
     --muted-foreground: #{$color-muted};
     --border: #{$color-line};
     --control-height: max(44px, 3rem);

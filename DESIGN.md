@@ -96,7 +96,7 @@
 | 포커스와 오류 | 포커스는 테마에 맞는 2px 선을 안쪽에 그린다. 오류는 `aria-invalid`와 문구를 연결한다. 안내 문구를 기본 상태에 반복하지 않는다. |
 | 체크박스 | 22px 정사각형에 2px 테두리. 선택 시 강조색 바탕과 흰 체크 표시를 함께 쓴다. 라벨도 누를 수 있게 묶는다. |
 | 버튼 | 기본 최소 높이 48px, 큰 버튼 52px. 기본 안쪽 여백은 상하 12px, 좌우 16px다. 아이콘 전용은 44px의 터치 영역을 확보한다. |
-| 비활성 및 처리 중 | 사용할 수 없는 주요 행동은 회색으로 표시한다. 버튼 자체가 처리 중이면 `isLoading`으로 연속 제출을 차단한다. 화면별 스켈레톤이 있을 때는 `aria-busy`와 `disabled`를 전달한다. |
+| 비활성 및 처리 중 | 일반 채움 버튼은 종류와 테마에 관계없이 비활성 배경 --button-disabled-bg (#F2F3F5), 글자와 아이콘 --button-disabled-fg (#9CA3AF)를 사용한다. 불투명도 100%, 투명 테두리, 그림자와 누름 효과 없음. 화면별 색상과 불투명도 재정의를 금지한다. 고대비와 강제 색상, 로딩과 스켈레톤, 지도·장면·사진의 조작 영역은 각 상태의 표현을 유지한다. 버튼 자체가 처리 중이면 `isLoading`으로 연속 제출을 차단한다. 화면별 스켈레톤이 있을 때는 `aria-busy`와 `disabled`를 전달한다. |
 
 [컴포넌트 규칙](docs/component-rule.md#공통-폼-컨트롤)을 적용한다. 크기와 색은 [전역 토큰](src/styles/globals.scss)에서 바꾼다. `--field-border`, `--field-focus`, `--focus-width`, `--check-border`, `--control-height`, `--field-radius`, `--field-padding`, `--button-padding`, `--button-icon-gap`을 사용한다.
 

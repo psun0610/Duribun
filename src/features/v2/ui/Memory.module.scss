@@ -19,7 +19,6 @@
     >div {gap:var(--section-gap);padding-top:var(--space-16);}
     .identity {margin:0;padding-bottom:0;border:0;}
     .photoField {gap:var(--control-gap);}
-    .save>button:disabled {opacity:1;text-shadow:none}
     section {scroll-margin:80px 0 148px}
     section h3 {font-size:var(--type-body);}
 }
@@ -296,7 +295,6 @@
 .reviews > small {margin-block-start:var(--row-gap);}
 .gallery.gallery .viewer button {background:#000a;color:white;min-height:var(--touch-target)}
 .writer.writer .save>div button {background:transparent}
-.writer.writer .save>button:disabled {background:var(--selected-surface);color:var(--text-secondary)}
 .writer.writer .save>button {min-height:var(--control-height);}
 
 .info .hero, [data-ui=bottom-sheet] .hero {

@@ -5,7 +5,9 @@
 :where(.button) {
     &:focus-visible { outline: var(--focus-width) solid var(--field-focus); outline-offset: 2px; }
     &[aria-busy=true] { cursor: progress; }
-    &:disabled { cursor: not-allowed; &:not(:has([data-bone])) { opacity: .58; } box-shadow: none; }
+    &:disabled { cursor: not-allowed; box-shadow: none; }
+    &:disabled:where(:not(.control), .ghost, [aria-busy=true]):not(:has([data-bone])) { opacity: .58; }
+    &[aria-busy=true]:disabled { cursor: progress; }
 }
 
 :where(.control) {
@@ -15,6 +17,18 @@
 :where(.neutral[aria-pressed=true]) {
     background: var(--choice, var(--mint));
     color: var(--choice-text, var(--pine));
+}
+
+// Keep custom surfaces (map, room, photo controls) in charge of their own backgrounds.
+:where(.button.neutral:disabled:not([aria-busy=true], :has([data-bone]))) {
+    @include buttons.disabled-action;
+}
+
+.button.control:is(.primary, .secondary, .soft, .dark, .neutral:is(.sm, .md, .lg)),
+[data-bottom-cta] > .button.control.neutral {
+    &:disabled:where(:not([aria-busy=true], :has([data-bone]))) {
+        @include buttons.disabled-action;
+    }
 }
 
 :where(.button) { @include buttons.press; }
