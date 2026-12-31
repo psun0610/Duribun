@@ -1,13 +1,14 @@
+import { ProfilePhotoPicker } from '../avatar/ProfilePhotoPicker'
 import { ReviewPreferences } from '@/features/profile/components/ReviewPreferences'
 import { togetherDays } from './guide/utils/pair.utils'
 import { dayInKorea } from './utils/journal.utils'
 import { CoupleLinks, SettingsLinks } from './JournalMenus'
 import { Avatar, Button, MenuItem, MenuList } from '@/components/ui'
 import { companionParticle } from './utils/companionParticle'
-import { Input, Select } from '@/components/ui/Field'
+import { Input } from '@/components/ui/Field'
 import { useState } from 'react'
 import {
-    Bell, BookOpen, ChevronRight, Heart, Pencil, LogOut,
+    Bell, BookOpen, Camera, ChevronRight, Heart, Pencil, LogOut,
     MailOpen, Unlink, UserRound,
 } from 'lucide-react'
 
@@ -34,7 +35,8 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
     const {state, api, busy, save} = session
     const [error, setError] = useState('')
     const [confirm, setConfirm] = useState(false)
-    const close = () => { setError(''); setConfirm(false); open() }
+    const [cropped,setCropped]=useState<string>()
+    const close = () => { setCropped(undefined); setError(''); setConfirm(false); open() }
     const disconnect = async () => {
         if (!confirm) return setConfirm(true)
         const result = await save('disconnect', {coupleId:state.coupleId})
@@ -45,9 +47,10 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
         const displayName = String(data.get('displayName')).trim()
         if (!displayName) return setError('닉네임을 입력해 주세요.')
         setError('')
+        if (cropped && !state.self?.id) return setError('계정을 확인해 주세요.')
         const reviewPreferences=state.pair?.reviewStyle && data.has('gender')
             ? {gender:data.get('gender')||null,tint:null} : undefined
-        const result = await save('profile', {displayName, avatar:data.get('avatar'),...(reviewPreferences?{reviewPreferences}:{})})
+        const result = await save('profile', {displayName,avatar:'keep',...(reviewPreferences?{reviewPreferences}:{}),...(cropped?{cropped,owner:state.self?.id}:{})})
         if (result.ok) close()
         else setError(message(result))
     }
@@ -60,13 +63,17 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
     const hasPet=!!state.growth?.pet || !!pet?.accepted
     const pairName=hasPet && other?.pet.name.trim() ? name+particle+' '+other.pet.name.trim() : name
     const started=state.pair?.startedOn
-    const couple=[state.self,state.partner]
+    const face = (person: typeof state.partner) => person?.avatarUrl ?
+        <Avatar src={person.avatarUrl} size={72} name={person.displayName}/> : <span><UserRound aria-hidden/></span>
     return <section className={styles.profile}>
         <header className={account.heading}>
-            <Button variant="custom" aria-label={state.pair?'커플 정보 수정':'커플 정보 보기'} onClick={()=>open(state.pair?'pair':'couple')}>
-                <span className={account.faces}>{couple.map((person,i)=>person?.avatarUrl ?
-                    <Avatar key={i} src={person.avatarUrl} size={48} name={person.displayName}/> :
-                    <span key={i}><UserRound aria-hidden/></span>)}</span>
+            <Button variant="custom" className={account.myPhoto} aria-label="내 프로필 사진 변경" aria-haspopup="dialog"
+                onClick={()=>open('profile')}>
+                <span className={account.faces}>{face(state.self)}</span>
+                <span className={account.camera}><Camera size={15} aria-hidden/></span>
+            </Button>
+            <Button variant="custom" className={account.pairInfo} aria-label={state.pair?'커플 정보 수정':'커플 정보 보기'} onClick={()=>open(state.pair?'pair':'couple')}>
+                <span className={account.faces}>{face(state.partner)}</span>
                 <span className={account.names}>
                     <strong><span>{state.self?.displayName}</span><Heart aria-label="하트" size={16}/><span>{state.partner?.displayName}</span></strong>
                     {started && <small>함께한 지 {togetherDays(started,dayInKorea()).toLocaleString('ko-KR')}일째</small>}
@@ -122,11 +129,7 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
                 event.preventDefault()
                 void edit(new FormData(event.currentTarget))
             }}>
-                <label>프로필 사진<Select aria-label="프로필 사진" name="avatar">
-                    <option value="keep">지금 사진 유지하기</option>
-                    <option value="default">기본 사진으로 바꾸기</option>
-                    {state.providerAvatar && <option value="provider">로그인한 계정 사진으로 바꾸기</option>}
-                </Select></label>
+                <ProfilePhotoPicker current={cropped??state.self?.avatarUrl} initial={state.self?.displayName} onApply={setCropped}/>
                 <label>닉네임<Input name="displayName" maxLength={20} required defaultValue={state.self?.displayName}/></label>
                 {state.pair?.reviewStyle && <ReviewPreferences initial={state.pair.reviewStyle} disabled={busy}/>}
                 <label>내 이메일<Input disabled value={state.self?.email ?? ''}/></label>

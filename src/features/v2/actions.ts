@@ -1,6 +1,7 @@
 'use server'
 
 import { getServerUser } from '@/lib/supabase/server'
+import { persistAvatar } from './avatar/privateAvatar'
 import { validPreferences } from '@/features/profile/preferences'
 import { getProfileInitialValues } from '@/features/profile/utils/profileMetadata.utils'
 import { failure, gateway, isId } from './gateway'
@@ -83,6 +84,8 @@ async function providerPhoto(db: Session) {
 
 export async function runV2(action: Action, input: Input = {}, known: string[] = []): Promise<Result> {
     try {
+        const crop=action==='profile' ? input?.cropped : undefined
+        if (crop!==undefined) input={...input,cropped:undefined}
         if (!actions.includes(action) || !input || typeof input !== 'object' ||
             Array.isArray(input) || JSON.stringify(input).length > 16384) return failure('invalid')
         const read = ['state', 'list', 'detail', 'match'].includes(action)
@@ -135,6 +138,17 @@ export async function runV2(action: Action, input: Input = {}, known: string[] =
             if ('reviewPreferences' in input) {
                 if (!validPreferences(input.reviewPreferences)) return failure('invalid')
                 fields.reviewPreferences=input.reviewPreferences
+            }
+            if (crop!==undefined) {
+                if (input.owner!==db.uid || avatar!=='keep' || typeof crop!=='string') return failure('invalid')
+                const receipt=await db.call('receipt',{requestId})
+                if (!receipt.ok || receipt.result) return receipt.result ?? receipt
+                let result:Result=failure()
+                const saved=await persistAvatar(db.uid,crop,async avatarUrl=>{
+                    result=await db.call('profile',{...fields,avatarUrl})
+                    return result.ok
+                })
+                return saved || !result.ok ? result : failure()
             }
             if (avatar === 'default') fields.avatarUrl = null
             else if (avatar === 'provider') {

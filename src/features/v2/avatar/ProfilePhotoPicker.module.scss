@@ -1,0 +1,64 @@
+@use '../../../styles/variables' as *;
+
+.trigger {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-12);
+    margin: 0 auto;
+    padding: 0 var(--space-12) var(--space-8);
+    background: transparent;
+    border: none;
+    color: $color-muted;
+    font-size: var(--type-label);
+    font-weight: var(--weight-bold);
+}
+.portrait {
+    width: 108px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    position: relative;
+    color: var(--pine);
+    background: var(--mint);
+    border-radius: 50%;
+    font-size: var(--type-metric);
+    font-weight: var(--weight-strong);
+}
+.image { display: block; width: 108px; height: 108px; object-fit: cover; border-radius: 50%; }
+.badge {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $color-muted;
+    color: var(--surface);
+    border: 3px solid var(--surface);
+}
+.pending { min-height: 40dvh; display: grid; place-items: center; }
+.crop, .live {
+    width: min(100%, 54dvh);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    background: $color-text;
+    border-radius: var(--radius-control);
+    object-fit: contain;
+    display: block;
+}
+.live { height: min(54dvh, 440px); width: 100%; }
+.crop {
+    cursor: grab;
+    touch-action: none;
+    &:active { cursor: grabbing; }
+    &:focus-visible { outline: var(--focus-width) solid var(--field-focus); outline-offset: 2px; }
+}
+.zoom {
+    display: flex;
+    align-items: center;
+    gap: var(--control-gap);
+    input { min-width: 0; flex: 1; height: var(--touch-target); accent-color: var(--choice-mark); }
+}
+.hint { font-size: var(--type-label); text-align: center; color: $color-muted; }

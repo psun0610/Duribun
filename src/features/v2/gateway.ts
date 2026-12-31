@@ -1,3 +1,4 @@
+import { localAvatars } from './avatar/privateAvatar'
 import { createServerSupabaseClient, getServerUserId } from '@/lib/supabase/server'
 import type { Json } from '@/types/database'
 import { roomItems, type Action, type Input, type Result } from './types'
@@ -19,6 +20,7 @@ export const journalCaller = (client: Awaited<ReturnType<typeof createServerSupa
             return failure()
         }
         const result = data as Result
+        if (action==='state') localAvatars(result)
         const birthdays = result.pair?.birthDays
         if (birthdays && result.status==='active' && result.self && result.partner) {
             result.self.birthMonthDay=birthdays.self

@@ -6,12 +6,23 @@
 :global(html[data-resume-tab]) .restoreMap + div {display:none;}
 .heading {
     display:flex;align-items:center;padding-block:var(--space-28) var(--space-36);margin-bottom:0;
-    > button,.profileLoading {
+    > .pairInfo,.profileLoading {
         width:100%;display:flex;align-items:center;gap:var(--space-12);padding:0;
         min-width:0;min-height:3.5rem;background:none;text-align:left;justify-content:flex-start;
         > svg {flex:none;margin-left:auto;}
     }
 }
+.myPhoto.myPhoto {
+    position:relative; flex:none; padding:0; border-radius:50%; background:transparent;
+    margin-right:calc(-1 * var(--space-18));
+    &:focus-visible {z-index:1;}
+}
+.camera {
+    position:absolute; bottom:0; left:0; display:grid; place-items:center;
+    width:1.75rem; height:1.75rem; border-radius:50%; color:var(--text-secondary);
+    background:var(--muted); border:2px solid var(--surface);
+}
+.pairInfo {position:relative;flex:1;}
 .faces {
     display:flex;align-items:center;flex:none;
     >span {background:var(--muted);}
@@ -44,7 +55,8 @@
 @container account (max-width:21rem) {
     .care.care {padding-inline:var(--space-12);gap:var(--space-8);font-size:var(--type-body);}
     .companion >svg,.companion >i {width:2.375rem;height:2.375rem;}
-    .heading > button,.profileLoading {gap:var(--space-8);}
+    .myPhoto.myPhoto {margin-right:calc(-1 * var(--space-16));}
+    .heading > .pairInfo,.profileLoading {gap:var(--space-8);}
     .heading {padding-block:var(--space-24) var(--space-28);}
     .faces > * {width:3.5rem;height:3.5rem;}
     .faces > * + * {margin-left:calc(-1 * var(--space-16));}
