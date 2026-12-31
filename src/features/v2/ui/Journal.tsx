@@ -301,11 +301,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(tab==='home'||tab==='map') && <ListState session={session} data={visits}/>}
         {mounted.includes('home') && <div hidden={tab !== 'home'}>
             {visits.result?.ok && empty && !search && !due ? <>
-                <PairIntro session={session} open={setSheet} empty care={openRoom}/>
+                <PairIntro session={session} open={setSheet} care={openRoom}/>
                 <FirstVisit open={setSheet} hasPicks={!!(visits.result.counts?.candidate || candidates.places.length)} picks={()=>show('wish')}/>
             </> : <section className={styles.panels}>
                 <div className={styles.side}>
-                    <PairIntro session={session} open={setSheet} empty={!visits.result?.ok} care={openRoom}/>
+                    <PairIntro session={session} open={setSheet} care={openRoom}/>
                     {(!visits.result || visits.result.ok) && <HomeSummary loading={!visits.result} rows={visits.places} open={setSheet}/>}
                 </div>
                 <div className={styles.feed}>

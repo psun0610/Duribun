@@ -1,7 +1,6 @@
 .pair,.actions,.room,.names strong,.links button {display:flex;align-items:center;}
 .pair { min-height:calc(var(--space-4) + 3rem + var(--section-title-space));
     justify-content:space-between;gap:var(--space-8);padding-block:var(--space-4);
-    &[data-empty=true]{justify-content:center;.names{justify-items:center;}}
 }
 .names {
     min-height:var(--touch-target);align-content:center;

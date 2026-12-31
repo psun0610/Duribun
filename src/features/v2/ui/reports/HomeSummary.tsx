@@ -42,19 +42,18 @@ interface PairProps {
     session:Session
     open:(sheet:Sheet)=>void
     care:()=>void
-    empty:boolean
 }
-export function PairIntro({session,open,care,empty}:PairProps){
+export function PairIntro({session,open,care}:PairProps){
     const {state}=session
     const name=petName(state)
     const partner=state.growth?.partner
     const started=state.pair?.startedOn
-    return <section className={s.pair} data-empty={empty}>
+    return <section className={s.pair}>
         <Button variant="custom" className={s.names} onClick={()=>open('couple')} aria-haspopup="dialog" aria-label="커플 정보 보기">
             <strong><span>{state.self?.displayName}</span><Heart size={18} aria-label="하트"/><span>{state.partner?.displayName}</span></strong>
             {started && <span>함께한 지 <b>{togetherDays(started,dayInKorea()).toLocaleString('ko-KR')}일째</b></span>}
         </Button>
-        {!empty && <div className={s.actions}>
+        <div className={s.actions}>
             <Button variant="custom" className={s.room} data-room-trigger aria-label={name+' 돌보기'}
                 onClick={event=>{event.currentTarget.focus({preventScroll:true});care()}}>
                 <span className={s.pets} data-home-pets aria-hidden>
@@ -63,7 +62,7 @@ export function PairIntro({session,open,care,empty}:PairProps){
                 </span>
                 <span><b>{name} 돌보기</b>{state.growth && <GrowthGauge compact xp={state.growth.xp}/>}</span>
             </Button>
-        </div>}
+        </div>
     </section>
 }
 
