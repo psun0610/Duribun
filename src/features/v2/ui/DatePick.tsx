@@ -78,7 +78,11 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
             <div className={styles.bar}>
                 <h1>데이트 픽</h1>
                 <Button variant="neutral" className={styles.dice} aria-busy={drawing} disabled={disabled || !result?.ok} onClick={choose}>
-                    <Dices size={18}/><span className={styles.drawLabel}>{drawing ? <Skeleton variant="action" label="뽑는 중"/> : '데이트 뽑기'}</span>
+                    <Dices size={18}/>
+                    <span className={styles.drawLabel}>
+                        <span aria-hidden={drawing}>데이트 뽑기</span>
+                        {drawing && <Skeleton variant="action" label="뽑는 중"/>}
+                    </span>
                 </Button>
             </div>
             <PickChips partner={partner} segment={segment} change={value=>{setSegment(value);select('')}}/>

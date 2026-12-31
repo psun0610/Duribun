@@ -279,7 +279,14 @@ $separator: $color-line;
     color:inherit;background:transparent;
 }
 .pickTabs b:has([data-skeleton]) {display:inline-grid;width:2em;align-items:center;}
-.drawLabel {min-width:5.4em;display:inline-grid;align-items:center;}
+.drawLabel {
+    position:relative;
+    display:inline-grid;
+    align-items:center;
+
+    > span[aria-hidden=true] { visibility:hidden; }
+    > [data-skeleton=action] { position:absolute; width:100%; }
+}
 .pickPage { container: picks / inline-size; display:block; width:min(100%,680px); margin-inline:auto; }
 .winner {
     overflow:hidden;
