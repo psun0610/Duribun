@@ -214,8 +214,8 @@ button.stop {
         display:flex;align-items:center;flex:none;font-size:var(--type-body);
     }
 }
-[data-footprints] > div:nth-child(2) > .row:first-child > button,
-[data-footprints] > [data-virtual-list]:nth-child(2) > [aria-posinset="1"] .row>button {padding-top:0;}
+[data-footprints] > div > .row:first-child > button,
+[data-footprints] > [data-virtual-list] > [aria-posinset="1"] .row>button {padding-top:0;}
 @container (max-width:21rem) {
     .row >button {
         display:grid;grid-template-columns:auto minmax(0,1fr) auto;
@@ -395,7 +395,7 @@ svg.duri {
         gap:var(--space-2);
         span {display:none;}
     }
-    .surface .tools button.chooseArea {padding-inline:var(--space-8);gap:var(--space-4);}
+    .surface .tools button.chooseArea {padding-inline:var(--space-8);}
 }
 @container atlasFrame (max-width:14rem) {
     .surface button.legend {min-width:var(--tool-target);padding:0;i {display:none;}svg{margin:0;width:1em;height:1em;}}
