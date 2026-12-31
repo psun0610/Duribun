@@ -36,3 +36,5 @@
     >i:first-of-type {margin-top:var(--space-12);height:var(--button-height-lg);}
     >i:last-child {margin-top:var(--space-4);}
 }
+
+.page[data-loading-page=detail] {gap:0;h1 {margin-right:auto;font-size:var(--type-heading);}}

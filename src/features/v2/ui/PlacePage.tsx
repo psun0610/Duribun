@@ -1,3 +1,6 @@
+import { CalendarDays } from 'lucide-react'
+import { DetailHeading, DetailLoading } from './DetailLoading'
+import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import { useResolvedPicture } from './utils/SessionArtwork'
 import { PlaceSummary } from './PlaceSummary'
 import { ErrorState } from '@/components/ui'
@@ -51,13 +54,26 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const failed=!!result && !place
     const detail=loading.variant==='detail'
     const writing=loading.variant==='writer'
+    const visitLoading=detail && !failed && (!preview || preview.kind==='visited')
+    const waitingName=preview?.live==='loading' && !preview.userPlaceName
     const placeholder=<BottomSheet pagePath={loading.pagePath} title={loading.title} close={close}
-        heading={detail && !failed ? preview?.name : undefined} className={detail?v.detail:undefined}>
+        fullMobile={visitLoading}
+        headerAction={visitLoading ? <Bone className={v.loadingMenu}/> : undefined}
+        heading={visitLoading ? preview && !waitingName
+            ? <span className={v.title}><span>{preview.userPlaceName || preview.name}</span><small className={v.category}>{categories[preview.category]}</small></span>
+            : <DetailHeading/> : detail && !failed ? preview?.name : undefined} className={detail?v.detail:undefined}>
         {failed ? <>
             <ErrorState message={message(result)} variant="neutral" retry={session.refresh} label="다시 불러오기"/>
-        </> : preview && detail ? <div className={v.place}>
+        </> : visitLoading ? <DetailLoading photos={preview?.photos?.length || (preview?.thumbnail ? 1 : 0)}
+            common={!!preview?.commonTags?.length && preview.myRated && preview.partnerRated}
+            mine={preview?.myRated} partner={preview?.partnerRated}
+            caption={preview?.date ? props.notes?.[preview.date]?.title : undefined}
+            date={preview && !waitingName ? <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={preview}/></div> : undefined}
+            media={preview && !waitingName ? preview.thumbnail ? <div className={s.hero}>
+                <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(preview.thumbnail)} fill unoptimized loading="eager" alt=""/></span></span>
+            </div> : <PlaceScene place={preview} session={session}/> : undefined}/>
+        : preview && detail ? <div className={v.place}>
             <div className={v.meta}><PlaceMeta place={preview}/></div>
-            {!preview.thumbnail && preview.kind==='visited' && <PlaceScene place={preview} session={session}/>}
             {preview.thumbnail && <div className={s.hero}>
                 <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(preview.thumbnail)} fill unoptimized loading="eager" alt=""/></span></span>
             </div>}

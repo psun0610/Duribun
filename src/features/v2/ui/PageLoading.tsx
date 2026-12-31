@@ -1,6 +1,8 @@
 'use client'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
+import { DetailLoading, DetailHeading } from './DetailLoading'
+import v from './Visits.module.scss'
 import { PushGroups } from './PushGroups'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { ScopePicker } from './social/ScopePicker'
@@ -91,7 +93,7 @@ export function PendingBody({variant,path}:PendingProps) {
             <Bone className={styles.note}/>
         </div>
         case 'photoSettings': return <><Skeleton variant="cover"/><Skeleton variant="pickPhotos"/><h3>내 사진</h3></>
-        case 'detail': return <><Skeleton variant="results"/><Skeleton variant="recordBody"/></>
+        case 'detail': return <DetailLoading/>
         case 'notebook': return <Skeleton variant="list"/>
         case 'wardrobe': return <><Skeleton variant="pickPhotos"/><h3>꾸미기</h3><Skeleton variant="album"/></>
         case 'room': case 'guide': return <Skeleton variant="deck"/>
@@ -113,7 +115,8 @@ export function PageLoading({variant,path}:PendingProps) {
     return <main className={styles.page} data-loading-page={variant} aria-busy="true">
         <header className={styles.header}>
             <a href="/app/places" aria-label="홈으로"><ChevronLeft size={22}/></a>
-            <h1>{title}</h1>
+            <h1 aria-label={title}>{variant==='detail'?<DetailHeading/>:title}</h1>
+            {variant==='detail' && <Bone className={v.loadingMenu}/>}
         </header>
         <PendingBody variant={variant} path={path}/>
     </main>
