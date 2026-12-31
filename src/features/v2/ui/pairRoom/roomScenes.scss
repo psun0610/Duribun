@@ -158,6 +158,13 @@ dialog.pairOuting {
         .roomTop button:nth-last-child(-n+2),.roomBottom button:not(.gain){padding:var(--button-padding-pill)}
         .roomTop button svg,.roomBottom svg{flex:none;width:19px;height:19px}
         .roomTop button:first-child svg{width:24px;height:24px}
+        .roomTop button.petSettings:last-child {
+            padding:0;
+            width:var(--touch-target);
+            height:var(--touch-target);
+            svg {width:1.375rem;height:1.375rem;color:var(--text-secondary);fill:currentColor;}
+            svg circle {fill:var(--cream);}
+        }
         .roomBottom .gain{
             display:flex;flex-direction:column;align-items:stretch;width:min(37%,146px);
             line-height:1.2;text-align:left;padding:var(--button-padding-compact);

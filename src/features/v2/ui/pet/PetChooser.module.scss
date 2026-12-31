@@ -88,3 +88,12 @@
     .picker { gap:var(--space-4); }
     .picker button,.options button { font-size:var(--type-caption); }
 }
+
+.screen[data-compact] {
+    min-height:0;
+    padding:0;
+    .garden {margin-top:0;flex-basis:clamp(9rem,22dvh,13rem);}
+    .picker {gap:var(--space-4);}
+    .picker button {min-width:0;padding:0;gap:var(--space-4);font-size:var(--type-caption);}
+    .picker span {width:100%;}
+}

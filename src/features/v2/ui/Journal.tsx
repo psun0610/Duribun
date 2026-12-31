@@ -59,6 +59,7 @@ const Discover = dynamic(() => import('./social/Discover').then(m=>m.Discover),{
 const Sharing = lazy(async()=>({default:(await import('./social/Discover')).Sharing}))
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <PageLoading variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <PageLoading variant="wardrobe"/>})
+const PetSettings = dynamic(() => import('./pet/PetChooser').then(m => m.PetChooser), {loading:()=> <Skeleton variant="action" label="캐릭터 설정 불러오는 중"/>})
 const PairRoom = dynamic(() => import('./pairRoom/PairRoom').then(m => m.PairRoom), {loading:()=> <PageLoading variant="room"/>})
 const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading:PickLoading})
 const PairStatus = lazy(async () => ({default:(await import('./PairJourney')).PairStatus}))
@@ -399,10 +400,15 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
 // Keep both scene and peer channel alive underneath the changing room.
 function RoomStack({session,back,visits}:{session:Session;back:()=>void;visits?:ReturnType<typeof usePlaces>}) {
     const [book,setBook]=useState(false)
+    const [configuring,configure]=useState(false)
+    const closeSettings=()=>configure(false)
     const direct=usePlaces(session,'visited',book&&!visits)
     const [dressing,setDressing]=useState(false)
     return <>
-        <PairRoom session={session} back={back} suspended={dressing||book} wardrobe={()=>setDressing(true)} notebook={()=>setBook(true)}/>
+        <PairRoom session={session} back={back} suspended={dressing||book||configuring} configure={()=>configure(true)} wardrobe={()=>setDressing(true)} notebook={()=>setBook(true)}/>
+        {configuring && <BottomSheet title="이름과 모습" busy={session.busy} close={closeSettings}>
+            <PetSettings compact session={session} onContinue={closeSettings}/>
+        </BottomSheet>}
         {book && <Notebook inRoom sheet="book" session={session} places={(visits??direct).places}
             walking={false} open={()=>setBook(false)} onDue={()=>setBook(false)} setWalking={()=>{}} onMap={()=>{}}/>}
         {dressing && <ChangingRoom session={session} close={()=>setDressing(false)}/>}

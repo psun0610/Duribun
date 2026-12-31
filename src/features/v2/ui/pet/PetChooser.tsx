@@ -13,6 +13,7 @@ import { PetPreview } from './PetPreview'
 import styles from './PetChooser.module.scss'
 
 interface Props {
+    compact?: boolean
     session: Session
     onContinue: () => void
     onBack?: () => void
@@ -29,7 +30,7 @@ export const PetChooser = (props: Props) => {
     return <Chooser key={coupleId+':'+proposal} {...props} coupleId={coupleId} pair={pair}/>
 }
 
-const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coupleId:string;pair:PairState}) => {
+const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair,compact}: Props & {coupleId:string;pair:PairState}) => {
     const {pet,revision} = pair
     const [editing,setEditing] = useState(!pet)
     const [kind,setKind] = useState<Species>(pet?.species ?? 'hamster')
@@ -80,7 +81,7 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
         }
     }
 
-    return <div className={styles.screen}>
+    return <div className={styles.screen} data-compact={compact || undefined}>
         {guide ? <GuideHeader step={2} back={onBack} skip={onSkip} busy={busy}/> :
             onBack && <Button variant="neutral" className={styles.back} disabled={busy} type="button" onClick={onBack}>
                 <ChevronLeft size={20}/>이전
@@ -123,7 +124,7 @@ const Chooser = ({session,onContinue,onBack,onSkip,coupleId,pair}: Props & {coup
     </div>
 }
 
-function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
+function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip,compact}:Props & {
     growth:import('../../types').Growth; pet:import('../../types').RaisedPet
 }) {
     const [kind,setKind]=useState(pet.species)
@@ -154,13 +155,15 @@ function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
         } catch {setError('연결을 확인하고 다시 시도해 주세요.')}
         finally {sending.current=false;setPending(false)}
     }
-    return <div className={styles.screen}>
+    return <div className={styles.screen} data-compact={compact || undefined}>
         {onSkip ? <GuideHeader step={2} back={onBack} skip={onSkip} busy={busy}/> :
             onBack && <Button variant="neutral" className={styles.back} disabled={busy} type="button" onClick={onBack}>
                 <ChevronLeft size={20}/>이전
             </Button>}
-        <h1>{pet.configured || !onSkip ? pet.name+'의 이름과 모습':'내가 키울 캐릭터를 골라요'}</h1>
-        <p>{session.state.partner?.displayName}님을 닮은 두리를 골라 주세요.</p>
+        {!compact && <>
+            <h1>{pet.configured || !onSkip ? pet.name+'의 이름과 모습':'내가 키울 캐릭터를 골라요'}</h1>
+            <p>{session.state.partner?.displayName}님을 닮은 두리를 골라 주세요.</p>
+        </>}
         <div className={styles.garden}>
             <div role="img" aria-label={animals[kind].label}><PetArt key={kind} species={kind} item={growth.item} count={growth.xp} jump/></div>
             <span aria-hidden><Heart/><Heart/></span>
@@ -179,7 +182,7 @@ function OwnerChooser({session,growth,pet,onContinue,onBack,onSkip}:Props & {
                 aria-describedby="petWarning" aria-invalid={invalid} onChange={e=>setName(e.target.value)}/>
             <div role="alert" id="petWarning">{invalid?'이름을 1~10자로 입력해 주세요.':stale?'다른 화면에서 두리가 바뀌었어요.':error}</div>
             {stale && <Button variant="neutral" type="button" onClick={()=>{setVersion(growth.outfitVersion);setName(pet.name);setKind(pet.species);setError('')}}>최신 모습 불러오기</Button>}
-            <Button variant="primary" size="lg" type="submit" className={styles.primary} disabled={busy||invalid||stale}>{pet.configured?'저장하기':'함께 시작하기'}</Button>
+            <Button variant="primary" size="lg" type="submit" className={styles.primary} disabled={busy||invalid||stale}>{compact || pet.configured?'저장하기':'함께 시작하기'}</Button>
             {onSkip && <Button variant="neutral" type="button" className={styles.secondary} disabled={busy} onClick={onContinue}>나중에 정하기</Button>}
         </form>
         {preview && <PetPreview mode="growth" species={kind} item={growth.item} change={()=>{}} close={()=>setPreview(false)}/>}
