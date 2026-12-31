@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { THEMES } from '@/lib/themes'
 import { REGION_NAMES } from '../const/map.const'
 import type { Point } from '../types/map.types'
-import { areaAt, indexAreas, paintAreas, regionAt, regionBounds } from './areaLayers'
+import { areaAt, indexAreas, paintAreas, regionAt, regionBounds, visibleRegions } from './areaLayers'
 
 const areas=indexAreas(JSON.parse(readFileSync('public/maps/ux17/sido-20260201.json','utf8')))
 
@@ -89,4 +89,11 @@ describe('시도 경계',()=>{
         expect(states.get('대구')).toEqual({shade:'#fff0e6',selected:false,quiet:false,inner:false})
         expect(sources).toBe(1)
     })
+})
+
+it('selects only provinces intersecting the camera, even across a hole or coast',()=>{
+    expect(visibleRegions(areas,[126.96,37.55,127.0,37.58])).toEqual(new Set(['서울']))
+    expect(visibleRegions(areas,[126.94,37.5,127.08,37.72])).toEqual(new Set(['서울','경기']))
+    expect(visibleRegions(areas,[126.5,37.43,127.08,37.72])).toEqual(new Set(['서울','경기','인천']))
+    expect(visibleRegions(areas,[125,36,125.01,36.01]).size).toBe(0)
 })

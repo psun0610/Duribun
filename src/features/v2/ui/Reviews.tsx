@@ -33,7 +33,7 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
     const rows = mine ? scoreRows(mine,open?other:null) : []
     const common = new Set(open ? place.commonTags : [])
     const card = (name:string,review:Review,self:boolean) => {
-        const selected=tags.filter(t=>review.tagIds.includes(t.id)&&!common.has(t.label))
+        const selected=tags.filter(t=>review.tagIds.includes(t.id))
         return <article className={s.review}>
             <header>
                 <b>{name}</b>
@@ -48,20 +48,23 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
             {selected.length>0&&<small>{selected.map(t=>'#'+t.label).join(' ')}</small>}
         </article>
     }
+    const sharedTags = common.size>0 && <small>공통 태그&ensp;{Array.from(common,tag=>'#'+tag).join(' ')}</small>
     const average = open && place.average!=null && <strong>둘의 평균 <RatingDisplay score={place.average} size={16} icon="star"/></strong>
     return <section className={s.reviews} key={place.id} aria-label="후기">
         {rows.length ? <details className={s.comparison}>
-            <summary>{average}<span>{open?'항목별 별점 비교':'내 항목별 별점'}<ChevronDown size={16} aria-hidden/></span></summary>
+            <summary>
+                <span className={s.comparisonHeader}>{average}<span>{open?'항목별 별점 비교':'내 항목별 별점'}<ChevronDown size={16} aria-hidden/></span></span>
+                {sharedTags}
+            </summary>
             <table className={ratings.table}><thead><tr><th scope="col">항목</th><th scope="col">나</th>{open&&<th scope="col">{partner}</th>}</tr></thead>
                 <tbody>{rows.map(r=><tr key={r.label}><th scope="row">{r.label}</th>
                     <td>{hearts(r.mine)}</td>{open&&<td>{hearts(r.other)}</td>}</tr>)}</tbody>
             </table>
             {mine?.previousRating!=null&&<small>내 이전 총점 {mine.previousRating.toFixed(1)}</small>}
             {open&&other?.previousRating!=null&&<small>{partner} 이전 총점 {other.previousRating.toFixed(1)}</small>}
-        </details> : average}
+        </details> : <>{average}{sharedTags}</>}
         {mine && card(me,mine,true)}
         {open && other && card(partner,other,false)}
-        {!!common.size && <small>공통 태그&ensp;{Array.from(common,tag=>'#'+tag).join(' ')}</small>}
         {!open && <div className={s.wait}>
             <LockKeyhole size={14} aria-hidden/>{place.myRated ? partner+'의 후기 대기 중' :
                 place.partnerRated ? '내 별점을 저장하면 '+partner+'의 후기가 열려요.' : '둘 다 후기를 남기면 함께 볼 수 있어요.'}

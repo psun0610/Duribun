@@ -47,7 +47,6 @@ export const getListStatusClassName = (status: ReviewStatus) => {
 }
 
 /**
- * 리뷰 상태 뱃지 색은 docs/design-system.md v2.1을 따릅니다.
  * 진행 중(내가 썼든 상대가 썼든)이면 핑크, 끝났으면 옐로, 아직이면 회색입니다.
  */
 export const getReviewStatusBadgeVariant = (

@@ -107,7 +107,6 @@ describe('review detail', () => {
     })
 
     it('shows review status as a dot on the photo, not a badge below', () => {
-        // 목록에서는 뱃지 대신 사진 위 색점 하나만 씁니다. docs/design-system.md 참고
         expect(registeredPlaceCardsSource).toContain('StatusDot')
         expect(registeredPlaceCardsSource).toContain("status === 'complete'")
         expect(registeredPlaceCardsSource).not.toContain('<Badge')

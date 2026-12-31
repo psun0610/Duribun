@@ -51,7 +51,7 @@ until someone re-imports the stylesheet.
 
 ## Styling
 
-- Follow `docs/design-system.md` for Duribun's product visual language.
+- Follow [DESIGN.md](../DESIGN.md) for Duribun's product visual language.
 - Use SCSS Modules for layout, spacing, responsive rules, states, safe-area
   handling, custom shadows, and design-token composition.
 - Use nested SCSS selectors where they clarify ownership, keeping nesting shallow.

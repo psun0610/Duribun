@@ -1,5 +1,4 @@
-.current,.active {display:inline-flex; align-items:center; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);}
-.current {color:var(--muted-foreground);}
+.active {display:inline-flex; align-items:center; gap:var(--button-icon-gap); font-size:var(--type-label); font-weight:var(--weight-semibold);}
 .dot {width:18px; height:18px; border-radius:50%; background:var(--primary); flex:none;}
 .options {
     display:grid; gap:var(--control-gap); margin:0; padding:0; border:none; min-width:0;
@@ -16,5 +15,6 @@
     .active svg {color:var(--choice-mark);}
 }
 @media (forced-colors:active) {
+    .dot {forced-color-adjust:none;outline:1px solid CanvasText;}
     .options label[data-active=true] {outline:2px solid Highlight;}
 }

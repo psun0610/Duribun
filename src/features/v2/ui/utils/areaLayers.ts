@@ -73,6 +73,36 @@ export function regionAt({index}:Areas,[x,y]:Point):string {
     return ''
 }
 
+// Intersect the actual rings, including holes and small islands. Province bounding
+// boxes alone would include Gyeonggi even inside central Seoul.
+function crossesView(ring:Point[],[west,south,east,north]:Bounds) {
+    for (let i=1;i<ring.length;i++) {
+        const [x,y]=ring[i-1], [u,v]=ring[i]
+        if (Math.max(x,u)<west || Math.min(x,u)>east || Math.max(y,v)<south || Math.min(y,v)>north) continue
+        if (x===u || y===v) return true
+        const a=(west-x)/(u-x), b=(east-x)/(u-x)
+        const c=(south-y)/(v-y), d=(north-y)/(v-y)
+        if (Math.max(0,Math.min(a,b),Math.min(c,d))<=Math.min(1,Math.max(a,b),Math.max(c,d))) return true
+    }
+    return false
+}
+
+export function visibleRegions({index}:Areas,view:Bounds) {
+    const [west,south,east,north]=view
+    const visible=new Set<string>()
+    for (const [region,parts] of index) {
+        for (const {rings,box:[w,s,e,n]} of parts) {
+            if (w>east || e<west || s>north || n<south) continue
+            if (rings.some(ring=>crossesView(ring,view)) ||
+                (contains(rings[0],west,south) && !rings.some((ring,i)=>i>0 && contains(ring,west,south)))) {
+                visible.add(region)
+                break
+            }
+        }
+    }
+    return visible
+}
+
 export function areaAt(map:LibreMap,areas:Areas,previous:string):string {
     const center=map.getCenter()
     const {x,y}=map.project(center)
@@ -95,18 +125,18 @@ function addLayers(map:LibreMap,areas:Areas) {
     map.addSource(source,{type:'geojson',data:areas.geo,tolerance:.25,promoteId:'region'})
     map.addLayer({id:'area-base',type:'fill',source,paint:{
         'fill-color':'#fffdfc',
-        'fill-opacity':['interpolate',['linear'],['zoom'],6.3,0,7.6,.56,10.5,.47,11.5,.22,12.95,0],
+        'fill-opacity':['interpolate',['linear'],['zoom'],6.3,0,7.2,.30,8.5,.12,10,0],
     }})
     map.addLayer({id:fill,type:'fill',source,paint:{
         'fill-color':['to-color',['feature-state','shade'],'#fff0e6'],
-        'fill-opacity':['interpolate',['linear'],['zoom'],6.25,.96,8,.66,10.5,.49,11.5,.38,13,0],
+        'fill-opacity':['interpolate',['linear'],['zoom'],6.25,.96,7,.60,8,.32,9,.16,10.5,.05,11.5,0],
     }})
     const opacity=(key:string,alpha:number):['case',['boolean',['feature-state',string],false],number,number]=>
         ['case',['boolean',['feature-state',key],false],alpha,0]
     map.addLayer({id:'area-muted',type:'fill',source,paint:{
         'fill-color':'#e0e6e5',
-        'fill-opacity':['interpolate',['linear'],['zoom'],6.35,0,7.4,opacity('quiet',.79),
-            10.5,opacity('quiet',.74),12,opacity('quiet',.24),13,0],
+        'fill-opacity':['interpolate',['linear'],['zoom'],6.35,0,7.4,opacity('quiet',.55),
+            9,opacity('quiet',.25),10.5,opacity('quiet',.08),11.5,0],
     }})
     const line={type:'line',source,layout:{'line-join':'round','line-cap':'round'}} as const
     map.addLayer({...line,id:'area-edge',paint:{

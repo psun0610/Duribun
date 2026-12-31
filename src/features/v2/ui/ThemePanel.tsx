@@ -10,9 +10,8 @@ import journal from './Journal.module.scss'
 export const ThemeMenu=({open}:{open:()=>void})=>{
     const {theme}=useTheme()
     return <MenuItem icon={<Palette aria-hidden/>} label="테마" aria-label="테마" aria-describedby="current-theme" onClick={open}>
-        <strong id="current-theme" className={styles.current}>
-            {THEMES[theme].name}
-        </strong>
+        <span className={styles.dot} aria-hidden="true"/>
+        <span id="current-theme" className={journal.sr}>{THEMES[theme].name}</span>
     </MenuItem>
 }
 
@@ -35,6 +34,6 @@ export const ThemePanel=({close}:{close:()=>void})=>{
             })}
         </fieldset>
         {unsaved && <p role="status">이 브라우저에서는 새로고침하면 선택한 색이 초기화돼요.</p>}
-        <Button variant="neutral" type="button" className={journal.primary} onClick={close}>완료</Button>
+        <Button variant="primary" type="button" onClick={close}>완료</Button>
     </BottomSheet>
 }

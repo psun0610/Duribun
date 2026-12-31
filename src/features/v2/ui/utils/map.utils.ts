@@ -1,6 +1,6 @@
 import type { Pin, Place } from '../../types'
 import type { Camera, Located, MapScene, Marker, Pixel, Point } from '../types/map.types'
-import { HOME_MIN_ZOOM, NATIONAL_CENTER, PROVINCES, REGIONS, REGION_NAMES } from '../const/map.const'
+import { HOME_START_ZOOM, HOME_MIN_ZOOM, NATIONAL_CENTER, PROVINCES, REGIONS, REGION_NAMES } from '../const/map.const'
 
 export const province = (address: string) => {
     const first = address.trim().replace(/^대한민국\s+/, '').split(/\s/)[0]
@@ -64,7 +64,7 @@ export const inverse = ([x,y]: Point): Point =>
 
 export const frame = ({mode, region, pins, focus, start, homeCenter}: MapScene, w: number, h: number): Camera => {
     // Show the neighbourhood when viewing a place. Keep precision for manual positioning.
-    if (focus && mode==='home') return {center:homeCenter ?? lngLat(focus), zoom:13.25}
+    if (focus && mode==='home') return {center:homeCenter ?? lngLat(focus), zoom:HOME_START_ZOOM}
     if (focus) return {center:lngLat(focus), zoom:14.5}
     if (start && hasPin(start)) return {center:lngLat(start), zoom:mode==='preview'?14:16}
     if (!region || !pins.length) {

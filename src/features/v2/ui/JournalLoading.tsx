@@ -123,7 +123,7 @@ export function PickChips({partner,segment='all',change}:ChipProps){
     return <SegmentedControl variant="neutral" className={styles.pickTabs} ariaLabel="픽한 사람"
         disabled={!change} value={segment} onChange={value=>change?.(value)}
         options={interests.map(value=>({value,label:<span ref={value===segment ? marker : undefined}>{value==='partner'?
-            <><b>{partner ?? <Skeleton variant="action" label="이름 불러오는 중"/>}</b> PICK</>:labels[value]}</span>}))}/>
+            <><b>{partner ?? <Skeleton variant="action" label="이름 불러오는 중"/>}</b><span> PICK</span></>:<span>{labels[value]}</span>}</span>}))}/>
 }
 
 type PickHeaderProps = {

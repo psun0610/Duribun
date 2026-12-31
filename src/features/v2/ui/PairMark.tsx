@@ -25,8 +25,8 @@ export function PairMark({kind,state,partner}:MarkProps) {
     },[state,kind])
     return <>
         <span ref={mark} className={s.mark}>
-            <Icon className={s.mainHeart} size={27} strokeWidth={1.8}/>
-            {partner && <Icon className={s.partnerHeart} size={19} strokeWidth={2.4}/>}
+            <Icon className={s.mainHeart} size={21} strokeWidth={1.8}/>
+            {partner && <Icon className={s.partnerHeart} size={15} strokeWidth={2.4}/>}
         </span>
         {state==='both' && <svg ref={sparks} className={s.sparks} viewBox="-28 -28 56 56">
             <path d="M0 -5 Q.6 -.6 4 0 Q.6 .6 0 5 Q-.6 .6 -4 0 Q-.6 -.6 0 -5" transform="translate(-10 -19)"/>

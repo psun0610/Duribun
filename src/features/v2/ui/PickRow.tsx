@@ -60,7 +60,7 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
                     </span>
                 </span>
                 {partner && <span className={s.bubble} aria-hidden>
-                    <span><b>{partnerName}</b> PICK</span>
+                    <span><b>{partnerName}</b><span> PICK</span></span>
                 </span>}
                 <ChevronDown size={18} aria-hidden/>
             </Button>

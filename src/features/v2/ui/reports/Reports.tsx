@@ -171,8 +171,8 @@ function Taste({rows,session,onDetail,rank,onDue}:ReportProps) {
                 <strong>{pairName(session)}의 취향 리포트</strong>
                 <h3>{percent===null?'취향을 알아가는 중':percent===100?'고른 별까지 똑같아':percent>=75?'우리, 꽤 닮았네':'닮은 듯 다른 우리'}</h3>
                 {percent!==null && <div className={s.match}><b className={s.big}><Count value={percent}/>%</b><small>취향 일치도</small></div>}
-                <PaperPet pose={pose}/>
             </div>
+            <PaperPet pose={pose}/>
             <p>{percent===null?'같은 곳에 둘 다 별점을 남기면 리포트가 열려요.':<>
                 함께 평가한 <b>{pairs.length}곳 중 {data.alike}곳</b>에서<br/>별점이 비슷했어요.</>}</p>
         </div>

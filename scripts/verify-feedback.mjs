@@ -63,7 +63,10 @@ async function checkNotificationSpacing(page) {
 async function checkReviews(page) {
     await page.goto(base + 'compare')
     const toggle = page.locator('summary').filter({ hasText: '항목별 별점 비교' })
-    const tags = page.locator('details + small').filter({ hasText: '공통 태그' })
+    const tags = page.locator('summary > small').filter({ hasText: '공통 태그' })
+    const reviews=page.getByRole('region',{name:'후기',exact:true})
+    await tags.waitFor()
+    assert.equal(await reviews.locator('article small').filter({hasText:'#조용해요'}).count(),2)
     for (const width of widths) {
         await measure(page, width, toggle)
         for (const open of [false, true, false]) {

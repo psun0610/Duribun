@@ -22,6 +22,7 @@ export const PROVINCES: Record<string, string> = {
     경상북도:'경북', 경상남도:'경남', 강원특별자치도:'강원', 전북특별자치도:'전북', 제주특별자치도:'제주',
 }
 export const NATIONAL_CENTER: Point = [127.62,36.06]
+export const HOME_START_ZOOM = 13.25
 export const HOME_MIN_ZOOM = 4.43
 export const ATLAS_MIN_ZOOM = 4.7
 // The visit fills are transparent at this scale. Detailed outlines can follow the first paint.

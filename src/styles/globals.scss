@@ -17,6 +17,7 @@
     --type-metric: 2rem;
     --type-counter: 2.25rem;
     --type-report: 4rem;
+    --type-report-compact: min(var(--type-report), 19cqi);
     --weight-regular: 400;
     --weight-medium: 500;
     --weight-semibold: 600;
@@ -155,7 +156,7 @@
     --field-focus: var(--ring);
     --line: #{$color-line};
     --surface: #{$color-surface};
-    --primary-fill: #ce326c;
+    --primary-fill: var(--primary);
     --primary: #{$color-primary};
     --primary-foreground: #{$color-primary-foreground};
     --accent: #{$color-accent};
@@ -227,5 +228,3 @@ a {
 }
 
 html:has([data-journal-workspace]:not([hidden]) [data-pull-refresh]) { overscroll-behavior-y:none; }
-
-html[data-theme]:not([data-theme='pink']) { --primary-fill: var(--primary); }

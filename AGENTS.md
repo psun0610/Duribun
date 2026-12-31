@@ -16,12 +16,12 @@ Before making non-trivial changes, read the relevant project context first.
 
 - Read the files directly related to the requested change.
 - Read `docs/product-decisions.md` when the change touches product behavior, domain terms, or user-facing decisions.
-- Read `docs/design-system.md` before changing frontend UI, layout, styling, interaction patterns, or visual copy.
+- Read `DESIGN.md` before changing frontend UI, layout, styling, interaction patterns, or visual copy.
 - Read `docs/commit-message.md` when preparing commit messages.
 - Read and follow `docs/component-rule.md` before creating or modifying React components.
 - Read `docs/frontend.md` before starting frontend development.
 - Read the relevant files in `docs/prds/` when the change implements or modifies planned product work.
-- Read `docs/design-system.md` before starting development.
+- Read `DESIGN.md` before starting development.
 - If `CONTEXT.md` exists, treat it as the primary source for domain language and current project framing.
 
 Do not infer domain language or architecture from implementation alone when documented context exists.

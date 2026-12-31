@@ -79,25 +79,25 @@
     color:$color-input-border;
     fill:transparent;
     [aria-pressed=true] &, [data-score] & { color:var(--choice-mark); fill:currentColor; }
-    [data-interest=both] & { transform:translate(-4px,1px) rotate(-9deg) scale(.9); }
+    [data-interest=both] & { transform:translate(-3px,1px) rotate(-9deg) scale(.9); }
 }
 .partnerHeart {
     color:var(--surface);
     fill:var(--primary-deep);
     opacity:0;
     transform:translate(-8px,0) scale(.3);
-    [data-interest=both] & { transform:translate(9px,-5px) rotate(13deg); opacity:1; }
+    [data-interest=both] & { transform:translate(6px,-4px) rotate(13deg); opacity:1; }
 }
 .sparks {
     position:absolute;
-    width:56px;
-    height:56px;
+    width:44px;
+    height:44px;
     opacity:0;
     fill:var(--secondary);
     path:last-child { fill:var(--primary); }
 }
 [data-score] {
-    .mark {width:2rem;height:2rem;grid-area:1/1;}
+    .mark {width:24px;height:24px;grid-area:1/1;}
     .mainHeart {fill:var(--primary);color:var(--primary);width:19px;height:19px;}
     .partnerHeart {width:15px;height:15px;}
     &[data-interest=both] {
@@ -122,8 +122,16 @@
     margin-right:var(--space-2);
     padding:var(--button-padding-tight);
     transition:opacity .15s, transform .22s $ease-journal;
-    >span { display:flex; align-items:baseline; min-width:0; gap:calc(var(--space-6) / 2); white-space:nowrap; }
-    b { overflow:hidden; text-overflow:ellipsis; font-weight:inherit; }
+    >span {
+        display:flex; align-items:center; min-width:0; min-height:1lh;
+        gap:calc(var(--space-6) / 2); white-space:nowrap;
+        >* {text-box:trim-both cap alphabetic;}
+    }
+    b {
+        overflow:hidden; text-overflow:ellipsis; font-weight:inherit;
+        // Leave room for Korean glyphs beyond the Latin cap height.
+        @supports (text-box:trim-both cap alphabetic) {padding-block:var(--space-4);}
+    }
     &::after {
         position:absolute; right:-4px; top:50%;
         content:''; width:7px; height:7px;
@@ -133,7 +141,8 @@
     }
     [data-interest=both] & { opacity:0; transform:translateX(9px) scale(.92); }
 }
-@media(max-width:359px) {
+@container picks (max-width:20rem) {
+    .top {grid-template-columns:minmax(0,1fr) fit-content(26%) var(--tool-target) 1.25rem;}
     .bubble { padding-inline:calc(var(--space-10) / 2); font-size:var(--type-badge); }
     .heading .info { gap:var(--space-6); padding-inline:var(--space-4); }
 }
@@ -184,7 +193,7 @@
     .content { animation:none; }
 }
 
-@container picks (max-width:20rem) {
+@container picks (max-width:17rem) {
     .top {grid-template-columns:minmax(0,1fr) var(--tool-target) 1.25rem;}
     .top .heading {
         grid-column:1/-1;
@@ -195,5 +204,7 @@
     .top .heart {grid-area:1/2;align-self:center;}
     .heading .info {padding:0;gap:var(--control-gap);grid-area:1/1;}
     [data-interest=both] .bubble {display:none;}
-    .heading .bubble {grid-area:2/1; margin:0;justify-self:start;max-width:100%;}
+    .heading .bubble {grid-area:2/1; margin:0;justify-self:start;max-width:100%;
+        &::after {display:none;}
+    }
 }

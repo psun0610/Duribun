@@ -265,6 +265,7 @@ $separator: $color-line;
         display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4);
         min-height:var(--space-36);padding:0 var(--space-12);border-radius:$radius-pill;
         white-space:nowrap;font-weight:var(--weight-bold);
+        >* {text-box:trim-both cap alphabetic;}
         b {font-weight:inherit;}
     }
     button[aria-pressed=true] > span {background:var(--tab-bg);color:var(--tab-fg);}
