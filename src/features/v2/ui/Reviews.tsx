@@ -1,6 +1,6 @@
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
-import { PairMark } from './PairMark'
+import { PairScore } from './PairScore'
 import { IconButton } from '@/components/ui/IconButton'
 import { PendingReview } from './PendingReview'
 import { ChevronDown, LockKeyhole, Pencil, Star } from 'lucide-react'
@@ -83,10 +83,7 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
     const sharedTags = common.size>0 && <small>공통 태그&ensp;{Array.from(common,tag=>'#'+tag).join(' ')}</small>
     const average = open && place.average!=null && <strong>
         둘의 평균
-        <span className={s.pairStars} aria-hidden data-score data-interest="both">
-            <PairMark kind="star" state="both" partner/>
-        </span>
-        {place.average.toFixed(1)}
+        <PairScore score={place.average}/>
     </strong>
     return <section className={s.reviews} key={place.id} aria-label="후기">
         {(rows.length>0 || average || common.size>0) && <div className={s.overview}>

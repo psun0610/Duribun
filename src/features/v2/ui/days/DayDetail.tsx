@@ -1,4 +1,4 @@
-import { RatingDisplay } from '@/components/ui/RatingDisplay'
+import { PairScore } from '../PairScore'
 import { Skeleton } from '../Skeleton'
 import { useState } from 'react'
 import { ChevronRight, Images, Pencil, Plus } from 'lucide-react'
@@ -59,7 +59,7 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
                 <b>{placeName(place)}</b>
                 <small>{categories[place.category]}{place.photos?.length ? ' 사진 '+place.photos.length+'장' : ''}</small>
             </span>
-            {place.myRated && place.partnerRated && place.average!=null && <strong className={s.dayScore} aria-label={`둘의 평균 ${place.average.toFixed(1)}점`}><RatingDisplay score={place.average} size={14} icon="star" filled/></strong>}
+            {place.myRated && place.partnerRated && place.average!=null && <strong className={s.dayScore} aria-label={`둘의 평균 ${place.average.toFixed(1)}점`}><PairScore score={place.average} compact/></strong>}
             <ChevronRight size={16}/>
         </Button>)}
     </section>

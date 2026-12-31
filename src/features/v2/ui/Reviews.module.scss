@@ -22,8 +22,6 @@
     details[open] .comparisonHeader > span > svg {transform:rotate(180deg);}
 }
 
-.pairStars {position:relative;display:grid;place-items:center;flex:none;width:2rem;}
-
 .comparison {
     min-width:0;
     summary {display:grid;gap:var(--row-gap);}

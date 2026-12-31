@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/ui/EmptyState'
 import { RatingDisplay } from '@/components/ui/RatingDisplay'
+import { PairScore } from './PairScore'
 import { Button } from '@/components/ui/Button'
 import { Trophy } from 'lucide-react'
 
@@ -11,7 +12,7 @@ import { placeName, placeRegion, visitDate } from './utils/places.utils'
 import push from './Push.module.scss'
 import styles from './Ranking.module.scss'
 
-export const RankingList = ({ rows, session, detail, today, period, scoreLabel, reset }: RankingListProps) => {
+export const RankingList = ({ paired, rows, session, detail, today, period, scoreLabel, reset }: RankingListProps) => {
     return <>
         {!rows.length && <EmptyState variant="compact" className={styles.empty}
                 description={period === 'all' ? copy.empty : copy.emptyPeriod}
@@ -40,7 +41,7 @@ export const RankingList = ({ rows, session, detail, today, period, scoreLabel, 
                         <b>{placeName(place)}</b>
                         <small>{<>{region && <>{region}　</>}{date}</>}</small>
                     </span>
-                    <strong><RatingDisplay score={score} size={15} filled wrapScore/></strong>
+                    <strong>{paired ? <PairScore score={score} compact/> : <RatingDisplay score={score} size={15} filled wrapScore/>}</strong>
                 </Button>
             }}
         </VirtualList>

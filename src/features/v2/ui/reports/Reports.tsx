@@ -1,3 +1,4 @@
+import { PairScore } from '../PairScore'
 import { useState } from 'react'
 import { Camera, ChevronLeft, ChevronRight, MapPin, Star } from 'lucide-react'
 import { Button, Select } from '@/components/ui'
@@ -62,7 +63,7 @@ function PlaceLine({place,session,onDetail,rank,score,label}:{place:Place;sessio
         {rank && <b>{rank}</b>}
         <span className={s.photo}><PlacePhoto session={session} place={place}/></span>
         <span><strong>{placeName(place)}</strong><small>{label ?? visitDate(place.date,dayInKorea())}</small></span>
-        {score!=null && <b><Star size={15} fill="currentColor"/>{score.toFixed(1)}</b>}
+        {score!=null && <b><PairScore score={score} compact/></b>}
         <ChevronRight size={16}/>
     </Button>
 }
@@ -185,7 +186,7 @@ function Taste({rows,session,onDetail,rank,onDue}:ReportProps) {
                 <span className={s.print}><span><PlacePhoto session={session} place={p}/></span>{visitDate(p.date,dayInKorea())}</span>
                 <span><strong>{placeName(p)}</strong>
                     {chapter===3 ? <b>{data.visits(p)}번 방문</b> :
-                        <b><Star size={16} fill="currentColor"/>{chapter===1?data.difference(p).toFixed(1)+'점 차이':data.grade(p).toFixed(1)}</b>}
+                        <b>{chapter===1 ? <><Star size={16} fill="currentColor"/>{data.difference(p).toFixed(1)}점 차이</> : <PairScore score={data.grade(p)} compact/>}</b>}
                     {[p.preview||p.myReview?.comment,p.partnerPreview||p.partnerReview?.comment].map((comment,i)=>
                         comment && p.myRated && p.partnerRated ? <span key={i}><small>{names[i]}</small>“{comment}”</span>:null)}
                 </span>

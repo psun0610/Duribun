@@ -1,4 +1,5 @@
 import { RatingDisplay } from '@/components/ui/RatingDisplay'
+import { PairScore } from './PairScore'
 import { Button } from '@/components/ui/Button'
 import { PUSH_COPY } from './const/push.const'
 import pushStyles from './Push.module.scss'
@@ -82,7 +83,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
             {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
             {!list && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
                 {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
-                    : average==null ? null : <RatingDisplay score={average} size={13}/>}
+                    : average==null ? null : <PairScore score={average} compact/>}
             </span>}
         </span>
         <span className={styles.summary}>
@@ -90,7 +91,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
             <small>{<>{list ? region?.replace(/^서울(?:특별시)? /,'') : shortRegion(place)}　{visitDate(place.date,dayInKorea())}</>}</small>
             {!list && label}
         </span>
-        {list && scored && <strong className={styles.visitScore}>{mine!=null && <small>내 별점</small>}<RatingDisplay icon="star" score={score} size={15} filled/></strong>}
+        {list && scored && <strong className={styles.visitScore}>{mine!=null && <small>내 별점</small>}{mine!=null ? <RatingDisplay icon="star" score={score} size={15} filled/> : <PairScore score={score} compact/>}</strong>}
         {list && fresh && <span className={pushStyles.badge} aria-label={unreadLabel || undefined}/>}
         {list && <ChevronRight size={16}/>}
     </Button>

@@ -13,6 +13,7 @@ export interface RankingListProps extends Pick<RankingProps, 'session' | 'detail
     rows: ReturnType<typeof rankPlaces>
     today: string
     period: RankingPeriod
+    paired: boolean
     scoreLabel: string | undefined
     reset: () => void
 }

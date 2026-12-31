@@ -110,7 +110,7 @@ $selected: var(--foreground);
     }
     strong {
         display:flex; align-items:center; gap:var(--space-4); font-size:var(--type-control); font-weight:var(--weight-brand); line-height:1.25; align-self:center;
-        svg { color:var(--primary); width:16px; height:20px; stroke-width:1.85; }
+        > svg { color:var(--primary); width:16px; height:20px; stroke-width:1.85; }
     }
     .winner {
         grid-template-columns:minmax(0,1fr) auto; padding:0 0 var(--row-inset); row-gap:var(--control-gap);

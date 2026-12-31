@@ -1,4 +1,4 @@
-import { RatingDisplay } from '@/components/ui/RatingDisplay'
+import { PairScore } from './PairScore'
 import { useState } from 'react'
 import { Check, Images, ChevronRight, Plus } from 'lucide-react'
 
@@ -46,7 +46,7 @@ export const History = (props:Props) => {
                     :<Art category={place.category}/>}
                 <span><strong>{formatVisitDay(record.date)}{current&&<small>현재</small>}</strong>
                     {preview&&<small>{preview}</small>}</span>
-                {record.average!=null && <b><RatingDisplay score={record.average} size={13} icon="star"/></b>}
+                {record.average!=null && <b><PairScore score={record.average} compact/></b>}
                 {current ? <Check size={16} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}
             </Button>
         })}

@@ -69,7 +69,7 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
                 <div className={styles.track}>
                     {panels.map((rows, i) => <div className={styles.panel} key={categoryKeys[i]}
                         inert={index !== i} aria-hidden={index !== i}>
-                        <RankingList rows={rows} session={session} detail={detail} today={today}
+                        <RankingList paired={by==='average'} rows={rows} session={session} detail={detail} today={today}
                             scoreLabel={scoreLabel} period={period} reset={() => setPeriod('all')}/>
                     </div>)}
                 </div>

@@ -1,7 +1,8 @@
+import { PairScore } from '../PairScore'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button, Input, MoreButton, Select } from '@/components/ui'
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, ChevronRight, Star, MapPin } from 'lucide-react'
+import { Bookmark, ChevronRight, MapPin } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { REGION_NAMES } from '../const/map.const'
 import { SkeletonImage } from '../SkeletonImage'
@@ -72,7 +73,7 @@ export function FeedItem({post:p,bookmarked,space,detail,profile,menu,follow,pic
             {save}
         </div>}
         <Button variant="custom" className={s.description} onClick={detail}>
-            <span className={s.row}><b>{p.name}</b>{p.average!=null && <b><Star size={15} fill="currentColor"/>{p.average.toFixed(1)}</b>}</span>
+            <span className={s.row}><b>{p.name}</b>{p.average!=null && <b><PairScore score={p.average} compact/></b>}</span>
             <span className={s.region}><MapPin size={14}/>{p.address.split(' ').slice(0,2).join(' ')} {heading && <strong>{heading}</strong>}</span>
             {p.reviews.filter(r=>r.reason || r.comment).map((r,i)=><span key={i}>{r.reason || r.comment}</span>)}
             {p.tags.length>0 && <span className={s.tags}>{p.tags.map(tag=>'#'+tag).join('  ')}</span>}
@@ -96,7 +97,7 @@ export function PublicContent({post,space}:{post:Post;space:string}) {
         </div>)}</div>}
         <b>{post.title}</b>
         {post.address && <p>{post.address}</p>}
-        {post.average!=null && <strong>평균 {post.average.toFixed(1)}</strong>}
+        {post.average!=null && <strong><PairScore score={post.average} compact/></strong>}
         {shared && <b>{{yes:'둘 다 추천해요',neutral:'둘 다 보통이에요',no:'둘 다 아쉬웠어요'}[shared]}</b>}
         {post.reviews.filter(r=>r.reason||r.comment||r.scores?.length||(!shared&&r.vote)).map((r,i,list)=><div key={i} className={s.group}>
             {list.length>1 && <small>{i===0?'첫 번째 후기':'두 번째 후기'}</small>}

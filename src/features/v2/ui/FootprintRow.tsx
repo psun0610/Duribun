@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/Button'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { PlacePhoto } from './PlaceCard'
 import { PendingReview } from './PendingReview'
-import { PairMark } from './PairMark'
+import { PairScore } from './PairScore'
 import type { PlaceCardProps, MapViewProps } from './types/ui.types'
 import { dayInKorea } from './utils/journal.utils'
 import { placeName, visitDate } from './utils/places.utils'
@@ -43,12 +43,7 @@ export function FootprintRow({place,session,onOpen}:PlaceCardProps & Pick<MapVie
                     </span>
                 </span>
             </span>
-            {rating!=null && <b className={s.score} role="img" aria-label={(both?'둘의 평균 ':'내 별점 ')+rating.toFixed(1)+'점'}>
-                <span aria-hidden data-score data-interest={both?'both':'mine'}>
-                    <PairMark kind="star" state={both?'both':'mine'} partner={both}/>
-                </span>
-                {rating.toFixed(1)}
-            </b>}
+            {rating!=null && <b className={s.score}><PairScore score={rating} paired={both}/></b>}
         </Button>
     </article>
 }

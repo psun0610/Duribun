@@ -1,4 +1,4 @@
-import { RatingDisplay } from '@/components/ui/RatingDisplay'
+import { PairScore } from './PairScore'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button } from '@/components/ui/Button'
 import { useMemo } from 'react'
@@ -39,7 +39,7 @@ export const Podium = ({session,data:{places},detail,category,select,open}:Podiu
                             </span>
                             <span className={styles.name}><b>{placeName(place)}</b>
                                 {extra > 0 && <span>외 {extra}곳</span>}</span>
-                            <strong><RatingDisplay score={score} size={13} filled/></strong>
+                            <strong><PairScore score={score} compact/></strong>
                         </Button>
                     })}
                 </div>)}
