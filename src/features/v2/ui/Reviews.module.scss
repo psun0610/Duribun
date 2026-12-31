@@ -61,6 +61,7 @@
         color:var(--text-secondary);
         background:transparent;
     }
+    header + p { margin-top:calc(-1 * var(--space-12)); }
     p { white-space:pre-wrap;line-height:var(--leading-body); }
 }
 .overview {
