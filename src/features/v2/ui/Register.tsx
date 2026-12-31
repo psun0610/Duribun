@@ -18,6 +18,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SaveProgress } from './SaveProgress'
 import { PinEditor } from './PinPicker'
 import { PlaceSearch, RegistrationEntry } from './PlaceSearch'
+import { dayLabel } from './days/utils/day.utils'
 import { VisitDate, VisitTime } from './VisitDate'
 import { LocationPreview } from './LocationPreview'
 import { RegistrationPhotos } from './RegistrationPhotos'
@@ -275,12 +276,13 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         stage==='search' ? (visiting?'다녀온 지점을 골라 주세요':'가고 싶은 지점을 골라 주세요') :
         visiting ? '방문 정보' : '후보 정보'
 
-    return <BottomSheet placement="bottom" pagePath={`/app/journal/add/${initial}`} multiStep steps={depth} title={title} className={r.sheet} busy={locked}
+    return <BottomSheet placement="bottom" pagePath={`/app/journal/add/${initial}${visiting && initialDate ? '/'+initialDate : ''}`} multiStep steps={depth} title={title} className={r.sheet} busy={locked}
         back={step>1 && !receipt && '뒤로'} onBack={back} close={()=>receipt ? saved(receipt) : close()}>
         <div className={r.progress} role="progressbar" aria-label="기록 단계" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
             <span style={{width:(step/3)*100+'%'}}/>
         </div>
         <h3 key={subtitle} className={r.question} data-brief={brief || undefined} ref={heading} tabIndex={-1}>{subtitle}</h3>
+        {visiting && initialDate && date && !brief && !receipt && <time dateTime={date}>{dayLabel(date)}</time>}
         {receipt ? <div className={r.entry}>
             {!submitting && <>
                 <p role="alert">{photos.length>0 && '남은 사진 '+photos.length+'장. '}{error}</p>

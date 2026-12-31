@@ -173,7 +173,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     const [mapDue,setMapDue]=useState(false)
     const dayNotes=useDayNotes(session)
     const [externalDate,setExternalDate]=useState<string|undefined>(screen==='day'?record:undefined)
-    const [initialDate,setInitialDate]=useState<string>()
+    const [initialDate,setInitialDate]=useState<string|undefined>(() => {
+        if (screen!=='add' || record!=='visited' || !panel || panel>dayInKorea()) return
+        const parsed=new Date(panel+'T00:00:00Z')
+        return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10)===panel ? panel : undefined
+    })
     const addOnDate=(date:string)=>{
         setTarget(undefined)
         setInitialDate(date)
