@@ -261,12 +261,12 @@ try {
     const choices=page.getByRole('dialog',{name:'어디에 남길까요?'})
     const order=async()=>{
         await choices.waitFor()
-        assert.deepEqual(await choices.getByRole('button',{name:/^(다녀온 곳 기록|데이트 후보 추가)$/}).allTextContents(),
-            ['다녀온 곳 기록','데이트 후보 추가'])
+        assert.deepEqual(await choices.getByRole('button',{name:/^(다녀온 곳 기록|데이트 픽 추가)$/}).allTextContents(),
+            ['다녀온 곳 기록','데이트 픽 추가'])
     }
     await order()
-    await click('데이트 후보 추가')
-    await page.getByRole('dialog',{name:'데이트 후보 추가'}).getByRole('textbox',{name:'장소명'}).waitFor()
+    await click('데이트 픽 추가')
+    await page.getByRole('dialog',{name:'데이트 픽 추가'}).getByRole('textbox',{name:'장소명'}).waitFor()
     await page.keyboard.press('Escape')
     await order()
     await click('다녀온 곳 기록')

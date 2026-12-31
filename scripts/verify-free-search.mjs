@@ -27,10 +27,10 @@ async function check(kind,width,crossRegion=false) {
     const hit=name=>sheet.getByRole('region',{name:'장소 검색 결과'}).getByText(name,{exact:true})
     const queries=()=>p.evaluate(()=>window.lookups)
     const visited=kind==='visited'
-    const submit=button(visited?'기록 저장':'데이트 후보 추가')
+    const submit=button(visited?'기록 저장':'데이트 픽 추가')
     try{
         await p.goto(origin+'/dev/v2-qa?screen=add&freeSearch=1',{timeout:90000,waitUntil:'domcontentloaded'})
-        await button(visited?'다녀온 곳 기록':'데이트 후보 추가').click({timeout:45000})
+        await button(visited?'다녀온 곳 기록':'데이트 픽 추가').click({timeout:45000})
         await stage(1)
         await chooseRegion(p,'경기')
         await sheet.getByLabel('장소명',{exact:true}).fill('힙포')

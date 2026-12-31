@@ -24,7 +24,7 @@ export const errors: Record<string, string> = {
 }
 export const copy = {
     home: '홈', wish: '데이트 픽', discover:'발견', map: '지도', me: '마이',
-    add: '장소 추가', candidate: '데이트 후보 추가', visited: '다녀온 곳 기록',
+    add: '장소 추가', candidate: '데이트 픽 추가', visited: '다녀온 곳 기록',
     profile: '내 프로필', disconnect: '연결 끊기', legacy: '방문 확인이 필요한 이전 기록',
     placePhoto: '장소 사진',
     visitDateTitle: '방문일 확인',

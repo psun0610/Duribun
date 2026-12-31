@@ -37,7 +37,7 @@ try {
         await box.fill(query)
         await search.click()
     }
-    await start('데이트 후보 추가')
+    await start('데이트 픽 추가')
     await box.fill('카페')
     await page.waitForTimeout(550)
     assert.equal(await area.count(),0)
