@@ -49,7 +49,7 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
     return <section className={s.timeline}>
         <div className={s.row}>
             <h3>{!day.date?'방문 기록':timed?dayReference(day.date)+'의 발자국':'이날 함께 간 곳'}</h3>
-            {day.date && <small>{timed ? day.note?.order.length ? '직접 정한 순서' : '시간순' : '시간 미상'}</small>}
+            {day.date && timed && <small>{day.note?.order.length ? '직접 정한 순서' : '시간순'}</small>}
         </div>
         {items.map(place=><Button key={place.id} variant="custom" className={s.stop} onClick={()=>detail({id:place.id})}>
             {timed && <time dateTime={place.visitTime ?? undefined}>{place.visitTime}</time>}
