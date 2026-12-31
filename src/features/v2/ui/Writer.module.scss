@@ -17,7 +17,6 @@
 }
 
 .heading {
-    margin-top:var(--heading-gap);
     display:flex;
     gap:var(--space-8);
     align-items:center;
@@ -32,8 +31,6 @@
 .quick {
     display:flex;
     justify-content:center;
-    border-bottom:1px solid var(--line);
-    padding-bottom:var(--space-12);
 
     >div { width:min(100%,288px); }
     >div::before { content:""; width:32px; }
@@ -45,7 +42,6 @@
 }
 
 .preferences {
-    margin-top:calc(-1 * var(--space-8));
     --check-size:14px;
     svg { width:var(--check-size); height:var(--check-size); }
     button[aria-pressed=false] {
@@ -53,6 +49,7 @@
         >span { translate:calc((var(--check-size) + var(--button-icon-gap)) / -2) 0; }
     }
 }
+.preferences, .commentGroup {display:grid;gap:var(--control-gap);min-width:0;}
 .chips {
     display:flex; flex-wrap:wrap; gap:var(--space-4) var(--control-gap);
     button {position:relative;}
@@ -61,11 +58,9 @@
 }
 
 .verdict {
-    border-bottom:1px solid var(--line);
-    padding-bottom:var(--space-16);
+    display:grid;gap:var(--control-gap);
 
-    >div:first-of-type { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-8); margin-top:var(--space-8); }
-    .chips { margin-top:var(--space-8); }
+    >div:first-of-type { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-8); }
     >div:first-of-type button { padding:var(--button-padding-tight); min-height:var(--touch-target); gap:var(--space-4); font-size:var(--type-label); }
 }
 
@@ -74,10 +69,8 @@
 }
 
 .publicity {
-    border-top:1px solid var(--line);
     display:grid;
     gap:var(--space-8);
-    padding-top:var(--space-8);
 
     button { width:100%; padding-inline:0; justify-content:flex-start; font-size:var(--type-label); }
     button svg:last-child { flex:none; }
@@ -91,17 +84,18 @@
 }
 .loading { width:72px; height:16px; border-radius:4px; }
 
-.summary[data-simple=true] .heading {
+.summary .heading {
+    margin:0;
     flex-direction:column; text-align:center;
     > img, > svg[data-art]{width:72px;height:72px;}
 }
 .rubric {
     display:grid;
-    background:var(--muted-surface,var(--surface-secondary,#f6f6f8));
+    background:var(--surface);
     border-radius:var(--radius-button,14px);
-    >button {width:100%;justify-content:space-between;background:transparent;}
+    >button {width:100%;padding-inline:0;justify-content:space-between;background:transparent;}
     >button[aria-expanded=true] svg {transform:rotate(180deg);}
-    >section {padding:0 var(--heading-gap) var(--heading-gap);container: scores / inline-size;}
+    >section {padding:0;container: scores / inline-size;}
 }
 button.fold {width:100%; justify-content:space-between;padding-inline:0;}
 

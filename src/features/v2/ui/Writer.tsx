@@ -94,7 +94,6 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
     const canDismiss = () => !dirty || window.confirm(copy.discard)
     const {missing,count} = writerRequirements(metrics,selected,comment)
     const [showComment,setShowComment]=useState(!!comment)
-    const [showPhotos,setShowPhotos]=useState(!!files.length || !!place.photos?.some(p=>p.mine))
     const rating = simple ? quick : meanScore(metrics.map(m=>m.score))
     const photos = (place.photos??[]).filter(p=>p.mine)
     const locked = session.busy || pending || uploading
@@ -130,7 +129,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
         else setError({category,text:message(response)})
     }
     return <BottomSheet pagePath={`/app/journal/place/${place.id}/write`} steps={fromDetail ? 2 : 1} back title={my?'후기 수정':'별점 남기기'} className={s.writer} busy={uploading||session.busy} close={finish} canDismiss={canDismiss}>
-        <div data-simple={simple} className={w.summary}><PlaceSummary ref={seen} session={session} place={{...place,category}} variant="review"/></div>
+        <div className={w.summary}><PlaceSummary ref={seen} session={session} place={{...place,category}} variant="review"/></div>
         {canChoose && <section className={w.category}>
             <h3>{rubric?'후기 종류':'후기 종류를 선택해 주세요'}</h3>
             <SegmentedControl variant="neutral" className={styles.switches} ariaLabel="후기 종류"
@@ -138,7 +137,13 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 options={categoryKeys.map(value=>({value,label:categories[value]}))}/>
         </section>}
         {rubric && <>
-            {simple && <QuickRating score={quick} change={v=>{setDirty(true);setQuick(v)}}/>}
+            <QuickRating score={simple ? quick : metrics.find(m=>m.label==='만족도')?.score ?? 0} change={value=>{
+                setDirty(true)
+                if (simple) setQuick(value)
+                else setDrafts(prev=>updateRubric(prev,rubric.category,{
+                    scores:{...prev[rubric.category]?.scores,만족도:value},
+                }))
+            }}/>
             <div className={w.rubric}>
                 <Button variant="neutral" disabled={locked} aria-expanded={!simple} onClick={()=>{
                     if(simple && quick) setDrafts(prev=>updateRubric(prev,rubric.category,{
@@ -150,18 +155,20 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                 }}>상세 평가{!simple && ready && <strong>평균 {rating.toFixed(1)}</strong>}<ChevronDown aria-hidden size={17}/></Button>
                 {!simple && <section id="metrics" tabIndex={-1}>
 
-                {metrics.map(({label,score})=><ReviewStars key={category+label} label={label} score={score}
+                {metrics.filter(metric=>metric.label!=='만족도').map(({label,score})=><ReviewStars key={category+label} label={label} score={score}
                     change={v=>{
                         setDirty(true)
                         setDrafts(prev=>updateRubric(prev,rubric.category,{scores:{...prev[rubric.category]?.scores,[label]:v}}))
                     }}/>)}
             </section>}
             </div>
-            <Button variant="ghost" className={w.fold} aria-expanded={showComment} onClick={()=>setShowComment(!showComment)}>
-                한 줄 후기 남기기{showComment?<Minus size={18}/>:<Plus size={18}/>}
-            </Button>
-            {showComment && <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>}
-            {(!simple || showComment) && <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
+            <div className={w.commentGroup}>
+                <Button variant="ghost" className={w.fold} aria-expanded={showComment} onClick={()=>setShowComment(!showComment)}>
+                    한 줄 후기 남기기{showComment?<Minus size={18}/>:<Plus size={18}/>}
+                </Button>
+                {showComment && <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>}
+            </div>
+            {(!simple || showComment) && rubric.choices.length>0 && <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
                 <div className={w.chips}>
                     {rubric.choices.map(({id,label})=>{
                         const checked=selected.includes(id)
@@ -187,14 +194,11 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                     </Button>)}
                 </div>}
             </section>
-            <Button variant="ghost" className={w.fold} disabled={uploading} aria-expanded={showPhotos} onClick={()=>setShowPhotos(!showPhotos)}>
-                사진 추가하기{showPhotos?<Minus size={18}/>:<Plus size={18}/>}
-            </Button>
-            <div hidden={!showPhotos}><Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
+            <Photos place={place} session={session} uploading={uploading} setUploading={setUploading}
                 review={{pending:files,setPending:items=>{setDirty(true);setFiles(items)},draft:consents, selectionError, setSelectionError, apply:changes=>{
                     setDirty(true)
                     setConsents(previous=>({...previous,...changes}))
-                }}}/></div>
+                }}}/>
             <section className={w.publicity}>
                 <ReviewScope key={place.id+String(sharing)} session={session} entry={place.id}
                     direct={!place.providerId} open={()=>setSharing(true)} locked={locked} vote={!!recommendation}

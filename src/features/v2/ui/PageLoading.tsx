@@ -3,6 +3,7 @@ import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
 import { DetailLoading, DetailHeading } from './DetailLoading'
 import v from './Visits.module.scss'
+import memory from './Memory.module.scss'
 import { PushGroups } from './PushGroups'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { ScopePicker } from './social/ScopePicker'
@@ -65,14 +66,14 @@ export function PendingBody({variant,path}:PendingProps) {
                 <Bone/><Bone/>
             </div>
         </>
-        case 'writer': case 'reviewFields': return <>
+        case 'writer': case 'reviewFields': return <div className={styles.writerFields}>
             {variant==='writer' && <Skeleton variant="results"/>}
-            <h3>간편 별점</h3>
             <QuickRating/>
-            <Button variant="neutral" disabled>상세 평가</Button>
-            <Button variant="ghost" disabled>한 줄 후기 남기기</Button>
+            <div className={w.rubric}><Button variant="neutral" disabled>상세 평가</Button></div>
+            <Button className={w.fold} variant="ghost" disabled>한 줄 후기 남기기</Button>
             <section className={w.verdict}><RecommendationPicker/></section>
-        </>
+            <section className={styles.photoField}><h3>사진과 공개 설정</h3><div className={memory.uploads}><Bone className={styles.photoTile}/></div></section>
+        </div>
         case 'day': return <><Skeleton variant="results"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
         case 'dayEdit': return <>
             <h3>대표 사진</h3><Skeleton variant="pickPhotos"/>

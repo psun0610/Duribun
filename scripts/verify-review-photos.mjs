@@ -68,7 +68,7 @@ const noPrompt=async()=>{
 try {
     await prepare('restaurant','조명이 포근했어요')
     assert.deepEqual(await page.getByRole('slider').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label'))),
-        ['맛','분위기','가성비','만족도'])
+        ['만족도','맛','분위기','가성비'])
     if(process.argv.includes('--capture')) {
         await page.locator('dialog').last().evaluate(el=>el.scrollTo(0,0))
         await page.screenshot({path:'../qa-buttons/restaurant.png'})

@@ -6,7 +6,7 @@ import w from './Writer.module.scss'
 
 export function QuickRating({score=0,change}:QuickRatingProps) {
     return <div className={w.quick}>
-        <ReviewStars label="간편 별점" score={score} change={change}/>
+        <ReviewStars label="만족도" score={score} change={change}/>
     </div>
 }
 

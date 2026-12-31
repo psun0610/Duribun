@@ -38,3 +38,7 @@
 }
 
 .page[data-loading-page=detail] {gap:0;h1 {margin-right:auto;font-size:var(--type-heading);}}
+
+.writerFields {display:grid;gap:var(--section-gap);min-width:0;}
+.photoField {display:grid;gap:var(--control-gap);}
+.photoTile {width:100%;aspect-ratio:1;height:auto;}

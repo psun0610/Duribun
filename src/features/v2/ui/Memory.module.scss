@@ -16,7 +16,10 @@
     >header {z-index:5; border-bottom:1px solid var(--line);margin-inline:calc(-1 * var(--gutter));padding:var(--space-8) var(--gutter);}
     >header h2 {font-size:var(--type-heading);text-align:center;}
     >header button {background:var(--surface);}
-    .identity {margin-top:var(--heading-gap);}
+    >div {gap:var(--section-gap);padding-top:var(--space-16);}
+    .identity {margin:0;padding-bottom:0;border:0;}
+    .photoField {gap:var(--control-gap);}
+    .save {margin:0;}
     .save>button:disabled {opacity:1;text-shadow:none}
     section {scroll-margin:80px 0 148px}
     section h3 {font-size:var(--type-body);}
