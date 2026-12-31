@@ -6,7 +6,7 @@
  letter-spacing:var(--tracking-heading);line-height:1.4;word-break:keep-all;-webkit-tap-highlight-color:transparent;
  :where(h1,h2,h3,p){margin:0}
  :where(button){
-    display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4);border:none;background:none;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;gap:var(--button-icon-gap);border:none;background:none;padding:0;
     color:inherit;font:inherit;font-weight:var(--weight-bold);letter-spacing:inherit;min-height:var(--touch-target);cursor:pointer;
     border-radius:24px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
  }
@@ -20,7 +20,7 @@
  h1:focus{outline:none}
  h1{font-size:var(--type-heading);letter-spacing:var(--tracking-heading);font-weight:var(--weight-strong);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #fff4d8}
  button{pointer-events:auto;justify-self:start;box-shadow:var(--lift);background:var(--cream);border:1px solid #fff8eb;min-width:var(--touch-target);font-size:var(--type-body);}
- .closet{justify-self:end;padding:var(--button-padding-pill);gap:var(--space-4);white-space:nowrap}
+ .closet{justify-self:end;padding:var(--button-padding-pill);gap:var(--button-icon-gap);white-space:nowrap}
 }
 
 .page:has([data-night=true]) .header h1{color:#fff7e1;text-shadow:0 2px 4px #3a2c4e99}
@@ -77,7 +77,7 @@
  i{display:inline-block;font-style:normal;font-size:var(--type-subtitle)}i:nth-child(2){position:relative;top:-12px;font-size:var(--type-heading)}
  i:last-child{position:relative;top:-28px;font-size:var(--type-title)}}
 .meter{
- bottom:var(--base);left:4.5%;padding:0 var(--space-12);gap:var(--space-4);max-width:54%;font-size:var(--type-label);
+ bottom:var(--base);left:4.5%;padding:0 var(--space-12);gap:var(--button-icon-gap);max-width:54%;font-size:var(--type-label);
  svg{flex-shrink:0}svg:first-child{color:#508254;fill:#bad496}svg:last-child{color:#82644e}
  [role=progressbar]{width:clamp(42px,15vw,90px);margin-left:var(--space-4);background:#ebdbc6}
 }

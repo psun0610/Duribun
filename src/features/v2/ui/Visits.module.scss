@@ -25,7 +25,7 @@
 .visitMeta {
     display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
     column-gap:var(--space-12); color:var(--text-secondary); font-size:var(--type-caption);
-    >div, >button {display:flex;align-items:center;gap:var(--space-4);}
+    >div, >button {display:flex;align-items:center;gap:var(--button-icon-gap);}
     >button {
         min-height:var(--touch-target); padding:0; color:inherit; background:transparent; font:inherit;
         text-align:left; white-space:normal; overflow-wrap:anywhere;
@@ -49,7 +49,7 @@
     >div { flex-wrap:wrap; column-gap:var(--space-12); row-gap:var(--space-4); overflow-wrap:anywhere; }
 }
 .meta button,.history header button {
-    flex:none; min-height:var(--touch-target); min-width:var(--touch-target); padding:var(--space-4) 0; gap:var(--space-4);
+    flex:none; min-height:var(--touch-target); min-width:var(--touch-target); padding:var(--space-4) 0; gap:var(--button-icon-gap);
     font-size:var(--type-caption); color:var(--choice-text);
 }
 .history header button:last-child {margin-left:auto;}

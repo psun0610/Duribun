@@ -99,7 +99,7 @@
 .options {display:grid;grid-template-columns:1fr 1fr;gap:var(--control-gap);
     button {display:flex;align-items:center;gap:var(--button-icon-gap);justify-content:center;min-height:var(--control-height);padding:var(--button-padding-tight);border:1.5px solid transparent;
         background:#242426;color:#ededf2;font-size:var(--type-body);font-weight:var(--weight-semibold);border-radius:$radius-control;white-space:nowrap;}
-    @media (max-width:359px) { button { gap:var(--space-4);font-size:var(--type-label); } }
+    @media (max-width:359px) { button { gap:var(--button-icon-gap);font-size:var(--type-label); } }
     button[aria-pressed=true] {background:white;color:#161619;font-weight:var(--weight-bold);}
 }
 .tools .submit {margin-top:var(--section-inset);}

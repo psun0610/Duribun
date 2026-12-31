@@ -106,7 +106,7 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .deskTop .turnPage span{font:18px Gaegu,cursive;min-width:58px}
 .deskTop .turnPage button svg{width:20px}
 .bookTools{position:absolute;left:39px;right:32px;bottom:74px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);pointer-events:auto}
-.bookTools button,.bookTools small{font:600 13px/1.3 Pretendard,sans-serif;display:flex;align-items:center;gap:var(--space-4);color:#755034}
+.bookTools button,.bookTools small{font:600 13px/1.3 Pretendard,sans-serif;display:flex;align-items:center;gap:var(--button-icon-gap);color:#755034}
 .bookTools button{min-height:var(--touch-target);min-width:var(--touch-target)}
 .bookTools button:last-child{rotate:-3deg;color:#9b4438;font-family:Gaegu,Pretendard,sans-serif;font-size:var(--type-heading);padding:0 var(--space-4);background:linear-gradient(transparent 54%,#ffda8988 54% 78%,transparent 78%);border-radius:0}
 .bookTools button:last-child svg{width:16px}
