@@ -235,8 +235,10 @@
         box-shadow 0.15s;
     width: 100%;
 
-    &:hover {
-        border-color: rgba($color-primary, 0.35);
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            border-color: rgba($color-primary, 0.35);
+        }
     }
 }
 

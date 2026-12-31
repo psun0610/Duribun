@@ -198,7 +198,9 @@
         border-radius:50%;
         svg { background:#0008; border-radius:50%; width:30px; height:30px; padding:var(--space-4); }
         &[aria-disabled=true]:not(:focus-visible) { visibility:hidden; }
-        &:hover svg { background:#000b; }
+        @media (hover: hover) and (pointer: fine) {
+            &:hover svg { background:#000b; }
+        }
     }
     .previous { left:3px; }
     .next { right:3px; }

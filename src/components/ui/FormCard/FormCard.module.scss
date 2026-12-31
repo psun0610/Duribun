@@ -79,9 +79,11 @@
         transform 160ms ease,
         box-shadow 160ms ease;
 
-    &:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 18px 34px rgba($color-primary, 0.24);
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 34px rgba($color-primary, 0.24);
+        }
     }
 
     &:focus-visible {

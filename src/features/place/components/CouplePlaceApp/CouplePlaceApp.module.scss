@@ -199,8 +199,10 @@
         text-decoration: none;
         transition: background 0.15s;
 
-        &:hover {
-            background: $color-primary-deep;
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                background: $color-primary-deep;
+            }
         }
     }
 
@@ -277,9 +279,11 @@
         color: $color-primary;
     }
 
-    .registeredFeedCard:hover .registeredFeedVisual {
-        box-shadow: $shadow-soft;
-        transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+        .registeredFeedCard:hover .registeredFeedVisual {
+            box-shadow: $shadow-soft;
+            transform: translateY(-1px);
+        }
     }
 
     .cardMenu,
@@ -368,9 +372,11 @@
             border-color 0.15s,
             box-shadow 0.15s;
 
-        &:hover {
-            border-color: rgba($color-primary, 0.22);
-            box-shadow: $shadow-soft;
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                border-color: rgba($color-primary, 0.22);
+                box-shadow: $shadow-soft;
+            }
         }
     }
 

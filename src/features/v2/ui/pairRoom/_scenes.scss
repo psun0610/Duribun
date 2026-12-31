@@ -125,7 +125,9 @@
 .twinScene .twinLetter .sky.draw .ink{pointer-events:auto}
 .twinScene .twinLetter [data-sky]{pointer-events:none}
 .twinScene .twinLetter{touch-action:none}
-.walkDoor[data-open=true]:hover .doorLeaf{transform:perspective(270px) rotateY(76deg)}
+@media (hover: hover) and (pointer: fine) {
+    .walkDoor[data-open=true]:hover .doorLeaf{transform:perspective(270px) rotateY(76deg)}
+}
 
 .twinScene:has(.doorScene) button:disabled,.interior:has(.doorScene) button:disabled{opacity:1}
 

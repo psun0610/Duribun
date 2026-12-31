@@ -3,7 +3,9 @@ button.feed {
     background:radial-gradient(circle, #fff4df 16px, transparent 17px);
     @media (prefers-reduced-motion:no-preference) {
         svg {transition:transform .18s ease-out;}
-        &:hover svg {transform:rotate(-12deg) scale(1.1);}
+        @media (hover: hover) and (pointer: fine) {
+            &:hover svg {transform:rotate(-12deg) scale(1.1);}
+        }
         &:active svg {transform:scale(.9);}
     }
 }

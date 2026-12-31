@@ -38,8 +38,10 @@
         flex-shrink: 0;
     }
 
-    &:hover {
-        color: $color-text;
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            color: $color-text;
+        }
     }
 
     &:focus-visible {
@@ -53,7 +55,9 @@
     box-shadow: $shadow-lifted;
     color: $color-primary-foreground;
 
-    &:hover {
-        color: $color-primary-foreground;
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            color: $color-primary-foreground;
+        }
     }
 }

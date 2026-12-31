@@ -45,7 +45,10 @@
         cursor:pointer;
         overflow-wrap:anywhere;
         svg {flex:none;}
-        &[data-active], &:hover {background:var(--muted);}
+        &[data-active] {background:var(--muted);}
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {background:var(--muted);}
+        }
         &[aria-selected=true] {background:var(--primary-tint);color:var(--choice-text);font-weight:var(--weight-bold);}
         &[aria-disabled] {color:var(--muted-foreground); background:transparent; cursor:default;font-weight:var(--weight-regular);}
     }

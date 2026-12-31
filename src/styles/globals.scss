@@ -228,3 +228,8 @@ a {
 }
 
 html:has([data-journal-workspace]:not([hidden]) [data-pull-refresh]) { overscroll-behavior-y:none; }
+
+/* Touch feedback ends on release. Keep keyboard focus and explicit selections. */
+:where(button, a, label, [role="button"], [role="tab"], [role="option"], summary, input, select, textarea, [tabindex]) {
+    -webkit-tap-highlight-color:transparent;
+}

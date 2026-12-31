@@ -18,8 +18,10 @@
         color 160ms ease,
         transform 160ms ease;
 
-    &:hover {
-        transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            transform: translateY(-1px);
+        }
     }
 
     &:focus-visible {
