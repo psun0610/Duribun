@@ -235,7 +235,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
             </MenuList>
         </BottomSheet>}
         {visited && deleting?.id===id && <ConfirmSheet title="방문 기록을 삭제할까요?" busy={waiting}
-            description={(deleting.date ? deleting.date+' ' : '')+name+' 방문 기록과 두 사람의 후기, 사진, 메모가 함께 삭제돼요. 다른 방문 기록은 남고, 삭제한 기록은 복구할 수 없어요.'}
+            description={(deleting.date ? deleting.date+' ' : '')+name+' 방문 기록과 두 사람의 후기, 사진, 메모가 함께 삭제돼요. 삭제한 기록은 복구할 수 없어요.'}
             error={error} close={()=>{setDeleting(null);setError('')}} cancelLabel="취소" confirmLabel="삭제하기"
             onConfirm={async()=>{
                 const response=await save('deleteVisit',{id,version:deleting.version})
