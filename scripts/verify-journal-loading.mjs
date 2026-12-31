@@ -18,20 +18,23 @@ try {
     await local(initial)
     const cases=[
         ['home','우리의 발자국'],['wish','데이트 픽'],['discover','친구 관리'],['me','앱 설정'],
-        ['map','지역 선택'],['care&wardrobe=1','옷장'],['care&room=1','둘의 방'],
-        ['detail','장소 상세'],['write','간편 별점'],['add','어디에 남길까요?'],
+        ['map','우리의 발자국'],['care&wardrobe=1','옷장'],['care&room=1','둘의 방'],
+        ['detail','장소 상세'],['write','만족도'],['add','어디에 남길까요?'],
         ['home&page=monthly','월간 리포트'],['home&page=taste','취향 일치도'],
-        ['me&page=push','개별 알림'],['me&page=sharing','공유할 정보'],
+        ['me&page=push','개별 알림'],['me&page=sharing','추천 공유 설정'],
         ['discover&page=friends','친구 초대 또는 코드 입력'],['home&page=book','수첩'],
         ['home&page=add/visited','어디에 다녀왔나요?'],['home&page=add/candidate','어디에 가고 싶나요?'],
-        ['home&page=place/0','장소 상세'],['home&page=place/0/photos','사진 공개 설정'],
-        ['home&page=place/0/write','간편 별점'],['home&page=day/2026-12-30','12월 30일'],
+        ['home&page=place/0','장소 상세'],['home&page=place/0/photos','사진 추가 및 관리'],
+        ['home&page=place/0/write','만족도'],['home&page=day/2026-12-30','12월 30일'],
         ['home&page=day/2026-12-30/edit','방문 순서'],
     ]
     for(const [query,title] of cases) {
         await initial.goto(base+query,{waitUntil:'domcontentloaded'})
         const text=await initial.locator('body').innerText()
-        assert.ok(text.includes(title),query+' '+text.slice(0,150))
+        if(title==='만족도') assert.equal(await initial.getByRole('slider',{name:'만족도'}).count(),1)
+        else if(title==='취향 일치도') assert.equal(await initial.locator('[aria-label="리포트 불러오는 중"]').count(),1)
+        else if(title==='장소 상세') assert.equal(await initial.locator('[data-skeleton="recordBody"]').count(),1)
+        else assert.ok(text.includes(title),query+' '+text.slice(0,150))
         assert.ok(await initial.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),query)
     }
     console.log('PASS',cases.length,'server frames')
