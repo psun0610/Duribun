@@ -11,6 +11,7 @@ import type { Place } from '../types'
 import type { PickProps } from './types/ui.types'
 import { categories, categoryKeys, copy, interests } from './const/journal.const'
 import { message } from './utils/journal.utils'
+import { compareRegions } from './const/map.const'
 import { chooseDate, drawPool, matchesPick, picks, placeName, placeRegion } from './utils/places.utils'
 import { MemoryHint } from './pairMemory/MemoryHint'
 import { ListState } from './Collection'
@@ -114,7 +115,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
         {filters && <BottomSheet title="후보 필터" close={() => setFilters(false)}>
             {initial ? <label>지역<Skeleton variant="action" label="지역 불러오는 중"/></label> : result?.ok && <label>지역<Select aria-label="지역" value={region} onChange={e => { setRegion(e.target.value); select('') }}>
                 <option value="">전체 지역</option>
-                {[...new Set(places.map(placeRegion))].map(r => r && <option key={r}>{r}</option>)}
+                {[...new Set(places.map(placeRegion))].sort(compareRegions).map(r => r && <option key={r}>{r}</option>)}
             </Select></label>}
             <label>분류<Select aria-label="분류" value={category} onChange={e => { setCategory(e.target.value); select('') }}>
                 <option value="">모든 분류</option>

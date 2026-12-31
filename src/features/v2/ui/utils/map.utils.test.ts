@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Place } from '../../types'
 import type { Located, MapScene } from '../types/map.types'
-import { REGION_NAMES } from '../const/map.const'
+import { compareRegions, REGION_NAMES } from '../const/map.const'
 import { closest, district, frame, hasPin, isLocated, datedVisits, markers, province, regionOf, visitsByDate, walkingStops } from './map.utils'
 import { visitMarkers } from './visitMarkers'
 import { mapStyle } from './mapStyle.utils'
@@ -96,4 +96,9 @@ describe('national atlas',()=>{
         expect(style.glyphs).toBeUndefined()
         expect(style.sprite).toBeUndefined()
     })
+})
+
+it('keeps the same province order for full menus and filtered subsets',()=>{
+    expect(REGION_NAMES).toEqual('서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '))
+    expect(['제주','부산','','서울','경기'].sort(compareRegions)).toEqual(['서울','부산','경기','제주',''])
 })

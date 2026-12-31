@@ -5,6 +5,7 @@ import type { Place } from '../../types'
 import type { Session } from '../types/ui.types'
 import { FootprintRow } from '../FootprintRow'
 import { VirtualList } from '../VirtualList'
+import { compareRegions } from '../const/map.const'
 import { regionOf } from '../utils/map.utils'
 import s from './Diary.module.scss'
 
@@ -17,7 +18,7 @@ interface Props {
 
 export function Regions({visits,session,onOpen,chooseArea}:Props) {
     const [expanded,set]=useState<string>()
-    // Map insertion order follows the first visit in the chosen sort order.
+    // Only the places inside each region follow the selected sort.
     const groups=useMemo(()=>{
         const areas=new Map<string,Place[]>()
         for(const place of visits){
@@ -26,7 +27,7 @@ export function Regions({visits,session,onOpen,chooseArea}:Props) {
             if(group)group.push(place)
             else areas.set(key,[place])
         }
-        return [...areas]
+        return [...areas].sort(([a],[b])=>compareRegions(a,b))
     },[visits])
     return <div className={s.areas}>{groups.map(([area,items])=>{
         const shown=expanded===area

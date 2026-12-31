@@ -79,7 +79,6 @@ const Atlas = (props:Props) => {
     const {mascot,companion,note,call,petting,partnerPetting}=useWalk(stops,map.walkMap,hasWalk,false,!!other)
     const speaker=other?.pet.name===name?'내 두리 '+name:name
     const partnerName=other?.pet.name===name?'상대 두리 '+name:other?.pet.name
-    const regions=REGION_NAMES.slice().sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b,'ko'))
     const {country,region}=map.position
     const failed=map.progress==='failed'
     const showLegend=!target && !map.unavailable && (map.viewport?.camera.zoom ?? 0)<11.65
@@ -175,7 +174,7 @@ const Atlas = (props:Props) => {
         </div>
         {sheet==='regions' && <BottomSheet title="지역 선택" close={close}>
             <div className={s.regions}>
-                {['',...regions].map(name=><Button variant="neutral" type="button" key={name} aria-pressed={name?name===region:country}
+                {['',...REGION_NAMES].map(name=><Button variant="neutral" type="button" key={name} aria-pressed={name?name===region:country}
                     onClick={()=>choose(name)}>{name || '전국'}<small>{name?counts[name]:visits.length}곳</small></Button>)}
             </div>
         </BottomSheet>}

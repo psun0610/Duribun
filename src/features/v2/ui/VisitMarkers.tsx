@@ -6,6 +6,7 @@ import type { MapSurfaceProps } from './types/map.types'
 import { COMPACT_ZOOM, DETAIL_ZOOM } from './const/visitMarkers.const'
 import { regionAt } from './utils/areaLayers'
 import { arrangeMarkers, borderLabels, districtLabels, fitRegionTargets, groupName, regionLabels } from './utils/visitMarkers'
+import { compareRegions } from './const/map.const'
 import s from './VisitMarkers.module.scss'
 import mapStyles from './MapView.module.scss'
 
@@ -45,7 +46,7 @@ export const VisitMarkers = ({map:{viewport,pins,names,areas,container},atlas,ho
             style={{translate:x+'px '+y+'px',left:dx,top:dy}}
             aria-haspopup={names.length>1?'dialog':undefined}
             aria-label={names.length>1?names.join(', ')+' 지역 선택':text+' 지역 확대'}
-            onClick={()=>names.length>1?setChoices(names):onRegion(text)}>
+            onClick={()=>names.length>1?setChoices([...names].sort(compareRegions)):onRegion(text)}>
             <span>{names[0]}</span></Button>)}
         {choices && <BottomSheet title="지역 선택" close={()=>setChoices(undefined)}>
             <div className={mapStyles.regions}>{choices.map(name=>

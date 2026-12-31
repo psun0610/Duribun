@@ -10,6 +10,14 @@ export const REGIONS: Record<string, Point> = {
     경남: [128.4233,34.8452], 제주: [126.523,33.5167],
 }
 export const REGION_NAMES = Object.keys(REGIONS)
+
+export function compareRegions(a:string,b:string) {
+    const index=(name:string)=>{
+        const i=REGION_NAMES.indexOf(name)
+        return i<0 ? REGION_NAMES.length : i
+    }
+    return index(a)-index(b) || a.localeCompare(b,'ko')
+}
 // Camera presets for the main extent. Outlying islands remain navigable in the source.
 export const REGION_VIEWS: Record<string,[number,number,number]> = {
     대구:[128.596,35.979,8.03],경북:[128.875,36.279,7.48],서울:[126.99,37.565,8.8],경기:[127.20,37.30,7.88],
