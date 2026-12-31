@@ -33,7 +33,7 @@ try {
     await field.fill(text)
     for(const slider of await page.getByRole('slider').all()) await slider.press('End')
     await button('조용해요').click()
-    await button('저장하고 함께 보기').click()
+    await button('별점 저장').click()
     await page.locator('article p').filter({hasText:'오늘은'}).first().waitFor()
     assert.equal(await page.locator('article p').filter({hasText:'오늘은'}).first().textContent(),text)
     await button('내 후기 수정').click()

@@ -1,6 +1,7 @@
 @use '../../../styles/variables' as *;
 
-.comment {
+.commentGroup .comment {
+    min-height:calc(2lh + 2 * var(--space-10) + 2px);
     line-height:1.5;
     resize:none;
     overflow:hidden;
@@ -25,7 +26,7 @@
     > img, > svg[data-art] { width:46px; height:46px; border-radius:12px; object-fit:cover; flex:none; }
     > div { flex:1; min-width:0; display:grid; gap:var(--space-4); }
     strong { word-break:keep-all; overflow-wrap:anywhere; font-size:var(--type-subtitle); }
-    button { flex:none; padding:var(--button-padding-compact); font-size:var(--type-caption); min-height:var(--touch-target); gap:var(--space-4); }
+    button { flex:none; padding:var(--button-padding-compact); font-size:var(--type-caption); min-height:var(--touch-target); gap:var(--button-icon-gap); }
 }
 
 .quick {
@@ -61,7 +62,7 @@
     display:grid;gap:var(--control-gap);
 
     >div:first-of-type { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-8); }
-    >div:first-of-type button { padding:var(--button-padding-tight); min-height:var(--touch-target); gap:var(--space-4); font-size:var(--type-label); }
+    >div:first-of-type button { padding:var(--button-padding-tight); min-height:var(--touch-target); gap:var(--button-icon-gap); font-size:var(--type-label); }
 }
 
 .chips, .verdict {
@@ -97,7 +98,7 @@
     >button[aria-expanded=true] svg {transform:rotate(180deg);}
     >section {padding:0;container: scores / inline-size;}
 }
-button.fold {width:100%; justify-content:space-between;padding-inline:0;}
+.commentGroup h3 {font-size:var(--type-body);font-weight:var(--weight-bold);}
 
 @container (max-width:19rem) {
     .verdict >div:first-of-type button {flex-direction:column;padding:var(--space-4);}

@@ -1,4 +1,6 @@
 'use client'
+
+import { ReviewComment } from './ReviewComment'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
 import { DetailLoading, DetailHeading } from './DetailLoading'
@@ -70,7 +72,7 @@ export function PendingBody({variant,path}:PendingProps) {
             {variant==='writer' && <Skeleton variant="results"/>}
             <QuickRating/>
             <div className={w.rubric}><Button variant="neutral" disabled>상세 평가</Button></div>
-            <Button className={w.fold} variant="ghost" disabled>한 줄 후기 남기기</Button>
+            <div className={w.commentGroup}><ReviewComment value="" count={0}/></div>
             <section className={w.verdict}><RecommendationPicker/></section>
             <section className={styles.photoField}><h3>사진과 공개 설정</h3><div className={memory.uploads}><Bone className={styles.photoTile}/></div></section>
         </div>

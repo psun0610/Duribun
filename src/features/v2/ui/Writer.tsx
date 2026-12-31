@@ -1,4 +1,3 @@
-import { Plus, Minus } from 'lucide-react'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { PlaceSummary } from './PlaceSummary'
@@ -93,7 +92,6 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
     const conflict = sharingChanged || JSON.stringify(my??null)!==JSON.stringify(place.myReview??null)
     const canDismiss = () => !dirty || window.confirm(copy.discard)
     const {missing,count} = writerRequirements(metrics,selected,comment)
-    const [showComment,setShowComment]=useState(!!comment)
     const rating = simple ? quick : meanScore(metrics.map(m=>m.score))
     const photos = (place.photos??[]).filter(p=>p.mine)
     const locked = session.busy || pending || uploading
@@ -163,12 +161,9 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
             </section>}
             </div>
             <div className={w.commentGroup}>
-                <Button variant="ghost" className={w.fold} aria-expanded={showComment} onClick={()=>setShowComment(!showComment)}>
-                    한 줄 후기 남기기{showComment?<Minus size={18}/>:<Plus size={18}/>}
-                </Button>
-                {showComment && <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>}
+                <ReviewComment value={comment} count={count} change={text=>{setDirty(true);setComment(text)}}/>
             </div>
-            {(!simple || showComment) && rubric.choices.length>0 && <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
+            {rubric.choices.length>0 && <section id="tags" aria-label="후기 태그" tabIndex={-1} className={w.preferences}>
                 <div className={w.chips}>
                     {rubric.choices.map(({id,label})=>{
                         const checked=selected.includes(id)
