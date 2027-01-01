@@ -1,4 +1,5 @@
 'use client'
+import { DiscoverCardsLoading } from './DiscoverCardsLoading'
 import { DiscoverHeader } from './DiscoverHeader'
 import { Button, ConfirmActions, ErrorState, MenuItem, MenuList } from '@/components/ui'
 import { entryPath } from '../hooks/pagePath'
@@ -125,7 +126,7 @@ function DiscoverFeed({session,active,mine=false,initialFriends=false}:Props) {
         {error && !dialog && <p role="alert">{error}</p>}
         {result.map(p=><FeedItem post={p} space={space} key={p.id} detail={()=>open(p,'detail')} profile={()=>profile(p)}
             pick={()=>bookmark(p)} follow={()=>follow(p)} menu={()=>open(p,'menu')}/>)}
-        {loading && <Skeleton variant="deck"/>}
+        {loading && <DiscoverCardsLoading mine={mine}/>}
         {!loading && !failed && !more && !result.length && <div className={s.empty}><DuriEmpty description={rows.length?'조건에 맞는 후기가 없어요.':
             mine?'아직 공유한 후기가 없어요.':'아직 볼 수 있는 추천이 없어요.'}/></div>}
         {!loading && more && (result.length?<More next={next}/>:<Button variant="neutral" onClick={next}>추천 더 보기</Button>)}

@@ -7,6 +7,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { interests } from './const/journal.const'
 import { ListHeading } from './ListHeading'
 import { ListFilterButton } from './FootprintSort'
+import { DiscoverCardsLoading } from './social/DiscoverCardsLoading'
 import { DiscoverHeader } from './social/DiscoverHeader'
 import { CoupleLinks, SettingsLinks } from './JournalMenus'
 import { Button, MenuList } from '@/components/ui'
@@ -61,7 +62,7 @@ export function JournalLoading({route}: {route:Entry}) {
 export function DiscoverLoading(){
     return <section className={social.panel} aria-busy="true">
         <DiscoverHeader/>
-        <Skeleton variant="deck"/>
+        <DiscoverCardsLoading/>
     </section>
 }
 
@@ -138,7 +139,7 @@ type PickHeaderProps = {
 export function PickHeader({count,loading,filters=false,filtered=false,showFilters,add}:PickHeaderProps) {
     return <ListHeading title="후보" total={count} pending={loading}>
         <ListFilterButton label="필터" open={filters} active={filtered} pressed={filtered} onOpen={showFilters}/>
-        <Button variant="custom" className={styles.pickAdd} aria-label="후보 추가" disabled={!add} onClick={add}>
+        <Button size="icon" variant="custom" className={styles.pickAdd} aria-label="후보 추가" disabled={!add} onClick={add}>
             <Plus size={20}/>
         </Button>
     </ListHeading>
@@ -149,7 +150,7 @@ export function PickLoading() {
         <div className={styles.picker}>
             <div className={styles.bar}>
                 <h1>데이트 픽</h1>
-                <Button variant="neutral" className={styles.dice} disabled><Dices size={18}/>데이트 뽑기</Button>
+                <Button size="text" variant="neutral" className={styles.dice} disabled><Dices size={18}/>데이트 뽑기</Button>
             </div>
             <PickChips/>
         </div>
