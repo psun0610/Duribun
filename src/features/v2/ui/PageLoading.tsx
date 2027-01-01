@@ -4,7 +4,7 @@ import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { ReviewComment } from './ReviewComment'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
-import { DetailLoading, DetailHeading } from './DetailLoading'
+import { DetailLoading, DetailHeading, PhotoCarouselLoading } from './DetailLoading'
 import v from './Visits.module.scss'
 import memory from './Memory.module.scss'
 import { PushGroups } from './PushGroups'
@@ -78,7 +78,7 @@ export function PendingBody({variant,path}:PendingProps) {
             <section className={styles.photoField}><h3>사진과 공개 설정</h3><div className={memory.uploads}><Bone className={styles.photoTile}/></div></section>
             <FixedBottomCTA><Bone/></FixedBottomCTA>
         </div>
-        case 'day': return <><Skeleton variant="results"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
+        case 'day': return <><Skeleton variant="action"/><PhotoCarouselLoading photos={3}/><Skeleton variant="action"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
         case 'dayEdit': return <>
             <h3>대표 사진</h3><Skeleton variant="pickPhotos"/>
             <Input disabled placeholder="제목" aria-label="제목"/>

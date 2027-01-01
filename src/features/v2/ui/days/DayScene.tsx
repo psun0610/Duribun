@@ -9,9 +9,9 @@ import s from './Diary.module.scss'
 
 type SceneProps = Pick<DayCardProps,'session'> & {items:Place[]}
 
-export function PlaceScene({place,session}: Pick<DayCardProps,'session'> & {place:Place}) {
+export function PlaceScene({items,session}:SceneProps) {
     return <div className={memory.hero+' '+detail.preview}>
-        <DayScene items={[place]} session={session}/>
+        <DayScene items={items} session={session}/>
     </div>
 }
 

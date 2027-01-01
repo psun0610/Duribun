@@ -1,46 +1,69 @@
 import { PairScore } from '../PairScore'
 import { Skeleton } from '../Skeleton'
 import { useState } from 'react'
-import { ChevronRight, Images, Pencil, Plus } from 'lucide-react'
+import { ChevronRight, ImagePlus, Pencil, Plus } from 'lucide-react'
 
-import { Button } from '@/components/ui'
+import { Button, MenuList, MenuItem } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { photoUrl, type Place } from '../../types'
+import type { Place } from '../../types'
 import { categories } from '../const/journal.const'
-import { ViewedPhotos } from '../ViewedPhotos'
-import { Gallery } from '../Gallery'
+import { PhotoCarousel, PhotoPlaceholder } from '../PhotoCarousel'
+import { PlacePhotoSettings } from '../PlacePhotoSettings'
+import { PendingBody } from '../PageLoading'
+import { useQuery } from '../hooks/useJournal'
 import { PlacePhoto } from '../PlaceCard'
 import { placeName } from '../utils/places.utils'
 import { DayEdit } from './DayEdit'
 import { DayQuote } from './DayQuote'
-import { DayScene } from './DayScene'
-import { PhotoImage } from './Tiles'
-import type { DayCardProps, DayDetailProps } from './types/day.types'
+import type { DayCardProps, DayDetailProps, DayPhoto } from './types/day.types'
 import { dayLabel, dayReference, dayTitle } from './utils/day.utils'
 import s from './Details.module.scss'
 
-function DayRoll({day,session}:DayCardProps) {
+function DayPhotoEditor({id,session,close}:Pick<DayDetailProps,'session'|'close'> & {id:string}) {
+    const {result}=useQuery(session,'detail',{id})
+    const place=result?.ok && result.place?.id===id ? result.place : undefined
+    if (place?.kind==='visited') return <PlacePhotoSettings place={place} session={session} close={close}/>
+    return <BottomSheet pagePath={`/app/journal/place/${id}/photos`} title="장소 사진" back close={close}>
+        {result ? <p role="alert">장소 사진을 불러오지 못했어요. 닫고 다시 시도해 주세요.</p>
+            : <PendingBody variant="photoSettings"/>}
+    </BottomSheet>
+}
+
+function DayPhotos({day,session}:DayCardProps) {
+    const [editor,edit]=useState<string>()
+    const [choosing,choose]=useState(false)
     const [selected,select]=useState<string>()
-    const [zoom,show]=useState(false)
-    const index=Math.max(0,day.photos.findIndex(p=>p.id===selected))
-    const current=day.photos[index]
-    if (!current) return <div className={s.roll}><div className={s.preview}><DayScene items={day.items} session={session}/></div></div>
-    return <div className={s.roll}>
-        <Button variant="custom" className={s.preview} aria-label="하루 사진 크게 보기" onClick={()=>show(true)}>
-            <ViewedPhotos photos={day.photos} current={current}>
-                {item=><PhotoImage session={session} item={item} full/>}
-            </ViewedPhotos>
-            <span className={s.count}><Images size={14}/>{index+1} / {day.photos.length}</span>
-        </Button>
-        {day.photos.length>1 && <div className={s.strip}>
-            {day.photos.map((photo,n)=><Button key={photo.id} variant="custom" aria-label={'하루 사진 '+(n+1)}
-                aria-pressed={n===index} onClick={()=>select(photo.id)}>
-                <PhotoImage item={photo} session={session}/>
-            </Button>)}
-        </div>}
-        {zoom && <Gallery photos={day.photos} initial={index} close={()=>show(false)}
-            onChange={n=>select(day.photos[n]?.id)} url={path=>(session.api.photo??photoUrl)(path)}/>}
-    </div>
+    const active=day.photos.find(photo=>photo.id===selected) ?? day.photos[0]
+    const eligible=day.items.filter(place=>(place.photos??[]).filter(p=>p.mine).length<10)
+    const addTo=(place:Place)=>{
+        choose(false)
+        edit(place.id)
+    }
+    const add=eligible.length ? ()=>day.items.length===1 ? addTo(eligible[0]) : choose(true) : undefined
+    return <>
+        {active ? <DayCarousel day={day} session={session} active={active} select={select} add={add}/>
+            : <PhotoPlaceholder items={day.items} session={session} locked={session.busy} add={add}/>}
+        {editor && <DayPhotoEditor id={editor} session={session} close={()=>edit(undefined)}/>}
+        {choosing && <BottomSheet title="사진을 추가할 장소" placement="bottom" close={()=>choose(false)}>
+            <MenuList>
+                {day.items.map(place=><MenuItem key={place.id} icon={<ImagePlus aria-hidden/>}
+                    label={placeName(place)} disabled={!eligible.includes(place)||session.busy}
+                    onClick={()=>addTo(place)}>
+                    {!eligible.includes(place) && <small>10장</small>}
+                </MenuItem>)}
+            </MenuList>
+        </BottomSheet>}
+    </>
+}
+
+// The list includes visible photos but omits their sharing consent. Resolve only the current visit.
+function DayCarousel({day,session,active,select,add}:DayCardProps & {
+    active:DayPhoto;select:(id:string)=>void;add?:()=>void
+}) {
+    const {result,pending}=useQuery(session,'detail',{id:active.visit.id})
+    const place=result?.ok && result.place?.id===active.visit.id ? result.place : undefined
+    return <PhotoCarousel day={day} session={session} place={place} onSelect={select}
+        locked={session.busy||pending} add={add}/>
 }
 
 function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'detail'|'day'> & {items:Place[]}) {
@@ -78,7 +101,7 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
                 </div>
                 {editable && <Button variant="ghost" className={s.link} onClick={edit}><Pencil size={15}/>꾸미기</Button>}
             </div>
-            <DayRoll session={session} day={day}/>
+            <DayPhotos session={session} day={day}/>
             {dayNotes.loading && !day.note && day.date && <Skeleton variant="action" label="하루 한 줄 불러오는 중"/>}
             {day.note?.line ?
                 <Button variant="custom" disabled={!editable} aria-label={dayReference(day.date)+'의 한 줄 수정'} className={s.quote} onClick={edit}>

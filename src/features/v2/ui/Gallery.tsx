@@ -9,7 +9,7 @@ import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
 import s from './Memory.module.scss'
 
-export const Gallery = ({photos, initial, url, close, onChange, actions}: {
+export const Gallery = ({photos, initial, url, close, onChange, actions:source}: {
     photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void;onChange?:(index:number)=>void
     actions?:PhotoActions
 }) => {
@@ -20,6 +20,7 @@ export const Gallery = ({photos, initial, url, close, onChange, actions}: {
     const start = useRef<{x:number;y:number}|null>(null)
     const current = photos[index]
     if (!current) return null
+    const actions=source?.photo.id===current.id ? source : undefined
     const move = (delta:number) => {
         const next=(index + delta + photos.length) % photos.length
         setId(photos[next].id)
@@ -48,13 +49,13 @@ export const Gallery = ({photos, initial, url, close, onChange, actions}: {
             <div className={s.photoInfo}>
                 <CapturedOn date={current.capturedOn}/>
                 {actions && (actions.thumbnail===current.path || (!actions.thumbnail && current.cover)) &&
-                    <small><Check size={15} aria-hidden/>대표 사진</small>}
+                    <small><Check size={15} aria-hidden/>{actions.fromDay?'장소 대표 사진':'대표 사진'}</small>}
             </div>
             <Button size="icon" className={s.dismissPhoto} variant="neutral" ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
                 aria-label="사진 닫기" onClick={event => {
                     event.currentTarget.closest('dialog')?.dispatchEvent(new Event('cancel', {cancelable:true}))
                 }}><X/></Button>
-            {actions && <PhotoMenu key={current.id} photo={current} multiple={photos.length>1} actions={actions}/>}
+            {actions && <PhotoMenu key={current.id} actions={actions}/>}
             {photos.length>1 && <>
                 <Button className={s.prevPhoto} size="icon" variant="neutral" aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></Button>
                 <Button className={s.nextPhoto} size="icon" variant="neutral" aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></Button>

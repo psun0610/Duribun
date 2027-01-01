@@ -75,7 +75,7 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
             date={preview ? <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={preview}/></div> : undefined}
             media={preview ? preview.thumbnail ? <div className={s.hero}>
                 <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(preview.thumbnail)} fill unoptimized loading="eager" alt=""/></span></span>
-            </div> : <PlaceScene place={preview} session={session}/> : undefined}/>
+            </div> : <PlaceScene items={[preview]} session={session}/> : undefined}/>
         : preview && detail ? <div className={v.place}>
             <div className={v.meta}><PlaceMeta place={preview}/></div>
             {preview.thumbnail && <div className={s.hero}>

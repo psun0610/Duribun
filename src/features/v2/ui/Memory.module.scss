@@ -283,11 +283,13 @@
     min-height:158px;
     width:100%;
     border-radius:14px;
+    .photoMissing {display:grid;place-items:center;height:100%;color:$color-muted;}
     .scopeButton {
         position:absolute;left:var(--space-4);bottom:var(--space-4);
         display:grid;place-items:center;width:var(--touch-target);height:var(--touch-target);
         svg {box-sizing:content-box;padding:var(--space-8);background:#000a;border-radius:50%;}
     }
+    span.scopeButton {width:1.9375rem;height:1.9375rem;margin:var(--space-6);border-radius:50%;}
     .captured {top:auto;bottom:var(--space-12);left:var(--space-8);right:auto;}
     &:has(.scopeButton) .captured {left:calc(var(--touch-target) + var(--space-8));}
     @media (hover:none) and (pointer:coarse) {

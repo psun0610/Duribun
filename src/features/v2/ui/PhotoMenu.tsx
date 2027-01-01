@@ -16,10 +16,13 @@ export interface PhotoActions {
     thumbnail:string|null
     locked:boolean
     visited:boolean
+    photo:Photo
+    multiple:boolean
+    fromDay:boolean
 }
 
-export function PhotoMenu({photo,multiple,actions}:{photo:Photo;multiple:boolean;actions:PhotoActions}) {
-    const {session,placeId,version,thumbnail,locked,visited}=actions
+export function PhotoMenu({actions}:{actions:PhotoActions}) {
+    const {session,placeId,version,thumbnail,locked,visited,photo,multiple,fromDay}=actions
     const [menu,open]=useState<{view:'menu'|'scope'|'delete';version:number}>()
     const [busy,setBusy]=useState(false)
     const [error,setError]=useState('')
@@ -60,7 +63,7 @@ export function PhotoMenu({photo,multiple,actions}:{photo:Photo;multiple:boolean
             : <BottomSheet title="사진 관리" placement="bottom" close={close} busy={busy}>
                 <MenuList>
                     {multiple && <MenuItem icon={selected?<Check aria-hidden/>:<Picture aria-hidden/>}
-                        label={selected?'대표 사진':'대표 사진으로 설정'} showChevron={false}
+                        label={(fromDay?'장소 ':'')+(selected?'대표 사진':'대표 사진으로 설정')} showChevron={false}
                         disabled={!!selected || busy || locked} onClick={()=>change('setCover')}/>}
                     {visited && <MenuItem icon={<ScopeIcon aria-hidden/>} label="사진 공개 범위" disabled={busy||locked}
                         onClick={()=>{setError('');open({...menu,view:'scope'})}}>

@@ -7,16 +7,15 @@ import { detailActivity } from './utils/push.utils'
 import { PlaceMeta, type DetailProps as Props } from './PlacePage'
 import { flushSync } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
-import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
-import { CalendarDays, Trash2, Send, StickyNote, ChevronRight, ImagePlus, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
-import { photoUrl, type Pin, type Place } from '../types'
+import { CalendarDays, Trash2, Send, StickyNote, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
+import { type Pin, type Place } from '../types'
 import { copy, categories } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
 import { isLocated } from './utils/map.utils'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { PhotoCarousel } from './PhotoCarousel'
+import { PhotoCarousel, PhotoPlaceholder } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
 import { ReviewBookmark } from './pairMemory/ReviewBookmark'
@@ -96,7 +95,6 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
     const {save,busy,refresh}=session
     const waiting=busy||pending||uploading
     const photos=place.photos??[]
-    const imageUrl=session.api.photo??photoUrl
     const location=isLocated(place)?{latitude:place.latitude,longitude:place.longitude}:null
     const hasAddress=address && !['미상','장소 정보 확인 불가',place.region,place.userRegionCode].includes(address)
     const locationLabel=hasAddress ? address : location || live ? '위치 보기' : '위치 지정'
@@ -190,13 +188,9 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                 <DetailMap key={providerId || id} session={session} place={place} sourceUrl={kakaoUrl} onMap={onMap}/>
             </div>}
             {!visited && <PickSource session={session} placeId={place.id}/>}
-            {(visited || !!photos.length) && <div className={v.media}>
-                {!photos.length && visited && <PlaceScene place={place} session={session}/>}
-                {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
-                    add={visited?choosePhotos:undefined}
-                    placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
-                {visited && !photos.length && <Button size="icon" variant="custom" className={v.manage} disabled={waiting} onClick={choosePhotos} aria-label="사진 추가"><ImagePlus size={19} aria-hidden/></Button>}
-            </div>}
+            {photos.length ? <PhotoCarousel key={id} place={place} session={session} locked={waiting}
+                add={visited?choosePhotos:undefined}/>
+                : visited && <PhotoPlaceholder items={[place]} session={session} locked={waiting} add={choosePhotos}/>}
             {error&&<p role="alert">{error}</p>}
             {visited?<>
                 {place.date && notes?.[place.date]?.title && <h3 className={v.caption}>{notes[place.date].title}</h3>}
