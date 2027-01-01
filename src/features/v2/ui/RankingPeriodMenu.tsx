@@ -77,7 +77,7 @@ export const RankingPeriodMenu = ({ value, onChange }: RankingPeriodProps) => {
     }
 
     return <div className={styles.period} onKeyDown={handleKey}>
-        <Button variant="neutral" className={styles.trigger} ref={trigger} aria-haspopup="menu"
+        <Button size="filter" variant="neutral" className={styles.trigger} ref={trigger} aria-haspopup="menu"
             aria-controls={isOpen ? id : undefined} aria-expanded={isOpen}
             aria-label={'기간 ' + RANKING_PERIODS[value]} onClick={() => setOpen(!isOpen)}>
             <CalendarDays size={16} aria-hidden/>{RANKING_PERIODS[value]}<ChevronDown size={15} aria-hidden/>

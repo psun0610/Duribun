@@ -48,8 +48,8 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
                     event.currentTarget.closest('dialog')?.dispatchEvent(new Event('cancel', {cancelable:true}))
                 }}><X/></Button>
             {photos.length>1 && <>
-                <Button variant="neutral" aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></Button>
-                <Button variant="neutral" aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></Button>
+                <Button size="icon" variant="neutral" aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></Button>
+                <Button size="icon" variant="neutral" aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></Button>
                 {coverAction?.(current)}
             </>}
         </div>

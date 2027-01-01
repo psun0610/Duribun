@@ -195,7 +195,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                 {!!photos.length&&<PhotoCarousel key={id} photos={photos} name={name} url={imageUrl}
                     add={visited?choosePhotos:undefined}
                     placeId={id} version={place.version} thumbnail={place.thumbnail} session={session} locked={waiting}/>}
-                {visited && !photos.length && <Button variant="custom" className={v.manage} disabled={waiting} onClick={choosePhotos} aria-label="사진 추가"><ImagePlus size={19} aria-hidden/></Button>}
+                {visited && !photos.length && <Button size="icon" variant="custom" className={v.manage} disabled={waiting} onClick={choosePhotos} aria-label="사진 추가"><ImagePlus size={19} aria-hidden/></Button>}
             </div>}
             {error&&<p role="alert">{error}</p>}
             {visited?<>

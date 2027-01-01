@@ -154,7 +154,7 @@
     .rack { gap:var(--row-gap) var(--control-gap); }
     .rack >button { font-size:var(--type-caption); }
     .rack[data-kind='내 소품'] >button { font-size:var(--type-badge); }
-    .poses button { font-size:var(--type-badge); gap:var(--space-2); }
+    .poses button { font-size:var(--type-badge); }
     .scale button { padding:var(--button-padding-compact); }
     .panel { margin-top:var(--space-12); }
 }

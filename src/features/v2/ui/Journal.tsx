@@ -275,11 +275,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         <header className={styles.title}>
             <Button variant="neutral" className={styles.brand} onClick={() => show('home')}><BrandMark/>두리번</Button>
             <div>
-                <Button variant="neutral" className={styles.myLink} onClick={()=>show('me')} aria-label="마이" aria-current={tab==='me'?'page':undefined}>
+                <Button size="icon" variant="neutral" className={styles.myLink} onClick={()=>show('me')} aria-label="마이" aria-current={tab==='me'?'page':undefined}>
                     <UserRound size={19} fill="currentColor" aria-hidden/>
                 </Button>
                 <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>
-                <Button variant="neutral" aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
+                <Button size="icon" variant="neutral" aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
                     if (tab === 'home' && search) return closeSearch()
                     // Switching tabs already adds a history entry. Reuse it so
                     // one Back always returns to the screen that opened search.

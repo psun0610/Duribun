@@ -26,14 +26,14 @@
 @container (max-width:20.9375rem) { .heading .identity h2 {font-size:var(--type-subtitle);} }
 @container (max-width:23rem){
     .heading .identity small {font-size:var(--type-caption);}
-    .heading .tools button[data-default] {font-size:var(--type-caption);padding-inline:var(--space-4);}
+    .heading .tools button[data-default] {padding-inline:var(--space-4);}
 }
 @container (max-width:21.875rem){
     .heading .tools button:last-child span {display:none;}
 }
 @container (max-width:20rem){
     .pendingDue {width:3.25rem;}
-    .heading .tools button[data-default] {font-size:var(--type-badge);padding:0;}
+    .heading .tools button[data-default] {padding:0;}
     .heading .tools button:last-child span {display:none;}
 }
 @container (max-width:16rem){

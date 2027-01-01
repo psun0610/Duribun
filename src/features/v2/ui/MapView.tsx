@@ -141,7 +141,7 @@ const Atlas = (props:Props) => {
                         {!country && !target && <Button variant="neutral" type="button" aria-label="전국으로 돌아가기" onClick={()=>choose('')}>
                             <ChevronLeft size={18}/>
                         </Button>}
-                        <Button variant="neutral" type="button" className={s.chooseArea} aria-label={'지역 선택, '+(country?'전국':region || '현재 지도')}
+                        <Button size="text" variant="neutral" type="button" className={s.chooseArea} aria-label={'지역 선택, '+(country?'전국':region || '현재 지도')}
                             aria-haspopup="dialog" disabled={props.loading} onClick={()=>setSheet('regions')}>
                             <AtlasIcon size={16}/>{country?'전국':region || '현재 지도'}<ChevronDown size={14}/>
                         </Button>
@@ -152,7 +152,7 @@ const Atlas = (props:Props) => {
                             {THEMES[theme].steps.map((color,i)=><i key={AREA_STEPS[i]} style={{backgroundColor:color}}/>)}
                             <span>많음</span><Info size={13} aria-hidden/>
                         </Button> :
-                        <Button variant="neutral" type="button" className={s.help} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
+                        <Button size="icon" variant="neutral" type="button" className={s.help} aria-label="지도 안내" aria-haspopup="dialog" onClick={()=>setSheet('help')}>
                             <Info size={17} aria-hidden/>
                         </Button>}
                     {target && <div className={s.focus}><Stop place={target} session={session} onOpen={onOpen}/></div>}

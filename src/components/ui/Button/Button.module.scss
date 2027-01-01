@@ -77,34 +77,34 @@
     :is(.soft, .ghost):hover:enabled { opacity: .9; }
 }
 
-.sm {
-    min-height: $height-button-sm;
-    padding: var(--space-8) var(--space-12);
-    font-size: var(--type-label);
+// Button owns the dimensions. Card, map and scene surfaces retain their own geometry.
+.button[data-button-size] {
+    box-sizing:border-box;
+    gap:var(--button-icon-gap);
+    > svg {flex-shrink:0;}
+    &:is([data-button-size=sm],[data-button-size=text],[data-button-size=filter]) {
+        min-height:var(--touch-target);
+        min-width:var(--touch-target);
+    }
+    &[data-button-size=filter] {font-size:var(--type-label);}
+    &[data-button-size=md] {min-height:var(--control-height);}
+    &[data-button-size=lg] {min-height:var(--button-height-lg);}
+    &[data-button-size=icon] {
+        width:var(--touch-target);
+        height:var(--touch-target);
+        min-width:var(--touch-target);
+        min-height:var(--touch-target);
+        padding:0;
+        flex-shrink:0;
+    }
 }
 
-.md {
-    min-height: var(--control-height);
-    padding: var(--button-padding);
-    font-size: var(--type-body);
-}
-
-.lg {
-    @include buttons.action;
-    font-size: var(--type-control);
-}
-
+.sm { padding:var(--space-8) var(--space-12); font-size:var(--type-label); }
+.md { padding:var(--button-padding); font-size:var(--type-body); }
+.lg { @include buttons.action; font-size:var(--type-control); }
 .button.primary.lg {
     @include buttons.primary;
     @include buttons.action;
     font-size:var(--type-control);
     font-weight:var(--weight-bold);
-    @media (max-width:359px) {padding:var(--button-padding-pill); font-size:var(--type-label);}
-}
-
-.icon {
-    min-height: var(--touch-target);
-    height: var(--touch-target);
-    width: var(--touch-target);
-    padding: 0;
 }

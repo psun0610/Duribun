@@ -155,7 +155,7 @@ button.stop {
     padding:0 var(--space-8); min-height:var(--tool-target); border:0; z-index:3;
     i {width:11px; height:11px; border-radius:3px; pointer-events:none;}
     span {padding:0 var(--space-2);}
-    svg {margin-left:var(--space-2);}
+    svg {margin-left:calc(var(--button-icon-gap) - var(--space-2));}
     @media (max-width:365px) {i {width:8px;} padding-inline:var(--space-6);}
 }
 

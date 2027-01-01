@@ -113,7 +113,7 @@
     }
     img {width:100%;height:100%;object-fit:cover;}
     button+button {
-        position:absolute;right:0;top:0;min-height:var(--touch-target);width:40px;
+        position:absolute;right:0;top:0;
         padding:0;background:transparent;color:var(--primary-foreground);
         &::before {content:'';position:absolute;inset:6px;background:#111c;border-radius:50%;}
         svg {position:relative;}

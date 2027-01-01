@@ -171,17 +171,16 @@ $selected: var(--foreground);
 @media(max-width:395px) {
     .people { gap:var(--space-4); }
     .people button { padding-inline:var(--space-10); font-size:var(--type-caption); }
-    .period .trigger { font-size:var(--type-caption); }
 }
 @media(max-width:373px) {
     .people { gap:var(--space-4); }
     .people button { padding-inline:var(--space-10); font-size:var(--type-caption); }
-    .period .trigger { padding-inline:var(--space-10) var(--space-8); gap:var(--space-4); font-size:var(--type-caption); }
+    .period .trigger { padding-inline:var(--space-10) var(--space-8); gap:var(--button-icon-gap); }
 }
 @media(max-width:351px) {
     .people button { padding-inline:var(--space-8); font-size:var(--type-badge); }
     .period .trigger {
-        padding-inline:var(--space-8) var(--space-6); font-size:var(--type-badge);
+        padding-inline:var(--space-8) var(--space-6);
         svg:first-child { display:none; }
     }
 }

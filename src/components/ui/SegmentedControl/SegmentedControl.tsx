@@ -11,7 +11,7 @@ export const SegmentedControl = <T extends string | number,>({
     return <div {...group} aria-label={ariaLabel} className={classes || undefined} role="group">
         {options.map((option,index) => {
             const active = option.value===value
-            return <Button variant={variant==='neutral'?'neutral':'custom'} key={option.value}
+            return <Button size="text" variant={variant==='neutral'?'neutral':'custom'} key={option.value}
                 data-value={option.value} aria-label={option.ariaLabel} aria-pressed={active}
                 className={standard ? [styles.item,active && styles.active].filter(Boolean).join(' ') : undefined}
                 type="button" disabled={disabled} onClick={()=>onChange(option.value)}

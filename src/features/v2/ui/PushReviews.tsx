@@ -21,7 +21,7 @@ interface ReviewSource {
 export const ReviewBell = ({session, data, open}: ReviewSource & {open: () => void}) => {
     const count = unreadReviews(data.places, session.push?.fresh.reviews).length
     const ready = data.result?.ok && (!session.push || session.push.value)
-    return <Button variant="neutral" type="button" className={styles.bell} aria-haspopup="dialog" onClick={open}
+    return <Button size="icon" variant="neutral" type="button" className={styles.bell} aria-haspopup="dialog" onClick={open}
         aria-label={ready ? PUSH_COPY.opened + ' ' + count + '곳' : PUSH_COPY.opened}>
         <Bell size={21} aria-hidden/>
         {count > 0 && <span className={styles.reviewDot} aria-hidden/>}

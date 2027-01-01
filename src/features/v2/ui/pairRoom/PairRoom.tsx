@@ -358,7 +358,7 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
                         disabled={busy||sketch} onClick={()=>open('growth')}>
                         <span>{name}</span><GrowthGauge xp={growth.xp} label={name+' 성장'}/>
                     </Button>
-                    {!s.ball&&<Button variant="neutral" type="button" disabled={busy||sketch} onClick={()=>open('history')}><BookHeart/>돌봄 기록</Button>}
+                    {!s.ball&&<Button size="text" variant="neutral" type="button" disabled={busy||sketch} onClick={()=>open('history')}><BookHeart/>돌봄 기록</Button>}
                 </footer>
             </div>
         </main>

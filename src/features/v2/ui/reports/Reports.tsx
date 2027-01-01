@@ -98,9 +98,9 @@ function Memory({days,notes,session,onDate}:{days:ReturnType<typeof monthly>['da
     return <section className={s.section}>
         <div className={s.row}><h3>그날, 기억나?</h3>
             {days.length>1 && <span className={s.chooser}>
-                <Button variant="custom" aria-label="앞장 보기" disabled={!index} onClick={()=>go(index-1)}><ChevronLeft size={18}/></Button>
+                <Button size="icon" variant="custom" aria-label="앞장 보기" disabled={!index} onClick={()=>go(index-1)}><ChevronLeft size={18}/></Button>
                 <span aria-live="polite">{index+1} / {days.length}</span>
-                <Button variant="custom" aria-label="다음 장 보기" disabled={index===days.length-1} onClick={()=>go(index+1)}><ChevronRight size={18}/></Button>
+                <Button size="icon" variant="custom" aria-label="다음 장 보기" disabled={index===days.length-1} onClick={()=>go(index+1)}><ChevronRight size={18}/></Button>
             </span>}
         </div>
         <Button variant="custom" className={s.memory} aria-label={formatDay(date)+' 날짜 상세 보기'}
@@ -136,11 +136,11 @@ function Monthly({rows,notes,session,onDate,onDetail,setBusy,busy}:ReportProps &
     const sameWeekday=most && most[1]===days.length
     return <>
         <div className={s.monthPicker}>
-            <Button variant="custom" aria-label="이전 달" disabled={busy||month<=first} onClick={()=>setMonth(offset(month,-1))}><ChevronLeft size={20}/></Button>
+            <Button size="icon" variant="custom" aria-label="이전 달" disabled={busy||month<=first} onClick={()=>setMonth(offset(month,-1))}><ChevronLeft size={20}/></Button>
             <Select aria-label="리포트 월" value={month} disabled={busy} onChange={event=>setMonth(event.target.value)}>
                 {months.map(key=><option key={key} value={key}>{monthText(key)}</option>)}
             </Select>
-            <Button variant="custom" aria-label="다음 달" disabled={busy||month>=today} onClick={()=>setMonth(offset(month,1))}><ChevronRight size={20}/></Button>
+            <Button size="icon" variant="custom" aria-label="다음 달" disabled={busy||month>=today} onClick={()=>setMonth(offset(month,1))}><ChevronRight size={20}/></Button>
         </div>
         <ReportCard key={month} kind="monthly" pose="trip" title={pairName(session)+'의 '+number+'월'} heading="함께 보낸"
             metric={<b className={s.big}><Count value={counts.days}/>일</b>}
@@ -185,7 +185,7 @@ function Taste({rows,session,onDetail,rank,onDue}:ReportProps) {
                 함께 평가한 <b>{pairs.length}곳 중 {data.alike}곳</b>에서<br/>별점이 비슷했어요.</>}
         </ReportCard>
         <div className={s.chapters} role="group" aria-label="취향별 추억">
-            {tabs.map((name,i)=><Button variant="custom" key={name} aria-pressed={i===chapter} onClick={()=>setChapter(i)}>{name}</Button>)}
+            {tabs.map((name,i)=><Button size="text" variant="custom" key={name} aria-pressed={i===chapter} onClick={()=>setChapter(i)}>{name}</Button>)}
         </div>
         <section className={s.section}>
             <h3>{[perfect.length?'우리 둘 다, 별 다섯 개':'고른 별이 닮았던 날','같은 곳에서, 다른 마음','우리 둘이 사랑한 카페','다시 또 발걸음이 닿은 곳'][chapter]}</h3>
@@ -202,7 +202,7 @@ function Taste({rows,session,onDetail,rank,onDue}:ReportProps) {
                 label={chapter===3?data.visits(place)+'회 방문':undefined} score={chapter===3?undefined:data.grade(place)}/>)}
         </section>
         <section className={s.section}>
-            <div className={s.row}><h3>우리 커플 인생 맛집</h3><Button variant="custom" onClick={rank}>전체 랭킹<ChevronRight size={15}/></Button></div>
+            <div className={s.row}><h3>우리 커플 인생 맛집</h3><Button size="text" variant="custom" onClick={rank}>전체 랭킹<ChevronRight size={15}/></Button></div>
             {!data.restaurant.length && <p>둘 다 평가한 음식점이 여기에 모여요.</p>}
             {data.restaurant.slice(0,3).map((place,i)=><PlaceLine key={place.id} place={place} rank={i+1}
                 session={session} onDetail={onDetail} score={data.grade(place)}/>)}

@@ -37,14 +37,12 @@ button.trigger[data-default] {
 }
 @container (max-width:20.9375rem) {
     .heading button.segment span {padding:var(--button-padding-tight);}
-    .heading button.trigger {font-size:var(--type-caption);}
 }
 @container (max-width:20.4375rem) {
     .heading button.trigger span {display:none;}
 }
 @container (max-width:18.625rem) {
     .heading button.trigger svg {width:14px;}
-    .heading button.trigger {font-size:var(--type-badge);}
     .heading button.segment {font-size:var(--type-badge);}
     .heading button.segment span {padding:var(--space-2) var(--space-4);}
     .heading button.segment[aria-pressed=true] span::before {content:none;}

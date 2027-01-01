@@ -54,7 +54,7 @@ export function FeedItem({post:p,bookmarked,space,detail,profile,menu,follow,pic
     const heading=verdict(p)
     const photo=p.photos.length>0
     const saveLabel=bookmarked!==undefined?(bookmarked?'저장됨':'저장'):p.saved?'저장됨':'데이트 픽'
-    const save=!p.mine && <Button variant="custom" className={s.save} disabled={bookmarked===undefined && p.saved}
+    const save=!p.mine && <Button size={photo?"text":"icon"} variant="custom" className={s.save} disabled={bookmarked===undefined && p.saved}
         aria-pressed={bookmarked} aria-label={saveLabel} onClick={pick}>
         <Bookmark aria-hidden size={photo?15:18} fill={(bookmarked??p.saved)?'currentColor':'none'}/>
         {photo && saveLabel}
@@ -65,7 +65,7 @@ export function FeedItem({post:p,bookmarked,space,detail,profile,menu,follow,pic
                 <span aria-hidden><SkeletonImage loading="eager" src="/duri/hello.webp" width={32} height={32} alt=""
                     fallback={Array.from(p.title)[0]}/></span><strong>{p.title}</strong>{p.friend&&<small>친구</small>}<ChevronRight size={14}/>
             </Button>
-            {!p.mine && <Button variant="custom" className={s.follow} aria-pressed={p.following} onClick={follow}>{p.following?'팔로잉':'팔로우'}</Button>}
+            {!p.mine && <Button size="text" variant="custom" className={s.follow} aria-pressed={p.following} onClick={follow}>{p.following?'팔로잉':'팔로우'}</Button>}
             {!photo && save}
             <MoreButton variant="custom" aria-label="후기 더보기" onClick={menu} iconSize={20}/>
         </div>

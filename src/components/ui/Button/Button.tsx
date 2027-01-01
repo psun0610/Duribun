@@ -15,6 +15,8 @@ export const Button = ({
     variant = 'primary',
     ...buttonProps
 }: ButtonProps) => {
+    const sizing = size ?? (variant === 'ghost' ? 'text' :
+        variant === 'custom' || variant === 'neutral' ? undefined : 'md')
     const classNames = [
         styles.button,
         variant !== 'custom' && styles.control,
@@ -29,6 +31,7 @@ export const Button = ({
         <button
             {...buttonProps}
             aria-busy={isLoading || buttonProps['aria-busy']}
+            data-button-size={sizing}
             className={classNames}
             disabled={disabled || isLoading}
             type={type}

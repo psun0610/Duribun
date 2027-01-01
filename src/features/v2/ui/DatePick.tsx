@@ -79,7 +79,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
         <div className={styles.picker}>
             <div className={styles.bar}>
                 <h1>데이트 픽</h1>
-                <Button variant="neutral" className={styles.dice} aria-busy={drawing} disabled={disabled || !result?.ok} onClick={choose}>
+                <Button size="text" variant="neutral" className={styles.dice} aria-busy={drawing} disabled={disabled || !result?.ok} onClick={choose}>
                     <Dices size={18}/>
                     <span className={styles.drawLabel}>
                         <span aria-hidden={drawing}>데이트 뽑기</span>

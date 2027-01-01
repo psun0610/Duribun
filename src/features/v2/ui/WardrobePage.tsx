@@ -81,7 +81,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                         <h2>포즈</h2>
                         <div className={s.poses} role="group" aria-label="포즈">
                             {(Object.keys(poses) as Pose[]).map(id=>
-                                <Button variant="neutral" key={id} type="button" disabled={busy||conflict} aria-pressed={pose===id}
+                                <Button size="text" variant="neutral" key={id} type="button" disabled={busy||conflict} aria-pressed={pose===id}
                                     onClick={()=>{stop();choose({pose:id})}}>
                                     {id==='wave' ? <Hand size={16}/> : id==='special' ? <Heart size={16}/> : null}
                                     {poses[id]}
@@ -92,7 +92,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
                     <section aria-label="쓰다듬기">
                         <div className={s.replay}>
                             <h2>쓰다듬기</h2>
-                            <Button variant="neutral" type="button" onClick={()=>play()}><Play size={13}/>다시 보기</Button>
+                            <Button size="text" variant="neutral" type="button" onClick={()=>play()}><Play size={13}/>다시 보기</Button>
                         </div>
                         <div className={s.rack+' '+s.reactions} role="group" aria-label="쓰다듬기 반응">
                             {petReactions.map(id=>

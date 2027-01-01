@@ -176,7 +176,7 @@ export const Photos = ({picker,session, place, review, uploading, setUploading}:
                         {included[item.id]?<UsersRound size={14}/>:<LockKeyhole size={13}/>}
                     </span>}
                 </Button>
-                <Button variant="neutral" type="button" aria-label={'내 사진 '+(index+1)+' 삭제'} disabled={locked} onClick={()=>remove(item)}><X size={16} aria-hidden/></Button>
+                <Button size="icon" variant="neutral" type="button" aria-label={'내 사진 '+(index+1)+' 삭제'} disabled={locked} onClick={()=>remove(item)}><X size={16} aria-hidden/></Button>
             </div>)}
             {review && pending.map((item,index)=><div key={item.id}>
                 <Button variant="neutral" type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>editPending(index)}>
@@ -186,7 +186,7 @@ export const Photos = ({picker,session, place, review, uploading, setUploading}:
                     </span>
                     {item.cover && <span className={s.localCover}>대표</span>}
                 </Button>
-                <Button variant="neutral" type="button" aria-label={'새 사진 '+(index+1)+' 삭제'} disabled={locked}
+                <Button size="icon" variant="neutral" type="button" aria-label={'새 사진 '+(index+1)+' 삭제'} disabled={locked}
                     onClick={()=>review.setPending(pending.filter(p=>p.id!==item.id))}><X size={16} aria-hidden/></Button>
             </div>)}
             {remaining>0 && <PhotoAddButton picker={picker} variant="overlay" disabled={locked} busy={uploading} onChange={handleSelection}/>}

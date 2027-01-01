@@ -15,7 +15,7 @@ interface Props<T extends string> {
 
 export function ListFilterButton({view,label,accessibleName,open,active,onOpen,ref,pressed}:ListFilterButtonProps) {
     const Icon=view?LayoutGrid:SlidersHorizontal
-    return <Button variant="neutral" ref={ref} disabled={!onOpen} data-view={view||undefined} className={s.trigger} data-default={!active}
+    return <Button size="filter" variant="neutral" ref={ref} disabled={!onOpen} data-view={view||undefined} className={s.trigger} data-default={!active}
         aria-label={accessibleName ?? label} aria-pressed={pressed} aria-haspopup="dialog" aria-expanded={open}
         onClick={event=>{
             event.currentTarget.focus({preventScroll:true})

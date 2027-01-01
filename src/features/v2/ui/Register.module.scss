@@ -86,7 +86,7 @@
 .sheet[data-compact] .progress {margin-bottom:var(--space-12);}
 .sheet[data-compact] .entry {gap:var(--space-12);}
 .sheet .search>button:last-child {
-    gap:var(--space-4);
+    gap:var(--button-icon-gap);
     font-size:var(--type-label);
     font-weight:var(--weight-medium);
 }

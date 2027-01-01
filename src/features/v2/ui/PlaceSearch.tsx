@@ -90,7 +90,7 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting
         }}>
             <SearchField value={draft} aria-label="검색어"
                 maxLength={80} placeholder="지역이나 장소명 검색" onChange={e=>setDraft(e.target.value)}/>
-            <Button variant="primary" type="submit" aria-label="검색" disabled={!draft.trim() || (submitted && loading)}>
+            <Button size="icon" variant="primary" type="submit" aria-label="검색" disabled={!draft.trim() || (submitted && loading)}>
                 <Search size={19} aria-hidden/>
             </Button>
         </form>

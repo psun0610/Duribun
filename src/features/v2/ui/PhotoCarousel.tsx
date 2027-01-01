@@ -104,9 +104,9 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
                 session={session} locked={locked} url={url}/>}
             {count>1&&<>
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
-                <Button variant="neutral" type="button" className={s.previous} aria-label="이전 장소 사진"
+                <Button size="icon" variant="neutral" type="button" className={s.previous} aria-label="이전 장소 사진"
                     aria-disabled={index===0} onClick={()=>select(index-1)}><ChevronLeft aria-hidden/></Button>
-                <Button variant="neutral" type="button" className={s.next} aria-label="다음 장소 사진"
+                <Button size="icon" variant="neutral" type="button" className={s.next} aria-label="다음 장소 사진"
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></Button>
             </>}
         </div>

@@ -80,7 +80,7 @@
     >strong {min-height:var(--touch-target);font-size:var(--type-body);}
 }
 .review .write,.wait,.locked {
-    display:flex;align-items:center;justify-content:center;gap:var(--space-6);
+    display:flex;align-items:center;justify-content:center;gap:var(--button-icon-gap);
     min-height:64px;color:var(--text-secondary);font-size:var(--type-label);
 }
 .review .write, .review .wait {

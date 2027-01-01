@@ -43,9 +43,9 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
         style={{ '--rank-index': index } as CSSProperties}>
         <div className={styles.sticky} data-ranking-controls>
             <header>
-                <Button variant="neutral" onClick={() => history.back()} aria-label={copy.back}><ChevronLeft size={21}/></Button>
+                <Button size="icon" variant="neutral" onClick={() => history.back()} aria-label={copy.back}><ChevronLeft size={21}/></Button>
                 <h1 id="ranking-title" ref={title} tabIndex={-1}>{copy.title}</h1>
-                <Button variant="neutral" onClick={() => setInfoOpen(true)} aria-label={copy.by}><Info size={21}/></Button>
+                <Button size="icon" variant="neutral" onClick={() => setInfoOpen(true)} aria-label={copy.by}><Info size={21}/></Button>
             </header>
             <SegmentedControl variant="neutral" className={styles.categories} ariaLabel={copy.category} {...handlers}
                 value={category} onChange={setCategory} onOptionKeyDown={handleTabKey}
