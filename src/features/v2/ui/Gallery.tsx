@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { PhotoMenu, type PhotoActions } from './PhotoMenu'
 import { ViewedPhotos } from './ViewedPhotos'
 import { SkeletonImage } from './SkeletonImage'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -8,12 +9,14 @@ import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
 import s from './Memory.module.scss'
 
-export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
+export const Gallery = ({photos, initial, url, close, onChange, actions}: {
     photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void;onChange?:(index:number)=>void
-    coverAction?:(photo:Photo)=>ReactNode
+    actions?:PhotoActions
 }) => {
     const [id,setId] = useState(photos[initial]?.id)
-    const index = Math.max(0,photos.findIndex(photo=>photo.id===id))
+    const found=photos.findIndex(photo=>photo.id===id)
+    const index=found<0 ? Math.min(initial,photos.length-1) : found
+    if (found<0 && photos[index]) setId(photos[index].id)
     const start = useRef<{x:number;y:number}|null>(null)
     const current = photos[index]
     if (!current) return null
@@ -42,15 +45,19 @@ export const Gallery = ({photos, initial, url, close, onChange, coverAction}: {
                 {item=><SkeletonImage src={url(item.path)} fill unoptimized alt={'방문 사진 '+(photos.indexOf(item)+1)} />}
             </ViewedPhotos>
             <span aria-live="polite">{index+1} / {photos.length}</span>
-            <CapturedOn date={current.capturedOn}/>
-            <Button variant="neutral" ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
+            <div className={s.photoInfo}>
+                <CapturedOn date={current.capturedOn}/>
+                {actions && (actions.thumbnail===current.path || (!actions.thumbnail && current.cover)) &&
+                    <small><Check size={15} aria-hidden/>대표 사진</small>}
+            </div>
+            <Button size="icon" className={s.dismissPhoto} variant="neutral" ref={node=>{if(node && !node.closest('dialog')?.open) queueMicrotask(()=>node.focus())}}
                 aria-label="사진 닫기" onClick={event => {
                     event.currentTarget.closest('dialog')?.dispatchEvent(new Event('cancel', {cancelable:true}))
                 }}><X/></Button>
+            {actions && <PhotoMenu key={current.id} photo={current} multiple={photos.length>1} actions={actions}/>}
             {photos.length>1 && <>
-                <Button size="icon" variant="neutral" aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></Button>
-                <Button size="icon" variant="neutral" aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></Button>
-                {coverAction?.(current)}
+                <Button className={s.prevPhoto} size="icon" variant="neutral" aria-label="이전 사진" onClick={()=>move(-1)}><ChevronLeft/></Button>
+                <Button className={s.nextPhoto} size="icon" variant="neutral" aria-label="다음 사진" onClick={()=>move(1)}><ChevronRight/></Button>
             </>}
         </div>
     </BottomSheet>

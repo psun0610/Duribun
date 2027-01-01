@@ -130,7 +130,7 @@
     position:fixed;inset:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
     border:0;border-radius:0;background:#000;color:var(--primary-foreground);
     &::backdrop{background:#000}
-    >header {display:none;}
+    >header,>span[aria-hidden] {display:none;}
 }
 .viewer {
     height:100dvh;position:relative;background:#000;color:var(--primary-foreground);touch-action:pan-y pinch-zoom;
@@ -139,9 +139,9 @@
     >span:not([data-viewed-photo]),>button {position:absolute;top:max(var(--section-inset),env(safe-area-inset-top));background:#000a;color:var(--primary-foreground);
         padding:var(--space-10); min-width:var(--touch-target);min-height:var(--touch-target);border:0;border-radius:40px}
     >span {left:50%;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
-    button {right:12px;}
-    button+button {top:calc(50% - 22px);left:12px;right:auto;}
-    button+button+button {right:12px;left:auto;}
+    >button {right:max(var(--space-12),env(safe-area-inset-right));}
+    >button.dismissPhoto,>button.prevPhoto {left:max(var(--space-12),env(safe-area-inset-left));right:auto;}
+    >button.prevPhoto,>button.nextPhoto {top:50%;transform:translateY(-50%);}
 }
 .coverSheet.coverSheet {
     padding:0; overflow-x:hidden; overscroll-behavior-y:none;
@@ -215,36 +215,17 @@
     max-height:max(180px, 50svh);
     @media (min-width:720px) { max-height:max(180px, 45svh); }
 }
-.hero .coverAction,.gallery.gallery .viewer .coverAction {
-    position:absolute; left:10px; bottom:4px; max-width:calc(100% - 82px);
-    button {
-        position:static; min-height:var(--touch-target); padding:0 var(--space-2); border-radius:14px;
-        background:transparent; color:var(--primary-foreground); font-size:var(--type-caption); white-space:nowrap;
-        &[aria-disabled=true] { cursor:default; }
-        >span {
-            display:inline-flex; align-items:center; justify-content:center; gap:var(--button-icon-gap);
-            min-height:30px; padding:var(--button-padding-compact); border-radius:16px; background:#000a;
-        }
-        &[aria-pressed=true] >span { color:var(--foreground); background:#fffffff2; }
-    }
-    [role=alert] {
-        position:absolute; bottom:100%; left:0; width:max-content; max-width:min(68vw,320px);
-        padding:var(--chip-padding); color:var(--primary-foreground); background:#121615e6; border-radius:10px; font-size:var(--type-label);
-    }
-}
-.gallery.gallery .viewer .coverAction {
-    left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom));
-    button >span { min-height:var(--touch-target); background:#252525; padding:var(--button-padding-pill); }
-    [role=alert] { left:50%;transform:translateX(-50%); }
-}
 .captured {
     position:absolute;left:12px;top:15px;padding:var(--space-4) var(--space-8);border-radius:14px;
     font-size:var(--type-badge);font-weight:var(--weight-medium);color:var(--primary-foreground);background:#000a;line-height:var(--leading-heading);pointer-events:none;
 }
 .reading .captured {top:calc(15px + env(safe-area-inset-top));}
-.viewer .captured {
-    top:auto;bottom:calc(68px + env(safe-area-inset-bottom));
-    left:50%;translate:-50% 0;white-space:nowrap;
+.viewer .photoInfo {
+    position:absolute;left:max(var(--space-12),env(safe-area-inset-left));bottom:calc(var(--space-12) + env(safe-area-inset-bottom));
+    display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-8);right:var(--space-12);pointer-events:none;
+    .captured,small {position:static;display:inline-flex;align-items:center;gap:var(--space-4);color:white;background:#000a;
+        font-size:var(--type-caption);font-weight:var(--weight-medium);line-height:var(--leading-heading);
+        padding:var(--space-4) var(--space-8);border-radius:14px;white-space:nowrap;}
 }
 .info,.reviews {display:flex;flex-direction:column;gap:var(--space-8);}
 .info {color:var(--foreground);

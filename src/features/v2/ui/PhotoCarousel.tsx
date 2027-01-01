@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CapturedOn } from './CapturedOn'
 import type { Photo } from '../types'
-import { CoverAction } from './CoverAction'
 import type { Session } from './types/ui.types'
 import { Gallery } from './Gallery'
 import { Skeleton } from './Skeleton'
@@ -36,14 +35,16 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
     const keep=prior.key===key || (lead.id!==prior.lead && same && !!lead.cover)
     if(prior.key!==key) setPrior({key,lead:lead.id,ids:keep?prior.ids:ids})
     const photos=keep ? prior.ids.map(id=>visible.find(p=>p.id===id)!) : ordered
-    const action=(photo:Photo)=><CoverAction key={photo.id} photo={photo} placeId={placeId}
-        selected={photo.path===thumbnail} version={version} session={session} locked={locked}/>
     const track=useRef<HTMLSpanElement>(null)
     const [current,setCurrent]=useState(lead.id)
     const [expanded,expand]=useState(false)
     const count=photos.length
     const canAdd=add && photos.filter(photo=>photo.mine).length<10
-    const index=Math.max(0,photos.findIndex(photo=>photo.id===current))
+    const [lastIndex,remember]=useState(0)
+    const found=photos.findIndex(photo=>photo.id===current)
+    const index=found<0 ? Math.min(lastIndex,count-1) : found
+    if (found<0) setCurrent(photos[index].id)
+    if (index!==lastIndex) remember(index)
     const [requested,setRequested]=useState(()=>carouselPhotos(photos,index,new Set()))
     const slides=carouselPhotos(photos,index,requested)
     if (slides!==requested) setRequested(slides)
@@ -118,7 +119,8 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
             {canAdd && <Button variant="custom" className={s.addTile} aria-label="사진 추가"
                 disabled={locked} onClick={add}><Plus size={22} aria-hidden/></Button>}
         </div>}
-        {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)} coverAction={action}
+        {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)}
+            actions={{session,placeId,version,thumbnail,locked,visited:!!add}}
             onChange={position=>select(position,true)}/>}
     </>
 }

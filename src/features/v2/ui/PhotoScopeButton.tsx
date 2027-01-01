@@ -20,12 +20,28 @@ interface Props {
 }
 
 export function PhotoScopeButton({photo,placeId,version,session,locked}:Props) {
-    const [draft,setDraft]=useState<{photo:Photo;version:number;placeId:string;included:boolean}>()
+    const [visible,open]=useState(false)
+    const Icon=!photo.mine ? UserRound : photo.shareIncluded ? UsersRound : LockKeyhole
+    const label=photo.mine ? visibilityLabel(!!photo.shareIncluded)+' · 사진 공개 설정' : '상대 사진 공개 설정 안내'
+    return <>
+        <Button className={s.scopeButton} variant="custom" disabled={locked} aria-label={label}
+            aria-haspopup="dialog" onClick={event=>{
+                event.currentTarget.focus({preventScroll:true})
+                open(true)
+            }}>
+            <Icon size={15} aria-hidden/>
+        </Button>
+        {visible && createPortal(<PhotoScopeSheet photo={photo} placeId={placeId} version={version}
+            session={session} locked={locked} close={()=>open(false)}/>,document.body)}
+    </>
+}
+
+export function PhotoScopeSheet({photo,placeId,version,session,locked,close}:Props & {close:()=>void}) {
+    const [draft,setDraft]=useState({photo,version,placeId,included:!!photo.shareIncluded})
     const [busy,setBusy]=useState(false)
     const [error,setError]=useState('')
-    const close=()=>{setDraft(undefined);setError('')}
     const save=async ()=>{
-        if (!draft || busy || !draft.photo.mine || draft.included===!!draft.photo.shareIncluded) return
+        if (busy || !draft.photo.mine || draft.included===!!draft.photo.shareIncluded) return
         if (locked || !photo.mine || photo.id!==draft.photo.id || version!==draft.version ||
             placeId!==draft.placeId || photo.shareIncluded!==draft.photo.shareIncluded) {
             setError('사진 상태가 바뀌었어요. 닫고 다시 확인해 주세요.')
@@ -43,30 +59,19 @@ export function PhotoScopeButton({photo,placeId,version,session,locked}:Props) {
             setBusy(false)
         }
     }
-    const Icon=!photo.mine ? UserRound : photo.shareIncluded ? UsersRound : LockKeyhole
-    const label=photo.mine ? visibilityLabel(!!photo.shareIncluded)+' · 사진 공개 설정' : '상대 사진 공개 설정 안내'
-    return <>
-        <Button className={s.scopeButton} variant="custom" disabled={locked} aria-label={label}
-            aria-haspopup="dialog" onClick={event=>{
-                event.currentTarget.focus({preventScroll:true})
-                setDraft({photo,version,placeId,included:!!photo.shareIncluded})
-            }}>
-            <Icon size={15} aria-hidden/>
-        </Button>
-        {draft && createPortal(<BottomSheet placement="bottom" title={draft.photo.mine?'후기를 공유할 때':'사진 공개 설정'}
-            close={close} busy={busy}>
-            {draft.photo.mine ? <>
-                <RadioGroup label="사진 공개 범위" options={[visibilityLabel(false),visibilityLabel(true)]}
-                    value={Number(draft.included)} onChange={busy?undefined:index=>{
-                        setError('')
-                        setDraft({...draft,included:index===1})
-                    }}/>
-                {error && <p role="alert">{error}</p>}
-                <BottomCTA>
-                    <Button variant="primary" disabled={locked || busy || draft.included===!!draft.photo.shareIncluded}
-                        isLoading={busy} onClick={save}>저장하기</Button>
-                </BottomCTA>
-            </> : <p>상대가 올린 사진은 상대만 공개 설정을 바꿀 수 있어요.</p>}
-        </BottomSheet>,document.body)}
-    </>
+    return <BottomSheet placement="bottom" title={draft.photo.mine?'후기를 공유할 때':'사진 공개 설정'}
+        close={close} busy={busy}>
+        {draft.photo.mine ? <>
+            <RadioGroup label="사진 공개 범위" options={[visibilityLabel(false),visibilityLabel(true)]}
+                value={Number(draft.included)} onChange={busy?undefined:index=>{
+                    setError('')
+                    setDraft({...draft,included:index===1})
+                }}/>
+            {error && <p role="alert">{error}</p>}
+            <BottomCTA>
+                <Button variant="primary" disabled={locked || busy || draft.included===!!draft.photo.shareIncluded}
+                    isLoading={busy} onClick={save}>저장하기</Button>
+            </BottomCTA>
+        </> : <p>상대가 올린 사진은 상대만 공개 설정을 바꿀 수 있어요.</p>}
+    </BottomSheet>
 }

@@ -1,0 +1,51 @@
+import {chromium,webkit} from 'playwright'
+import assert from 'node:assert/strict'
+
+const engine=process.argv.includes('--webkit')?webkit:chromium
+const browser=await engine.launch(engine===webkit?{}:{channel:'msedge'})
+try {
+    for (const width of [320,390,768]) {
+        const page=await browser.newPage({viewport:{width,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+        page.setDefaultTimeout(8000)
+        const errors=[]
+        page.on('pageerror',error=>errors.push(error.message))
+        const button=name=>page.getByRole('button',{name,exact:true})
+        const tap=name=>button(name).tap()
+        const scope=()=>page.getByRole('button',{name:/^사진 공개 범위/}).tap()
+        await page.goto('http://127.0.0.1:'+(process.env.PORT||3972)+'/dev/v2-qa?screen=compare',{timeout:45000,waitUntil:'domcontentloaded'})
+        await tap('사진 크게 보기 2장')
+        const viewer=page.getByRole('dialog',{name:'사진 크게 보기'})
+        await viewer.getByText('1 / 2').waitFor()
+        assert.ok((await button('사진 닫기').boundingBox()).x<width/2)
+        assert.ok((await button('사진 더보기').boundingBox()).x>width/2)
+        await tap('사진 더보기')
+        assert.equal(await button('사진 삭제').count(),0)
+        await scope()
+        await page.getByText('상대가 올린 사진은 상대만 공개 설정을 바꿀 수 있어요.').waitFor()
+        await tap('닫기')
+        await tap('다음 사진')
+        await tap('사진 더보기')
+        await tap('대표 사진으로 설정')
+        await viewer.getByText('대표 사진',{exact:true}).waitFor()
+        await viewer.getByText('2 / 2').waitFor()
+        await tap('사진 더보기')
+        await scope()
+        const sheet=page.getByRole('dialog',{name:'후기를 공유할 때'})
+        await sheet.getByText('공유에 포함').tap()
+        await tap('저장하기')
+        await tap('사진 더보기')
+        await page.getByText('공유에 포함',{exact:true}).waitFor()
+        await tap('사진 삭제')
+        await tap('취소')
+        await viewer.getByText('2 / 2').waitFor()
+        await tap('사진 더보기')
+        await tap('사진 삭제')
+        await tap('삭제하기')
+        await viewer.getByText('1 / 1').waitFor()
+        await tap('사진 닫기')
+        await button('사진 크게 보기 1장').waitFor()
+        assert.deepEqual(errors,[])
+        await page.close()
+        console.log(engine.name(),width,'PASS')
+    }
+} finally {await browser.close()}
