@@ -1,5 +1,8 @@
 @use '../../../../styles/variables' as *;
 
+.dateMeta {min-height:var(--touch-target);row-gap:var(--space-4);}
+.headingLoading {width:min(10em,50vw);height:1em;}
+.metaLoading {width:6em;height:1em;}
 .detail {
     .row {
         display:flex; align-items:center; justify-content:space-between; gap:var(--space-8);
@@ -9,10 +12,7 @@
     .link {color:var(--accent-ink); padding:0; flex:none; font-size:var(--type-label);}
     .write {justify-content:flex-start; font-weight:var(--weight-medium); padding-inline:0; font-size:var(--type-label);}
     .quote {width:100%; min-height:var(--touch-target); background:none; border:0; padding:0;}
-    .add {
-        border:1px dashed var(--field-line,#909399); background:none; width:100%;
-        color:$color-text; gap:var(--button-icon-gap); font-size:var(--type-label);
-    }
+
     button[aria-pressed] { position:relative; }
     small {font-weight:var(--weight-medium); font-size:var(--type-caption); color:$color-muted;}
     >div >.row:first-child h3 {font-size:var(--type-subtitle);}

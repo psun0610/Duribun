@@ -1,9 +1,9 @@
 import { PairScore } from '../PairScore'
 import { Skeleton } from '../Skeleton'
 import { useState } from 'react'
-import { ChevronRight, ImagePlus, Pencil, Plus } from 'lucide-react'
+import { ChevronRight, ImagePlus, Images, Pencil, Plus } from 'lucide-react'
 
-import { Button, MenuList, MenuItem } from '@/components/ui'
+import { Button, MenuList, MenuItem, MoreButton } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import type { Place } from '../../types'
 import { categories } from '../const/journal.const'
@@ -16,7 +16,9 @@ import { placeName } from '../utils/places.utils'
 import { DayEdit } from './DayEdit'
 import { DayQuote } from './DayQuote'
 import type { DayCardProps, DayDetailProps, DayPhoto } from './types/day.types'
-import { dayLabel, dayReference, dayTitle } from './utils/day.utils'
+import { dayReference, dayTitle } from './utils/day.utils'
+import { DayMeta, DayHeadingLoading } from './DayMeta'
+import v from '../Visits.module.scss'
 import s from './Details.module.scss'
 
 function DayPhotoEditor({id,session,close}:Pick<DayDetailProps,'session'|'close'> & {id:string}) {
@@ -29,31 +31,11 @@ function DayPhotoEditor({id,session,close}:Pick<DayDetailProps,'session'|'close'
     </BottomSheet>
 }
 
-function DayPhotos({day,session}:DayCardProps) {
-    const [editor,edit]=useState<string>()
-    const [choosing,choose]=useState(false)
+function DayPhotos({day,session,add}:DayCardProps & {add?:()=>void}) {
     const [selected,select]=useState<string>()
     const active=day.photos.find(photo=>photo.id===selected) ?? day.photos[0]
-    const eligible=day.items.filter(place=>(place.photos??[]).filter(p=>p.mine).length<10)
-    const addTo=(place:Place)=>{
-        choose(false)
-        edit(place.id)
-    }
-    const add=eligible.length ? ()=>day.items.length===1 ? addTo(eligible[0]) : choose(true) : undefined
-    return <>
-        {active ? <DayCarousel day={day} session={session} active={active} select={select} add={add}/>
-            : <PhotoPlaceholder items={day.items} session={session} locked={session.busy} add={add}/>}
-        {editor && <DayPhotoEditor id={editor} session={session} close={()=>edit(undefined)}/>}
-        {choosing && <BottomSheet title="사진을 추가할 장소" placement="bottom" close={()=>choose(false)}>
-            <MenuList>
-                {day.items.map(place=><MenuItem key={place.id} icon={<ImagePlus aria-hidden/>}
-                    label={placeName(place)} disabled={!eligible.includes(place)||session.busy}
-                    onClick={()=>addTo(place)}>
-                    {!eligible.includes(place) && <small>10장</small>}
-                </MenuItem>)}
-            </MenuList>
-        </BottomSheet>}
-    </>
+    return active ? <DayCarousel day={day} session={session} active={active} select={select} add={add}/>
+        : <PhotoPlaceholder items={day.items} session={session} locked={session.busy} add={add}/>
 }
 
 // The list includes visible photos but omits their sharing consent. Resolve only the current visit.
@@ -89,19 +71,26 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
 }
 
 export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNotes,reload}:DayDetailProps) {
-    const [editing,setEditing]=useState(!!startEditing)
+    const [panel,setPanel]=useState<'menu'|'edit'|'add'|'manage'|undefined>(startEditing?'edit':undefined)
+    const [editor,setEditor]=useState<string>()
     const editable=!!day.date && !dayNotes.failed && !dayNotes.loading
-    const edit=()=>setEditing(true)
+    const edit=()=>setPanel('edit')
+    const dismiss=()=>setPanel(undefined)
+    const eligible=day.items.filter(place=>(place.photos??[]).filter(p=>p.mine).length<10)
+    const openPhotos=(place:Place)=>{
+        dismiss()
+        setEditor(place.id)
+    }
+    const photos=(mode:'add'|'manage')=>day.items.length===1 ? openPhotos(day.items[0]) : setPanel(mode)
     return <>
-        <BottomSheet pagePath={`/app/journal/day/${day.date}`} title={dayLabel(day.date)} className={s.detail} close={close}>
-            <div className={s.row}>
-                <div>
-                    <h3>{dayTitle(day)}</h3>
-                    <small>{day.items.length}곳 방문　사진 {day.photos.length}장</small>
-                </div>
-                {editable && <Button variant="ghost" className={s.link} onClick={edit}><Pencil size={15}/>꾸미기</Button>}
+        <BottomSheet pagePath={`/app/journal/day/${day.date}`} title="데이트 상세" heading={dayNotes.loading && !day.note && day.date ? <DayHeadingLoading/> : dayTitle(day)}
+            className={s.detail+' '+v.detail} close={close}
+            headerAction={<MoreButton variant="ghost" aria-label="데이트 관리" aria-haspopup="dialog"
+                aria-expanded={panel==='menu'} onClick={()=>setPanel('menu')}/>}>
+            <div className={v.place}>
+                <DayMeta date={day.date} count={day.size}/>
+                <DayPhotos session={session} day={day} add={eligible.length?()=>photos('add'):undefined}/>
             </div>
-            <DayPhotos session={session} day={day}/>
             {dayNotes.loading && !day.note && day.date && <Skeleton variant="action" label="하루 한 줄 불러오는 중"/>}
             {day.note?.line ?
                 <Button variant="custom" disabled={!editable} aria-label={dayReference(day.date)+'의 한 줄 수정'} className={s.quote} onClick={edit}>
@@ -112,10 +101,26 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
                 </Button>}
             <Timeline day={day} items={day.items.filter(p=>p.visitTime)} session={session} detail={detail}/>
             <Timeline day={day} items={day.items.filter(p=>!p.visitTime)} session={session} detail={detail}/>
-            {day.date && <Button variant="secondary" className={s.add} onClick={()=>addOnDate(day.date)}>
-                <Plus size={18}/>이 날짜에 장소 추가
-            </Button>}
         </BottomSheet>
-        {editing && <DayEdit day={day} dayNotes={dayNotes} session={session} reload={reload} close={()=>setEditing(false)}/>}
+        {panel==='menu' && <BottomSheet title="데이트 관리" placement="bottom" close={dismiss}>
+            <MenuList>
+                {day.date && <MenuItem icon={<Pencil aria-hidden/>} label="하루 꾸미기" disabled={!editable} onClick={edit}/>}
+                <MenuItem icon={<Images aria-hidden/>} label="사진 관리" disabled={session.busy} onClick={()=>photos('manage')}/>
+                {day.date && <MenuItem icon={<Plus aria-hidden/>} label="이 날짜에 장소 추가"
+                    onClick={()=>{dismiss();addOnDate(day.date)}}/>}
+            </MenuList>
+        </BottomSheet>}
+        {(panel==='add'||panel==='manage') && <BottomSheet title={panel==='add'?'사진을 추가할 장소':'사진 관리'}
+            placement="bottom" close={dismiss}>
+            <MenuList>
+                {day.items.map(place=><MenuItem key={place.id} icon={panel==='add'?<ImagePlus aria-hidden/>:<Images aria-hidden/>}
+                    label={placeName(place)} disabled={session.busy || (panel==='add' && !eligible.includes(place))}
+                    onClick={()=>openPhotos(place)}>
+                    {panel==='manage' ? <small>{place.photos?.length??0}장</small> : !eligible.includes(place) && <small>10장</small>}
+                </MenuItem>)}
+            </MenuList>
+        </BottomSheet>}
+        {editor && <DayPhotoEditor id={editor} session={session} close={()=>setEditor(undefined)}/>}
+        {panel==='edit' && <DayEdit day={day} dayNotes={dayNotes} session={session} reload={reload} close={dismiss}/>}
     </>
 }

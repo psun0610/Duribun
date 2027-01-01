@@ -36,7 +36,7 @@
     >[data-bottom-cta] {gap:var(--control-gap);}
 }
 
-.page[data-loading-page=detail] {gap:0;h1 {margin-right:auto;font-size:var(--type-heading);}}
+.page[data-loading-page=day],.page[data-loading-page=detail] {gap:0;h1 {margin-right:auto;font-size:var(--type-heading);}}
 
 .writerFields {display:flex;flex-direction:column;gap:var(--section-gap);min-width:0;}
 .photoField {display:grid;gap:var(--control-gap);}

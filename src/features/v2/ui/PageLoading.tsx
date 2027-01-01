@@ -15,7 +15,7 @@ import { useLayoutEffect } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { Button, Input, Textarea } from '@/components/ui'
 import { settlePage } from '@/components/ui/BottomSheet/pageEntry'
-import { dayLabel } from './days/utils/day.utils'
+import { DayMeta, DayHeadingLoading } from './days/DayMeta'
 import { ReportLoading } from './reports/ReportLoading'
 import { PUSH_COPY } from './const/push.const'
 import { copy } from './const/journal.const'
@@ -78,7 +78,7 @@ export function PendingBody({variant,path}:PendingProps) {
             <section className={styles.photoField}><h3>사진과 공개 설정</h3><div className={memory.uploads}><Bone className={styles.photoTile}/></div></section>
             <FixedBottomCTA><Bone/></FixedBottomCTA>
         </div>
-        case 'day': return <><Skeleton variant="action"/><PhotoCarouselLoading photos={3}/><Skeleton variant="action"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
+        case 'day': return <><div className={v.place}><DayMeta date={path?.split('/')[1]}/><PhotoCarouselLoading photos={3}/></div><Skeleton variant="action"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
         case 'dayEdit': return <>
             <h3>대표 사진</h3><Skeleton variant="pickPhotos"/>
             <Input disabled placeholder="제목" aria-label="제목"/>
@@ -114,14 +114,12 @@ export function PageLoading({variant,path}:PendingProps) {
         const [screen,id,panel]=path.split('/')
         if(panel) settlePage('/app/journal/'+screen+'/'+id)
     },[path])
-    const date=path?.split('/')[1]
-    const title=variant==='day' && date && /^\d{4}-\d{2}-\d{2}$/.test(date)?dayLabel(date):
-        path==='add'?'어디에 남길까요?':path==='add/candidate'?copy.candidate:titles[variant]
+    const title=path==='add'?'어디에 남길까요?':path==='add/candidate'?copy.candidate:titles[variant]
     return <main className={styles.page} data-loading-page={variant} aria-busy="true">
         <header className={styles.header}>
             <a href="/app/places" aria-label="홈으로"><ChevronLeft size={22}/></a>
-            <h1 aria-label={title}>{variant==='detail'?<DetailHeading/>:title}</h1>
-            {variant==='detail' && <Bone className={v.loadingMenu}/>}
+            <h1 aria-label={title}>{variant==='detail'?<DetailHeading/>:variant==='day'?<DayHeadingLoading/>:title}</h1>
+            {(variant==='detail' || variant==='day') && <Bone className={v.loadingMenu}/>}
         </header>
         <PendingBody variant={variant} path={path}/>
     </main>

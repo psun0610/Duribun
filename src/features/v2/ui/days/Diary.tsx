@@ -8,7 +8,9 @@ import { ChoiceSheet, FootprintSort, SortButton } from '../FootprintSort'
 import { FootprintRow } from '../FootprintRow'
 import { Regions } from './Regions'
 import { PendingBody } from '../PageLoading'
-import { dayLabel } from './utils/day.utils'
+import { DayHeadingLoading } from './DayMeta'
+import { Skeleton as Bone } from '@/components/ui/Skeleton'
+import v from '../Visits.module.scss'
 import { FootprintHeader, FootprintBodyLoading } from './FootprintHeader'
 import { useJournalChoice } from '../hooks/useJournalChoice'
 import { VirtualList } from '../VirtualList'
@@ -108,8 +110,9 @@ export function Diary(props:DiaryProps) {
             </VirtualList>}
         {externalDate && ((!day && pendingStart) || waitingForEdit) && <BottomSheet
             pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}
-            title={props.editDate?'하루 꾸미기':dayLabel(externalDate)} close={closeDay}>
-            <PendingBody variant={props.editDate?'dayEdit':'day'}/>
+            title={props.editDate?'하루 꾸미기':'데이트 상세'} heading={props.editDate?undefined:<DayHeadingLoading/>}
+            headerAction={props.editDate?undefined:<Bone className={v.loadingMenu}/>} close={closeDay}>
+            <PendingBody path={'day/'+externalDate} variant={props.editDate?'dayEdit':'day'}/>
         </BottomSheet>}
         {day && !waitingForEdit && <DayDetail startEditing={!dayNotes.failed && !!props.editDate && props.editDate===externalDate} key={day.id} day={day} dayNotes={dayNotes} session={session} close={closeDay}
             detail={detail} reload={data.reload} addOnDate={addOnDate}/>}

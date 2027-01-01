@@ -36,11 +36,12 @@ try{
     await measure('initial')
     for(const [i,title,line] of [[0,'집에 가기 아쉬워서 한 바퀴 더','다음에도 같이 걷자'],[1,'함께 걷다 만난 작은 가게에서 보낸 여유로운 오후의 추억','']]){
         await cards.nth(i).click()
-        await top.getByRole('button',{name:'꾸미기'}).click()
+        await top.getByRole('button',{name:'데이트 관리'}).click()
+        await top.getByRole('button',{name:'하루 꾸미기'}).click()
         await top.getByLabel(/의 제목/).fill(title)
         await top.getByLabel(/의 한 줄/).fill(line)
         await top.getByRole('button',{name:'저장하기',exact:true}).click()
-        await top.getByRole('button',{name:'꾸미기'}).waitFor()
+        await top.getByRole('button',{name:'데이트 관리'}).waitFor()
         await top.getByRole('button',{name:/^(뒤로|뒤로 가기|닫기)$/}).first().click()
         await p.locator('dialog[open]').first().waitFor({state:'hidden'})
     }
