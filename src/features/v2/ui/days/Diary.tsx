@@ -110,6 +110,7 @@ export function Diary(props:DiaryProps) {
             </VirtualList>}
         {externalDate && ((!day && pendingStart) || waitingForEdit) && <BottomSheet
             pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}
+            className={props.editDate?undefined:v.detail}
             title={props.editDate?'하루 꾸미기':'데이트 상세'} heading={props.editDate?undefined:<DayHeadingLoading/>}
             headerAction={props.editDate?undefined:<Bone className={v.loadingMenu}/>} close={closeDay}>
             <PendingBody path={'day/'+externalDate} variant={props.editDate?'dayEdit':'day'}/>

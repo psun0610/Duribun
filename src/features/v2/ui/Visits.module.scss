@@ -1,5 +1,5 @@
 .detail.detail {
-    > header { padding-bottom:var(--space-8); }
+    &[open][data-page-path] > header { padding-bottom:0; }
     > header h2 { margin-right:auto; font-size:var(--type-heading); }
 }
 
