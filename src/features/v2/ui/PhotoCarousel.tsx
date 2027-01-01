@@ -101,7 +101,7 @@ export const PhotoCarousel = ({photos:visible,name,url,placeId,version,thumbnail
             </Button>
             <CapturedOn date={photos[index].capturedOn}/>
             {add && <PhotoScopeButton photo={photos[index]} placeId={placeId} version={version}
-                session={session} locked={locked} url={url}/>}
+                session={session} locked={locked}/>}
             {count>1&&<>
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
                 <Button size="icon" variant="neutral" type="button" className={s.previous} aria-label="이전 장소 사진"
