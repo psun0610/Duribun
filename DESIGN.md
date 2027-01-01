@@ -4,6 +4,8 @@
 
 ## 하단 행동 배치
 
+BottomCTA와 FixedBottomCTA 안의 기본·보조 버튼과 링크는 같은 크기를 사용한다. 기본 글자 크기에서 한 줄 높이 52px(3.25rem), 글자 16px(1rem), 아이콘 18px(1.125rem), 아이콘과 문구 간격 8px이다. 위계는 색상으로 구분한다. 좁은 화면과 키보드 노출 시에도 버튼 크기를 줄이지 않는다. 글자 확대와 줄바꿈 시에는 내용에 따라 높이를 늘린다. 로딩 자리도 공통 높이를 사용하고 각 화면에서 별도 치수를 지정하지 않는다.
+
 먼저 [TDS Mobile 하단 버튼](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/check-first/)과 [단일](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/Single/)·[이중](https://tossmini-docs.toss.im/tds-mobile/components/BottomCTA/Double/) 동작을 확인한다.
 
 | 화면의 목적 | 배치 |

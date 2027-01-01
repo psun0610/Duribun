@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { DuriEmpty } from './DuriEmpty'
 import { PickChips, PickHeader } from './JournalLoading'
 import { ConfirmSheet } from '@/components/ui'
@@ -121,10 +122,10 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                 <option value="">모든 분류</option>
                 {categoryKeys.map(c => <option key={c} value={c}>{categories[c]}</option>)}
             </Select></label>
-            <div className={styles.row}>
+            <BottomCTA layout="row" className={styles.row}>
                 <Button variant="neutral" onClick={() => {setRegion('');setCategory('');select('')}}>초기화</Button>
                 <Button variant="primary" onClick={() => setFilters(false)}>{initial ? <Skeleton variant="action" label="후보 수 불러오는 중"/> : result?.ok ? items.length+'곳 보기' : '닫기'}</Button>
-            </div>
+            </BottomCTA>
         </BottomSheet>}
         {confirm && <ConfirmSheet title="후보에서 뺄까요?" busy={session.busy} close={()=>setConfirm(undefined)}
             description={`마지막 픽을 취소하면 ‘${placeName(confirm)}’이 둘의 후보에서 삭제돼요.`}
@@ -141,12 +142,12 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
                     <small>{<>{placeRegion(winner)}&ensp;{categories[winner.category]}</>}</small>
                     {winner.memo && <p>{winner.memo}</p>}
                 </div>
-                <div className={styles.row}>
+                <BottomCTA layout={pool.length>1?'row':'stack'} className={styles.row}>
                     {pool.length > 1 && <Button variant="neutral" disabled={disabled} onClick={choose}><Shuffle size={17}/>{drawing ? <Skeleton variant="action" label="뽑는 중…"/> : '다시 뽑기'}</Button>}
                     <Button variant="primary" disabled={disabled} onClick={() => {
                         reset(); setActive(winner.id); setReveal(winner.id); setDraw(undefined)
                     }}>이 장소 보기</Button>
-                </div>
+                </BottomCTA>
             </> : pool.length ? <Button variant="neutral" disabled={disabled} onClick={choose}>다시 뽑기</Button> :
                 <DuriEmpty
                     description="뽑을 후보가 없어요."

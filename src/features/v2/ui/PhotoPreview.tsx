@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Image as Picture, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
@@ -155,9 +156,11 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
                     })}
                 </div>
                 {error && <p role="alert">{error}</p>}
-                <Button variant="primary" size="lg" className={s.submit} type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
-                    {editing || reopen?'수정 완료':items.length+'장 추가'}
-                </Button>
+                <BottomCTA className={s.submit}>
+                    <Button variant="primary" size="lg" type="button" disabled={saving} aria-busy={saving} onClick={handleSubmit}>
+                        {editing || reopen?'수정 완료':items.length+'장 추가'}
+                    </Button>
+                </BottomCTA>
             </div>
         </div>
     </dialog>

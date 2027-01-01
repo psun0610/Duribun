@@ -7,7 +7,29 @@
     flex:none;
 
     &[data-layout=row] {grid-template-columns:repeat(2,minmax(0,1fr));}
-    > :is(button,a) {width:100%; min-width:0;}
+    // The action group owns sizing, including links and email resend forms.
+    &[data-bottom-cta][data-layout] {
+        > :is(button,a), > form > button {
+            box-sizing:border-box;
+            width:100%;
+            min-width:0;
+            height:auto;
+            min-height:var(--button-height-lg);
+            padding-block:var(--space-10);
+            font-size:var(--type-control);
+            line-height:1.35;
+            white-space:normal;
+            overflow-wrap:anywhere;
+            gap:var(--button-icon-gap);
+
+            > svg:global(.lucide) {
+                width:1.125rem;
+                height:1.125rem;
+                flex:none;
+            }
+        }
+        > [data-bone] {height:var(--button-height-lg);}
+    }
     > :is(p,[role=alert],[role=status]) {grid-column:1/-1;}
     &[data-bottom-cta=fixed] {
         position:sticky;
@@ -26,5 +48,4 @@
 }
 :global(dialog[data-compact]) .actions[data-bottom-cta=fixed] {
     padding-block:var(--space-4);
-    >button {min-height:var(--touch-target);padding-block:var(--space-6);}
 }

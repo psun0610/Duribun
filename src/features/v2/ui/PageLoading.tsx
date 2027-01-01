@@ -76,7 +76,7 @@ export function PendingBody({variant,path}:PendingProps) {
             <div className={w.commentGroup}><ReviewComment value="" count={0}/></div>
             <section className={w.verdict}><RecommendationPicker/></section>
             <section className={styles.photoField}><h3>사진과 공개 설정</h3><div className={memory.uploads}><Bone className={styles.photoTile}/></div></section>
-            <FixedBottomCTA><Bone className={styles.saveButton}/></FixedBottomCTA>
+            <FixedBottomCTA><Bone/></FixedBottomCTA>
         </div>
         case 'day': return <><Skeleton variant="results"/><h3>이날 함께 간 곳</h3><Skeleton variant="list"/></>
         case 'dayEdit': return <>

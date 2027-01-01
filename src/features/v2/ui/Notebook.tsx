@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 import Image from 'next/image'
@@ -35,7 +36,7 @@ export const Notebook = ({inRoom,session,sheet,open,places,walking,setWalking,on
             <Clock3/><span>상대 후기를 기다리고 있어요. 둘 다 작성하면 서로의 후기가 열려요.</span>
             <Star/><span>별 옆에서 평점을 볼 수 있어요.</span>
         </div>
-        <Button variant="primary" onClick={onDue}>내 차례 보기</Button>
+        <BottomCTA><Button variant="primary" onClick={onDue}>내 차례 보기</Button></BottomCTA>
     </BottomSheet>
     if (sheet !== 'book') return null
     const pose = stamp && places.some(p => p.category === stamp) ? STAMPS[stamp][1] : 'hello'

@@ -85,7 +85,7 @@ export function FeedItem({post:p,bookmarked,space,detail,profile,menu,follow,pic
 export function PublicDetail({post,space,close,pick,bookmarked}:{bookmarked?:boolean;post:Post;space:string;close:()=>void;pick:()=>void}) {
     return <BottomSheet title={post.name} close={close}>
         <PublicContent post={post} space={space}/>
-        {!post.mine && <Button variant="primary" disabled={bookmarked===undefined&&post.saved} onClick={pick}>{bookmarked!==undefined?(bookmarked?'저장 취소':'저장'):post.saved?'저장됨':'데이트 픽에 담기'}</Button>}
+        {!post.mine && <BottomCTA><Button variant="primary" disabled={bookmarked===undefined&&post.saved} onClick={pick}>{bookmarked!==undefined?(bookmarked?'저장 취소':'저장'):post.saved?'저장됨':'데이트 픽에 담기'}</Button></BottomCTA>}
     </BottomSheet>
 }
 

@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -32,6 +33,6 @@ export const PetPreview = ({mode,species,item,change,close}:Props) => {
             )}
         </div>
         {!growth && <small>받은 소품은 성장 여행에서 착용할 수 있어요.</small>}
-        <Button variant="primary" size="lg" type="button" className={styles.primary} onClick={close}>확인</Button>
+        <BottomCTA><Button variant="primary" size="lg" type="button" className={styles.primary} onClick={close}>확인</Button></BottomCTA>
     </BottomSheet>
 }

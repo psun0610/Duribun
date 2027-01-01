@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, Heart } from 'lucide-react'
@@ -71,9 +72,11 @@ export function FirstVisit({open,hasPicks,picks}:{open:(sheet:Sheet)=>void;hasPi
         <SkeletonImage src="/duri/hello.webp" width={96} height={96} alt="" unoptimized/>
         <h1>우리의 첫 발자국</h1>
         <p>지난 데이트에서 기억에 남는 한 곳을 남겨 보세요.</p>
-        {hasPicks && <Button variant="primary" onClick={picks}>픽한 곳에서 고르기</Button>}
-        <Button variant={hasPicks?'neutral':'primary'} onClick={()=>open('visited')}>첫 발자국 남기기</Button>
-        <Button variant="neutral" onClick={()=>open('candidate')}>가고 싶은 곳 담기</Button>
+        <BottomCTA>
+            {hasPicks && <Button variant="primary" onClick={picks}>픽한 곳에서 고르기</Button>}
+            <Button variant={hasPicks?'neutral':'primary'} onClick={()=>open('visited')}>첫 발자국 남기기</Button>
+            <Button variant="neutral" onClick={()=>open('candidate')}>가고 싶은 곳 담기</Button>
+        </BottomCTA>
     </section>
 }
 

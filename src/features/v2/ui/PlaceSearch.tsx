@@ -1,4 +1,4 @@
-import { FixedBottomCTA } from '@/components/ui/BottomCTA'
+import { BottomCTA, FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { SearchField } from '@/components/ui/SearchField'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronRight, MapPin, Search } from 'lucide-react'
@@ -51,7 +51,7 @@ export function RegistrationEntry({initial,submit,cancel,mapEntry}:EntryProps) {
             </Button>
             {cancel ? <Button variant="ghost" onClick={cancel}>취소</Button> :
                 <Button variant="neutral" disabled={!ready} onClick={()=>commit(true)}>
-                    <MapPin size={17} aria-hidden/>{mapEntry?'지도에서 직접 추가':'주소 직접 입력'}
+                    <MapPin size={18} aria-hidden/>{mapEntry?'지도에서 직접 추가':'주소 직접 입력'}
                 </Button>}
         </FixedBottomCTA>
     </form>
@@ -129,10 +129,10 @@ export function PlaceSearch({entry,lookup,revise,direct,choose,existing,visiting
         <Button variant="ghost" onClick={direct}>{mapEntry?'지도에서 직접 추가':'주소 직접 입력'}<ChevronRight size={16} aria-hidden/></Button>
         {change && <BottomSheet title="지역을 변경할까요?" close={()=>setChange(undefined)}>
             <p>선택한 {change.hit.name}의 주소는 {change.region}에 있어요. 기존 지역은 {entry.region}이에요.</p>
-            <div className={r.actions}>
+            <BottomCTA layout="row" className={r.actions}>
                 <Button variant="neutral" onClick={()=>setChange(undefined)}>취소</Button>
                 <Button variant="primary" onClick={()=>select(change.hit,change.region,change.match)}>지역 변경</Button>
-            </div>
+            </BottomCTA>
         </BottomSheet>}
     </div>
 }

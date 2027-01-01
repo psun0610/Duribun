@@ -153,13 +153,13 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
     if (write && target.write && visited) return <Writer fromDetail place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>
     if (showReceipt && visited && !place.myRated) return <BottomSheet title="방문 기록을 남겼어요" close={close}>
         <PlaceSummary variant="receipt" place={place} session={session}/>
-        <Button variant="primary" onClick={()=>setWrite(true)}><Star aria-hidden size={17}/>별점 남기기</Button>
-        <div className={v.next}>
+        <BottomCTA><Button variant="primary" onClick={()=>setWrite(true)}><Star aria-hidden size={17}/>별점 남기기</Button></BottomCTA>
+        <BottomCTA layout={onSameDay && place.date ? "row":"stack"} className={v.next}>
             <Button variant="neutral" onClick={()=>{setShowReceipt(false);setAddPhotos(true)}}><Images aria-hidden size={17}/>사진 추가</Button>
             {onSameDay && place.date && <Button variant="neutral" onClick={()=>onSameDay(place.date!)}>
                 <Plus aria-hidden size={17}/>같은 날 장소 추가
             </Button>}
-        </div>
+        </BottomCTA>
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </BottomSheet>
     const choosePhotos=()=>{
@@ -212,8 +212,8 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                     {!place.mine&&<Button variant="neutral" disabled={waiting} onClick={()=>process('interest')}>나도 픽하기</Button>}
                     <Photos session={session} place={place} uploading={uploading} setUploading={setUploading}/>
                 </>}
-                <Button variant="primary" disabled={waiting}
-                    onClick={()=>kind==='legacy'?begin():process('visit')}>다녀왔어요</Button>
+                <BottomCTA><Button variant="primary" disabled={waiting}
+                    onClick={()=>kind==='legacy'?begin():process('visit')}>다녀왔어요</Button></BottomCTA>
             </>}
         </div>
         {editor}

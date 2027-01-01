@@ -81,7 +81,6 @@
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:var(--space-8);
-    button:first-child { padding:var(--button-padding-tight); font-size:var(--type-label); min-height:var(--control-height); }
     button:first-child {background:var(--muted);}
 }
 .sheet[data-compact] .progress {margin-bottom:var(--space-12);}

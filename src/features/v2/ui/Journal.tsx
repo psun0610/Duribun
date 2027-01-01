@@ -1,5 +1,6 @@
 'use client'
 
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { AddPlaceMenu } from './JournalMenus'
 import { Button, ErrorState } from '@/components/ui'
 import { Account } from './Account'
@@ -260,11 +261,11 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             <strong>{transfer.job.place.name} 후기를 저장하지 못했어요</strong>
             <span>{transfer.error}</span>
             {!!transfer.job.uploaded?.size && <span>사진 {transfer.job.uploaded.size}장은 이미 추가됐어요.</span>}
-            <div>
+            <BottomCTA layout={transfer.conflict?"stack":"row"}>
                 <Button variant="neutral" type="button" disabled={busy} onClick={queue.edit}>이어서 수정</Button>
                 {!transfer.conflict && <Button variant="primary" type="button" disabled={busy}
                     onClick={()=>queue.start(transfer.job)}>다시 저장</Button>}
-            </div>
+            </BottomCTA>
         </aside>}
         {suggestion && !target && !sheet && !wardrobe && !busy && !celebration &&
             <PhotoDatePrompt session={session} place={suggestion.place} date={suggestion.date}

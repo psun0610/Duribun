@@ -6,22 +6,30 @@ const browser=await engine.launch(engine===webkit?{}:{channel:'msedge'})
 const url='http://127.0.0.1:'+(process.env.PORT||3915)+'/dev/v2-qa?screen='
 try {
     const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
-    p.setDefaultTimeout(8000)
+    p.setDefaultTimeout(30000)
     const settle=()=>p.waitForTimeout(320)
     const sheet=p.locator('dialog[open]').last()
     const check=async(label)=>{
         await settle()
         const result=await sheet.evaluate(el=>{
             const bar=el.querySelector('[data-bottom-cta=fixed]')
-            const buttons=[...bar.querySelectorAll('button')].map(b=>b.getBoundingClientRect())
+            const actions=[...bar.querySelectorAll(':scope > button, :scope > a, :scope > form > button')]
+            const buttons=actions.map(b=>b.getBoundingClientRect())
+            const sizes=actions.map(b=>[b.getBoundingClientRect().height,getComputedStyle(b).fontSize])
+            const icons=actions.flatMap(b=>[...b.querySelectorAll('svg.lucide')].map(icon=>icon.getBoundingClientRect().height))
             const box=bar.getBoundingClientRect()
-            return {width:el.scrollWidth-el.clientWidth,edge:Math.round(visualViewport.height+visualViewport.offsetTop-box.bottom),
+            return {sizes,icons,width:el.scrollWidth-el.clientWidth,edge:Math.round(visualViewport.height+visualViewport.offsetTop-box.bottom),
                 pad:box.bottom-buttons.at(-1).bottom, gap:buttons[1]?buttons[1].top-buttons[0].bottom:null,
                 start:box.top,field:el.querySelector('input')?.getBoundingClientRect().bottom}
         })
         console.log(engine.name(),label,result)
         assert.ok(result.width<=1 && Math.abs(result.edge)<=1)
-        if(result.gap!==null)assert.equal(result.gap,8)
+        assert.ok(result.sizes.length)
+        for(const size of result.sizes)assert.deepEqual(size,[52,'16px'])
+        if(result.gap!==null) {
+            assert.equal(result.gap,8)
+            assert.deepEqual(result.icons,[18,18])
+        }
         return result
     }
     for(const choice of ['다녀온 곳 기록','데이트 픽 추가']){

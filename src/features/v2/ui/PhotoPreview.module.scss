@@ -110,7 +110,7 @@
 @media(max-height:610px) {
     .top {padding-bottom:0;}
     .tools {padding-block:var(--space-4) max(var(--space-8),env(safe-area-inset-bottom));}
-    .tools .submit {margin-top:var(--control-gap);min-height:var(--touch-target);padding-block:var(--space-8);}
+    .tools .submit {margin-top:var(--control-gap);}
     .strip {margin-bottom:var(--space-2);button {width:48px;height:48px;}}
 }
 @media(orientation:landscape) and (max-height:520px) {

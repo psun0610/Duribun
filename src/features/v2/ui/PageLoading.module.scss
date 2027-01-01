@@ -34,7 +34,6 @@
     div {display:grid;gap:var(--space-8);font-size:var(--type-caption);font-weight:var(--weight-bold);}
     i {height:var(--space-48);border-radius:var(--space-12);}
     >[data-bottom-cta] {gap:var(--control-gap);}
-    [data-bottom-cta] i:first-child {height:var(--button-height-lg);}
 }
 
 .page[data-loading-page=detail] {gap:0;h1 {margin-right:auto;font-size:var(--type-heading);}}
@@ -45,4 +44,3 @@
 
 .page:has(> [data-cta-form]) {padding-bottom:0;}
 .page > [data-cta-form] {display:flex;flex-direction:column;flex:1 0 auto;}
-.saveButton {height:var(--control-height);}

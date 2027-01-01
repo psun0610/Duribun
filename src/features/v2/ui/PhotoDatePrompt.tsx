@@ -1,3 +1,4 @@
+import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useState } from 'react'
 import { CalendarDays } from 'lucide-react'
@@ -29,11 +30,13 @@ export const PhotoDatePrompt = ({date,place,session,pending,close}:Props) => {
     return <BottomSheet title={copy.visitDateTitle} className={s.datePrompt} close={close} busy={session.busy}>
         <p><CalendarDays aria-hidden size={22}/>{formatDay(date)}{place.date?'로 방문일을 변경할까요?':'에 방문하셨나요?'}</p>
         {error && <p role="alert">{error}</p>}
-        <Button variant="primary" type="button" disabled={busy} onClick={confirm}>
-            {place.date?'변경하기':copy.usePhotoDate}
-        </Button>
-        <Button variant="neutral" type="button" disabled={session.busy} className={s.keepDate} onClick={close}>
-            {place.date?'기존 날짜 유지':copy.keepDateUnknown}
-        </Button>
+        <BottomCTA>
+            <Button variant="primary" type="button" disabled={busy} onClick={confirm}>
+                {place.date?'변경하기':copy.usePhotoDate}
+            </Button>
+            <Button variant="neutral" type="button" disabled={session.busy} className={s.keepDate} onClick={close}>
+                {place.date?'기존 날짜 유지':copy.keepDateUnknown}
+            </Button>
+        </BottomCTA>
     </BottomSheet>
 }
