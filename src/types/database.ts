@@ -440,6 +440,14 @@ export type Database = {
                 Args: { p_action: string; p_input: Json };
                 Returns: Json;
             };
+            deletion_status: {
+                Args: { p_cancel?: string };
+                Returns: { receipt: string; processing: boolean }[];
+            };
+            account_deletion_request: {
+                Args: { p_submit: boolean };
+                Returns: string | null;
+            };
             notification_inbox: {
                 Args: { p_space: string };
                 Returns: Json;
