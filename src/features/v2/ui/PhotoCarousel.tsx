@@ -1,3 +1,4 @@
+import type { PhotoTarget } from './PlacePhotoSettings'
 import { Button } from '@/components/ui/Button'
 import { PhotoScopeButton } from './PhotoScopeButton'
 import { ChevronLeft, ChevronRight, ImagePlus, Plus } from 'lucide-react'
@@ -20,6 +21,7 @@ import s from './Memory.module.scss'
 
 export type AlbumHandle={open:(photoId:string)=>void}
 interface Props {
+    manage?:(target:PhotoTarget)=>void
     album?:VenueAlbum
     viewer?:Ref<AlbumHandle>
     add?:()=>void
@@ -38,7 +40,7 @@ export function PhotoPlaceholder({items,session,locked,add}:Props & {items:Place
 type Source = {place:Place;day?:never;onSelect?:never} |
     {place?:Place;day:Day;onSelect:(id:string)=>void}
 
-export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewer}:Props & Source) => {
+export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewer,manage}:Props & Source) => {
     const url=session.api.photo??photoUrl
     const visible=album?.photos ?? day?.photos ?? place!.photos!
     const thumbnail=day ? visible[0].path : place!.thumbnail
@@ -48,7 +50,7 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewe
     const [current,setCurrent]=useState(lead.id)
     const [expanded,expand]=useState(false)
     const count=photos.length
-    const canAdd=add && (day || (place?.photos??[]).filter(photo=>photo.mine).length<10)
+    const canAdd=add && (day || (album ? album.timeline.visits.some(v=>(album.visits.get(v.id)??[]).filter(p=>p.mine).length<10) : (place?.photos??[]).filter(photo=>photo.mine).length<10))
     const [lastIndex,remember]=useState(0)
     const found=photos.findIndex(photo=>photo.id===current)
     const index=found<0 ? Math.min(lastIndex,count-1) : found
@@ -180,6 +182,7 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewe
         </div>}
         {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)}
             actions={authorized && owner ? {session,placeId:owner.id,version:owner.version,thumbnail:owner.thumbnail,locked,visited,
+                manage:visited && manage ? ()=>manage({id:owner.id,photoId:authorized.id}) : undefined,
                 photo:authorized,multiple:(owner.photos?.length??0)>1,fromDay:!!day} : undefined}
             onChange={position=>select(position,true)}/>}
     </div>

@@ -9,8 +9,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import type { Place } from '../../types'
 import { categories } from '../const/journal.const'
 import { PhotoCarousel, PhotoPlaceholder } from '../PhotoCarousel'
-import { PlacePhotoSettings } from '../PlacePhotoSettings'
-import { PendingBody } from '../PageLoading'
+import { VisitPhotoManager, type PhotoTarget } from '../PlacePhotoSettings'
 import { useQuery } from '../hooks/useJournal'
 import { PlacePhoto } from '../PlaceCard'
 import { placeName } from '../utils/places.utils'
@@ -22,30 +21,22 @@ import { DayMeta, DayHeadingLoading } from './DayMeta'
 import v from '../Visits.module.scss'
 import s from './Details.module.scss'
 
-function DayPhotoEditor({id,session,close}:Pick<DayDetailProps,'session'|'close'> & {id:string}) {
-    const {result}=useQuery(session,'detail',{id})
-    const place=result?.ok && result.place?.id===id ? result.place : undefined
-    if (place?.kind==='visited') return <PlacePhotoSettings place={place} session={session} close={close}/>
-    return <BottomSheet pagePath={`/app/journal/place/${id}/photos`} title="장소 사진" back close={close}>
-        {result ? <p role="alert">장소 사진을 불러오지 못했어요. 닫고 다시 시도해 주세요.</p>
-            : <PendingBody variant="photoSettings"/>}
-    </BottomSheet>
-}
+type ManagePhotos={manage:(target:PhotoTarget)=>void}
 
-function DayPhotos({day,session,add}:DayCardProps & {add?:()=>void}) {
+function DayPhotos({day,session,add,manage}:DayCardProps & ManagePhotos & {add?:()=>void}) {
     const [selected,select]=useState<string>()
     const active=day.photos.find(photo=>photo.id===selected) ?? day.photos[0]
-    return active ? <DayCarousel day={day} session={session} active={active} select={select} add={add}/>
+    return active ? <DayCarousel manage={manage} day={day} session={session} active={active} select={select} add={add}/>
         : <PhotoPlaceholder items={day.items} session={session} locked={session.busy} add={add}/>
 }
 
 // The list includes visible photos but omits their sharing consent. Resolve only the current visit.
-function DayCarousel({day,session,active,select,add}:DayCardProps & {
+function DayCarousel({day,session,active,select,add,manage}:DayCardProps & ManagePhotos & {
     active:DayPhoto;select:(id:string)=>void;add?:()=>void
 }) {
     const {result,pending}=useQuery(session,'detail',{id:active.visit.id})
     const place=result?.ok && result.place?.id===active.visit.id ? result.place : undefined
-    return <PhotoCarousel day={day} session={session} place={place} onSelect={select}
+    return <PhotoCarousel manage={manage} day={day} session={session} place={place} onSelect={select}
         locked={session.busy||pending} add={add}/>
 }
 
@@ -70,14 +61,14 @@ function DayTimeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'d
 
 export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNotes,reload}:DayDetailProps) {
     const [panel,setPanel]=useState<'menu'|'edit'|'add'|'manage'|undefined>(startEditing?'edit':undefined)
-    const [editor,setEditor]=useState<string>()
+    const [editor,setEditor]=useState<PhotoTarget>()
     const editable=!!day.date && !dayNotes.failed && !dayNotes.loading
     const edit=()=>setPanel('edit')
     const dismiss=()=>setPanel(undefined)
     const eligible=day.items.filter(place=>(place.photos??[]).filter(p=>p.mine).length<10)
     const openPhotos=(place:Place)=>{
         dismiss()
-        setEditor(place.id)
+        setEditor({id:place.id})
     }
     const photos=(mode:'add'|'manage')=>day.items.length===1 ? openPhotos(day.items[0]) : setPanel(mode)
     return <>
@@ -87,7 +78,7 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
                 aria-expanded={panel==='menu'} onClick={()=>setPanel('menu')}/>}>
             <div className={v.place}>
                 <DayMeta date={day.date} count={day.size}/>
-                <DayPhotos session={session} day={day} add={eligible.length?()=>photos('add'):undefined}/>
+                <DayPhotos manage={setEditor} session={session} day={day} add={eligible.length?()=>photos('add'):undefined}/>
             </div>
             {dayNotes.loading && !day.note && day.date && <Skeleton variant="action" label="하루 한 줄 불러오는 중"/>}
             {day.note?.line ?
@@ -118,7 +109,7 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
                 </MenuItem>)}
             </MenuList>
         </BottomSheet>}
-        {editor && <DayPhotoEditor id={editor} session={session} close={()=>setEditor(undefined)}/>}
+        {editor && <VisitPhotoManager target={editor} session={session} close={()=>setEditor(undefined)}/>}
         {panel==='edit' && <DayEdit day={day} dayNotes={dayNotes} session={session} reload={reload} close={dismiss}/>}
     </>
 }

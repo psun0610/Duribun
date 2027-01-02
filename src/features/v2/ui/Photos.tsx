@@ -1,3 +1,4 @@
+import heading from './ListHeading.module.scss'
 import { PhotoAddButton } from './PhotoAddButton'
 import { Button } from '@/components/ui/Button'
 import { useState, useRef, useEffect, type ChangeEvent } from 'react'
@@ -22,7 +23,7 @@ interface Props {
     addOnly?:boolean
     newVisit?:boolean
     session:Session
-    place:Place
+    place?:Place
     review?:{
         pending:PendingPhoto[]
         setPending:(items:PendingPhoto[])=>void
@@ -39,7 +40,7 @@ export const Photos = ({picker,newVisit,session, place, review, uploading, setUp
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
     const pending=review?.pending ?? []
-    const photos = newVisit ? [] : place.photos?.filter(photo => photo.mine) ?? []
+    const photos = newVisit ? [] : place?.photos?.filter(photo => photo.mine) ?? []
     const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
     const locked = session.busy || uploading
@@ -139,6 +140,7 @@ export const Photos = ({picker,newVisit,session, place, review, uploading, setUp
                 if(review){
                     items.push({id:crypto.randomUUID(),src:previewFile(result.file),file:result.file,capturedOn,included:false})
                 } else {
+                    if(!place)return
                     const response=await session.save('upload',{id:place.id,capturedOn},result.file)
                     if(!response.ok) {
                         failures.add(message(response))
@@ -159,7 +161,7 @@ export const Photos = ({picker,newVisit,session, place, review, uploading, setUp
     }
 
     const remove = async (current: typeof photos[number]) => {
-        if (locked || !current?.mine || !window.confirm(copy.removePhoto)) return
+        if (!place || locked || !current?.mine || !window.confirm(copy.removePhoto)) return
         setError('')
         const response = await session.save('deletePhoto', { id:place.id, photoId:current.id })
         if (response.ok) {
@@ -168,8 +170,8 @@ export const Photos = ({picker,newVisit,session, place, review, uploading, setUp
         else setError(message(response))
     }
 
-    return <section ref={field} className={s.photoField}>
-        <h3 aria-live="polite">{newVisit ? '사진 추가 (선택)' : addOnly ? '내 사진' : review ? '사진과 공개 설정' : '사진'} <small>{total} / 10장</small></h3>
+    return <section ref={field} className={s.photoField} data-revisit={newVisit||undefined} data-manager={addOnly||undefined}>
+        <h3 className={heading.countTitle} aria-live="polite">{newVisit ? '사진 추가 (선택)' : addOnly ? '사진' : review ? '사진과 공개 설정' : '사진'}<small>{addOnly ? (place?.photos?.length??0)+pending.length+'장' : total+' / 10장'}</small></h3>
         <div className={s.uploads} aria-busy={uploading}>
             {!addOnly && photos.map((item,index)=><div key={item.id}>
                 <Button variant="neutral" type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>handlePreview(index)}>
@@ -191,7 +193,8 @@ export const Photos = ({picker,newVisit,session, place, review, uploading, setUp
                 <Button size="icon" variant="neutral" type="button" aria-label={'새 사진 '+(index+1)+' 삭제'} disabled={locked}
                     onClick={()=>review.setPending(pending.filter(p=>p.id!==item.id))}><X size={16} aria-hidden/></Button>
             </div>)}
-            {remaining>0 && <PhotoAddButton picker={picker} variant="overlay" disabled={locked} busy={uploading} onChange={handleSelection}/>}
+            {addOnly && remaining<=0 && <small>내 사진 10장까지 추가할 수 있어요</small>}
+            {remaining>0 && <PhotoAddButton picker={picker} variant={addOnly?"action":"overlay"} disabled={locked} busy={uploading} onChange={handleSelection}/>}
         </div>
         {review?.selectionError && <>
             <p role="alert">{review.selectionError}</p>

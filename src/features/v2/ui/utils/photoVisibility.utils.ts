@@ -1,6 +1,7 @@
 import type { Photo } from '../../types'
 
 export interface PhotoDraft {
+    mine?:boolean
     id:string
     src:string
     thumb?:string

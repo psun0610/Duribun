@@ -65,6 +65,17 @@
     small {font-variant-numeric:tabular-nums;}
     [role=alert] {font-size:var(--type-label);color:var(--danger-ink);}
 }
+.photoField[data-revisit] {
+    margin-top:var(--space-8);
+    .uploads {grid-template-columns:repeat(3,minmax(0,6.25rem));}
+    .addIcon {width:42%;}
+    .addPhoto {gap:var(--space-4);}
+}
+.photoField[data-manager] {
+    grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    .uploads {display:flex;justify-content:flex-end;}
+    >[role=alert] {grid-column:1/-1;}
+}
 .datePrompt.datePrompt {
     > div { gap:var(--space-label); }
     p:first-child {
@@ -133,12 +144,12 @@
     >header,>span[aria-hidden] {display:none;}
 }
 .viewer {
-    height:100dvh;position:relative;background:#000;color:var(--primary-foreground);touch-action:pan-y pinch-zoom;
-    img {object-fit:contain;}
-    >[data-viewed-photo]:not([hidden]) {display:contents;}
-    >span:not([data-viewed-photo]),>button {position:absolute;top:max(var(--section-inset),env(safe-area-inset-top));background:#000a;color:var(--primary-foreground);
+    height:100dvh;position:relative;background:#000;color:var(--primary-foreground);touch-action:pan-x pan-y pinch-zoom;
+    img {object-fit:contain;pointer-events:none;}
+
+    >span,>button {position:absolute;top:max(var(--section-inset),env(safe-area-inset-top));background:#000a;color:var(--primary-foreground);
         padding:var(--space-10); min-width:var(--touch-target);min-height:var(--touch-target);border:0;border-radius:40px}
-    >span {left:50%;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
+    >span {pointer-events:none;left:50%;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
     >button {right:max(var(--space-12),env(safe-area-inset-right));}
     >button.dismissPhoto,>button.prevPhoto {left:max(var(--space-12),env(safe-area-inset-left));right:auto;}
     >button.prevPhoto,>button.nextPhoto {top:50%;transform:translateY(-50%);}
@@ -220,12 +231,38 @@
     font-size:var(--type-badge);font-weight:var(--weight-medium);color:var(--primary-foreground);background:#000a;line-height:var(--leading-heading);pointer-events:none;
 }
 .reading .captured {top:calc(15px + env(safe-area-inset-top));}
+.viewerTrack {
+    display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    user-select:none;-webkit-user-select:none;
+    &::-webkit-scrollbar {display:none;}
+    @media(prefers-reduced-motion:no-preference) {scroll-behavior:smooth;}
+    &[data-dragging] {scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;}
+    >div {flex:0 0 100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#000;}
+}
+.viewerError {
+    position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:var(--type-label);
+}
+// Match object-fit:contain, keeping the badge below the viewer controls.
+.viewer .photoBounds {
+    position:absolute;inset:0;container-type:size;pointer-events:none;
+    small {
+        position:absolute;
+        top:max(calc((100cqh - 100cqw / var(--photo-ratio)) / 2 + var(--space-12)),
+            calc(max(var(--section-inset), env(safe-area-inset-top)) + var(--touch-target) + var(--space-8)));
+        right:max(calc((100cqw - 100cqh * var(--photo-ratio)) / 2 + var(--space-12)),
+            var(--space-12), env(safe-area-inset-right));
+    }
+}
 .viewer .photoInfo {
     position:absolute;left:max(var(--space-12),env(safe-area-inset-left));bottom:calc(var(--space-12) + env(safe-area-inset-bottom));
     display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-8);right:var(--space-12);pointer-events:none;
-    .captured,small {position:static;display:inline-flex;align-items:center;gap:var(--space-4);color:white;background:#000a;
-        font-size:var(--type-caption);font-weight:var(--weight-medium);line-height:var(--leading-heading);
-        padding:var(--space-4) var(--space-8);border-radius:14px;white-space:nowrap;}
+    .captured {position:static;}
+}
+.viewer .photoInfo .captured,.viewer .photoBounds small {
+    display:inline-flex;align-items:center;gap:var(--space-4);color:white;background:#000a;
+    font-size:var(--type-caption);font-weight:var(--weight-medium);line-height:var(--leading-heading);
+    padding:var(--space-4) var(--space-8);border-radius:14px;white-space:nowrap;
 }
 .info,.reviews {display:flex;flex-direction:column;gap:var(--space-8);}
 .info {color:var(--foreground);

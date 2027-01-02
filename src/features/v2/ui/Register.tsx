@@ -13,7 +13,7 @@ import { hasPin, province } from './utils/map.utils'
 import { displayedCategory, keyword, manualAddress, placeInput } from './utils/registrationSteps'
 import type { ManualCategory, PlaceChoice, PlaceEntry } from './utils/registrationSteps'
 import { attachPin, directPin } from './utils/registrationPin'
-import { uploadRegistrationPhotos } from './utils/registrationPhotos'
+import { saveVisitPhotos, type VisitUpload } from './utils/revisitPhotos'
 import { useRegistrationSearch } from './hooks/useRegistrationSearch'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SaveProgress } from './SaveProgress'
@@ -22,7 +22,7 @@ import { PlaceSearch, RegistrationEntry } from './PlaceSearch'
 import { dayLabel } from './days/utils/day.utils'
 import { VisitDate, VisitTime } from './VisitDate'
 import { LocationPreview } from './LocationPreview'
-import { RegistrationPhotos } from './RegistrationPhotos'
+import { Photos } from './Photos'
 import r from './Register.module.scss'
 
 interface Props {
@@ -66,6 +66,8 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
     const [memo,setMemo] = useState('')
     const [extra,setExtra] = useState(false)
     const [photos,setPhotos] = useState<PendingPhoto[]>([])
+    const [selectionError,setSelectionError]=useState('')
+    const progress=useRef<VisitUpload>({ids:[]})
     const [preparing,setPreparing] = useState(false)
     const [pendingPin,setPendingPin] = useState<Pin>()
     const [receipt,setReceipt] = useState<Saved>()
@@ -192,10 +194,10 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
     const finish = async (record:Saved) => {
         if (photos.length) {
             setReceipt(record)
-            const result = await uploadRegistrationPhotos(session,record.id,photos)
-            if (result.remaining.length) {
-                setPhotos(result.remaining)
-                setError(result.error || '사진을 저장하지 못했어요.')
+            const problem=await saveVisitPhotos(session,record.id,photos,progress.current)
+            if(problem){
+                const left=photos.length-progress.current.ids.length
+                setError((left>0?'남은 사진 '+left+'장. ':'')+problem)
                 return
             }
         }
@@ -214,7 +216,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         await finish(record)
     }
     const submit = async () => {
-        if (inFlight.current || locked || !choice || !validDate || (!revisit && !manualCategory)) return
+        if (inFlight.current || locked || selectionError || !choice || !validDate || (!revisit && !manualCategory)) return
         if (receipt) {
             inFlight.current=true
             setSubmitting(true)
@@ -277,7 +279,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         stage==='search' ? (visiting?'다녀온 지점을 골라 주세요':'가고 싶은 지점을 골라 주세요') :
         visiting ? '방문 정보' : '후보 정보'
 
-    return <BottomSheet placement="bottom" pagePath={`/app/journal/add/${initial}${visiting && initialDate ? '/'+initialDate : ''}`} multiStep steps={depth} title={title} className={r.sheet} busy={locked}
+    return <BottomSheet placement="bottom" pagePath={`/app/journal/add/${initial}${visiting && initialDate ? '/'+initialDate : ''}`} preventRefresh={!!(entry.name || entry.region || step>1 || receipt || photos.length)} multiStep steps={depth} title={title} className={r.sheet} busy={locked}
         back={step>1 && !receipt && '뒤로'} onBack={back} close={()=>receipt ? saved(receipt) : close()}>
         <div className={r.progress} role="progressbar" aria-label="기록 단계" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
             <span style={{width:(step/3)*100+'%'}}/>
@@ -286,7 +288,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
         {visiting && initialDate && date && !brief && !receipt && <time dateTime={date}>{dayLabel(date)}</time>}
         {receipt ? <div className={r.entry}>
             {!submitting && <>
-                <p role="alert">{photos.length>0 && '남은 사진 '+photos.length+'장. '}{error}</p>
+                <p role="alert">{error}</p>
                 <FixedBottomCTA>
                 <Button variant="primary" size="lg" onClick={submit} disabled={locked}>{pendingPin?'위치 다시 저장':'사진 다시 저장'}</Button>
                 <Button variant="ghost" onClick={back}>기록 보기</Button>
@@ -349,7 +351,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                     {location && showMap && <LocationPreview location={location} live={!!hit} address={address ?? ''}/>}
                     {revisit ? <p>다시 방문한 날을 기록해요. <Button variant="ghost" onClick={()=>detail({id:revisit.id})}>이전 기록 보기</Button></p>
                     : <div className={r.group}>
-                        <h4>장소 분류{!manualCategory && <small> {category==='pending' ? '선택해 주세요' : categories[category]+' 추천'}</small>}</h4>
+                        <h4>장소 분류{!manualCategory && <small> {category==='pending' ? '선택해 주세요' : categories[category]+' 추천 · 직접 선택해 주세요'}</small>}</h4>
                         <SegmentedControl variant="neutral" className={r.choices} ariaLabel="장소 분류"
                             value={manualCategory ?? null} onChange={setManualCategory}
                             options={[...categoryKeys,'pending' as const].map(value=>({value,label:categories[value]}))}/>
@@ -359,12 +361,13 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                         setDate(value)
                         setSameDay(undefined)
                     }}/>}
-                    <details className={r.extra} open={extra} onToggle={event=>setExtra(event.currentTarget.open)}>
+                    <details className={r.extra} open={extra || !!selectionError} onToggle={event=>setExtra(event.currentTarget.open)}>
                         <summary>{visiting?'시간, 사진, 메모 추가':'메모 추가'}<ChevronDown size={17} aria-hidden/></summary>
                         <div className={r.entry}>
                             {visiting && <>
                                 <VisitTime time={time} change={setTime} disabled={!date}/>
-                                <RegistrationPhotos items={photos} change={setPhotos} busy={session.busy || submitting} preparing={setPreparing}/>
+                                <Photos newVisit session={session} uploading={preparing} setUploading={setPreparing}
+                                    review={{pending:photos,setPending:setPhotos,draft:{},apply:()=>{},selectionError,setSelectionError}}/>
                             </>}
                             <label>둘만의 메모<Input value={memo} maxLength={200} placeholder="그곳에서 우리, 뭐가 기억나나요?"
                                 onChange={event=>setMemo(event.target.value)}/></label>
@@ -381,7 +384,7 @@ export const Register = ({session, initial, initialDate, steps, close, previous,
                         </Button>)}
                     </div>}
                     {error && <p role="alert">{error}</p>}
-                    <FixedBottomCTA className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !validDate || !!sameDay || (!revisit && !manualCategory)}>
+                    <FixedBottomCTA className={r.actions}><Button type="submit" variant="primary" size="lg" disabled={locked || !!selectionError || !validDate || !!sameDay || (!revisit && !manualCategory)}>
                         {matches ? '별개 장소로 저장하기' : visiting ? '기록 저장' : copy.candidate}
                     </Button></FixedBottomCTA>
                 </fieldset>

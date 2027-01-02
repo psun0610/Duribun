@@ -1,4 +1,4 @@
-import { Check, Image as Picture, LockKeyhole, Trash2, UsersRound, UserRound } from 'lucide-react'
+import { Check, Images, Image as Picture, LockKeyhole, Trash2, UsersRound, UserRound } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import { ConfirmSheet, MenuItem, MenuList, MoreButton } from '@/components/ui'
@@ -10,6 +10,7 @@ import { message } from './utils/journal.utils'
 import { visibilityLabel } from './utils/photoVisibility.utils'
 
 export interface PhotoActions {
+    manage?:()=>void
     session:Session
     placeId:string
     version:number
@@ -69,6 +70,8 @@ export function PhotoMenu({actions}:{actions:PhotoActions}) {
                         onClick={()=>{setError('');open({...menu,view:'scope'})}}>
                         {photo.mine && <small>{visibilityLabel(!!photo.shareIncluded)}</small>}
                     </MenuItem>}
+                    {actions.manage && <MenuItem icon={<Images aria-hidden/>} label="사진 관리" disabled={busy||locked}
+                        onClick={()=>{close();actions.manage?.()}}/>}
                     {photo.mine && <MenuItem data-danger="true" icon={<Trash2 aria-hidden/>} label="사진 삭제"
                         showChevron={false} disabled={busy||locked} onClick={()=>{setError('');open({...menu,view:'delete'})}}/>}
                 </MenuList>

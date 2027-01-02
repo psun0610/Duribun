@@ -22,3 +22,10 @@ it('drops unavailable ids after reordering or losing access, including same-size
     expect([...changed]).toEqual(['9','8','1'])
     expect([...carouselPhotos(photos.slice(2),0,first)]).toEqual(['2','3'])
 })
+
+it('prepares both adjacent photos across the fullscreen navigation boundary',()=>{
+    expect([...carouselPhotos(photos,0,new Set(),true)]).toEqual(['0','1','9'])
+    expect([...carouselPhotos(photos,9,new Set(),true)]).toEqual(['0','8','9'])
+    expect([...carouselPhotos(photos,4,new Set(),true)]).toEqual(['3','4','5'])
+    expect([...carouselPhotos(photos.slice(0,2),0,new Set(),true)]).toEqual(['0','1'])
+})

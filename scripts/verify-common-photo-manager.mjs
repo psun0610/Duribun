@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { chromium, webkit } from 'playwright'
+
+const origin='http://127.0.0.1:'+(process.env.PORT||3915)
+const browser=process.argv.includes('--webkit') ? await webkit.launch() : await chromium.launch({channel:'msedge'})
+try {
+    for(const day of [false,true]) {
+        const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+        page.setDefaultTimeout(16000)
+        await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort())
+        await page.goto(origin+'/dev/v2-qa?screen='+(day?'journal':'compare&tidy=1'),{waitUntil:'domcontentloaded',timeout:60000})
+        const button=name=>page.getByRole('button',{name,exact:true}).last()
+        if(day){
+            await button('마이').waitFor()
+            const card=page.locator('[data-footprints=home] [class*="dateCard"]').first()
+            await card.tap()
+            await button('데이트 관리').waitFor()
+        }
+        await page.getByRole('button',{name:/사진 크게 보기/}).first().click()
+        const viewer=page.getByRole('group',{name:'사진 보기',exact:true})
+        await viewer.getByRole('button',{name:'다음 사진'}).click()
+        const position=viewer.getByText(day?'2 / 3':'2 / 2',{exact:true})
+        await position.waitFor()
+        await button('사진 더보기').click()
+        const sheet=page.getByRole('dialog',{name:'사진 관리',exact:true})
+        await sheet.getByRole('button',{name:/사진 공개 범위/}).waitFor()
+        await sheet.getByRole('button',{name:'사진 관리',exact:true}).click()
+        const manager=page.getByRole('dialog',{name:'사진 추가 및 관리',exact:true})
+        const photo=manager.locator('[data-grid] button[aria-current=true]')
+        await photo.waitFor()
+        assert.match(await photo.getAttribute('aria-label'),day?/^1번째 사진/:/^2번째 사진/)
+        await photo.click()
+        const preview=page.getByRole('dialog',{name:'사진 공개 범위 수정',exact:true})
+        await preview.waitFor()
+        const image=preview.locator('[aria-hidden=false] img')
+        assert.equal(await image.getAttribute('src'),await viewer.locator('[data-viewed-photo] img').nth(1).getAttribute('src'))
+        assert.equal(await preview.getByRole('button',{name:'사진 삭제'}).count(),day?1:0)
+        await preview.getByRole('button',{name:'취소'}).click()
+        await preview.waitFor({state:'hidden'})
+        await manager.getByRole('button',{name:'완료',exact:true}).click()
+        await manager.waitFor({state:'hidden'})
+        await position.waitFor()
+        await button('사진 닫기').click()
+        await button(day?'데이트 관리':'장소 관리').click()
+        await button('사진 관리').click()
+        if(day)await page.getByRole('button',{name:/오후커피/}).last().click()
+        await manager.locator('[data-grid] button:first-child[aria-current=true]').waitFor()
+        await manager.getByRole('button',{name:'완료',exact:true}).click()
+        await page.close()
+        console.log('PASS',day?'day':'place','common photo manager and viewer return')
+    }
+} finally {await browser.close()}

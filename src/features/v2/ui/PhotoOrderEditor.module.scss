@@ -14,3 +14,10 @@
 .sheet.sheet [data-sortable] button[aria-current] {border-color:var(--primary);}
 
 .sheet.sheet .save {padding-top:var(--space-12);}
+
+.collection {
+    display:grid;gap:var(--space-12);min-width:0;
+    p {font-size:var(--type-caption);line-height:var(--leading-body);color:var(--text-secondary);margin:0;}
+}
+
+.visitDate {font-size:var(--type-label);color:var(--text-secondary);}

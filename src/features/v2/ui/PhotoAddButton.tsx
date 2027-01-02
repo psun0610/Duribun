@@ -9,10 +9,16 @@ import s from './Memory.module.scss'
 
 export function PhotoAddButton({picker,variant,busy,disabled,onChange,trigger,errorId,invalid}:PhotoAddButtonProps) {
     const field = useRef<HTMLInputElement>(null)
-    const hidden = variant==='tile'
-    const input = <Input ref={hidden ? field : picker ?? field} type="file" multiple hidden={hidden} aria-label={hidden?'사진 선택':'사진 추가'}
+    const hidden = variant!=='overlay'
+    const input = <Input ref={variant==="tile" ? field : picker ?? field} type="file" multiple hidden={hidden} aria-label={hidden?'사진 선택':'사진 추가'}
         accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
         disabled={disabled} aria-invalid={invalid} aria-describedby={errorId} onChange={onChange}/>
+    if (variant==='action') return <>
+        <Button type="button" variant="ghost" disabled={disabled} onClick={()=>(picker??field).current?.click()}>
+            <Plus size={16} aria-hidden/>사진 추가
+        </Button>
+        {input}
+    </>
     if (hidden) return <>
         <Button ref={trigger} variant="neutral" className={tile.tile} aria-label="사진 추가"
             aria-describedby={errorId} disabled={disabled} isLoading={busy} onClick={()=>field.current?.click()}>
