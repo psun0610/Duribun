@@ -52,6 +52,6 @@ export function FootprintRow({place,session,onOpen,scores,reviews}:PlaceCardProp
             </span>
             {rating!=null && <b className={s.score}><PairScore score={rating}/></b>}
         </Button>
-        <div className={marks.anchor}><VenueBookmark session={session} places={[place]} photo/></div>
+        <div className={marks.anchor}><VenueBookmark session={session} place={place} photo/></div>
     </article>
 }

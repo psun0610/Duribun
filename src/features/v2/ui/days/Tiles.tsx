@@ -39,7 +39,7 @@ export function Collage({day,session}:DayCardProps) {
 }
 
 export function DateCard({day,session,show,resolving}:DayCardProps & {resolving?:boolean;show:()=>void}) {
-    return <div className={marks.frame}><Button variant="custom" className={s.dateCard} onClick={show}>
+    return <Button variant="custom" className={s.dateCard} onClick={show}>
         {day.photos.length ? <Collage day={day} session={session}/> : <DayScene resolving={resolving} items={day.items} session={session}/>}
         <span className={s.caption}>
             <b>{dayTitle(day)}</b>
@@ -48,7 +48,7 @@ export function DateCard({day,session,show,resolving}:DayCardProps & {resolving?
                 <span><MapPin aria-hidden/><span data-day-places>{dayPlaces(day.items)}</span></span>
             </span>
         </span>
-    </Button><VenueBookmark session={session} places={day.items} photo/></div>
+    </Button>
 }
 
 export function PhotoTile({item,session,show,number}:{item:GalleryItem;session:Session;show:()=>void;number:number}) {
@@ -59,5 +59,5 @@ export function PhotoTile({item,session,show,number}:{item:GalleryItem;session:S
         <span><PlacePhoto place={{...place,thumbnail:item.path}} session={session}/></span>
         <b>{placeName(place)}</b>
         <time dateTime={place.date ?? undefined}>{visitDate(place.date,dayInKorea())}</time>
-    </Button><VenueBookmark session={session} places={[place]} photo/></div>
+    </Button><VenueBookmark session={session} place={place} photo/></div>
 }

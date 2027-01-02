@@ -1,5 +1,5 @@
 import { Bookmark, RefreshCw } from 'lucide-react'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Button, MenuItem, MenuList } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -28,43 +28,30 @@ export function useVenueBookmarks(session:Session){
     return {...state,store}
 }
 
-type Props={session:Session;places:Place[];photo?:boolean}
-export function VenueBookmark({session,places,photo}:Props){
+type Props={session:Session;place:Place;photo?:boolean}
+export function VenueBookmark({session,place,photo}:Props){
     const {ids,store,busy,failed}=useVenueBookmarks(session)
-    const [choose,setChoose]=useState(false)
-    const rows=uniquePlaces(places)
-    if(!store || !rows.length || rows[0].kind==='legacy')return null
-    const one=rows[0]
-    const multiple=rows.length>1
-    const saved=rows.some(p=>ids?.has(venueKey(p)))
+    if(!store || place.kind==='legacy')return null
+    const key=venueKey(place)
+    const saved=!!ids?.has(key)
     const retry=!ids && failed==='read'
-    const label=retry?'북마크 다시 불러오기':multiple?'북마크할 장소 선택':placeName(one)+' 북마크'
+    const label=retry?'북마크 다시 불러오기':placeName(place)+' 북마크'
     return <>
         <Button type="button" size="icon" variant="ghost" className={photo?s.photo:s.action}
-            aria-label={label} aria-pressed={multiple||!ids?undefined:saved} aria-haspopup={multiple?'dialog':undefined}
+            aria-label={label} aria-pressed={ids?saved:undefined}
             disabled={!!busy || (!ids && !retry)} onClick={()=>{
                 if(retry)store.load()
-                else if(multiple)setChoose(true)
-                else store.toggle(one.id,venueKey(one))
+                else store.toggle(place.id,key)
             }}>
             <span data-saved={saved}>
-                {retry?<RefreshCw aria-hidden/>:!ids?<Skeleton className={s.loading}/>:<Bookmark aria-hidden fill={saved?'currentColor':'none'}/>}
+                {retry?<RefreshCw aria-hidden/>:!ids?<Skeleton className={s.loading}/>:<Bookmark aria-hidden fill="currentColor"/>}
             </span>
         </Button>
-        {!multiple && failed===venueKey(one) && <span role="alert" className={s.error}>북마크 변경 실패 · 다시 눌러 주세요</span>}
-        {choose && <BottomSheet title="장소 북마크" close={()=>setChoose(false)}>
-            <MenuList>{rows.map(p=>{
-                const active=!!ids?.has(venueKey(p))
-                return <MenuItem key={p.id} label={placeName(p)} aria-pressed={active} disabled={!!busy} showChevron={false}
-                    icon={<Bookmark aria-hidden className={active?s.saved:undefined} fill={active?'currentColor':'none'}/>}
-                    onClick={()=>store.toggle(p.id,venueKey(p))}/>
-            })}</MenuList>
-            {failed && <p role="alert">북마크를 변경하지 못했어요. 다시 시도해 주세요.</p>}
-        </BottomSheet>}
+        {failed===key && <span role="alert" className={s.error}>북마크 변경 실패 · 다시 눌러 주세요</span>}
     </>
 }
 
-export function BookmarkedPlaces({session,places,pending,close,show}:Props & {pending:boolean;close:()=>void;show:(id:string)=>void}){
+export function BookmarkedPlaces({session,places,pending,close,show}: {session:Session;places:Place[];pending:boolean;close:()=>void;show:(id:string)=>void}){
     const {ids,store,failed}=useVenueBookmarks(session)
     const byId=new Map(uniquePlaces(places).map(p=>[venueKey(p),p]))
     const rows=Array.from(ids??[]).map(id=>byId.get(id)).filter(p=>!!p)

@@ -7,14 +7,23 @@
 .actions .action, .frame .photo, .anchor .photo {
     display:grid;place-items:center;padding:0;width:var(--touch-target);height:var(--touch-target);
     color:$color-muted;background:transparent;
+    &:disabled {opacity:1;}
     >span {display:grid;place-items:center;}
     svg {width:1.25rem;height:1.25rem;}
+    &[aria-pressed=false] {color:color-mix(in srgb, $color-muted-light 70%, white);}
     [data-saved=true] {color:$color-primary;}
 }
 .frame .photo,.anchor .photo {
     position:absolute;top:0;right:0;
-    >span {width:1.75rem;height:1.75rem;border-radius:50%;background:rgba(255,255,255,.94);}
-    svg {width:1rem;height:1rem;}
+    >span {transform:translate(var(--space-4),calc(-1 * var(--space-4)));}
+    &[aria-pressed] svg {width:1.5rem;height:1.5rem;}
+    &[aria-pressed] svg path {
+        /* The fill covers the inner half, leaving a 1px outer edge. */
+        paint-order:stroke fill;
+        vector-effect:non-scaling-stroke;
+        stroke:white;
+        stroke-width:2px;
+    }
 }
 .anchor {position:absolute;top:var(--bookmark-top,var(--row-inset));left:0;width:var(--thumb-side);pointer-events:none;}
 .anchor .photo {pointer-events:auto;}

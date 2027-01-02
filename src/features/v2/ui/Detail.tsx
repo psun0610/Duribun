@@ -174,7 +174,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
         picker.current?.click()
     }
     const detail = <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={visited ? <VenueHeading name={name} category={categories[category]}/> : name} fullMobile={visited} close={close} busy={busy||uploading} className={v.detail}
-        headerAction={<div className={marks.actions}><VenueBookmark session={session} places={[place]}/><MoreButton variant="ghost" aria-label="장소 관리" aria-haspopup="dialog" aria-expanded={options} disabled={waiting}
+        headerAction={<div className={marks.actions}><VenueBookmark session={session} place={place}/><MoreButton variant="ghost" aria-label="장소 관리" aria-haspopup="dialog" aria-expanded={options} disabled={waiting}
             onClick={()=>more(!options)} iconSize={20}/></div>}>
         <div ref={seen} className={v.place}>
             {visited ? <div className={v.visitMeta}>
