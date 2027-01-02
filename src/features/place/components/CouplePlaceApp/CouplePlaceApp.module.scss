@@ -197,7 +197,7 @@
         margin-top: var(--space-28);
         padding: 0 var(--space-24);
         text-decoration: none;
-        transition: background 0.15s;
+        transition: background var(--motion-control);
 
         @media (hover: hover) and (pointer: fine) {
             &:hover {
@@ -264,8 +264,8 @@
         overflow: hidden;
         position: relative;
         transition:
-            box-shadow 0.15s,
-            transform 0.15s;
+            box-shadow var(--motion-control),
+            transform var(--motion-control);
 
         > svg {
             height: 2rem;
@@ -369,8 +369,8 @@
         grid-template-columns: auto 1fr;
         padding: var(--space-10) 0;
         transition:
-            border-color 0.15s,
-            box-shadow 0.15s;
+            border-color var(--motion-control),
+            box-shadow var(--motion-control);
 
         @media (hover: hover) and (pointer: fine) {
             &:hover {
@@ -514,6 +514,7 @@
 
     .centerAction {
         align-items: center;
+        // 그라디언트는 이 버튼과 코드 카드에만 씁니다. docs/design-system.md 참고
         background: $gradient-brand;
         border: 4px solid $color-surface;
         border-radius: $radius-pill;
@@ -536,6 +537,7 @@
 
 // ── 목록 카드 (v2.1) ─────────────────────────────
 
+// 리뷰 상태는 사진 위 색점 하나로만 알립니다. docs/design-system.md 참고
 .statusDot {
     border-radius: $radius-pill;
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);

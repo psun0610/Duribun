@@ -1,5 +1,7 @@
+import { ErrorState } from '@/components/ui/ErrorState'
+import { morphMark } from '@/components/ui/motion'
 import { Bookmark, RefreshCw } from 'lucide-react'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { Button, MenuItem, MenuList } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -31,9 +33,19 @@ export function useVenueBookmarks(session:Session){
 type Props={session:Session;place:Place;photo?:boolean}
 export function VenueBookmark({session,place,photo}:Props){
     const {ids,store,busy,failed}=useVenueBookmarks(session)
-    if(!store || place.kind==='legacy')return null
+    const mark=useRef<HTMLSpanElement>(null)
     const key=venueKey(place)
     const saved=!!ids?.has(key)
+    const ready=!!ids
+    const previous=useRef<{key:string;saved:boolean}|null>(null)
+    useEffect(()=>{
+        const last=previous.current
+        previous.current=ready ? {key,saved} : null
+        if(last?.key!==key || last.saved===saved)return
+        const animation=morphMark(mark.current,saved)
+        return ()=>animation?.cancel()
+    },[key,saved,ready])
+    if(!store || place.kind==='legacy')return null
     const retry=!ids && failed==='read'
     const label=retry?'북마크 다시 불러오기':placeName(place)+' 북마크'
     return <>
@@ -43,7 +55,7 @@ export function VenueBookmark({session,place,photo}:Props){
                 if(retry)store.load()
                 else store.toggle(place.id,key)
             }}>
-            <span data-saved={saved}>
+            <span ref={mark} data-saved={saved}>
                 {retry?<RefreshCw aria-hidden/>:!ids?<Skeleton className={s.loading}/>:<Bookmark aria-hidden fill={saved ? 'currentColor' : 'none'}/>}
             </span>
         </Button>
@@ -56,7 +68,7 @@ export function BookmarkedPlaces({session,places,pending,close,show}: {session:S
     const byId=new Map(uniquePlaces(places).map(p=>[venueKey(p),p]))
     const rows=Array.from(ids??[]).map(id=>byId.get(id)).filter(p=>!!p)
     return <BottomSheet title="북마크한 장소" close={close}>
-        {failed==='read'?<Button variant="neutral" onClick={store?.load}>북마크 다시 불러오기</Button>
+        {failed==='read'?<ErrorState message="북마크를 불러오지 못했어요." retry={store?.load} label="다시 불러오기"/>
         :(!ids || pending) && !rows.length?<Skeleton className={s.pending} label="북마크 불러오는 중"/>
         :!rows.length?<p>장소 상세 상단의 북마크를 누르면 여기에 모여요.</p>
         :<MenuList>{rows.map(p=><MenuItem key={p.id} icon={<Bookmark aria-hidden className={s.saved} fill="currentColor"/>}

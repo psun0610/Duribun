@@ -476,7 +476,7 @@ $separator: $color-line;
 @keyframes appear { from { transform:translateY(5px); opacity:.45; } to { transform:none; opacity:1; } }
 @keyframes slide { from { transform:translateY(28px); opacity:.7; } to { transform:none; opacity:1; } }
 @media(prefers-reduced-motion:no-preference) {
-    .winner,.pose img,.records:not([data-footprints]),.profile { animation:appear .24s $ease-journal; }
+    .winner,.pose img,.records:not([data-footprints]),.profile { animation:appear var(--motion-enter) var(--ease-journal); }
 }
 @media(prefers-reduced-motion:reduce) {
     .app :where(button,input,select,a) { transition:none; }
@@ -495,7 +495,7 @@ $separator: $color-line;
     &[open] { display:flex; flex-direction:column; }
     &::backdrop { background:rgba(42,29,34,.32); }
     >span:first-child { flex:none; height:var(--grip-compact); margin:0 auto; }
-    @media(prefers-reduced-motion:no-preference) { &[open] { animation:slide .24s $ease-journal; } }
+    @media(prefers-reduced-motion:no-preference) { &[open] { animation:slide var(--motion-enter) var(--ease-journal); } }
     @media(min-width:900px), (min-width:620px) and (max-height:510px) {
         width:min(94vw,100% - 2 * var(--edge-x),980px); height:min(88dvh,704px);
         >span:first-child { display:none; }

@@ -1,3 +1,4 @@
+import { motionOptions } from '@/components/ui/motion'
 import { useLayoutEffect, useRef } from 'react'
 import type { Species } from './PetArt'
 import { FoodIcon } from './FoodIcon'
@@ -35,7 +36,7 @@ export function SnackBite({from,species}:{from:SnackOrigin;species:Species}) {
             {transform:'translate('+start.x*.48+'px,'+Math.min(0,start.y*.3-38)+'px) rotate(40deg)',offset:.52},
             {transform:'translateY(5px) rotate(-8deg)'},
             {transform:'translateY(12px)'},
-        ],{duration:510,easing:'cubic-bezier(.25,.55,.45,1)'})
+        ],motionOptions(cookie,'snack-flight'))
         return ()=>flight.cancel()
     },[from])
     return <>

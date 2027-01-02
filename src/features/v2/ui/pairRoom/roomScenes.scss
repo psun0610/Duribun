@@ -17,7 +17,7 @@ dialog.pairOuting {
         .doorScene[data-phase=entering] .doorPet {
             scale:1;
             animation-name:duriPair_enterLeft;
-            animation-timing-function:cubic-bezier(.32,0,.56,1);
+            animation-timing-function:var(--ease-confetti-up);
             &:nth-child(2) { animation-name:duriPair_enterRight; }
         }
         @keyframes duriPair_enterLeft {
@@ -36,7 +36,7 @@ dialog.pairOuting {
             scale:1;
             animation-name:duriPair_walkHome;
             animation-fill-mode:both;
-            animation-timing-function:cubic-bezier(.35,.06,.7,1);
+            animation-timing-function:var(--ease-confetti-down);
         }
         .doorScene[data-phase=homeward] .doorPet:nth-child(2){
             animation-name:duriPair_followHome;
@@ -85,7 +85,7 @@ dialog.pairOuting {
                 left:50%;top:50%;
                 width:6px;height:10px;border-radius:2px;
                 background:var(--pink);
-                animation:duriPair_confetti 1s ease-in both;
+                animation:duriPair_confetti var(--motion-confetti) ease-in both;
                 &:nth-child(4n+1){background:#ffd242}
                 &:nth-child(4n+2){background:#49c9ab;border-radius:50%}
                 &:nth-child(4n+3){background:#7398f9}
@@ -174,7 +174,7 @@ dialog.pairOuting {
         .gain[data-spark=true] [role=progressbar]:after{
             content:'';position:absolute;inset:0;
             background:linear-gradient(110deg,transparent 25%,#ffdb5d 39%,white 50%,#ffdb5d 61%,transparent 75%);
-            animation:duriPair_gainShine 780ms ease-in-out 2;
+            animation:duriPair_gainShine var(--motion-gain-shine) ease-in-out 2;
         }
         @keyframes duriPair_gainShine{from{translate:-90%}to{translate:90%}}
         @media(max-width:360px){
@@ -190,7 +190,7 @@ dialog.pairOuting {
         }
         @media(prefers-reduced-motion:reduce){
             *,*::after,*::before{
-                animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important
+                animation-duration:var(--motion-reduced)!important;animation-iteration-count:1!important;transition-duration:var(--motion-reduced)!important
             }
         }
     }

@@ -1,7 +1,7 @@
 @use '../../../styles/variables' as *;
 
 .spinner {
-    animation: spin 0.72s linear infinite;
+    animation: spin var(--motion-spin) linear infinite;
     border: 2px solid rgba(255, 255, 255, 0.45);
     border-radius: $radius-pill;
     border-top-color: $color-primary-foreground;

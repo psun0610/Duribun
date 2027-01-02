@@ -97,9 +97,9 @@ export function Diary(props:DiaryProps) {
             {copy.legacy} {result.counts.legacy}곳
         </Button>}
         {dayNotes.failed && mode==='날짜별' && <div className={s.message}>
-            <ErrorState message="하루 꾸미기를 불러오지 못했어요." variant="ghost" retry={dayNotes.reload} label="다시 시도하기"/>
+            <ErrorState compact message="하루 꾸미기를 불러오지 못했어요." variant="ghost" retry={dayNotes.reload} label="다시 시도하기"/>
         </div>}
-        {mode==='북마크' && failed==='read' && !ids ? <Button variant="neutral" onClick={store?.load}>북마크 다시 불러오기</Button>
+        {mode==='북마크' && failed==='read' && !ids ? <ErrorState message="북마크를 불러오지 못했어요." retry={store?.load} label="다시 불러오기"/>
             : mode==='북마크' && !pendingStart && !sorted.length && !term && !due ? <EmptyState variant="compact" className={journal.empty} description="장소 사진 위의 북마크를 눌러 모아 보세요."
                 action={<Button variant="neutral" onClick={()=>{setSelected('장소별');if(search)setSearchMode('장소별')}}>장소별로 보기</Button>}/>
             :pendingStart

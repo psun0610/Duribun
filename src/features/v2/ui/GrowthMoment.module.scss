@@ -55,12 +55,12 @@
 }
 .before { opacity:0; }
 @media(prefers-reduced-motion:no-preference) {
-    .moment[open] { animation:enter .2s $ease-journal both; }
-    .before { animation:gather .36s ease-in both; }
-    .after { animation:spring .68s .34s ease-out both; }
+    .moment[open] { animation:enter var(--motion-fade) var(--ease-journal) both; }
+    .before { animation:gather var(--motion-gather) ease-in both; }
+    .after { animation:spring var(--motion-spring) var(--motion-spring-delay) ease-out both; }
     .stage>svg {
-        animation:twinkle .46s .52s $ease-journal both;
-        &:nth-of-type(even) { animation-delay:.62s; }
+        animation:twinkle var(--motion-twinkle) var(--motion-twinkle-delay) var(--ease-journal) both;
+        &:nth-of-type(even) { animation-delay:var(--motion-spark-delay); }
     }
 }
 @keyframes enter {

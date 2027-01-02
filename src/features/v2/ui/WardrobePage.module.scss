@@ -145,9 +145,9 @@
 }
 .failure { width:min(100%,520px); margin:var(--space-20) auto; }
 @media(prefers-reduced-motion:no-preference) {
-    .badge { transition:opacity .13s; }
+    .badge { transition:opacity var(--motion-control); }
     .stage[data-playing=true] .badge { opacity:0; }
-    .icon { transition:background-color .18s,border-color .18s; }
+    .icon { transition:background-color var(--motion-control),border-color var(--motion-control); }
 }
 @media(max-width:374px) {
     .header { min-height:3.625rem; }

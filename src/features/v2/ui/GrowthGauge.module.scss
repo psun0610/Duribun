@@ -10,7 +10,7 @@
         height:100%;
         border-radius:inherit;
         background:var(--growth-fill);
-        @media (prefers-reduced-motion:no-preference) { transition:width .32s ease-out; }
+        @media (prefers-reduced-motion:no-preference) { transition:width var(--motion-morph) ease-out; }
     }
 }
 .compact { width:48px; height:7px; flex:none; }

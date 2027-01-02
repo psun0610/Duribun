@@ -48,10 +48,10 @@
 .room[data-night=true] :is(.ball,.table,.closet) {filter:brightness(.82)}
 .room[data-playing=true] button {pointer-events:none}
 @media (prefers-reduced-motion:no-preference) {
-  .wall,.furniture,.land,.room,.room button {transition:filter .46s ease,opacity .46s ease,background .46s ease}
-  .clouds {animation:drift 21s ease-in-out alternate infinite}
+  .wall,.furniture,.land,.room,.room button {transition:filter var(--motion-lighting) ease,opacity var(--motion-lighting) ease,background var(--motion-lighting) ease}
+  .clouds {animation:drift var(--motion-drift) ease-in-out alternate infinite}
   .room button {scale:none;}
-  .room button svg {transition:scale .17s ease}
+  .room button svg {transition:scale var(--motion-control) ease}
   .room button:active svg {scale:.91}
   .room .lamp:active svg {transform-origin:50% 10%;rotate:6deg}
 }

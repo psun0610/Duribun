@@ -14,7 +14,7 @@
         svg {transform:rotate(180deg);}
     }
     @media(prefers-reduced-motion:no-preference) {
-        svg {transition:transform .16s ease-out;}
+        svg {transition:transform var(--motion-control) ease-out;}
     }
 }
 .menu {
@@ -53,7 +53,7 @@
         &[aria-disabled] {color:var(--muted-foreground); background:transparent; cursor:default;font-weight:var(--weight-regular);}
     }
     @media(prefers-reduced-motion:no-preference) {
-        animation:reveal .14s ease-out;
+        animation:reveal var(--motion-control) ease-out;
     }
     @media(forced-colors:active) {
         [data-active] { outline:2px solid Highlight; outline-offset:-2px; }

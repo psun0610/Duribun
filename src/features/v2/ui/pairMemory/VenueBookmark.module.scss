@@ -38,3 +38,19 @@ svg.saved.saved.saved {color:$color-primary;}
 .pending {height:var(--touch-target);}
 
 .error {position:absolute;z-index:4;top:100%;right:0;width:max-content;max-width:80vw;background:var(--surface);padding:var(--space-8);border-radius:var(--space-8);font-size:var(--type-caption);color:var(--danger-ink);}
+
+@media(prefers-reduced-motion:no-preference) {
+    .photo, .action {
+        [data-saved] svg path {transition:fill var(--motion-panel) var(--ease-journal),stroke var(--motion-press);}
+        // Keep Lucide's outline and deepen the ribbon notch as it fills.
+        @supports (d:path("M0 0")) {
+            [data-saved] svg path {
+                d:path("M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z");
+                transition:fill var(--motion-panel),stroke var(--motion-press),d var(--motion-morph) var(--ease-return);
+            }
+            [data-saved=true] svg path {
+                d:path("M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-4.2a2 2 0 0 0-1.984 0l-4.512 4.2A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z");
+            }
+        }
+    }
+}

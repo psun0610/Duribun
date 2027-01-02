@@ -194,9 +194,9 @@ $selected: var(--foreground);
     .menu { max-height:min(144px, 55dvh); }
 }
 @media(prefers-reduced-motion:no-preference) {
-    .page:not([style*="--drag"]) :is(.indicator,.track) { transition:transform .26s $ease-journal; }
-    .people button::before { transition:background-color .16s; }
-    .trigger svg:last-child { transition:transform .16s; }
+    .page:not([style*="--drag"]) :is(.indicator,.track) { transition:transform var(--motion-swipe) var(--ease-journal); }
+    .people button::before { transition:background-color var(--motion-control); }
+    .trigger svg:last-child { transition:transform var(--motion-control); }
 }
 @media(prefers-reduced-motion:reduce) {
     .indicator,.track { --drag:0px; }

@@ -1,4 +1,7 @@
 'use client'
+import { ErrorState } from '@/components/ui/ErrorState'
+
+import { roomMotion } from '@/components/ui/motion'
 
 import { PullRefresh } from '../PullRefresh'
 
@@ -46,8 +49,7 @@ const Room=memo(RoomArt)
 const River=memo(RiverArt)
 const Decoration=memo(Events)
 const Letter=memo(SkyLetter)
-const HOME_WALK_MS=1480
-const ENTER_MS=1320
+
 const Confetti=memo(function Confetti(){
     return <div aria-hidden className="twinConfetti">
         {Array.from({length:28},(_,i)=><i key={i}/>)}
@@ -264,7 +266,7 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
             goOutside(false)
             if(!outside||motion.matches)headHome(false)
         }
-        const timer=window.setTimeout(arrive,motion.matches?0:outside?HOME_WALK_MS:ENTER_MS)
+        const timer=window.setTimeout(arrive,motion.matches?0:outside?roomMotion.walkHome:roomMotion.enter)
         motion.addEventListener('change',arrive)
         return ()=>{
             clearTimeout(timer)
@@ -313,7 +315,7 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
                     {!outside&&<Details i={0} disabled={busy} trip={{open:entering||!!s.trip&&s.trip.phase!=='returning',accept}} go={walk} night={night}/>}
                     {homeward?<div aria-hidden className="doorScene" data-phase={entering?"entering":"homeward"}>
                         {s.pets.map((p,i)=><div key={i} className="doorPet" style={{
-                            ...at(p),animationDuration:(entering?ENTER_MS:HOME_WALK_MS)+'ms',zIndex:p.y>s.pets[1-i].y?2:1,
+                            ...at(p),animationDuration:(entering?roomMotion.enter:roomMotion.walkHome)+'ms',zIndex:p.y>s.pets[1-i].y?2:1,
                         }}>
                             <Pet {...pets[i]} motion="walk" face={entering?"right":"left"}/>
                         </div>)}
@@ -380,8 +382,7 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
 }
 export function PairRoom({session,...props}:Props){
     const {growth,self,coupleId}=session.state
-    if(!growth?.care)return <main><p role="alert">돌봄 기록을 불러오지 못했어요.</p>
-        <Button variant="neutral" type="button" onClick={session.refresh}>다시 불러오기</Button>
+    if(!growth?.care)return <main><ErrorState message="돌봄 기록을 불러오지 못했어요." retry={session.refresh} label="다시 불러오기"/>
         <Button variant="neutral" type="button" onClick={props.back}>뒤로 가기</Button></main>
     return <PlaySpace key={self?.id+'-'+coupleId} session={session} {...props} growth={growth} care={growth.care}/>
 }

@@ -1,3 +1,4 @@
+import { useElasticEdges } from '@/components/ui/useElasticEdges'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { carouselPhotos } from './utils/carouselPhotos.utils'
 import s from './Memory.module.scss'
@@ -29,6 +30,7 @@ export function ViewedPhotos<T extends {id:string;path:string}>({photos,index,ch
         observer.observe(rail)
         return ()=>observer.disconnect()
     },[order,track])
+    useElasticEdges(track)
     const drag=useRef<{id:number;x:number;left:number}|null>(null)
     return <div className={s.viewerTrack} ref={track}
         onPointerDown={e=>{

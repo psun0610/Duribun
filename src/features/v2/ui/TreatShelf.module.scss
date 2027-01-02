@@ -36,9 +36,9 @@
 @media(max-height:450px){.table{left:-13%;width:34dvh;top:60%}}
 @media(min-aspect-ratio:4/5) and (min-height:551px){.table{left:7%;top:72%}}
 @media(prefers-reduced-motion:no-preference){
- .free:not([data-dragging=true]) .snack{animation:wiggle 5s .62s ease-in-out infinite}
- .free::after,.free::before{animation:twinkle 2.8s ease-in-out infinite alternate}
- .free::before{animation-delay:-1.8s}
+ .free:not([data-dragging=true]) .snack{animation:wiggle var(--motion-wiggle) var(--motion-wiggle-delay) ease-in-out infinite}
+ .free::after,.free::before{animation:twinkle var(--motion-shelf-twinkle) ease-in-out infinite alternate}
+ .free::before{animation-delay:calc(-1 * var(--motion-twinkle-offset))}
 }
 @keyframes wiggle{0%,16%,100%{rotate:0deg;translate:0 0}6%{rotate:-8deg;translate:0 -4px}11%{rotate:4deg;translate:0 -2px}}
 @keyframes twinkle{0%,18%{opacity:.2;scale:.65}45%,100%{opacity:1;scale:1}}

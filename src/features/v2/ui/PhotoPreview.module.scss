@@ -65,7 +65,7 @@
 .strip {position:relative;display:flex;align-items:center;gap:var(--control-gap);padding:var(--space-2) var(--space-2);overflow:auto hidden;
     overscroll-behavior-x:contain;scrollbar-width:none;margin:0 0 var(--space-10);
     &::-webkit-scrollbar {display:none;}
-    button {transition:border-color .16s ease;flex:none;height:60px;width:60px;border-radius:13px;
+    button {transition:border-color var(--motion-control) ease;flex:none;height:60px;width:60px;border-radius:13px;
         position:relative;padding:var(--space-2);border:2px solid transparent;}
     justify-content:flex-start;
     button[aria-current] {border:2px solid white;}
@@ -82,7 +82,7 @@
     }
     &[data-dragging] {
         background:repeating-linear-gradient(90deg, #80808015 0 60px, transparent 60px 69px);
-        button:not([data-held]) { @media(prefers-reduced-motion:no-preference){transition:translate .14s ease;} }
+        button:not([data-held]) { @media(prefers-reduced-motion:no-preference){transition:translate var(--motion-control) ease;} }
         button[data-held] {z-index:3;cursor:grabbing;opacity:.9;border-color:var(--primary);box-shadow:0 2px 10px #0006;}
     }
 }
@@ -119,7 +119,7 @@
     .options button {font-size:var(--type-label);}
 }
 @media(prefers-reduced-motion:no-preference) {
-    .dialog[open] {animation:appear .22s ease-out;}
+    .dialog[open] {animation:appear var(--motion-panel) ease-out;}
 }
 @keyframes appear {from {opacity:0;transform:translateY(8px);}to {opacity:1;transform:none;}}
 

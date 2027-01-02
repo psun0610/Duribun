@@ -32,7 +32,7 @@
         list-style:none; border-radius:6px; scroll-margin-block-start:82px;
         &::-webkit-details-marker {display:none;}
         &:focus-visible {outline:2px solid var(--choice-ink); outline-offset:2px;}
-        @media (prefers-reduced-motion:no-preference) {svg {transition:transform .2s ease;}}
+        @media (prefers-reduced-motion:no-preference) {svg {transition:transform var(--motion-fade) ease;}}
     }
     &[open] svg {transform:rotate(180deg);}
     dl {display:grid; grid-template-columns:auto minmax(0,1fr); margin:0; gap:var(--row-gap) var(--section-inset); padding:var(--space-2) var(--space-2) var(--space-16); font-size:var(--type-label); line-height:var(--leading-reading);}

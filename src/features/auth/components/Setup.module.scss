@@ -204,7 +204,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .body h1 { animation: rise .24s $ease-journal both; }
+    .body h1 { animation: rise var(--motion-enter) var(--ease-journal) both; }
     @keyframes rise { from { opacity: 0; transform: translateY(5px); } }
 }
 

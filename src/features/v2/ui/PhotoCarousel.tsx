@@ -1,3 +1,4 @@
+import { useElasticEdges } from '@/components/ui/useElasticEdges'
 import type { PhotoTarget } from './PlacePhotoSettings'
 import { Button } from '@/components/ui/Button'
 import { PhotoScopeButton } from './PhotoScopeButton'
@@ -67,6 +68,7 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewe
     if (slides!==requested) setRequested(slides)
     const signature=photos.map(photo=>photo.id).join(',')
     const thumbs=useRef<HTMLDivElement>(null)
+    useElasticEdges(track)
     const drag=useRef<{id:number;x:number;left:number}|null>(null)
     const dragged=useRef(false)
     useLayoutEffect(()=>{
@@ -180,7 +182,7 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewe
             {canAdd && <Button variant="custom" className={s.addTile} aria-label="사진 추가"
                 disabled={locked} onClick={add}><Plus size={22} aria-hidden/></Button>}
         </div>}
-        {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)}
+        {expanded&&<Gallery photoOrigin={()=>track.current?.querySelector<HTMLImageElement>('[aria-hidden="false"] img')??null} photos={photos} initial={index} url={url} close={()=>expand(false)}
             actions={authorized && owner ? {session,placeId:owner.id,version:owner.version,thumbnail:owner.thumbnail,locked,visited,
                 manage:visited && manage ? ()=>manage({id:owner.id,photoId:authorized.id}) : undefined,
                 photo:authorized,multiple:(owner.photos?.length??0)>1,fromDay:!!day} : undefined}

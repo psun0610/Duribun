@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi, afterEach } from 'vitest'
 import { footfall, stroll } from './stroll'
 
 describe('두리 네 발 산책',()=>{
@@ -18,7 +18,9 @@ describe('두리 네 발 산책',()=>{
 })
 
 describe('찹쌀떡 이동',()=>{
+    afterEach(()=>vi.unstubAllGlobals())
     const route=(species:string)=>{
+        vi.stubGlobal('getComputedStyle',()=>({getPropertyValue:(key:string)=>key==='--ease-stroll'?'linear':key==='--motion-walk-max'?'6600ms':'510ms'}))
         const el={
             clientWidth:65,
             querySelector:()=>({getAttribute:(key:string)=>key==='data-stage' ? '2' : species}),
@@ -31,6 +33,7 @@ describe('찹쌀떡 이동',()=>{
     it('고양이와 같은 경로와 속도로 중간에 멈추지 않고 움직인다',()=>{
         const bun=route('mochi')
         expect(bun).toEqual(route('cat'))
+        expect(bun.options.duration).toBeGreaterThan(0)
         const xs=bun.frames.map(frame=>parseFloat(frame.left))
         expect(xs.length).toBeGreaterThan(2)
         expect(xs.slice(1).every((x,i)=>x>xs[i])).toBe(true)

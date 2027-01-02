@@ -1,3 +1,4 @@
+import { rubberBand, reducedMotion } from '@/components/ui/motion'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Spinner } from '@/components/ui/Spinner'
 
@@ -117,7 +118,7 @@ export function PullRefresh(props:Props) {
             ready=fraction===1
             node.dataset.phase='pull'
             node.style.setProperty('--progress',String(fraction))
-            node.style.setProperty('--drop',Math.min(68,52*fraction+Math.max(0,y-threshold)*.14)+'px')
+            node.style.setProperty('--drop',52*fraction+(reducedMotion()?0:rubberBand(Math.max(0,y-threshold),16,.22))+'px')
         }
         function end(e:TouchEvent){
             if(start && pulling && ready && !e.touches.length && !blocked())run()

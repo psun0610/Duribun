@@ -22,7 +22,6 @@ export const PLACE_CATEGORY_OPTIONS: Array<{
     },
 ]
 
-export const MODAL_CLOSE_ANIMATION_MS = 220
 
 export const PLACE_REGISTRATION_COPY = {
     addressLabel: '주소',

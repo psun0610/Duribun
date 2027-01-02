@@ -12,14 +12,14 @@
 }
 
 .backdrop {
-    animation: modalBackdropIn 0.24s ease-out both;
+    animation: modalBackdropIn var(--motion-enter) ease-out both;
     background: rgba(0, 0, 0, 0.45);
     inset: 0;
     position: absolute;
 }
 
 .sheet {
-    animation: modalSheetIn 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: modalSheetIn var(--motion-sheet-open) var(--ease-sheet-open) both;
     background:
         $wash-top no-repeat top / 100% 13.75rem,
         $color-surface;
@@ -32,7 +32,7 @@
     max-width: 24rem;
     overflow: hidden;
     position: relative;
-    transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: height var(--motion-expand) var(--ease-sheet-expand);
     width: 100%;
     z-index: 1;
 
@@ -44,11 +44,11 @@
 
 .closing {
     .backdrop {
-        animation: modalBackdropOut 0.22s ease-in both;
+        animation: modalBackdropOut var(--motion-sheet-close) ease-in both;
     }
 
     .sheet {
-        animation: modalSheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+        animation: modalSheetOut var(--motion-sheet-close) var(--ease-sheet-close) both;
     }
 }
 
@@ -126,7 +126,7 @@
     flex-shrink: 0;
     padding: 0 var(--gutter) var(--row-gap);
     transform: translateY(var(--search-offset, 0));
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform var(--motion-expand) var(--ease-step);
 }
 
 .searchSectionHidden {
@@ -154,7 +154,7 @@
     gap: 0;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity var(--motion-swipe) var(--ease-step);
 }
 
 .contentInnerVisible {
@@ -231,8 +231,8 @@
     padding: var(--space-12);
     text-align: left;
     transition:
-        border-color 0.15s,
-        box-shadow 0.15s;
+        border-color var(--motion-control),
+        box-shadow var(--motion-control);
     width: 100%;
 
     @media (hover: hover) and (pointer: fine) {

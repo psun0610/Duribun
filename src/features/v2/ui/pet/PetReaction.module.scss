@@ -8,36 +8,36 @@
 
 @media (prefers-reduced-motion:no-preference) {
     .art[data-rx=wiggle] {
-        --start:471ms;
-        .turn { animation:rx-turn 1560ms ease-in-out both; }
+        --start:var(--motion-turn-start);
+        .turn { animation:rx-turn var(--motion-rx-turn) ease-in-out both; }
         // Rear view keeps the feet planted. Head and tail move independently.
         .back:not([data-species=mochi]) > g:nth-child(3),.back[data-species=mochi] > g:last-child > g {
-            transform-origin:80px 98px;animation:rx-nod 425ms ease-in-out infinite;
+            transform-origin:80px 98px;animation:rx-nod var(--motion-rx-beat) ease-in-out infinite;
         }
-        .back > g:last-child { animation:rx-sway 425ms ease-in-out infinite; }
+        .back > g:last-child { animation:rx-sway var(--motion-rx-beat) ease-in-out infinite; }
         .back:not([data-species=mochi]) > g:last-child > g {
-            transform-origin:80px 120px;animation:rx-wag 425ms ease-in-out infinite;
+            transform-origin:80px 120px;animation:rx-wag var(--motion-rx-beat) ease-in-out infinite;
         }
-        .lines { transform-origin:80px 106px;animation:rx-pulse 212ms ease-in-out infinite both; }
+        .lines { transform-origin:80px 106px;animation:rx-pulse var(--motion-rx-pulse) ease-in-out infinite both; }
     }
     .art[data-rx=spin] {
-        --start:296ms;
-        .turn { animation:rx-spin 1250ms ease-in-out both; }
-        .streaks { transform-origin:80px 115px;animation:rx-whoosh 1250ms ease-out both; }
+        --start:var(--motion-spin-start);
+        .turn { animation:rx-spin var(--motion-rx-spin) ease-in-out both; }
+        .streaks { transform-origin:80px 115px;animation:rx-whoosh var(--motion-rx-spin) ease-out both; }
     }
     .art[data-rx=heart] {
-        --start:146ms;
-        .turn { animation:rx-hop 1130ms ease-in-out both; }
+        --start:var(--motion-hop-start);
+        .turn { animation:rx-hop var(--motion-rx-hop) ease-in-out both; }
     }
     .art[data-loop] {
         &[data-rx=wiggle] .turn { animation:none; }
-        &[data-rx=spin] .turn { animation:rx-float 510ms ease-in-out infinite; }
-        &[data-rx=spin] .streaks { animation:rx-whoosh 510ms ease-out infinite; }
-        &[data-rx=heart] .turn { animation:rx-nuzzle 720ms ease-in-out infinite; }
-        .spark { animation:rx-glow 810ms ease-out var(--delay) infinite both; }
+        &[data-rx=spin] .turn { animation:rx-float var(--motion-rx-float) ease-in-out infinite; }
+        &[data-rx=spin] .streaks { animation:rx-whoosh var(--motion-rx-float) ease-out infinite; }
+        &[data-rx=heart] .turn { animation:rx-nuzzle var(--motion-rx-nuzzle) ease-in-out infinite; }
+        .spark { animation:rx-glow var(--motion-rx-glow) ease-out var(--delay) infinite both; }
     }
-    .art .spark { transform-origin:0 0;animation:rx-spark 648ms ease-out calc(var(--start) + var(--delay)) both; }
-    @each $i, $delay in (1:110ms,2:0ms,3:280ms,4:245ms,5:199ms) {
+    .art .spark { transform-origin:0 0;animation:rx-spark var(--motion-rx-spark) ease-out calc(var(--start) + var(--delay)) both; }
+    @each $i, $delay in (1:var(--motion-spark-a),2:var(--motion-spark-b),3:var(--motion-spark-c),4:var(--motion-spark-d),5:var(--motion-spark-e)) {
         .art g:nth-child(#{$i}) > .spark { --delay:#{$delay}; }
     }
 }

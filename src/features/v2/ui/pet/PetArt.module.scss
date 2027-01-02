@@ -9,27 +9,27 @@ svg.art {
 @media (prefers-reduced-motion: no-preference) {
   .live {
     position: relative;
-    animation: pet-breathe 3.35s ease-in-out infinite;
+    animation: pet-breathe var(--motion-breathe) ease-in-out infinite;
   }
   .live .eye {
     transform-box: fill-box;
     transform-origin: center;
-    animation: pet-blink 4.45s ease-in-out infinite;
+    animation: pet-blink var(--motion-blink) ease-in-out infinite;
   }
   .live[data-pose=wave] .wave {
     transform-box: fill-box;
     transform-origin: 20% 84%;
-    animation: pet-wave 3.3s ease-in-out infinite;
+    animation: pet-wave var(--motion-hello) ease-in-out infinite;
   }
   .live[data-pose=special] .figure {
     transform-box: view-box;
     transform-origin: 50% 90%;
-    animation: pet-dance 3.2s ease-in-out infinite;
+    animation: pet-dance var(--motion-dance) ease-in-out infinite;
   }
   .live .jump {
     transform-box: view-box;
     transform-origin: 50% 90%;
-    animation: pet-jump .52s ease-in-out both;
+    animation: pet-jump var(--motion-jump) ease-in-out both;
   }
 }
 
@@ -64,7 +64,7 @@ svg.art {
     .eye{display:none}
     .pleased{display:block;transform:scaleY(-1)}
     .figure{transform-box:view-box;transform-origin:50% 90%;transform:scale(1.02,.94)}
-    @media(prefers-reduced-motion:no-preference){.figure{animation:resting 3.2s ease-in-out alternate infinite}}
+    @media(prefers-reduced-motion:no-preference){.figure{animation:resting var(--motion-dance) ease-in-out alternate infinite}}
 }
 @keyframes resting { to{transform:scale(1,.977) rotate(1.4deg)} }
 .art[data-eating], .art[data-portrait=smile] {
@@ -76,8 +76,8 @@ svg.art {
     .art[data-eating] .figure {
         transform-box:view-box; transform-origin:50% 90%;
     }
-    :global([data-reaction=tap]) .art.live .figure {animation:hello .55s ease-out;}
-    .art[data-eating] .figure {animation:nibble 2.32s ease-in-out both;}
+    :global([data-reaction=tap]) .art.live .figure {animation:hello var(--motion-pet-hello) ease-out;}
+    .art[data-eating] .figure {animation:nibble var(--motion-nibble) ease-in-out both;}
 }
 @keyframes hello {
     0%,100% {transform:none;}
@@ -103,15 +103,15 @@ svg.art {
 }
 :global([data-walk=false][data-arrived]:not([data-reaction])) .art.live .eye {
     transform-box:fill-box; transform-origin:center;
-    animation:pet-blink 4.5s -2.66s ease-in-out infinite;
+    animation:pet-blink var(--motion-sleep-blink) calc(-1 * var(--motion-blink-offset-long)) ease-in-out infinite;
 }
 
 @media(prefers-reduced-motion:no-preference) {
     :global([data-walk=false]:not([data-reaction])) .art.live[data-walker] [data-blush] {
-        animation:breathing-cheeks 3.35s ease-in-out infinite;
+        animation:breathing-cheeks var(--motion-breathe) ease-in-out infinite;
     }
     :global([data-walk=false]:not([data-reaction])) .art.live[data-pose=special] [data-blush] {
-        animation:happy-cheeks 3.2s ease-in-out infinite;
+        animation:happy-cheeks var(--motion-dance) ease-in-out infinite;
     }
 }
 @keyframes breathing-cheeks {50% {translate:0 1.25px;}}

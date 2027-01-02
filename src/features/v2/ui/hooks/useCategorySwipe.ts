@@ -1,3 +1,4 @@
+import { rubberBand, reducedMotion } from '@/components/ui/motion'
 import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 
 import type { Category } from '../../types'
@@ -44,7 +45,7 @@ export const useCategorySwipe = (
         if (!start.horizontal) return
         const pane = event.currentTarget
         if (!pane.hasPointerCapture(start.id)) pane.setPointerCapture(start.id)
-        const distance = categoryKeys[index-Math.sign(x)] ? x : x*0.18
+        const distance = categoryKeys[index-Math.sign(x)] ? x : reducedMotion() ? 0 : rubberBand(x,48,.3)
         const root = surface?.current ?? pane
         root.style.setProperty('--drag',distance+'px')
     }

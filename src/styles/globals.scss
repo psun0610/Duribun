@@ -1,3 +1,4 @@
+@use './motion';
 @use '../styles/variables' as *;
 
 :root {
@@ -41,8 +42,6 @@
     --leading-reading: 1.55;
     --tracking-heading: -.035em;
     --tracking-body: -.02em;
-    --motion-press: 120ms;
-    --motion-panel: 220ms;
     --touch-target: max(44px, 2.75rem);
 
     // Keep the hit floor on compact toolbars even when the text grows.
@@ -179,7 +178,6 @@
     --space-label: #{$space-label};
     --button-icon-gap: #{$button-icon-gap};
     --space-group: #{$space-group};
-    --ease-journal: #{$ease-journal};
     --radius: #{$radius-surface};
 }
 

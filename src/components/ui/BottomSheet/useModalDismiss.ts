@@ -1,3 +1,4 @@
+import { motionOptions, rubberBand, sharePhoto, type PhotoOrigin } from '../motion'
 import { enterPage } from './pageEntry'
 import { useLayoutEffect, useRef } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
@@ -12,9 +13,11 @@ const onBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
 export const useModalDismiss = (
     close: () => void,
     busy: boolean,
-    canDismiss?: () => boolean
+    canDismiss?: () => boolean,
+    photoOrigin?: PhotoOrigin
 ) => {
     const ref = useRef<HTMLDialogElement>(null)
+    const origin = useRef(photoOrigin)
     const exit = useRef<Animation | null>(null)
     const dismissed = useRef(false)
     const drag = useRef<{ id: number; y: number } | null>(null)
@@ -36,9 +39,11 @@ export const useModalDismiss = (
         if (!node) return
         const opener = document.activeElement
         node.showModal()
+        const entry = origin.current && sharePhoto(node,origin.current,false)
         const releaseEntry = enterPage(node)
         node.querySelector('h2')?.focus({ preventScroll: true })
         return () => {
+            entry?.cancel()
             releaseEntry?.()
             node.close()
             reset(node)
@@ -83,19 +88,19 @@ export const useModalDismiss = (
         node.dataset.closing = ''
         node.inert = true
         const current = getComputedStyle(node)
-        const animation = node.animate(
+        const animation = (photoOrigin && sharePhoto(node,photoOrigin,true)) ?? node.animate(
             [
                 { transform: current.transform, opacity: current.opacity },
                 page ? { transform: 'translateX(100%)', opacity: 1 }
                     : { transform: 'translateY(' + travel + 'px)', opacity: 0 },
             ],
-            { duration: 205, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' }
+            { ...motionOptions(node,page?'exit':'sheet-close'), fill: 'forwards' }
         )
         exit.current = animation
-        animation.onfinish = () => {
+        animation.addEventListener('finish', () => {
             if (animation !== exit.current) return
             complete()
-        }
+        }, {once:true})
     }
 
     // Require a press and click on the same backdrop. Releasing a map drag outside
@@ -126,7 +131,8 @@ export const useModalDismiss = (
         },
         onPointerMove(event: PointerEvent<HTMLSpanElement>) {
             if (drag.current?.id !== event.pointerId || !ref.current) return
-            ref.current.style.translate = '0 ' + Math.max(0, event.clientY - drag.current.y) + 'px'
+            const dy = event.clientY - drag.current.y
+            ref.current.style.translate = '0 ' + (dy >= 0 ? dy : matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : rubberBand(dy,24)) + 'px'
         },
         onPointerUp(event: PointerEvent<HTMLSpanElement>) {
             const node = ref.current

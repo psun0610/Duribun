@@ -1,3 +1,4 @@
+import { roomMotion } from '@/components/ui/motion'
 import { Button } from '@/components/ui/Button'
 import type { CSSProperties, ComponentProps } from 'react'
 import type {Trip} from './roomEngine'
@@ -22,7 +23,7 @@ export function DoorScene({trip,viewer,accept,people,pets}:Props){
      const initialScale=leaving ? .71 : origin===seat ? .86 : 1
      const style={'--fx':origin.x+'%','--fy':origin.y+'%','--sx':initialScale,
         '--tx':dest.x+'%','--ty':dest.y+'%','--sz':scale,'--gateway':(slot===0?11.25:19.75)+'%',
-        '--step-time':(phase==='joining'&&invited?420:duration)+'ms'}
+        '--step-time':(phase==='joining'&&invited?roomMotion.invitedStep:duration)+'ms'}
      return <div key={i+'-'+phase} className="doorPet" data-role={invited?'leader':'partner'} data-state={leaving?'back':walking?'step':'sit'} style={style as CSSProperties}>
        <Buddy {...pets[i]} motion={walking?'walk':'idle'} face={stationary||walking&&dest.x<=origin.x?'left':'right'}/>
      </div>

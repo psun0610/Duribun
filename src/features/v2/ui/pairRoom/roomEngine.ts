@@ -1,3 +1,4 @@
+import { roomMotion } from '@/components/ui/motion'
 import {Trail,affection} from './companion'
 import {launch} from './flight'
 import type {BuddyMotion} from './Buddy'
@@ -156,8 +157,8 @@ export class Together {
    this.idleAt=this.clock+3800
    if(this.trip){
      if(this.trip.phase==='waiting'){
-       if(c.type==='cancel')this.travel('returning',this.trip.first,880)
-       if(c.type==='accept'&&i!==this.trip.first)this.travel('joining',this.trip.first,1290)
+       if(c.type==='cancel')this.travel('returning',this.trip.first,roomMotion.cancel)
+       if(c.type==='accept'&&i!==this.trip.first)this.travel('joining',this.trip.first,roomMotion.join)
      }
      return
    }
@@ -170,7 +171,7 @@ export class Together {
    if(this.locked(i))return
    if(c.type==='invite'&&!this.river&&!this.ball&&!this.snacks.some(Boolean)&&!this.hands.some(Boolean)){
      this.reset()
-     this.travel(this.both?'calling':'approach',i,1350)
+     this.travel(this.both?'calling':'approach',i,roomMotion.approach)
      return
    }
    if(c.type==='watch'&&this.river&&!this.both&&!this.ball&&!this.snacks.some(Boolean)){
@@ -228,7 +229,7 @@ export class Together {
      if(phase==='calling')this.travel('waiting',first,0)
      else if(phase==='passing'){this.trip=null;this.river=true}
      else if(phase==='returning')this.trip=null
-     else this.travel('passing',first,1070)
+     else this.travel('passing',first,roomMotion.pass)
      return true
    }
    if(this.resting)return false

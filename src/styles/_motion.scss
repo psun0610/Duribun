@@ -1,0 +1,184 @@
+// Keep durations in ms for CSS and the Web Animations API.
+@use './variables' as *;
+
+:root {
+    --motion-press: 120ms;
+    --motion-panel: 220ms;
+    --motion-exit: 205ms;
+    --ease-exit: cubic-bezier(.35,0,.65,1);
+    --motion-sheet-open: 260ms;
+    --ease-sheet-open: var(--ease-journal);
+    --motion-sheet-close: var(--motion-exit);
+    --ease-sheet-close: var(--ease-exit);
+    --motion-morph: 320ms;
+    --motion-shared: 340ms;
+    --ease-return: cubic-bezier(.2,1.18,.32,1);
+    --ease-journal: #{$ease-journal};
+    --motion-reduced: 0.001ms;
+    --motion-control: 160ms;
+    --motion-fade: 200ms;
+    --motion-enter: 240ms;
+    --motion-expand: 400ms;
+    --motion-swipe: 260ms;
+    --motion-skeleton-delay: 150ms;
+    --motion-shimmer: 1600ms;
+    --motion-spin: 720ms;
+    --motion-map: 250ms;
+    --motion-welcome: 290ms;
+    --motion-pair-pop: 440ms;
+    --motion-pair-flash: 550ms;
+    --motion-walk-delay: 175ms;
+    --motion-walk-min: 520ms;
+    --motion-walk-max: 6600ms;
+    --motion-walk-hamster: 398ms;
+    --motion-walk-bear: 565ms;
+    --motion-walk-step: 510ms;
+    --motion-return-min: 220ms;
+    --motion-return-max: 850ms;
+
+    --ease-out: ease-out;
+    --ease-snack-flight: cubic-bezier(.25,.55,.45,1);
+    --ease-stroll: cubic-bezier(.3,.22,.7,.81);
+    --ease-press: cubic-bezier(.25,.65,.3,1);
+    --ease-switch: cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    --ease-sheet-expand: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-step: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-door: cubic-bezier(.27,.03,.2,1);
+    --ease-book: cubic-bezier(.19,.76,.3,1);
+    --ease-firework: cubic-bezier(.16,.62,.32,1);
+    --ease-approach: cubic-bezier(.3,.06,.55,1);
+    --ease-walk: cubic-bezier(.38,.04,.33,.98);
+    --ease-invite: cubic-bezier(.22,1.35,.48,1);
+    --ease-print: cubic-bezier(.27,.87,.2,1.1);
+    --ease-confetti-up: cubic-bezier(.32,0,.56,1);
+    --ease-confetti-down: cubic-bezier(.35,.06,.7,1);
+
+    // Welcome
+    --motion-welcome-reveal: 380ms;
+    --motion-welcome-delay: 100ms;
+    --motion-greet: 460ms;
+
+    // Room and growth
+    --motion-lighting: 460ms;
+    --motion-drift: 21000ms;
+    --motion-night: 530ms;
+    --motion-furniture: 310ms;
+    --motion-rest: 2500ms;
+    --motion-rest-offset: 400ms;
+    --motion-rest-offset-long: 800ms;
+    --motion-rest-fast: 500ms;
+    --motion-jiggle: 6400ms;
+    --motion-jiggle-delay: 1500ms;
+    --motion-show-paw: 1100ms;
+    --motion-gather: 360ms;
+    --motion-spring: 680ms;
+    --motion-spring-delay: 340ms;
+    --motion-twinkle: 460ms;
+    --motion-twinkle-delay: 520ms;
+    --motion-spark-delay: 620ms;
+
+    // Map
+    --motion-twig: 2100ms;
+    --motion-map-breathe: 2700ms;
+    --motion-map-blink: 4300ms;
+    --motion-map-wave: 300ms;
+    --motion-map-step: 380ms;
+    --motion-map-step-offset: 190ms;
+    --motion-map-turn: 110ms;
+    --motion-hello-hop: 560ms;
+    --motion-affection: 1100ms;
+    --motion-map-wave-delay: 130ms;
+
+    // Diary and outdoor scenes
+    --motion-door: 490ms;
+    --motion-take-out: 400ms;
+    --motion-pencil-blink: 1050ms;
+    --motion-pyro-fly: 1750ms;
+    --motion-firework-delay: 540ms;
+    --motion-pyro-tail: 640ms;
+    --motion-cake-pop: 8350ms;
+    --motion-dance-light: 350ms;
+    --motion-petal-lift: 1350ms;
+    --motion-twin-float: 1100ms;
+    --motion-twin-pet: 550ms;
+    --motion-twin-pulse: 620ms;
+    --motion-twin-mark: 1450ms;
+    --motion-twin-in: 250ms;
+    --motion-cuddle: 1700ms;
+    --motion-peck: 1240ms;
+    --motion-settle-in: 350ms;
+    --motion-heel: 420ms;
+    --motion-scurry: 210ms;
+    --motion-ask-outside: 380ms;
+    --motion-shine: 3000ms;
+    --motion-print: 500ms;
+    --motion-sail: 2600ms;
+    --motion-fold-away: 1150ms;
+    --motion-leave-town: 1300ms;
+    --motion-sky-dimming: 720ms;
+    --motion-sky-dimming-long: 900ms;
+    --motion-look-up: 480ms;
+    --motion-watch-sky: 4200ms;
+
+    // Character and snacks
+    --motion-blink: 4450ms;
+    --motion-blink-offset: 1810ms;
+    --motion-breathe: 3350ms;
+    --motion-hello: 3300ms;
+    --motion-dance: 3200ms;
+    --motion-cheek-offset: 1250ms;
+    --motion-happy: 880ms;
+    --motion-jump: 520ms;
+    --motion-nuzzle: 720ms;
+    --motion-buddy-rest: 2200ms;
+    --motion-nibble: 2320ms;
+    --motion-bites: 1150ms;
+    --motion-snack-flight: 510ms;
+    --motion-hold: 1440ms;
+    --motion-hold-delay: 320ms;
+    --motion-crumb: 390ms;
+    --motion-crumb-delay: 650ms;
+    --motion-love: 860ms;
+
+    // River
+    --motion-sky-light: 1450ms;
+    --motion-river-light: 950ms;
+    --motion-river-float: 24000ms;
+    --motion-river-duck: 19000ms;
+    --motion-river-bob: 2350ms;
+    --motion-river-shine: 3100ms;
+    --motion-river-sway: 4400ms;
+    --motion-river-petals: 15000ms;
+
+    // Rewards
+    --motion-confetti: 1000ms;
+    --motion-gain-shine: 780ms;
+
+    // Reactions
+    --motion-pet-hello: 550ms;
+    --motion-sleep-blink: 4500ms;
+    --motion-blink-offset-long: 2660ms;
+    --motion-turn-start: 471ms;
+    --motion-rx-turn: 1560ms;
+    --motion-rx-beat: 425ms;
+    --motion-rx-pulse: 212ms;
+    --motion-spin-start: 296ms;
+    --motion-rx-spin: 1250ms;
+    --motion-hop-start: 146ms;
+    --motion-rx-hop: 1130ms;
+    --motion-rx-float: 510ms;
+    --motion-rx-nuzzle: 720ms;
+    --motion-rx-glow: 810ms;
+    --motion-rx-spark: 648ms;
+    --motion-spark-a: 110ms;
+    --motion-spark-b: 0ms;
+    --motion-spark-c: 280ms;
+    --motion-spark-d: 245ms;
+    --motion-spark-e: 199ms;
+
+    // Treat shelf
+    --motion-wiggle: 5000ms;
+    --motion-wiggle-delay: 620ms;
+    --motion-shelf-twinkle: 2800ms;
+    --motion-twinkle-offset: 1800ms;
+}

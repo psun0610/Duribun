@@ -117,7 +117,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .content { animation: appear .29s $ease-journal both; }
+    .content { animation: appear var(--motion-welcome) var(--ease-journal) both; }
 }
 @keyframes appear {
     from { opacity: .3; transform: translateY(7px); }

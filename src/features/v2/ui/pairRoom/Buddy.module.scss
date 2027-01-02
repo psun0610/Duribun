@@ -7,19 +7,19 @@
 .art:is([data-buddy="sleep"],[data-buddy="happy"],[data-buddy="eat"],[data-buddy="rub"]) .pleased {display:block}
 .art[data-species="mochi"] [data-view="near"] [data-step] {display:none}
 @media (prefers-reduced-motion:no-preference) {
-  .eye {transform-box:fill-box; transform-origin:center;animation:blink 4.45s ease-in-out infinite}
-  .art[data-face="left"] .eye {animation-delay:-1.81s}
-  .art[data-buddy="idle"] .figure {animation:breathe 3.35s ease-in-out infinite}
-  .art[data-buddy="idle"][data-pose="wave"] .wave {transform-box:fill-box;transform-origin:20% 84%;animation:hello 3.3s ease-in-out infinite}
-  .art[data-buddy="idle"][data-pose="special"] .figure {animation:dance 3.2s ease-in-out infinite}
-  .art[data-buddy="idle"] [data-blush] {animation:cheeks 3.35s ease-in-out infinite}
-  .art[data-buddy="idle"][data-face="left"] .figure {animation-delay:-1.25s}
-  .art[data-buddy="happy"] .figure {animation:happy .88s ease-in-out infinite}
-  .art[data-buddy="happy"] .wave {transform-box:fill-box; transform-origin:20% 84%;animation:wave .52s ease-in-out infinite}
-  .art[data-buddy="rub"] .figure {animation:nuzzle .72s ease-in-out infinite}
-  .art[data-buddy="jump"] .figure {animation:jump .52s ease-in-out both}
-  .art[data-buddy="sleep"] .figure {animation:resting 2.2s ease-in-out alternate infinite}
-  .art[data-buddy="eat"] .figure {animation:nibble 2.32s ease-in-out both}
+  .eye {transform-box:fill-box; transform-origin:center;animation:blink var(--motion-blink) ease-in-out infinite}
+  .art[data-face="left"] .eye {animation-delay:calc(-1 * var(--motion-blink-offset))}
+  .art[data-buddy="idle"] .figure {animation:breathe var(--motion-breathe) ease-in-out infinite}
+  .art[data-buddy="idle"][data-pose="wave"] .wave {transform-box:fill-box;transform-origin:20% 84%;animation:hello var(--motion-hello) ease-in-out infinite}
+  .art[data-buddy="idle"][data-pose="special"] .figure {animation:dance var(--motion-dance) ease-in-out infinite}
+  .art[data-buddy="idle"] [data-blush] {animation:cheeks var(--motion-breathe) ease-in-out infinite}
+  .art[data-buddy="idle"][data-face="left"] .figure {animation-delay:calc(-1 * var(--motion-cheek-offset))}
+  .art[data-buddy="happy"] .figure {animation:happy var(--motion-happy) ease-in-out infinite}
+  .art[data-buddy="happy"] .wave {transform-box:fill-box; transform-origin:20% 84%;animation:wave var(--motion-jump) ease-in-out infinite}
+  .art[data-buddy="rub"] .figure {animation:nuzzle var(--motion-nuzzle) ease-in-out infinite}
+  .art[data-buddy="jump"] .figure {animation:jump var(--motion-jump) ease-in-out both}
+  .art[data-buddy="sleep"] .figure {animation:resting var(--motion-buddy-rest) ease-in-out alternate infinite}
+  .art[data-buddy="eat"] .figure {animation:nibble var(--motion-nibble) ease-in-out both}
 }
 @keyframes hello {0%,10%,34%,100%{transform:rotate(0)}16%,28%{transform:rotate(20deg)}22%{transform:rotate(-5deg)}}
 @keyframes dance {0%,32%,100%{transform:none}8%{transform:rotate(-7deg) translateY(-4%)}16%{transform:translateY(-1%)}24%{transform:rotate(7deg) translateY(-4%)}}
@@ -42,10 +42,10 @@
 }
 .love {transform-origin:121px 34px;}
 @media (prefers-reduced-motion:no-preference) {
-    .cookie {animation:bites 1.15s ease-in-out .51s both;}
-    .paws {animation:hold 1.44s ease .32s both;}
-    .crumb {animation:crumb .39s ease-out .65s 3;}
-    .love {animation:love .86s ease-out 1.44s both;}
+    .cookie {animation:bites var(--motion-bites) ease-in-out var(--motion-snack-flight) both;}
+    .paws {animation:hold var(--motion-hold) ease var(--motion-hold-delay) both;}
+    .crumb {animation:crumb var(--motion-crumb) ease-out var(--motion-crumb-delay) 3;}
+    .love {animation:love var(--motion-love) ease-out var(--motion-hold) both;}
 }
 @keyframes bites {
     0%,9% {transform:scale(1);}

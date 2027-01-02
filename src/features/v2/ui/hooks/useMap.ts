@@ -1,3 +1,4 @@
+import { motionTime } from '@/components/ui/motion'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Map as LibreMap } from 'maplibre-gl'
 
@@ -108,7 +109,7 @@ export const useMap = (scene:MapScene) => {
         if (!scene.pendingFocus) releaseFocus.current?.()
     },[scene.pendingFocus])
     // Only explicit navigation may change the atlas camera. Receiving a visit never moves it.
-    const scope = [scene.reset,scene.region,scene.homeCenter?.join(),isHome && scene.pendingFocus,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
+    const scope = [scene.reset,scene.region,isHome && scene.pendingFocus,scene.focus?.id,scene.focus?.latitude,scene.focus?.longitude,
         scene.mode==='preview'?scene.start?.longitude:null,scene.mode==='preview'?scene.start?.latitude:null,
         ...isAtlas?[]:scene.pins.map(p=>[p.id,p.latitude,p.longitude].join(','))].join('/')
     const recenter = () => {
@@ -116,7 +117,7 @@ export const useMap = (scene:MapScene) => {
         if (!element?.clientWidth) return
         const camera=frame(scene,element.clientWidth,element.clientHeight)
         if (isHome) homeAnchor.current=camera
-        active.current?.easeTo({...camera,duration:matchMedia(MOTION_QUERY).matches?0:250})
+        active.current?.easeTo({...camera,duration:matchMedia(MOTION_QUERY).matches?0:motionTime(getComputedStyle(element),'map')})
     }
     useEffect(() => {
         const element = container.current

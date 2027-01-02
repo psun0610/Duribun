@@ -13,7 +13,7 @@
  small{font-weight:var(--weight-bold);font-size:var(--type-label);padding:0 var(--space-12) 0 var(--space-10);margin-left:calc(-1 * var(--space-4));border-left:1px solid #eacbad}
 }
 @media(prefers-reduced-motion:no-preference){
- .counter strong,.counter small{animation:pop .29s ease-out both}
+ .counter strong,.counter small{animation:pop var(--motion-welcome) ease-out both}
 }
 @keyframes pop{0%{opacity:.2;scale:.88;translate:0 3px}63%{scale:1.07}}
 @media(max-height:520px){.counter{top:calc(var(--head) + 5px);left:18%}.counter small{font-size:var(--type-badge)}}

@@ -131,7 +131,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .content { animation: rise .29s $ease-journal both; }
+    .content { animation: rise var(--motion-welcome) var(--ease-journal) both; }
     .login :where(a) { @include buttons.press; }
 }
 

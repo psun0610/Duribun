@@ -38,7 +38,7 @@
 .window {
     overflow:hidden; touch-action:pan-y pinch-zoom; user-select:none;
     -webkit-user-select:none;
-    &:not([style*="--drag"]) .track { transition:transform .28s $ease-journal; }
+    &:not([style*="--drag"]) .track { transition:transform var(--motion-swipe) var(--ease-journal); }
     @media(prefers-reduced-motion:reduce) {
         &:not([style*="--drag"]) .track { transition:none; }
     }

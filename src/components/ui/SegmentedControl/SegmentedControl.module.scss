@@ -28,10 +28,10 @@
     min-width: var(--touch-target);
     padding: var(--space-8) var(--space-12);
     transition:
-        background 160ms ease,
-        box-shadow 160ms ease,
-        color 160ms ease,
-        transform 160ms ease;
+        background var(--motion-control) ease,
+        box-shadow var(--motion-control) ease,
+        color var(--motion-control) ease,
+        transform var(--motion-control) ease;
     white-space: nowrap;
 
     svg {

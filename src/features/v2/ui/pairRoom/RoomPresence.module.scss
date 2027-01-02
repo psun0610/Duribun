@@ -37,7 +37,7 @@
         padding:var(--space-8) var(--space-16);
         font-size:var(--type-label);
         box-shadow:0 2px 5px #73442426;
-        @media(prefers-reduced-motion:no-preference) { animation:arrive .22s ease-out; }
+        @media(prefers-reduced-motion:no-preference) { animation:arrive var(--motion-panel) ease-out; }
     }
 }
 // The shared game and error status has priority over a welcome.

@@ -76,8 +76,8 @@
     min-height: $height-button;
     padding: var(--button-padding);
     transition:
-        transform 160ms ease,
-        box-shadow 160ms ease;
+        transform var(--motion-control) ease,
+        box-shadow var(--motion-control) ease;
 
     @media (hover: hover) and (pointer: fine) {
         &:hover {

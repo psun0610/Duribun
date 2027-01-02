@@ -10,6 +10,7 @@ import { useModalDismiss } from './useModalDismiss'
 import styles from './BottomSheet.module.scss'
 
 export interface BottomSheetProps {
+    photoOrigin?: import('../motion').PhotoOrigin
     pagePath?: string
     steps?: number
     back?: boolean | string
@@ -28,12 +29,12 @@ export interface BottomSheetProps {
     children: ReactNode
 }
 
-export const BottomSheet = ({pagePath, preventRefresh, title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, fullMobile, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
-    const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss)
+export const BottomSheet = ({photoOrigin, pagePath, preventRefresh, title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, fullMobile, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
+    const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss, photoOrigin)
     useSheetViewport(ref)
     const backLabel = typeof back === 'string' ? back : pagePath ? '뒤로' : '상세로 돌아가기'
     return <dialog ref={ref} className={[styles.sheet,styles.dialog,className].join(' ')} aria-label={title}
-        data-page-path={pagePath}
+        data-page-path={pagePath} data-shared-photo={photoOrigin ? true : undefined}
         data-ui="bottom-sheet" data-full-mobile={fullMobile || undefined} data-multi-step={multiStep || undefined} data-placement={placement} data-back-steps={steps} onPointerDown={onPointerDown} onClick={onClick}
         onCancel={event => {
             event.preventDefault()

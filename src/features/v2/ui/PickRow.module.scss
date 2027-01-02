@@ -4,7 +4,7 @@
     position:relative;
     scroll-margin-block:calc(80px + env(safe-area-inset-top)) calc(100px + env(safe-area-inset-bottom));
     border-bottom:1px solid $color-line;
-    transition:background-color .2s, box-shadow .2s, border-radius .2s;
+    transition:background-color var(--motion-fade), box-shadow var(--motion-fade), border-radius var(--motion-fade);
     &[data-expanded=true] {
         background:var(--choice);
         border-radius:16px;
@@ -29,7 +29,7 @@
     gap:0;
     background:none;
     border-radius:16px;
-    >svg { grid-column:4; justify-self:center; transition:transform .22s $ease-journal; }
+    >svg { grid-column:4; justify-self:center; transition:transform var(--motion-panel) var(--ease-journal); }
     &[aria-expanded=true]>svg { transform:rotate(180deg); }
 }
 .heading .info, .identity {
@@ -75,7 +75,7 @@
 }
 .mainHeart, .partnerHeart {
     grid-area:1 / 1;
-    transition:transform .24s $ease-journal, fill .18s, color .18s, opacity .2s;
+    transition:transform var(--motion-enter) var(--ease-journal), fill var(--motion-control), color var(--motion-control), opacity var(--motion-fade);
 }
 .mainHeart {
     color:$color-input-border;
@@ -123,17 +123,9 @@
     align-items:center;
     margin-right:var(--space-2);
     padding:var(--button-padding-tight);
-    transition:opacity .15s, transform .22s $ease-journal;
-    >span {
-        display:flex; align-items:center; min-width:0; min-height:1lh;
-        gap:calc(var(--space-6) / 2); white-space:nowrap;
-        >* {text-box:trim-both cap alphabetic;}
-    }
-    b {
-        overflow:hidden; text-overflow:ellipsis; font-weight:inherit;
-        // Leave room for Korean glyphs beyond the Latin cap height.
-        @supports (text-box:trim-both cap alphabetic) {padding-block:var(--space-4);}
-    }
+    transition:opacity var(--motion-control), transform var(--motion-panel) var(--ease-journal);
+    >span { display:flex; align-items:baseline; min-width:0; gap:calc(var(--space-6) / 2); white-space:nowrap; }
+    b { overflow:hidden; text-overflow:ellipsis; font-weight:inherit; }
     &::after {
         position:absolute; right:-4px; top:50%;
         content:''; width:7px; height:7px;
@@ -159,7 +151,7 @@
     display:grid;
     grid-template-rows:0fr;
     visibility:hidden;
-    transition:grid-template-rows .22s $ease-journal, visibility .22s;
+    transition:grid-template-rows var(--motion-panel) var(--ease-journal), visibility var(--motion-panel);
     >div { min-height:0; overflow:hidden; }
     &:not([inert]) { grid-template-rows:1fr; visibility:visible; }
 }
@@ -186,7 +178,7 @@
 }
 .content {
     display:flex; flex-direction:column; gap:$space-group;
-    animation:enter .18s $ease-journal;
+    animation:enter var(--motion-control) var(--ease-journal);
 }
 .note { font-size:var(--type-label); overflow-wrap:anywhere; }
 @keyframes enter { from { opacity:.4; transform:translateY(4px); } }

@@ -1,10 +1,10 @@
 .paws,.crumb {opacity:0;}
 .love {transform-origin:121px 34px;}
 @mixin snack {
-    .cookie {animation:bites 1.15s ease-in-out .51s both;}
-    .paws {animation:hold 1.44s ease .32s both;}
-    .crumb {animation:crumb .39s ease-out .65s 3;}
-    .love {animation:love .86s ease-out 1.44s both;}
+    .cookie {animation:bites var(--motion-bites) ease-in-out var(--motion-snack-flight) both;}
+    .paws {animation:hold var(--motion-hold) ease var(--motion-hold-delay) both;}
+    .crumb {animation:crumb var(--motion-crumb) ease-out var(--motion-crumb-delay) 3;}
+    .love {animation:love var(--motion-love) ease-out var(--motion-hold) both;}
 }
 @keyframes bites {
     0%,9% {transform:scale(1);}

@@ -1,3 +1,4 @@
+import { motionTime } from '@/components/ui/motion'
 import type { Pixel } from '../types/map.types'
 
 interface Journey {travel:Animation; cycles:number; stride:number; dx:number; dy:number}
@@ -28,14 +29,16 @@ export function stroll(element:HTMLButtonElement, from:Pixel, to:Pixel) {
     const span=species==='hamster' ? 34 : species==='bear' ? 42 : 48
     const cycles=Math.max(1,Math.ceil(distance/(scale*span || 20)))
     const stride=scale ? dx/scale/cycles : 0
-    const duration=Math.min(6600,Math.max(520,cycles*(species==='hamster'?398:species==='bear'?565:510)))
+    const style=getComputedStyle(element)
+    const step=motionTime(style,species==='hamster'?'walk-hamster':species==='bear'?'walk-bear':'walk-step')
+    const duration=Math.min(motionTime(style,'walk-max'),Math.max(motionTime(style,'walk-min'),cycles*step))
     const arc=Math.min(10,Math.abs(dx)*.085)
     const samples=20
     const route=Array.from({length:samples+1},(_,i)=>{
         const t=i/samples
         return {left:from.x+dx*t+'px',top:from.y+dy*t+arc*4*t*(1-t)+'px'}
     })
-    const travel=element.animate(route,{duration,delay:175,fill:'backwards',easing:'cubic-bezier(.3,.22,.7,.81)'})
+    const travel=element.animate(route,{duration,delay:motionTime(style,'walk-delay'),fill:'backwards',easing:style.getPropertyValue('--ease-stroll').trim() || 'linear'})
     walks.set(element,{travel,cycles,stride,dx,dy})
     return travel
 }

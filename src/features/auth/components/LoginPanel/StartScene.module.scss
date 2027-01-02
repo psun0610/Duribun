@@ -117,10 +117,10 @@
     from { opacity: 0; transform: translateY(7px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .first, .second { animation: appear .38s $ease-journal both; }
-    .second { animation-delay: .1s; }
+    .first, .second { animation: appear var(--motion-welcome-reveal) var(--ease-journal) both; }
+    .second { animation-delay: var(--motion-welcome-delay); }
     .mascot img, .mini img {
-        animation: greet .46s ease-in-out;
+        animation: greet var(--motion-greet) ease-in-out;
         transform-origin: 50% 90%;
     }
 }

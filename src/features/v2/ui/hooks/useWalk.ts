@@ -1,3 +1,4 @@
+import { motionTime } from '@/components/ui/motion'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Map as LibreMap } from 'maplibre-gl'
 
@@ -124,7 +125,7 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
             walker.style.left=to.x+'px'
             walker.style.top=to.y+'px'
         }
-        const go=(destination:number,to:Pixel,reason:'idle'|'initial'|'return'|'tap'='idle')=>{
+        const go=(destination:number,to:Pixel,initial=false,returning=false)=>{
             clearTimeout(timer)
             endChat()
             const from=walkers.map(w=>({x:w.offsetLeft,y:w.offsetTop}))
@@ -132,7 +133,6 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
             index=destination
             stop.current=latest.current[index]?.places[0].id ?? ''
             const distance=Math.hypot(from[0].x-to.x-spread,from[0].y-to.y)
-            const initial=reason==='initial'
             const animate=!initial && !motion.matches && distance>1 && !!element.animate
             walkers.forEach((w,i)=>{
                 const end={x:to.x+(i?-spread:spread),y:to.y}
@@ -141,8 +141,10 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
                 w.dataset.walk=String(animate)
                 if (!animate) return
                 const walk=stroll(w,from[i],end)
-                if (reason==='tap') walk.playbackRate=1.25
-                if (reason==='return') walk.effect?.updateTiming({delay:0,duration:Math.min(850,220+distance*4)})
+                if (returning) {
+                    const style=getComputedStyle(w)
+                    walk.effect?.updateTiming({delay:0,duration:Math.min(motionTime(style,'return-max'),motionTime(style,'return-min')+distance*4)})
+                }
                 else if (i) walk.effect?.updateTiming({duration:Number(walks[0].effect?.getTiming().duration)})
                 walks.push(walk)
                 walk.onfinish=()=>{
@@ -182,7 +184,7 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
             settling=window.setTimeout(()=>{
                 if (moving || element.dataset.eating || touches.some(t=>t.touching())) return
                 const to=aim(element.offsetLeft-spread,element.offsetTop+34)
-                go(closest(latest.current,to),to,'return')
+                go(closest(latest.current,to),to,false,true)
             },120)
         }
         meal.current=active=>{
@@ -194,11 +196,11 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
             clearTimeout(settling)
             const nearest=closest(latest.current,at)
             touches.forEach(t=>t.reset())
-            go(nearest,selected?stops()[nearest]:aim(at.x,at.y),'tap')
+            go(nearest,selected?stops()[nearest]:aim(at.x,at.y))
         }
         const reset=()=>{
             touches.forEach(t=>t.reset())
-            if (!moving) go(0,stops()[0],'initial')
+            if (!moving) go(0,stops()[0],true)
         }
         const visibility=new IntersectionObserver(([entry])=>{
             visible=entry.isIntersecting
@@ -213,7 +215,7 @@ export const useWalk = (points:Marker[], instance:LibreMap|null, enabled:boolean
         instance.on('render',render)
         instance.on('moveend',finish)
         index=Math.max(0,latest.current.findIndex(p=>p.places[0].id===stop.current))
-        go(index,stops()[index],'initial')
+        go(index,stops()[index],true)
         return ()=>{
             meal.current=null
             action.current=null

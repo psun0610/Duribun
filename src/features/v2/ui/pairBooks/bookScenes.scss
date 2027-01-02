@@ -10,7 +10,7 @@
 .walkDoor,.wallPrint,.bookDesk{display:block;position:absolute;z-index:3;translate:-50% -50%;touch-action:manipulation;color:#894a38}
 .walkDoor svg,.bookDesk svg{display:block;width:100%;height:100%;overflow:visible}
 .walkDoor{width:23.8%;height:24.7%;left:15%;top:26.6%}
-.doorLeaf{transform-origin:10% 50%;transition:transform .49s cubic-bezier(.27,.03,.2,1)}
+.doorLeaf{transform-origin:10% 50%;transition:transform var(--motion-door) var(--ease-door)}
 .walkDoor[data-open=true] .doorLeaf{transform:perspective(270px) rotateY(76deg)}
 .wallPrint{display:grid;place-items:center;width:15.5%;aspect-ratio:1;left:85%;top:22.5%;rotate:6deg;background:#ffe8ba;border:solid 3px #cb905e;box-shadow:0 2px 1px #71472244;border-radius:5px;padding:var(--space-2)}
 .wallPrint:before{content:'';position:absolute;width:44px;height:44px}
@@ -29,7 +29,7 @@
 @media (hover: hover) and (pointer: fine) {
     .bookDesk:hover .diaryArt{translate:0 -3px}
 }
-.diaryArt{transition:translate .2s}
+.diaryArt{transition:translate var(--motion-fade)}
 .walkDoor:disabled,.wallPrint:disabled,.bookDesk:disabled{opacity:1}
 :is(.night,.twinFloor[data-night=true]) :is(.bookDesk,.wallPrint,.walkDoor){filter:brightness(.69)}
 .framePaper{display:grid;justify-items:center;gap:var(--space-6);background:#fff9e9;border-radius:7px;border:1px solid #f3e1c7;width:min(245px,46dvh,80%);margin:var(--space-12) auto;padding:var(--space-10) var(--space-10) var(--space-6);box-shadow:0 3px 9px #93593819}
@@ -95,7 +95,7 @@
 /* The page and the cloth binding form the entire visible surface. */
 dialog.openBook{inset:0;background:transparent;box-shadow:none;border:none;border-radius:0;width:fit-content;height:fit-content;padding:0;margin:auto;overflow:visible;max-height:100dvh;max-width:100vw;color:#513728;animation:none}
 dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
-.deskTop{position:relative;width:min(90vw,406px);height:min(77dvh,590px,138vw);isolation:isolate;animation:duriPair_takeOut .4s cubic-bezier(.19,.76,.3,1) both}
+.deskTop{position:relative;width:min(90vw,406px);height:min(77dvh,590px,138vw);isolation:isolate;animation:duriPair_takeOut var(--motion-take-out) var(--ease-book) both}
 @keyframes duriPair_takeOut{from{transform:translateY(20px) rotate(-4deg) scale(.89)}to{transform:none}}
 .deskTop .journalView{position:absolute;inset:0;display:block;padding:0;background:#d97774;border-radius:14px 23px 22px 13px;box-shadow:inset 0 2px #ffb09f,inset -1px -4px #984b47,0 2px 1px #813f38,0 15px 20px #3c210d36;isolation:isolate}
 .deskTop .journalView:before{content:'';position:absolute;inset:5px 6px 7px 5px;border:1.5px dashed #ffceaa;border-radius:11px 18px 16px 9px}
@@ -166,7 +166,7 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .deskTop .bookMark{right:16px;top:2px;min-width:var(--touch-target);min-height:var(--touch-target);height:47px;clip-path:none;background:transparent;isolation:isolate;}
 .deskTop .bookMark::before{content:"";position:absolute;inset:0 auto;left:50%;translate:-50% 0;width:33px;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);background:linear-gradient(90deg,#0001,transparent 10% 86%,#0001),var(--edge,#ca6968)}
 .bookTabs{position:absolute;bottom:calc(100% - 5px);left:6%;display:flex;align-items:flex-end;gap:var(--space-6);z-index:5}
-.bookTabs button{min-width:90px;height:42px;padding:var(--space-4) var(--space-14) var(--space-6) var(--space-8);display:flex;gap:var(--space-4);align-items:center;justify-content:center;color:#765049;background:#f5ddcc;font:700 20px Gaegu,sans-serif;border-radius:20px 20px 0 0;box-shadow:0 -2px 4px #6439111a;position:relative;transition:height .24s}
+.bookTabs button{min-width:90px;height:42px;padding:var(--space-4) var(--space-14) var(--space-6) var(--space-8);display:flex;gap:var(--space-4);align-items:center;justify-content:center;color:#765049;background:#f5ddcc;font:700 20px Gaegu,sans-serif;border-radius:20px 20px 0 0;box-shadow:0 -2px 4px #6439111a;position:relative;transition:height var(--motion-enter)}
 .bookTabs button:before{content:'';position:absolute;inset:4px 4px 0;border:1px dashed #fff9;border-bottom:0;border-radius:18px 18px 0 0}
 .bookTabs button[data-person="1"]{background:#d7e9de;color:#3a6057}
 .bookTabs span{display:block;width:32px;height:32px;position:relative}
@@ -189,10 +189,10 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .journalShell .turnPage button{display:grid;place-items:center}
 .journalShell .turnPage button[disabled]{opacity:.24}
 .journalShell .turnPage span{min-width:62px;text-align:center;line-height:1.1;font:600 16px Gaegu,sans-serif}
-.journalShell .foldCorner{position:absolute;bottom:0;width:75px;height:75px;display:block;touch-action:none;z-index:5;cursor:grab;isolation:isolate;transition:opacity .14s;filter:drop-shadow(-1px -2px 2px #754e313a)}
+.journalShell .foldCorner{position:absolute;bottom:0;width:75px;height:75px;display:block;touch-action:none;z-index:5;cursor:grab;isolation:isolate;transition:opacity var(--motion-control);filter:drop-shadow(-1px -2px 2px #754e313a)}
 .journalShell .foldCorner.next{right:0}
 .journalShell .foldCorner.prev{left:0;scale:-1 1}
-.journalShell .foldCorner:before{content:'';position:absolute;display:block;inset:auto 11px 18px auto;width:42px;height:42px;background:linear-gradient(135deg,#fffbe8 10%,#f4d9ab 48%,#d39e6e 49%,#ffeeca 51%,#e6be8b);border-radius:9px 0 11px 0;transition:scale .16s;transform-origin:100% 100%}
+.journalShell .foldCorner:before{content:'';position:absolute;display:block;inset:auto 11px 18px auto;width:42px;height:42px;background:linear-gradient(135deg,#fffbe8 10%,#f4d9ab 48%,#d39e6e 49%,#ffeeca 51%,#e6be8b);border-radius:9px 0 11px 0;transition:scale var(--motion-control);transform-origin:100% 100%}
 .journalShell .foldCorner.prev:before{right:13px}
 .journalShell .foldCorner svg{position:absolute;bottom:36px;right:29px;width:20px;height:20px;color:#996334;stroke-width:2.3;pointer-events:none}
 .journalShell .foldCorner:active:before{scale:1.12}
@@ -221,14 +221,14 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .paintbox button{width:11.11%;height:100%;color:#684639}
 .paintbox button[disabled]{opacity:.28}
 .paintbox button[aria-pressed=true]{border-radius:10px;background:var(--warm);box-shadow:inset 0 0 0 1px var(--rule)}
-.paintbox i{display:block;width:13px;height:25px;background:linear-gradient(90deg,#72391d14,transparent 36% 67%,#56271024 70%),linear-gradient(var(--pencil) 19%,#efd1aa 20% 35%,var(--pencil) 36% 78%,#fff5ce 79% 84%,var(--pencil) 84%);clip-path:polygon(50% 0,100% 36%,100% 100%,0 100%,0 36%);border-radius:2px;rotate:9deg;transition:translate .2s}
+.paintbox i{display:block;width:13px;height:25px;background:linear-gradient(90deg,#72391d14,transparent 36% 67%,#56271024 70%),linear-gradient(var(--pencil) 19%,#efd1aa 20% 35%,var(--pencil) 36% 78%,#fff5ce 79% 84%,var(--pencil) 84%);clip-path:polygon(50% 0,100% 36%,100% 100%,0 100%,0 36%);border-radius:2px;rotate:9deg;transition:translate var(--motion-fade)}
 .paintbox button[aria-pressed=true] i{translate:0 -3px}
 .writingPad{flex:1;min-height:38px;position:relative;overflow:hidden}
 .squareGrid{position:absolute;inset:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(10,1fr);overflow-y:auto;align-content:start;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
 .squareGrid i{width:100%;height:10cqw;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);font-size:var(--type-journal-date);display:grid;place-content:center;position:relative}
 .squareGrid[data-write=true]{cursor:text}
 .squareGrid i[data-placeholder=true]{color:#ad9380}
-.squareGrid i.pencilCaret:before{content:'';position:absolute;top:13%;left:10%;height:74%;width:1.6px;background:#8c4239;animation:duriPair_pencilBlink 1.05s steps(2) infinite}
+.squareGrid i.pencilCaret:before{content:'';position:absolute;top:13%;left:10%;height:74%;width:1.6px;background:#8c4239;animation:duriPair_pencilBlink var(--motion-pencil-blink) steps(2) infinite}
 .squareGrid i.inkSel{background:#f8c39991}
 @keyframes duriPair_pencilBlink{55%{opacity:.04}}
 .writingPad textarea,.inkText{width:2px;height:2px;font-size:var(--type-control);position:absolute;left:0;top:0;opacity:.001;pointer-events:none;border:0;padding:0;resize:none;min-height:0;overflow:hidden;white-space:pre-wrap}
@@ -282,19 +282,19 @@ dialog.openBook::backdrop{background:rgb(52 30 17 / .48)}
 .diaryBook .paperBelow,.sheetCurl{pointer-events:none}
 .sheetCurl{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .journalView[data-moving=true] .turnPage,.journalView[data-moving=true] .bookTools{pointer-events:none}
-.journalView :is(.turnPage,.bookTools){transition:opacity .12s ease-out}
+.journalView :is(.turnPage,.bookTools){transition:opacity var(--motion-press) ease-out}
 
 .skyParty{width:100%;height:52%;position:absolute;top:0;left:0;z-index:4;pointer-events:none}
-.fireFly,.fireTail{opacity:0;animation:duriPair_pyroFly 1.75s cubic-bezier(.16,.62,.32,1) calc(var(--t) + .54s) both}
-.fireTail{animation:duriPair_pyroTail .64s ease-out var(--t) both;stroke-dasharray:13 125}
+.fireFly,.fireTail{opacity:0;animation:duriPair_pyroFly var(--motion-pyro-fly) var(--ease-firework) calc(var(--t) + var(--motion-firework-delay)) both}
+.fireTail{animation:duriPair_pyroTail var(--motion-pyro-tail) ease-out var(--t) both;stroke-dasharray:13 125}
 @keyframes duriPair_pyroTail{0%{opacity:0;stroke-dashoffset:13}22%,92%{opacity:1}100%{opacity:0;stroke-dashoffset:-100}}
 @keyframes duriPair_pyroFly{0%{opacity:0}12%{opacity:1}60%{opacity:.94;transform:translate(var(--x),var(--y))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 33px)) scale(.25)}}
-.cakeTime{display:grid;justify-items:center;position:absolute;left:50%;top:42%;width:92%;translate:-50% -50%;z-index:8;pointer-events:none;animation:duriPair_cakePop 8.35s ease both}
+.cakeTime{display:grid;justify-items:center;position:absolute;left:50%;top:42%;width:92%;translate:-50% -50%;z-index:8;pointer-events:none;animation:duriPair_cakePop var(--motion-cake-pop) ease both}
 .cakeTime b{font-size:var(--type-play-hint);padding:var(--space-6) var(--space-12);border-radius:20px;background:#fffaf0;color:#884932;box-shadow:0 2px 3px #73482422}
 .cakeTime button{width:29%;pointer-events:auto;position:relative}
 .cakeTime svg{width:100%}
-.cakeTime .flame{animation:duriPair_danceLight .35s ease-in-out infinite alternate;transform-origin:50% 20%;filter:drop-shadow(0 0 7px orange)}
-.cakeTime .petalBurst{width:18%;position:absolute;top:40%;left:41%;fill:#ff80a7;stroke:white;animation:duriPair_petalLift 1.35s ease-out both}
+.cakeTime .flame{animation:duriPair_danceLight var(--motion-dance-light) ease-in-out infinite alternate;transform-origin:50% 20%;filter:drop-shadow(0 0 7px orange)}
+.cakeTime .petalBurst{width:18%;position:absolute;top:40%;left:41%;fill:#ff80a7;stroke:white;animation:duriPair_petalLift var(--motion-petal-lift) ease-out both}
 @keyframes duriPair_petalLift{0%,100%{opacity:0}20%,70%{opacity:1}100%{translate:var(--dx) var(--dy);rotate:20deg}}
 @keyframes duriPair_danceLight{from{rotate:6deg}to{rotate:-7deg;scale:.98 1.12}}
 @keyframes duriPair_cakePop{0%,100%{opacity:0;translate:-50% -41%;scale:.82}5%,93%{opacity:1;translate:-50% -50%;scale:1}}

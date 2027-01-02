@@ -61,7 +61,7 @@
 .sheet[data-compact] >header { padding-block:var(--space-8); }
 @keyframes slide { from { transform:translateY(28px); opacity:.7; } to { transform:none; opacity:1; } }
 @media(prefers-reduced-motion:no-preference) {
-    .sheet[open]:not([data-page-path]) { animation:slide .26s $ease-journal; }
+    .sheet[open]:not([data-page-path],[data-shared-photo]) { animation:slide var(--motion-sheet-open) var(--ease-sheet-open); }
 }
 
 // Route surfaces share the dialog focus boundary, but fill the viewport.
@@ -131,9 +131,9 @@
 @media(prefers-reduced-motion:no-preference) {
     .dialog {
         &:not([data-dragging], [data-closing]) {
-            transition:translate .3s cubic-bezier(.2,1.26,.32,1);
+            transition:translate var(--motion-morph) var(--ease-return);
         }
-        &::backdrop { transition:opacity .2s ease-out; }
+        &::backdrop { transition:opacity var(--motion-fade) ease-out; }
         &[data-closing]::backdrop { opacity:0; }
     }
 }

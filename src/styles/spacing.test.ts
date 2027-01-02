@@ -137,7 +137,7 @@ describe('공통 간격 규칙',()=>{
 })
 
 it('화면 글자 크기와 굵기는 전역 역할 토큰을 사용한다', () => {
-    const root = readFileSync('src/styles/globals.scss', 'utf8')
+    const root = readFileSync('src/styles/globals.scss', 'utf8') + readFileSync('src/styles/_motion.scss', 'utf8')
     const errors: string[] = []
     for (const path of styles.filter(file => file.endsWith('.scss'))) {
         const body = readFileSync(join('src', path), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
@@ -145,8 +145,19 @@ it('화면 글자 크기와 굵기는 전역 역할 토큰을 사용한다', () 
             if (!/^(?:inherit|initial|unset|var\(--(?:weight|type)-[\w-]+\))$/.test(value.trim()))
                 errors.push(path + ' ' + key + ' ' + value)
         }
-        for (const [, key] of body.matchAll(/var\((--(?:weight|type|leading|tracking|feedback|motion)-[\w-]+)\)/g))
+        for (const [, key] of body.matchAll(/var\((--(?:weight|type|leading|tracking|feedback|motion|ease)-[\w-]+)\)/g))
             if (!root.includes(key + ':')) errors.push(path + ' ' + key)
     }
     expect(errors).toEqual([])
+})
+
+it('UI motion uses shared timings and custom easing curves', () => {
+    const violations:string[]=[]
+    const localTime=/(?:\b(?:animation|transition)(?:-(?:duration|delay))?\s*:[^;{}]*?|\b(?:animation|transition)(?:Duration|Delay)\s*:\s*['"])[.\d]+m?s\b/
+    for (const file of files.filter(f=>/\.(s?css|tsx?)$/.test(f) && !f.includes('.test.'))) {
+        if(file==='styles/_motion.scss' || file==='styles/variables.scss')continue
+        const code=source(file).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,'')
+        if(localTime.test(code) || /cubic-bezier\(|\bduration:\s*\d+[1-9]|\bduration:\s*[1-9]/.test(code)) violations.push(file)
+    }
+    expect(violations).toEqual([])
 })

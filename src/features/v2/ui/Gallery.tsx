@@ -24,7 +24,8 @@ function ViewerPhoto({src,number,cover,active}:{src:string;number:number;cover?:
     </>
 }
 
-export const Gallery = ({photos, initial, url, close, onChange, actions:source}: {
+export const Gallery = ({photoOrigin, photos, initial, url, close, onChange, actions:source}: {
+    photoOrigin?:import('@/components/ui/motion').PhotoOrigin
     photos:Photo[];initial:number;url:(path:string)=>string;close:()=>void;onChange?:(index:number)=>void
     actions?:PhotoActions
 }) => {
@@ -43,7 +44,7 @@ export const Gallery = ({photos, initial, url, close, onChange, actions:source}:
         const rail=track.current
         if (rail) rail.scrollTo({left:next*rail.clientWidth,behavior:Math.abs(next-index)>1?'instant':'auto'})
     }
-    return <BottomSheet title="사진 크게 보기" className={s.gallery} close={close}>
+    return <BottomSheet photoOrigin={photoOrigin} title="사진 크게 보기" className={s.gallery} close={close}>
         <div className={s.viewer} tabIndex={0} role="group" aria-label="사진 보기"
             onKeyDown={e=>{
                 if (e.key==='ArrowRight'||e.key==='ArrowLeft') {

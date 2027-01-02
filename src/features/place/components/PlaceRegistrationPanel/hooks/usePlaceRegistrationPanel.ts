@@ -13,7 +13,7 @@ import {
 import type { KakaoPlaceSearchResult } from '@/features/place/types/placeRegistration.types'
 
 import type { UsePlaceRegistrationPanelParams } from '../types/placeRegistrationPanel.types'
-import { MODAL_CLOSE_ANIMATION_MS } from '../const/placeRegistrationPanel.const'
+import { motionTime, reducedMotion } from '@/components/ui/motion'
 
 const CONTENT_FADE_MS = 280
 const COLLAPSED_SEARCH_OFFSET_RATIO = 0.35
@@ -48,7 +48,7 @@ export const usePlaceRegistrationPanel = ({
         closeTimerRef.current = setTimeout(() => {
             closeTimerRef.current = null
             onClose()
-        }, MODAL_CLOSE_ANIMATION_MS)
+        }, reducedMotion() ? 0 : motionTime(getComputedStyle(document.documentElement),'sheet-close'))
     }, [onClose])
 
     const updateSearchOffset = useCallback(() => {

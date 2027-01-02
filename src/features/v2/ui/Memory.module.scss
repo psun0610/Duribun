@@ -119,8 +119,8 @@
         .addIcon {transform:scale(.91);}
     }
     @media(prefers-reduced-motion:no-preference) {
-        .addPhoto,.addBorder {transition:background .16s,stroke .16s;}
-        .addIcon {transition:transform .2s $ease-journal;}
+        .addPhoto,.addBorder {transition:background var(--motion-control),stroke var(--motion-control);}
+        .addIcon {transition:transform var(--motion-fade) var(--ease-journal);}
     }
     img {width:100%;height:100%;object-fit:cover;}
     button+button {
@@ -141,6 +141,7 @@
     position:fixed;inset:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
     border:0;border-radius:0;background:#000;color:var(--primary-foreground);
     &::backdrop{background:#000}
+    &[data-shared-photo]::backdrop {background:transparent;}
     >header,>span[aria-hidden] {display:none;}
 }
 .viewer {
@@ -372,5 +373,12 @@
         >span {width:auto;}
         >div {grid-area:2/1/3/-1;}
         b {grid-area:1/2;}
+    }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+    .hero .track, .viewerTrack {
+        overscroll-behavior-x:none;
+        > :not([data-pulling]) {transition:translate var(--motion-morph) var(--ease-return);}
     }
 }

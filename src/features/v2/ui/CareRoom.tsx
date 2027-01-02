@@ -1,4 +1,5 @@
 'use client'
+import { ErrorState } from '@/components/ui/ErrorState'
 
 import { Button } from '@/components/ui/Button'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -165,8 +166,7 @@ export const CareRoom = ({session,back,openWardrobe}:CareRoomProps) => {
         <div className={s.layout}>
             {growth?.care ? <CareStage key={session.state.self?.id+'-'+coupleId+'-'+growth.care.date+'-'+(pair?.pet?.accepted ? pair.pet.species : 'hamster')} session={session} growth={growth} care={growth.care}/> :
                 <div className={s.missing}>
-                    <p role="alert">돌봄 기록을 불러오지 못했어요.</p>
-                    <Button variant="neutral" type="button" onClick={session.refresh}>다시 불러오기</Button>
+                    <ErrorState message="돌봄 기록을 불러오지 못했어요." retry={session.refresh} label="다시 불러오기"/>
                 </div>}
         </div>
     </main>

@@ -15,15 +15,15 @@ export function RiverArt({sunset,night=false}:{sunset:boolean;night?:boolean}) {
     style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',overflow:'hidden'}}
     strokeLinecap="round" strokeLinejoin="round" className="duriRiver">
     <style>{`
-      .duriRiver stop {transition:stop-color 1.45s ease}
-      .duriRiver path,.duriRiver rect,.duriRiver g {transition:fill .95s ease,stroke .95s ease}
-      .duriRiver .evening {transition:opacity 1.45s ease,stroke .95s ease}
-      .duriRiver .cloud {animation:riverFloat 24s ease-in-out infinite alternate}
-      .duriRiver .duck {animation:riverDuck 19s ease-in-out infinite alternate}
-      .duriRiver .bob {animation:riverBob 2.35s ease-in-out infinite alternate}
-      .duriRiver .shine {animation:riverShine 3.1s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
-      .duriRiver .twig {animation:riverSway 4.4s ease-in-out alternate infinite;transform-box:fill-box;transform-origin:50% 0}
-      .duriRiver .petals {animation:riverPetals 15s ease-in-out infinite}
+      .duriRiver stop {transition:stop-color var(--motion-sky-light) ease}
+      .duriRiver path,.duriRiver rect,.duriRiver g {transition:fill var(--motion-river-light) ease,stroke var(--motion-river-light) ease}
+      .duriRiver .evening {transition:opacity var(--motion-sky-light) ease,stroke var(--motion-river-light) ease}
+      .duriRiver .cloud {animation:riverFloat var(--motion-river-float) ease-in-out infinite alternate}
+      .duriRiver .duck {animation:riverDuck var(--motion-river-duck) ease-in-out infinite alternate}
+      .duriRiver .bob {animation:riverBob var(--motion-river-bob) ease-in-out infinite alternate}
+      .duriRiver .shine {animation:riverShine var(--motion-river-shine) ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+      .duriRiver .twig {animation:riverSway var(--motion-river-sway) ease-in-out alternate infinite;transform-box:fill-box;transform-origin:50% 0}
+      .duriRiver .petals {animation:riverPetals var(--motion-river-petals) ease-in-out infinite}
       @keyframes riverFloat {from{transform:translateX(-13px)}to{transform:translateX(18px)}}
       @keyframes riverDuck {from{transform:translateX(39px)}to{transform:translateX(-60px)}}
       @keyframes riverBob {from{transform:translateY(-1.5px)}to{transform:translateY(1.5px)}}

@@ -1,4 +1,5 @@
 'use client'
+import { ErrorState } from '@/components/ui/ErrorState'
 
 import { PullRefresh } from './PullRefresh'
 
@@ -142,8 +143,7 @@ export const WardrobePage = ({session,back}:WardrobePageProps) => {
         {growth ? <Wardrobe key={session.state.coupleId} session={session} growth={growth} back={back}/> :
             <div className={s.failure}>
                 <Button variant="neutral" type="button" onClick={back}>뒤로 가기</Button>
-                <p role="alert">두리의 모습을 불러오지 못했어요.</p>
-                <Button variant="neutral" type="button" onClick={session.refresh}>다시 불러오기</Button>
+                <ErrorState message="두리의 모습을 불러오지 못했어요." retry={session.refresh} label="다시 불러오기"/>
             </div>}
     </main>
 }
