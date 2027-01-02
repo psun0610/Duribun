@@ -59,8 +59,8 @@ try {
     // The event triggers, access checks, v2 mutations and scheduler are unmodified.
     await db.exec(`
       create function mock_clock() returns trigger language plpgsql as $$
-      begin new.created_at:=current_setting('test.at')::timestamptz; return new; end $$;
-      create trigger a_clock before insert on duribun.push_events for each row execute function mock_clock();
+      begin new.created_at:=coalesce(nullif(current_setting('test.at',true),'')::timestamptz,new.created_at); return new; end $$;
+      create trigger a_clock before insert on duribun.push_events for each row when (new.kind<>6) execute function mock_clock();
       savepoint initial
     `)
     const fresh=()=>db.exec('rollback to initial')
@@ -292,7 +292,31 @@ try {
     assert.equal((await tick('19:00',6)).anniversary,1)
     await tick('19:01')
     await act(A,'acceptPet',{coupleId,revision:3})
-    assert.deepEqual((await push(A,'state')).unread,[])
+    const inbox=async who=>{
+        await actor(who)
+        return q('select public.notification_inbox($1) v',[coupleId])
+    }
+    assert.deepEqual((await push(A,'state')).unread.map(e=>e.kind),[6])
+    assert.equal((await inbox(A))[0].milestoneDay,'2025-02-12')
+    await at('+00:00'); await tick('+00:00',6)
+    assert.deepEqual((await inbox(A)).map(e=>e.revision),[1,1])
+    await fresh()
+    await at('09:00')
+    await anniversary()
+    await anniversary('2024-02-10',1)
+    await actor(B)
+    for(let i=0;i<2;i++) await query("update profiles set display_name='changed',avatar_url='https://example.invalid/photo' where id=$1",[B])
+    const updates=await inbox(A)
+    assert.deepEqual(updates.map(e=>e.kind).sort((a,b)=>a-b),[8,9,10])
+    assert.equal(updates.find(e=>e.kind===9).changedName,'changed')
+    assert.equal(JSON.stringify(updates).includes('example.invalid'),false)
+    assert.deepEqual(await inbox(other),[])
+    assert.deepEqual(await inbox(B),[])
+    assert.equal(await q('select count(*)::int v from duribun.push_events where kind>=8 and due_at is not null'),0)
+    await push(A,'read',{ids:updates.map(e=>e.id)})
+    assert.ok((await inbox(A)).every(e=>e.read))
+    await tick('09:05')
+    console.log('PASS profile, pair date, private recipient, read, no extra delivery, two reminder slots')
     // Only the selected visit loses its marker. Opening the group does not
     // imply reading all its entries; disabling all does not erase preferences.
     await fresh()
@@ -339,6 +363,7 @@ try {
     await at('10:01'); await act(B,'disconnect',{coupleId})
     await at('10:02'); await act(B,'restore',{coupleId})
     await tick('10:02',7,7)
+    assert.deepEqual((await inbox(A)).filter(e=>e.kind===7).map(e=>e.revision),[2,1])
     await pick('10:03'); await tick('10:05'); await tick('10:08',1)
 
     // Campaign window, privacy and first 100 days (day one is the start).
