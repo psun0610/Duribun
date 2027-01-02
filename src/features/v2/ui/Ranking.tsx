@@ -1,3 +1,4 @@
+import { PullRefresh } from './PullRefresh'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Button } from '@/components/ui/Button'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -39,9 +40,10 @@ export const Ranking = ({ session, data, initialCategory, detail }: RankingProps
     useLayoutEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
     useLayoutEffect(() => { window.scrollTo(0, 0) }, [category, period, by])
 
-    return <section className={styles.page} aria-labelledby="ranking-title" ref={page}
+    return <section data-refresh-page className={styles.page} aria-labelledby="ranking-title" ref={page}
         style={{ '--rank-index': index } as CSSProperties}>
         <div className={styles.sticky} data-ranking-controls>
+            <PullRefresh route blocked={session.busy} pending={data.pending}/>
             <header>
                 <Button size="icon" variant="neutral" onClick={() => history.back()} aria-label={copy.back}><ChevronLeft size={21}/></Button>
                 <h1 id="ranking-title" ref={title} tabIndex={-1}>{copy.title}</h1>

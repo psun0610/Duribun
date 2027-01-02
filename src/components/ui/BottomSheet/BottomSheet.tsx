@@ -1,5 +1,6 @@
 'use client'
 
+import { PullRefresh } from '@/features/v2/ui/PullRefresh'
 import { Button } from '@/components/ui/Button'
 import type { ReactNode } from 'react'
 import { ChevronLeft, X } from 'lucide-react'
@@ -21,12 +22,13 @@ export interface BottomSheetProps {
     headerAction?: ReactNode
     title: string
     close: () => void
+    preventRefresh?: boolean
     canDismiss?: () => boolean
     busy?: boolean
     children: ReactNode
 }
 
-export const BottomSheet = ({pagePath, title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, fullMobile, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
+export const BottomSheet = ({pagePath, preventRefresh, title, heading, headerAction, close, canDismiss, busy = false, children, back, onBack, fullMobile, multiStep = false, placement = 'adaptive', steps, className = ''}: BottomSheetProps) => {
     const {ref, dismiss, onPointerDown, onClick, handle} = useModalDismiss(close, busy, canDismiss)
     useSheetViewport(ref)
     const backLabel = typeof back === 'string' ? back : pagePath ? '뒤로' : '상세로 돌아가기'
@@ -45,6 +47,7 @@ export const BottomSheet = ({pagePath, title, heading, headerAction, close, canD
             <h2 tabIndex={-1}>{heading ?? title}</h2>
             {headerAction}
             {(!pagePath || (multiStep && back)) && <Button variant="neutral" type="button" disabled={busy} aria-label="닫기" onClick={dismiss}><X/></Button>}
+            {pagePath && <PullRefresh route blocked={busy||!!preventRefresh} pending={busy} canRefresh={canDismiss}/>}
         </header>
         <div className={styles.stack}>{children}</div>
     </dialog>

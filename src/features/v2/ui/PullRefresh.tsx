@@ -3,15 +3,18 @@ import { Spinner } from '@/components/ui/Spinner'
 
 import s from './PullRefresh.module.scss'
 
-type Props = { blocked:boolean; pending:boolean }
+type Props = { blocked:boolean; pending:boolean; route?:boolean; canRefresh?:()=>boolean }
 const marker='duribun.pull.reload'
 const threshold=84
-const excluded='dialog,nav,input,textarea,select,[contenteditable=true],[role=slider],[data-pull-ignore],canvas,video'
+const excluded='nav,input,textarea,select,[contenteditable=true],[role=slider],[data-pull-ignore],canvas,video'
+function atTop(root:HTMLElement) {
+    return root.matches('dialog') ? root.scrollTop<=0 : window.scrollY<=0
+}
 function canPull(target:EventTarget|null,root:HTMLElement) {
-    if(!(target instanceof Element) || target.closest(excluded) || window.scrollY>0 ||
-        document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,[contenteditable=true]'))return false
+    if(!(target instanceof Element) || target.closest(excluded) || !atTop(root) ||
+        target.closest('dialog')!==root.closest('dialog') || document.activeElement?.matches('input,textarea,[contenteditable=true]'))return false
     for(let el:Element|null=target;el && el!==root;el=el.parentElement){
-        if(el.scrollHeight>el.clientHeight+1 && /auto|scroll/.test(getComputedStyle(el).overflowY))return false
+        if(el.scrollHeight>el.clientHeight+1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && (!root.matches('dialog') || el.scrollTop>0))return false
     }
     return true
 }
@@ -27,7 +30,7 @@ export function PullRefresh(props:Props) {
     })
     useEffect(()=>{
         const element=indicator.current
-        const workspace=element?.closest<HTMLElement>('[data-journal-workspace]')
+        const workspace=element?.closest<HTMLElement>(props.route?'[data-page-path],[data-refresh-page]':'[data-journal-workspace]')
         if(!element || !workspace)return
         const node=element,root=workspace
         const status=node.querySelector('[role=status]')!
@@ -39,12 +42,16 @@ export function PullRefresh(props:Props) {
             pulling=ready=false
             if(!refreshing)node.dataset.phase='idle'
         }
-        const blocked=()=>latest.current.blocked || !!document.querySelector('dialog[open]')
+        const blocked=()=>{
+            const top=Array.from(document.querySelectorAll('dialog[open]')).at(-1)
+            return latest.current.blocked || document.hidden || !!root.closest('[hidden]') ||
+                (root.matches('dialog') ? top!==root || root.dataset.closing!==undefined : !!top)
+        }
         // Only the next document can complete a real page reload.
 
         try {
-            const at=Number(sessionStorage.getItem(marker))
-            sessionStorage.removeItem(marker)
+            const at=blocked()?0:Number(sessionStorage.getItem(marker))
+            if(at)sessionStorage.removeItem(marker)
             const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined
             if (nav?.type==='reload' && Date.now()-at<30000) resumed.current=true
         } catch { /* Storage may be disabled. Reload still works. */ }
@@ -72,10 +79,10 @@ export function PullRefresh(props:Props) {
             },300)
         }
         function run(){
-            if(refreshing || blocked())return reset()
+            if(refreshing || blocked() || latest.current.canRefresh?.()===false)return reset()
             loading()
             minimum=window.setTimeout(()=>{
-                if(blocked() || document.activeElement?.matches('input,textarea,[contenteditable=true]')){
+                if(blocked() || !atTop(root) || document.activeElement?.matches('input,textarea,[contenteditable=true]')){
                     clearTimeout(timer)
                     refreshing=false
                     status.textContent=''
@@ -95,7 +102,7 @@ export function PullRefresh(props:Props) {
             if(!start)return
             const t=e.touches[0]
             if(blocked() || e.touches.length!==1 || t.identifier!==start.identifier ||
-                !e.cancelable || window.scrollY>0)return reset()
+                !e.cancelable || !atTop(root))return reset()
             const x=Math.abs(t.clientX-start.clientX)
             const y=t.clientY-start.clientY
             if(!pulling){
@@ -132,8 +139,8 @@ export function PullRefresh(props:Props) {
             window.removeEventListener('blur',reset)
             document.removeEventListener('visibilitychange',reset)
         }
-    },[])
-    return <span className={s.track} ref={indicator} data-phase="idle" data-pull-refresh="">
+    },[props.route])
+    return <span className={s.track} ref={indicator} data-phase="idle" data-pull-refresh="" data-route-pull={props.route || undefined}>
         <span className={s.disc}>
             <svg aria-hidden viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
             <Spinner/>

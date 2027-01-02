@@ -1,5 +1,7 @@
 'use client'
 
+import { PullRefresh } from './PullRefresh'
+
 import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef } from 'react'
@@ -34,6 +36,7 @@ const Wardrobe = ({session,growth,back}:WardrobePageProps & WardrobeProps) => {
     }
     return <>
         <header className={s.header}>
+            <PullRefresh route blocked={busy || changed || conflict} pending={busy}/>
             <Button variant="neutral" type="button" onClick={back} aria-label="뒤로 가기"><ChevronLeft size={26}/></Button>
             <div role="group" aria-label="꾸미기">
                 <Button variant="neutral" type="button" aria-pressed={!shop} disabled={busy||conflict} onClick={()=>browse(false)}>
@@ -134,7 +137,7 @@ export const WardrobePage = ({session,back}:WardrobePageProps) => {
     const {growth,pair}=session.state
     const name=growth?.pet?.name ?? (pair?.pet?.accepted ? pair.pet.name : '두리')
     useLayoutEffect(()=>{title.current?.focus({preventScroll:true})},[])
-    return <main className={s.page} aria-labelledby="wardrobe-title">
+    return <main data-refresh-page className={s.page} aria-labelledby="wardrobe-title">
         <h1 id="wardrobe-title" tabIndex={-1} ref={title}>{name}의 옷장</h1>
         {growth ? <Wardrobe key={session.state.coupleId} session={session} growth={growth} back={back}/> :
             <div className={s.failure}>

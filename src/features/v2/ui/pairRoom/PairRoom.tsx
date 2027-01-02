@@ -1,5 +1,7 @@
 'use client'
 
+import { PullRefresh } from '../PullRefresh'
+
 import { Button } from '@/components/ui/Button'
 import { Photo } from '../pairBooks/House'
 import {memo,useCallback,useEffect,useLayoutEffect,useRef,useState,type ComponentProps} from 'react'
@@ -300,10 +302,10 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
     }
     const callout=notice||(input.miss?'두리에게 조금 더 가까이 주세요.':'')
     const scene=(
-        <main className={style.root+' pairRoom'} aria-labelledby="pair-heading" data-outside={outside}>
+        <main data-refresh-page className={style.root+' pairRoom'} aria-labelledby="pair-heading" data-outside={outside}>
             <div className={'twinFloor'+(sunset?' sunset':'')} data-night={s.resting} data-combo={s.combo}
                 role="group" aria-label={name+'의 놀이 공간'} {...input.events} onContextMenu={e=>e.preventDefault()}>
-                <div className="twinScene" data-player={input.player} data-playing={!!s.ball}>
+                <div data-pull-ignore className="twinScene" data-player={input.player} data-playing={!!s.ball}>
                     {outside?<Outdoor busy={busy} linked={linked} sketch={draw} watch={watch} sunset={sunset} toggle={()=>dusk(v=>!v)}/>:
                         <Room night={s.resting} skyNight={night||s.resting} playing={busy}
                             onLight={()=>{if(!blocked)void record(s.resting?'wake':'sleep')}} onCloset={wardrobe}/>}
@@ -343,6 +345,7 @@ function PlaySpace({session,growth,care,back,wardrobe,notebook,configure,suspend
                     </div>
                 </div>
                 <header className="roomTop">
+                    <PullRefresh route blocked={!!(busy || blocked || sketch || s.ball || outside || input.drag)} pending={busy}/>
                     <Button variant="neutral" type="button" aria-label={outside?'방으로 돌아가기':'뒤로 가기'} onClick={leave} disabled={sketch||homeward}>
                         {outside?<House/>:<ChevronLeft/>}
                     </Button>

@@ -14,12 +14,13 @@ import s from './Social.module.scss'
 type Props={session:Session;close:()=>void;placeId?:string}
 export function Settings({session,close,placeId}:Props) {
     const [data,set]=useState<Options>()
+    const [original,setOriginal]=useState<Options>()
     const [profile,setProfile]=useState(false)
     const [fetchId,retry]=useState(0)
     const {busy,request,run,error,setError}=useSocial(session)
     const accept=useCallback((reply:Reply)=>{
         if (!reply.ok) setError(errors[reply.error||''] || errors.unavailable)
-        else set(reply as Options)
+        else {set(reply as Options);setOriginal(reply as Options)}
     },[setError])
     useEffect(()=>{
         let alive=true
@@ -37,7 +38,7 @@ export function Settings({session,close,placeId}:Props) {
         else void run('configure',{scope:data.scope,fields:data.fields},close)
     }
     return <BottomSheet pagePath={placeId?undefined:"/app/journal/sharing"} title={profile?'공개 프로필':placeId?'추천 카드 미리보기':'추천 공유 설정'} close={close} back={profile}
-        onBack={profile?()=>setProfile(false):undefined} busy={busy}>
+        preventRefresh={!!data && original!==data} onBack={profile?()=>setProfile(false):undefined} busy={busy}>
         {!data && !error && (placeId?<Skeleton variant="results"/>:<PendingBody variant="sharing"/>)}
         {data && <div className={s.settings}>
             {profile?<><label>공개 커플명<Input value={data.title} maxLength={24}
