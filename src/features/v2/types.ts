@@ -82,6 +82,8 @@ export type Place = {
     memo?: string
     preview?: string
     myRating?: number | null
+    myReviewAt?: string | null
+    partnerReviewAt?: string | null
     partnerPreview?: string
     partnerRating?: number | null
     kind: Kind

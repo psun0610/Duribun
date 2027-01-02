@@ -1,5 +1,7 @@
 'use client'
 
+import { footprintReviews } from './utils/footprintReviews'
+
 import { Diary } from './days/Diary'
 import type { DiaryProps } from './days/types/day.types'
 import { venueScores } from './utils/venueScores'
@@ -103,8 +105,9 @@ const Atlas = (props:Props) => {
         if (box && (box.top<0 || box.bottom>innerHeight)) frame?.scrollIntoView({block:'center'})
     }
     const allVisits=feed?.data.places ?? visits
+    const reviews=useMemo(()=>footprintReviews(allVisits),[allVisits])
     const scores=useMemo(()=>venueScores(allVisits),[allVisits])
-    const row=(place:Place)=><FootprintRow scores={scores} key={place.id} place={place} session={session}
+    const row=(place:Place)=><FootprintRow reviews={reviews} scores={scores} key={place.id} place={place} session={session}
         onOpen={id=>{close();onOpen(id)}}/>
     return <section className={s.atlas}>
         <div>

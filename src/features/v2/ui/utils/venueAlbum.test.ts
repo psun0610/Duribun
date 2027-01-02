@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Photo, Place } from '../../types'
-import { venueAlbum, visitTiles } from './venueAlbum'
+import { venueAlbum, visitTiles, visitChronology } from './venueAlbum'
 
 const photo=(id:string):Photo=>({id,path:id,mine:true})
 it('retains the latest visit first, even when an older visit is selected',()=>{
@@ -25,4 +25,24 @@ it.each([1,2,3,4,5,8,20])('fits the available %i columns and counts only hidden 
         expect(tiles).toHaveLength(Math.min(n,capacity))
         if(n) expect(tiles.at(-1)).toEqual({photo:photo(String(tiles.length-1)),more:n-tiles.length})
     }
+})
+
+it('uses the visit date even when a repeat visit is backdated and dates change',()=>{
+    const newer={id:'original',date:'2027-01-02',optionalRevisit:false}
+    const earlier={id:'backdated',date:'2027-01-01',optionalRevisit:true}
+    const unknown={id:'unknown',date:null}
+    const input=[earlier,unknown,newer]
+    const {visits,first}=visitChronology(input)
+    expect(visits).toEqual([newer,earlier,unknown])
+    expect(first).toBe(earlier)
+    expect(earlier.optionalRevisit).toBe(true)
+    expect(visitChronology([newer,{...earlier,date:'2027-01-03'}]).first).toBe(newer)
+    expect(visitChronology([earlier]).first).toBe(earlier)
+    expect(input[0]).toBe(earlier)
+})
+it('uses time within a day and keeps one first visit if dates are unavailable',()=>{
+    const a={id:'a',date:'2027-01-01',visitTime:'09:30'}
+    const b={...a,id:'b',visitTime:'17:00'}
+    expect(visitChronology([a,b]).first).toBe(a)
+    expect(visitChronology([{id:'only',date:null}]).first?.id).toBe('only')
 })

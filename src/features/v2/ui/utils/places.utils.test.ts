@@ -5,7 +5,7 @@ import type { Api } from '../types/ui.types'
 import { chooseDate, drawPool, latestRecord, loadPlaces, matchesPick, visitDate } from './places.utils'
 
 it('shows the year for older visits and keeps undated visits visible',() => {
-    expect(visitDate('2025-12-31','2026-01-01')).toBe('2025. 12. 31')
+    expect(visitDate('2025-12-31','2026-01-01')).toBe('2025년 12월 31일')
     expect(visitDate('2026-01-01','2026-01-01')).toBe('1월 1일')
     expect(visitDate(null,'2026-01-01')).toBe('날짜 미상')
 })

@@ -1,9 +1,14 @@
+@use '../../../styles/variables' as *;
+
 .heading.heading {justify-content:space-between;gap:0 var(--space-4);}
 .identity,.tools {
     display:flex;align-items:center;gap:var(--space-8);white-space:nowrap;
 }
 .heading .identity {column-gap:var(--space-12);}
-.heading .identity h2 {gap:var(--space-8);}
+.countTitle.countTitle {
+    display:inline-flex;align-items:center;gap:var(--space-8);margin:0;
+    small {line-height:var(--section-title-line);font-size:var(--type-label);color:$color-muted;font-weight:var(--weight-medium);letter-spacing:-.015em;}
+}
 .heading .identity button[aria-pressed] span,
 .heading .tools button[data-default] span {line-height:1.25rem;}
 @container (min-width:16.01rem) and (max-width:20rem) {

@@ -1,3 +1,4 @@
+import { footprintReviews } from './footprintReviews'
 import { expect, it } from 'vitest'
 import type { Place } from '../../types'
 import { meanScore, venueScores, venueSummary } from './venueScores'
@@ -43,4 +44,27 @@ it('aggregates by period and reviewer, without using private scores',()=>{
     expect(rankPlaces(rows,'restaurant','all','partner')[0].score).toBe(3.7)
     expect(rankPlaces(rows.slice(0,2),'restaurant','all','partner')[0].score).toBe(4)
     expect(rankPlaces(rows.slice(0,2),'restaurant','all','mine')[0].score).toBe(4.5)
+})
+
+
+it('keeps the latest visit date and pairs each author’s newest review with its own rating',()=>{
+    const records=[
+        make('a',4,'2026-01-01',{myRating:5,preview:'늦게 작성',myReviewAt:'2026-03-05',partnerRating:3,partnerPreview:'예전 후기',partnerReviewAt:'2026-01-01'}),
+        make('b',3,'2026-02-01',{myRating:2,preview:'예전 후기',myReviewAt:'2026-02-01',partnerRating:4,partnerPreview:'새 후기',partnerReviewAt:'2026-02-03'}),
+        make('c',0,'2026-04-01',{optionalRevisit:true,myRated:false,partnerRated:false}),
+    ]
+    for(const list of [records,[...records].reverse()]){
+        expect(footprintReviews(list).get('same')).toMatchObject({
+            date:'2026-04-01',mine:{rating:5,comment:'늦게 작성'},partner:{rating:4,comment:'새 후기'},
+        })
+        expect(venueScores(list).get('same')).toBe(3.5)
+    }
+})
+it('never exposes a locked first review or borrows text from an older rating',()=>{
+    const first=make('a',0,'2026-01-01',{myRated:false,partnerRating:1,partnerPreview:'비공개'})
+    expect(footprintReviews([first]).get('same')?.partner).toBeUndefined()
+    const shared=make('b',0,'2026-02-01',{optionalRevisit:true,myRated:false,partnerRating:4,partnerPreview:'공개'})
+    const ratingOnly=make('c',0,'2026-03-01',{optionalRevisit:true,myRated:false,partnerRating:5,partnerPreview:''})
+    expect(footprintReviews([first,shared,ratingOnly]).get('same')?.partner).toMatchObject({rating:5,comment:''})
+    expect(venueScores([first,shared,ratingOnly]).size).toBe(0)
 })

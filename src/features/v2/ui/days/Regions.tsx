@@ -1,3 +1,4 @@
+import type { Footprints } from '../utils/footprintReviews'
 import { ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui'
@@ -10,6 +11,7 @@ import { regionOf } from '../utils/map.utils'
 import s from './Diary.module.scss'
 
 interface Props {
+    reviews:Footprints
     scores:ReadonlyMap<string,number>
     visits: Place[]
     session: Session
@@ -17,7 +19,7 @@ interface Props {
     chooseArea?:(name:string)=>void
 }
 
-export function Regions({scores,visits,session,onOpen,chooseArea}:Props) {
+export function Regions({reviews,scores,visits,session,onOpen,chooseArea}:Props) {
     const [expanded,set]=useState<string>()
     // Only the places inside each region follow the selected sort.
     const groups=useMemo(()=>{
@@ -42,7 +44,7 @@ export function Regions({scores,visits,session,onOpen,chooseArea}:Props) {
                 <ChevronDown size={16} aria-hidden/>
             </Button>
             {shown && <VirtualList items={items} estimate={122}>
-                {place=><FootprintRow scores={scores} key={place.id} session={session} place={place} onOpen={onOpen}/>}
+                {place=><FootprintRow reviews={reviews} scores={scores} key={place.id} session={session} place={place} onOpen={onOpen}/>}
             </VirtualList>}
         </section>
     })}</div>

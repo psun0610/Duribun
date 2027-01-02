@@ -1,6 +1,8 @@
+import heading from './ListHeading.module.scss'
+import { ReviewScore } from './ReviewScore'
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { useState, useRef, useLayoutEffect } from 'react'
-import { ChevronRight, LockKeyhole, Pencil, Plus } from 'lucide-react'
+import { Star, Pencil, Plus } from 'lucide-react'
 import { Button, Input } from '@/components/ui'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { visitTiles, type VenueAlbum } from './utils/venueAlbum'
@@ -63,14 +65,13 @@ function OtherWriter({session,id,close}:{session:Session;id:string;close:()=>voi
 export function History({session,place,waiting,select,write,tags,album,openPhoto}:Props) {
     const [adding,setAdding]=useState(false)
     const [editing,edit]=useState<string>()
-    const visits:PastVisit[]=place.visits?.length ? place.visits : [place]
+    const {visits,first}=album.timeline
     const names=[session.state.self?.displayName||'나',session.state.partner?.displayName||'상대']
     const paired=visits.filter(x=>x.average!=null)
     const average=meanScore(paired.map(x=>x.average))
     const tint=session.state.pair?.reviewStyle
     const blue=session.state.growth?.seat!==1
     const color=(mine:boolean)=>(mine?tint?.self:tint?.partner) || (mine===blue?'blue':'pink')
-    const first=[...visits].reverse().find(x=>!x.optionalRevisit)
     const done=(id:string)=>{setAdding(false);select(id)}
     return <section className={v.history}>
         {average && <div className={v.stats}>
@@ -81,7 +82,7 @@ export function History({session,place,waiting,select,write,tags,album,openPhoto
             })}
         </div>}
         <Timeline items={visits} heading={<header>
-            <h3>방문 기록 <b>{visits.length}회</b></h3>
+            <h3 className={heading.countTitle}>방문 기록<small>{visits.length}회</small></h3>
             <Button variant="ghost" onClick={()=>setAdding(true)} disabled={waiting}>
                 <Plus aria-hidden size={16}/>재방문 기록하기
             </Button>
@@ -98,23 +99,29 @@ export function History({session,place,waiting,select,write,tags,album,openPhoto
                 const initial=first?.id===record.id
                 return <div className={v.entry}>
                     <div className={v.when}>
-                        <Button variant="custom" aria-current={current?'true':undefined} disabled={waiting||current}
-                            onClick={()=>select(record.id)}>
+                        <span className={v.visitLabel}>
                             {formatVisitDay(record.date)}{record.visitTime && ' '+record.visitTime}
-                            <small data-first={initial}>{initial?'첫 방문':'재방문'}</small>
-                            {!current&&<ChevronRight size={15}/>}
-                        </Button>
+                            {visits.length>1 && initial && <small>첫 방문</small>}
+                        </span>
                         {filled&&<Button variant="custom" aria-label={formatVisitDay(record.date)+' 후기 수정'} disabled={waiting} onClick={open}><Pencil size={16}/></Button>}
                     </div>
                     {!!photos?.length && <VisitPhotos photos={photos} date={record.date} openPhoto={openPhoto} session={session}/>}
+                    {!initial && !filled && (record.entries || current) && <div className={v.words}>
+                        <b data-tint={color(true)}>{names[0]}</b>
+                        <Button variant="custom" className={v.note} disabled={waiting} onClick={open}><Pencil size={15} aria-hidden/>후기 남기기</Button>
+                    </div>}
                     {entries.map(entry=><div key={String(entry.mine)} className={v.words}>
                         <b data-tint={color(entry.mine)}>{names[entry.mine?0:1]}</b>
-                        <div>{entry.comment || (entry.labels.length===0?'별점만 남겼어요':'')}
+                        <div data-tags-only={entry.rating==null && !entry.comment?.trim()}>
+                            <ReviewScore value={entry.rating} comment={entry.comment} wrap/>
                             {!!entry.labels.length&&<small>{entry.labels.map(label=>'#'+label).join(' ')}</small>}
                         </div>
                     </div>)}
-                    {!record.optionalRevisit && record.partnerRated && !filled && <small className={v.lock}><LockKeyhole size={14}/>내 후기를 쓰면 상대 후기가 열려요.</small>}
-                    {!filled && (record.entries || current) && <div className={r.review+' '+v.invite} data-tint={color(true)}>
+                    {!record.optionalRevisit && record.partnerRated && !filled && <div className={v.words}>
+                        <b data-tint={color(false)}>{names[1]}</b>
+                        <span className={v.secret} role="img" aria-label="비공개 별점과 후기"><Star size={14} fill="none" aria-hidden/><span className={r.hiddenScore}/><span className={v.privateReview}/></span>
+                    </div>}
+                    {initial && !filled && (record.entries || current) && <div className={r.review+' '+v.invite} data-tint={color(true)}>
                         <Button variant="custom" className={r.write} disabled={waiting} onClick={open}>
                             <Pencil size={19} aria-hidden/>이 장소는 어땠나요?
                         </Button>
@@ -167,18 +174,18 @@ function NewVisit({session,place,select,saved,close}:Pick<Props,"session"|"place
             setWorking(false)
         }
     }
-    return <BottomSheet title="재방문 기록하기" placement="bottom" busy={busy} close={()=>receipt?saved(receipt):close()}>
+    return <BottomSheet title="재방문 기록하기" placement="bottom" busy={busy} canDismiss={()=>!!receipt || !photos.length || window.confirm('선택한 사진을 버리고 닫을까요?')} close={()=>receipt?saved(receipt):close()}>
         {!receipt&&<>
             <label>방문 날짜<Input type="date" required max={dayInKorea()} value={date??''} onChange={e=>{setDate(e.target.value);setExisting(undefined);setError('')}}/></label>
-            <Photos newVisit session={session} place={place} uploading={preparing || working} setUploading={setPreparing}
-                review={{pending:photos,setPending:setPhotos,draft:{},apply:()=>{},selectionError,setSelectionError}}/>
+            {!same && <Photos newVisit session={session} uploading={preparing || working} setUploading={setPreparing}
+                review={{pending:photos,setPending:setPhotos,draft:{},apply:()=>{},selectionError,setSelectionError}}/>}
         </>}
         {error&&<p role="alert">{error}</p>}
         {!same&&!receipt&&<small className={v.hint}>후기는 저장한 뒤에 남길 수 있어요.</small>}
         <BottomCTA>
             {same && !receipt ? <>
                 <p>{date?'이미 이날 방문한 기록이 있어요.':'이미 날짜 미상으로 남긴 기록이 있어요.'}</p>
-                <Button variant="neutral" disabled={busy} onClick={()=>{close();select(same)}}>기존 기록 보기</Button>
+                <Button variant="neutral" disabled={busy} onClick={()=>{if(!photos.length || window.confirm('선택한 사진을 버리고 기존 기록을 볼까요?')){close();select(same)}}}>기존 기록 보기</Button>
             </> : <Button variant="primary" disabled={busy || !!selectionError || date==='' || !!date && date>dayInKorea()} onClick={submit}>
                 {receipt?'사진 저장 다시 시도':'기록하기'}
             </Button>}

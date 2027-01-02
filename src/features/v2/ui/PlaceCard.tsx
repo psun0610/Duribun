@@ -71,7 +71,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
     const label = activity && <small className={pushStyles.activity} data-new={!!fresh}>
         {fresh && <span className={pushStyles.badge} aria-hidden/>}{activity}
     </small>
-    const status = place.optionalRevisit && average==null ? '재방문' : !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
+    const status = place.optionalRevisit && average==null ? '후기 선택 사항' : !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
     const mine=myRated && !partnerRated ? place.myReview?.rating ?? place.myRating : undefined
     const score=myRated && partnerRated ? average : mine
