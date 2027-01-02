@@ -1,3 +1,4 @@
+import { PairScore } from '../PairScore'
 import { VenueBookmark } from '../pairMemory/VenueBookmark'
 import marks from '../pairMemory/VenueBookmark.module.scss'
 import { CalendarDays, MapPin } from 'lucide-react'
@@ -51,13 +52,18 @@ export function DateCard({day,session,show,resolving}:DayCardProps & {resolving?
     </Button>
 }
 
-export function PhotoTile({item,session,show,number}:{item:GalleryItem;session:Session;show:()=>void;number:number}) {
+export function PhotoTile({item,session,show,number,score}:{score?:number;item:GalleryItem;session:Session;show:()=>void;number:number}) {
     const {visit:place}=item
     return <div className={marks.frame}><Button variant="custom" className={s.photoTile}
-        aria-label={[placeName(place),formatDay(place.date),item.path?'사진 '+number:'장소 상세'].join(' ')}
+        aria-label={[placeName(place),formatDay(place.date),score==null?'':'둘의 평균 '+score.toFixed(1)+'점',item.path?'사진 '+number:'장소 상세'].join(' ')}
         onClick={show}>
-        <span><PlacePhoto place={{...place,thumbnail:item.path}} session={session}/></span>
-        <b>{placeName(place)}</b>
-        <time dateTime={place.date ?? undefined}>{visitDate(place.date,dayInKorea())}</time>
+        <span>
+            <PlacePhoto place={{...place,thumbnail:item.path}} session={session}/>
+            {score!=null && <span className={s.galleryScore}><PairScore compact score={score}/></span>}
+        </span>
+        <span className={s.galleryMeta}>
+            <b>{placeName(place)}</b>
+            <time dateTime={place.date ?? undefined}>{visitDate(place.date,dayInKorea())}</time>
+        </span>
     </Button><VenueBookmark session={session} place={place} photo/></div>
 }

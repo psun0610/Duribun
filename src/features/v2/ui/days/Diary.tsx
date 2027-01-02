@@ -116,7 +116,7 @@ export function Diary(props:DiaryProps) {
             </VirtualList>
             : mode==='갤러리' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
                 : <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
-                    {(photo,index)=><PhotoTile key={photo.id} item={photo} session={session} number={index+1}
+                    {(photo,index)=><PhotoTile score={scores.get(venueKey(photo.visit))} key={photo.id} item={photo} session={session} number={index+1}
                         show={()=>detail({id:photo.visit.id})}/>}
                 </VirtualList>
             : <VirtualList items={rows} estimate={122}

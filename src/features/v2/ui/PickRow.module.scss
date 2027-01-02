@@ -101,7 +101,7 @@
 [data-score] {
     .mark {width:24px;height:24px;grid-area:1/1;}
     .mainHeart {fill:var(--primary);color:var(--primary);width:19px;height:19px;}
-    .partnerHeart {width:15px;height:15px;}
+    .partnerHeart {width:15px;height:15px;color:var(--primary-deep);}
     &[data-interest=both] {
         .mainHeart {width:17px;height:17px;transform:translate(-3px,1px) rotate(-9deg);}
         .partnerHeart {width:15px;height:15px;transform:translate(5px,-3px) rotate(13deg);}
