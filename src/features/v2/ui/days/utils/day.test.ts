@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { venueScores } from '../../utils/venueScores'
 import type { Place } from '../../../types'
-import { dayLabel, dayPlaces, dayTitle, dayScene, daysFrom, galleryPhotos, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
+import { dayLabel, dayPlaces, dayTitle, dayScene, daysFrom, galleryPhotos, sortFootprints, editNote, inTimeOrder, photosFor, regionLabel, stepPosition, uniquePlaces } from './day.utils'
 
 const first: Place = {
     id:'A',venueId:'V1',name:'첫 방문',address:'서울 마포구 합정동',region:'서울 마포구',category:'cafe',
@@ -32,6 +33,21 @@ describe('날짜 카드 가제',()=>{
 })
 
 describe('galleryPhotos',()=>{
+    it('갤러리는 방문별 최고·최저점 대신 표시한 누적 평균으로 정렬하고 대표 사진을 유지한다',()=>{
+        const rated={myRated:true,partnerRated:true}
+        const visits=[
+            {...first,...rated,average:5},
+            {...first,...rated,id:'D',date:'2025-01-01',average:1,photos:[{id:'d',path:'d.webp',mine:true}]},
+            {...next,...rated,average:4},
+            {...first,id:'E',venueId:'V3',date:'2026-01-01',photos:[{id:'e',path:'e.webp',mine:true}]},
+        ]
+        const scores=venueScores(visits)
+        const order=(sort:'별점 높은 순'|'별점 낮은 순')=>
+            galleryPhotos(sortFootprints(visits,'갤러리',sort,scores)).map(p=>p.id)
+        expect(order('별점 높은 순')).toEqual(['b','d','e'])
+        expect(order('별점 낮은 순')).toEqual(['d','b','e'])
+        expect(galleryPhotos(sortFootprints(visits.slice(0,1),'갤러리','별점 높은 순',scores))[0].id).toBe('a')
+    })
     const revisit = {...next,venueId:first.venueId,thumbnail:'c.webp',
         photos:next.photos?.map(photo=>({...photo,cover:photo.id==='c'}))}
     it('keeps venue order and opens the visit owning the first visible designated cover',()=>{

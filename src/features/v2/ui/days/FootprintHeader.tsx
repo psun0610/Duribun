@@ -45,7 +45,10 @@ export function FootprintBodyLoading({mode}:{mode:Mode}){
             </span>
         </div>)}
     </div>
-    return <Skeleton variant={mode!=='갤러리'?'footprints':'album'}/>
+    if(mode==='갤러리') return <div className={s.galleryGrid} aria-hidden>
+        {Array.from({length:9},(_,i)=><Bone key={i} className={s.galleryBone}/>)}
+    </div>
+    return <Skeleton variant="footprints"/>
 }
 
 export function FootprintsLoading({atlas=false}:{atlas?:boolean}){

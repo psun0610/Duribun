@@ -9,7 +9,7 @@ import { photoUrl } from '../../types'
 import { PlacePhoto } from '../PlaceCard'
 import { SkeletonImage } from '../SkeletonImage'
 import { dayInKorea, formatDay } from '../utils/journal.utils'
-import { placeName, visitDate } from '../utils/places.utils'
+import { placeName } from '../utils/places.utils'
 import type { Session } from '../types/ui.types'
 import { dayLabel, dayPlaces, dayTitle } from './utils/day.utils'
 import { DayScene } from './DayScene'
@@ -60,10 +60,6 @@ export function PhotoTile({item,session,show,number,score}:{score?:number;item:G
         <span>
             <PlacePhoto place={{...place,thumbnail:item.path}} session={session}/>
             {score!=null && <span className={s.galleryScore}><PairScore compact score={score}/></span>}
-        </span>
-        <span className={s.galleryMeta}>
-            <b>{placeName(place)}</b>
-            <time dateTime={place.date ?? undefined}>{visitDate(place.date,dayInKorea())}</time>
         </span>
     </Button><VenueBookmark session={session} place={place} photo/></div>
 }

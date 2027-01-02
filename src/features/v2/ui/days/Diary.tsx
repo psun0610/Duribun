@@ -18,11 +18,11 @@ import { FootprintHeader, FootprintBodyLoading } from './FootprintHeader'
 import { useJournalChoice } from '../hooks/useJournalChoice'
 import { VirtualList } from '../VirtualList'
 import { copy } from '../const/journal.const'
-import { dayOrders, sortVisits, type Order } from '../utils/footprintSort'
+import { dayOrders, type Order } from '../utils/footprintSort'
 import { matchesPlace } from '../utils/places.utils'
 import { PhotoTile, DateCard } from './Tiles'
 import { DayDetail } from './DayDetail'
-import { daysFrom, galleryPhotos, uniquePlaces } from './utils/day.utils'
+import { daysFrom, galleryPhotos, sortFootprints } from './utils/day.utils'
 import type { DiaryProps, Mode } from './types/day.types'
 import journal from '../Journal.module.scss'
 import s from './Diary.module.scss'
@@ -66,9 +66,7 @@ export function Diary(props:DiaryProps) {
         const matching=places.filter(place=>
             (!due || (!place.optionalRevisit && !place.myRated)) && (!term || matchesPlace(place,term))
         )
-        const grouped=mode==='장소별'||mode==='지역별'||mode==='북마크'
-        const records=grouped ? uniquePlaces(sortVisits(matching,'최신순')) : matching
-        return sortVisits(records,order,grouped?scores:undefined)
+        return sortFootprints(matching,mode,order,scores)
     },[places,order,due,term,mode,scores])
     const rows=sorted
     const days=useMemo(()=>mode==='날짜별'?daysFrom(sorted,dayNotes.notes,dayOrder):[],[mode,sorted,dayNotes.notes,dayOrder])
@@ -115,7 +113,7 @@ export function Diary(props:DiaryProps) {
                 {entry=><DateCard key={entry.id} resolving={pending} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
             : mode==='갤러리' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
-                : <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
+                : <VirtualList columns={3} items={photos} className={s.galleryGrid} estimate={130}>
                     {(photo,index)=><PhotoTile score={scores.get(venueKey(photo.visit))} key={photo.id} item={photo} session={session} number={index+1}
                         show={()=>detail({id:photo.visit.id})}/>}
                 </VirtualList>

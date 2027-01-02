@@ -3,7 +3,8 @@ import type { DayInput, Notes } from '../../../days/days.types'
 import type { Place } from '../../../types'
 import { formatDay, formatVisitDay } from '../../utils/journal.utils'
 import { placeRegion } from '../../utils/places.utils'
-import type { dayOrders } from '../../utils/footprintSort'
+import type { Mode } from '../types/day.types'
+import { sortVisits, type Order, type dayOrders } from '../../utils/footprintSort'
 import type { Day, DayPhoto, GalleryItem } from '../types/day.types'
 
 export const venue = (place:Place) => place.venueId || place.providerId || place.id
@@ -74,6 +75,13 @@ export function inTimeOrder(items:Place[],order:string[] = []) {
 
 // Keep the first sorted visit's slot even when a later visit supplies the cover.
 // Only use photos returned for this viewer. A thumbnail alone grants no access.
+export function sortFootprints(visits:Place[],mode:Mode,order:Order,scores:ReadonlyMap<string,number>) {
+    const grouped=mode==='장소별'||mode==='지역별'||mode==='북마크'
+    // Keep every visit until the gallery has chosen the visible cover for each venue.
+    const records=grouped ? uniquePlaces(sortVisits(visits,'최신순')) : visits
+    return sortVisits(records,order,grouped || mode==='갤러리' ? scores : undefined)
+}
+
 export function galleryPhotos(visits:readonly Place[]):GalleryItem[] {
     const choices = new Map<string,GalleryItem>()
     for (const visit of visits) {
