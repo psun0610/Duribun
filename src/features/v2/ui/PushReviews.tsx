@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/Button'
+import { ErrorState } from '@/components/ui/ErrorState'
 import { useEffect } from 'react'
-import { Bell, CheckCheck } from 'lucide-react'
+import { CheckCheck } from 'lucide-react'
 
 import type { PlaceList, Session, Target } from './types/ui.types'
 import type { PushDestination } from './types/push.types'
@@ -16,16 +16,6 @@ import styles from './Push.module.scss'
 interface ReviewSource {
     session: Session
     data: PlaceList
-}
-
-export const ReviewBell = ({session, data, open}: ReviewSource & {open: () => void}) => {
-    const count = unreadReviews(data.places, session.push?.fresh.reviews).length
-    const ready = data.result?.ok && (!session.push || session.push.value)
-    return <Button size="icon" variant="neutral" type="button" className={styles.bell} aria-haspopup="dialog" onClick={open}
-        aria-label={ready ? PUSH_COPY.opened + ' ' + count + '곳' : PUSH_COPY.opened}>
-        <Bell size={21} aria-hidden/>
-        {count > 0 && <span className={styles.reviewDot} aria-hidden/>}
-    </Button>
 }
 
 interface PushReviewsProps extends ReviewSource {
@@ -52,10 +42,7 @@ export const PushReviews = ({session, data, batch, detail, close}: PushReviewsPr
     return <BottomSheet className={styles.batch} title={write ? PUSH_COPY.pending : PUSH_COPY.opened} close={close}>
         <ListState session={session} data={data}/>
         {loading && <Skeleton variant="list"/>}
-        {failed && <div>
-            <p role="alert">{PUSH_COPY.reviewError}</p>
-            <Button variant="neutral" type="button" onClick={push.reload}>다시 불러오기</Button>
-        </div>}
+        {failed && <ErrorState compact={!!places.length} message={PUSH_COPY.reviewError} retry={push.reload} label="다시 불러오기"/>}
         {data.result?.ok && !loading && !failed && !places.length && (write ? <p>{PUSH_COPY.expired}</p>
             : <p role="status" className={styles.caughtUp}>
                 <CheckCheck size={31} aria-hidden/>{PUSH_COPY.caughtUp}

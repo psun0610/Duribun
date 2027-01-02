@@ -36,7 +36,8 @@ import { useScreenExit } from './hooks/usePushSeen'
 import type { ReadScreen } from './utils/screenReads'
 import { hasNew } from './utils/push.utils'
 import { PUSH_COPY } from './const/push.const'
-import { PushReviews, ReviewBell } from './PushReviews'
+import { PushReviews } from './PushReviews'
+import { NotificationBell, NotificationInbox } from './NotificationInbox'
 import pushStyles from './Push.module.scss'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SaveProgress } from './SaveProgress'
@@ -87,8 +88,7 @@ const JournalContent = ({api, initialRoute = {}, journal}: Props & {journal: Ret
         if (entry.loading) return <JournalLoading route={initialRoute}/>
         if (entry.failed || entry.route === null) return <main className={styles.app}>
             <section className={styles.empty}>
-                <p role="alert">{entry.failed ? PUSH_COPY.retry : PUSH_COPY.expired}</p>
-                {entry.failed && <Button variant="neutral" onClick={entry.retry}>다시 시도하기</Button>}
+                <ErrorState message={entry.failed ? PUSH_COPY.retry : PUSH_COPY.expired} retry={entry.failed ? entry.retry : undefined}/>
                 <Button variant="neutral" onClick={entry.dismiss}>홈으로</Button>
             </section>
         </main>
@@ -178,10 +178,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         setSheet('visited')
     }
     const atlasVisible = tab === 'map' && !wardrobe && !journey
-    // The unread review bell needs visited places even when opening directly on Date Pick.
+    const inbox=sheet==='unreadReviews'
     const visits = usePlaces(session,'visited', !journey)
     const mapPlaces=useMemo(()=>locations(visits.places),[visits.places])
-    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || sheet==='venueBookmarks' || !!focusId))
+    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || inbox || sheet==='venueBookmarks' || !!focusId))
     const screens:ReadScreen[]=[]
     if(tab==='wish')screens.push('wish')
     const bell=sheet==='unreadReviews' || sheet==='pushReviews'
@@ -279,7 +279,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
                 <Button size="icon" variant="neutral" className={styles.myLink} onClick={()=>show('me')} aria-label="마이" aria-current={tab==='me'?'page':undefined}>
                     <UserRound size={19} fill="currentColor" aria-hidden/>
                 </Button>
-                <ReviewBell session={session} data={visits} open={() => setSheet('unreadReviews')}/>
+                <NotificationBell session={session} open={() => setSheet('unreadReviews')}/>
                 <Button size="icon" variant="neutral" aria-label="장소 검색" aria-expanded={tab === 'home' && search} onClick={() => {
                     if (tab === 'home' && search) return closeSearch()
                     // Switching tabs already adds a history entry. Reuse it so
@@ -347,8 +347,10 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
             pending={visits.pending||candidates.pending} close={close} show={id=>setTarget({id})}/>}
         {sheet==='couple' && <Suspense fallback={<BottomSheet title="커플 정보" close={close}><Skeleton variant="couple"/></BottomSheet>}>
             <PairStatus session={session} close={close} choose={() => setJourney('choose')}/></Suspense>}
-        {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&
-            <PushReviews session={session} data={visits} batch={sheet === 'pushReviews' ? batch : undefined} close={close} detail={setTarget}/>}
+        {inbox && <NotificationInbox session={session} visits={visits} picks={candidates} close={close}
+            detail={setTarget} couple={()=>setSheet('couple')}/>}
+        {sheet === 'pushReviews' &&
+            <PushReviews session={session} data={visits} batch={batch} close={close} detail={setTarget}/>}
         {(sheet === 'settings' || sheet === 'legend' || sheet === 'book') &&
         <Notebook session={session} sheet={sheet} open={setSheet} places={visits.places} walking={walking}
             onMap={onMap} setWalking={next => {

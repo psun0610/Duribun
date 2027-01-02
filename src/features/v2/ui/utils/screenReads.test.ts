@@ -47,3 +47,11 @@ describe('화면 이탈 시에만 읽음',()=>{
         expect(extraAddress('경기 광명시','경기','경기')).toBe('경기 광명시')
     })
 })
+
+it('acknowledges only displayed inbox events including alerts without place IDs',()=>{
+    const tracker=createScreenReads()
+    const initial=[...events,{id:'day',kind:6,target:null}]
+    tracker.sync(['bell'],initial)
+    tracker.exposeNotifications(['day','a','new'])
+    expect(tracker.sync([],[...initial,{id:'new',kind:7,target:null}])).toEqual(['a','day'])
+})

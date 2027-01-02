@@ -74,3 +74,27 @@ export const reviewBatch = ({kind, targets}: PushDestination, visits: Place[]) =
     return visits.filter(place => ids.has(place.id) && place.kind === 'visited' &&
         place.partnerRated && (kind === 3 ? place.myRated : kind === 2 && !place.myRated))
 }
+
+export const inboxKinds = [1,2,3,5,6,7] as const
+export type InboxKind = typeof inboxKinds[number]
+export type InboxRow = {id:string;kind:InboxKind;subject?:Place}
+
+// Preserve the server's newest-first order. Only resolve targets from this couple's lists.
+export function inboxRows(items:PushItem[] = [], visits:Place[], picks:Place[]) {
+    const rows:InboxRow[]=[]
+    if (!items.length) return rows
+    const places=new Map([...visits,...picks].map(place=>[place.id,place]))
+    for(const {id,kind,target} of items) {
+        if(kind===6 || kind===7) {
+            rows.push({id,kind})
+            continue
+        }
+        const subject=target && places.get(target)
+        if(!subject)continue
+        if((kind===1 || kind===5) && subject.kind==='candidate' && subject.partner && subject.mine===(kind===1))
+            rows.push({id,kind,subject})
+        if((kind===2 || kind===3) && subject.kind==='visited' && subject.partnerRated && subject.myRated===(kind===3))
+            rows.push({id,kind,subject})
+    }
+    return rows
+}

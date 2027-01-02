@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PushItem } from '../../pushClient'
 import type { Place } from '../../types'
 import { ALL_PUSH_KINDS, PUSH_GROUPS } from '../const/push.const'
-import { detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reconcileReads, reviewBatch, unreadReviews } from './push.utils'
+import { inboxRows, detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reconcileReads, reviewBatch, unreadReviews } from './push.utils'
 
 const event = (kind: number, target: string | null): PushItem =>
     ({id:String(kind), kind, target})
@@ -100,4 +100,14 @@ describe('PUSH-01 journal destinations', () => {
         expect(hasNew(unseen,'map')).toBe(false)
         expect(hasNew(newActivities([]),'home')).toBe(false)
     })
+})
+
+it('combines current notifications in server order and excludes revoked or stale targets',()=>{
+    const visits=[visit('r',true,true),visit('t',false,true)]
+    const candidates:Place[]=[{...visit('p',false,false),kind:'candidate',partner:true,mine:false},
+        {...visit('both',false,false),kind:'candidate',partner:true,mine:true}]
+    const events=[event(7,null),event(1,'both'),event(5,'p'),event(2,'t'),event(3,'r'),event(6,null),
+        event(4,null),event(1,'p'),event(3,'t'),event(2,'r'),event(5,'removed')]
+    expect(inboxRows(events,visits,candidates).map(row=>row.kind)).toEqual([7,1,5,2,3,6])
+    expect(inboxRows(events,[],[]).map(row=>row.kind)).toEqual([7,6])
 })

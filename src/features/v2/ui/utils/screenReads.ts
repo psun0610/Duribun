@@ -22,6 +22,12 @@ export function createScreenReads() {
             }
             return (unread??[]).filter(event=>leaving.has(event.id)).map(event=>event.id)
         },
+        exposeNotifications(ids:string[]) {
+            const visit=open.get('bell')
+            if(!visit?.entry)return
+            const shown=new Set(ids)
+            for(const item of visit.entry)if(shown.has(item.id))visit.seen.add(item.id)
+        },
         expose(key:ReadScreen,targets:Iterable<string>,kind:'pick'|2|3) {
             const visit=open.get(key)
             if(!visit?.entry)return
