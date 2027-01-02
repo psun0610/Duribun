@@ -2,14 +2,14 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/browser'
 import type { PushItem } from '../pushClient'
-import { Bell, BookOpen, CalendarHeart, CheckCheck, ChevronRight, Heart, Link2, MapPinPlus, PenLine } from 'lucide-react'
+import { Bell, BookOpen, CalendarHeart, Camera, Heart, Link2, MapPinPlus, PenLine, Unlink, UserRoundPen } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { PUSH_COPY } from './const/push.const'
-import { Skeleton } from './Skeleton'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { DuriEmpty } from './DuriEmpty'
 import type { PlaceList, Session, Target } from './types/ui.types'
-import { inboxKinds, inboxRows } from './utils/push.utils'
-import { placeName } from './utils/places.utils'
+import { type InboxMeta, inboxKinds, inboxPreview, inboxRows, notificationTime } from './utils/push.utils'
 import s from './Push.module.scss'
 
 export function NotificationBell({session,open}:{session:Session;open:()=>void}) {
@@ -21,7 +21,7 @@ export function NotificationBell({session,open}:{session:Session;open:()=>void})
     </Button>
 }
 
-type Notification = PushItem & {read:boolean;createdAt:string;expiresAt:string|null}
+type Notification = PushItem & InboxMeta & {read:boolean;createdAt:string;expiresAt:string|null}
 
 function useInbox(session:Session) {
     const space=session.state.coupleId
@@ -72,7 +72,14 @@ export function NotificationInbox({session,visits,picks,detail,couple,close}:Pro
     const unread=push?.value?.unread
     const {history,error,refresh,pending}=useInbox(session)
     const items=history??unread
-    const read=useMemo(()=>new Set(history?.filter(item=>item.read).map(item=>item.id)),[history])
+    const events=useMemo(()=>new Map(history?.map(item=>[item.id,item])),[history])
+    const [now,setNow]=useState(Date.now)
+    useEffect(()=>{
+        const update=()=>setNow(Date.now())
+        const timer=window.setInterval(update,15000)
+        document.addEventListener('visibilitychange',update)
+        return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',update)}
+    },[])
     const screens=push?.screens
     useEffect(()=>{void reload?.()},[reload])
     const rows=useMemo(()=>inboxRows(items,visits.places,picks.places),[items,visits.places,picks.places])
@@ -82,37 +89,41 @@ export function NotificationInbox({session,visits,picks,detail,couple,close}:Pro
     const failed=error || push?.error===PUSH_COPY.loadError || required.some(list=>list.result && !list.result.ok)
     const loading=!failed && (pending || (push && !unread) || required.some(list=>!list.result))
     const partner=session.state.partner?.displayName || '상대'
-    const labels={
-        1:[Heart,'둘 다 PICK했어요'],
-        2:[PenLine,partner+'님이 먼저 후기를 남겼어요'],
-        3:[BookOpen,'두 사람의 후기가 열렸어요'],
-        5:[MapPinPlus,partner+'님이 데이트 픽을 추가했어요'],
-        6:[CalendarHeart,'우리 기념일을 확인해 보세요'],
-        7:[Link2,'커플 연결 상태가 바뀌었어요'],
-    } as const
+    const icons={1:Heart,2:PenLine,3:BookOpen,5:MapPinPlus,6:CalendarHeart,7:Link2,8:Camera,9:UserRoundPen,10:CalendarHeart} as const
     useEffect(()=>{
-        if(!document.hidden && !failed)screens?.exposeNotifications(rows.map(row=>row.id))
-    },[screens,rows,failed])
+        if(!document.hidden && !failed)screens?.exposeNotifications(rows.map(row=>row.id),history)
+    },[screens,rows,failed,history])
     return <BottomSheet title="알림" className={s.batch} close={close}>
         {rows.map(({id,kind,subject})=>{
-            const [Icon,label]=labels[kind]
-            const name=subject ? subject.live==='loading' && !subject.userPlaceName ? '장소 상세 보기' : placeName(subject) : '커플 정보'
+            const event=events.get(id)
+            const Icon=kind===7 && event?.revision===1 ? Unlink : icons[kind]
+            const stamp=notificationTime(event?.createdAt,now)
+            const preview=inboxPreview({id,kind,subject},partner,event,now)
             return <Button key={id} variant="custom" className={s.notification} type="button"
                 onClick={()=>subject ? detail({id:subject.id,write:kind===2,fromPush:true}) : couple()}>
-                <span><Icon size={19} aria-hidden/></span>
-                <span><strong>{label}{!read.has(id) && <span className={s.inboxDot} role="img" aria-label="읽지 않음"/>}</strong><small>{name}</small></span>
-                <ChevronRight size={17} aria-hidden/>
+                <span><Icon size={19} aria-hidden/>{!event?.read && <span className={s.inboxDot} role="img" aria-label="읽지 않음"/>}</span>
+                <span className={s.preview}>
+                    <span>{preview.line.map((part,i)=>typeof part==='string'?part:<strong key={i}>{part.bold}</strong>)}</span>
+                    {preview.quote && <small>“{preview.quote}”</small>}
+                </span>
+                {stamp && <time dateTime={event?.createdAt}>{stamp}</time>}
             </Button>
         })}
-        {loading && <Skeleton variant="list"/>}
+        {loading && !rows.length && <div className={s.waiting} role="status" aria-label="알림 불러오는 중">
+            {[true,false,true].map((two,i)=><div className={s.notification} key={i}>
+                <Skeleton className={s.iconBone}/>
+                <span className={s.lines}><Skeleton/>{two && <Skeleton/>}</span>
+                <Skeleton className={s.timeBone}/>
+            </div>)}
+        </div>}
         {failed && <ErrorState compact={rows.length>0}
             message={rows.length?'일부 알림을 불러오지 못했어요.':'알림을 불러오지 못했어요.'}
             label="다시 불러오기" retry={async()=>{
                 await Promise.all([refresh(),reload?.(),...required.filter(list=>!list.result?.ok).map(list=>list.reload())])
             }}/>}
-        {!failed && !loading && !rows.length && <p role="status" className={s.caughtUp}>
-            <CheckCheck size={31} aria-hidden/>새로운 알림이 없어요
-        </p>}
+        {!failed && !loading && !rows.length && <div role="status" className={s.caughtUp}>
+            <DuriEmpty title="아직 알림이 없어요" description="새로운 소식이 생기면 여기에 알려드릴게요."/>
+        </div>}
         {!loading && !failed && !!rows.length && <p className={s.retention}>읽은 알림은 14일 동안 보관해요.</p>}
     </BottomSheet>
 }

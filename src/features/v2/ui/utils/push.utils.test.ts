@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PushItem } from '../../pushClient'
 import type { Place } from '../../types'
 import { ALL_PUSH_KINDS, PUSH_GROUPS } from '../const/push.const'
-import { inboxRows, detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reconcileReads, reviewBatch, unreadReviews } from './push.utils'
+import { inboxPreview, notificationTime, inboxRows, detailActivity, hasNew, matchesSeen, newActivities, pushEntry, reconcileReads, reviewBatch, unreadReviews } from './push.utils'
 
 const event = (kind: number, target: string | null): PushItem =>
     ({id:String(kind), kind, target})
@@ -110,4 +110,46 @@ it('combines current notifications in server order and excludes revoked or stale
         event(4,null),event(1,'p'),event(3,'t'),event(2,'r'),event(5,'removed')]
     expect(inboxRows(events,visits,candidates).map(row=>row.kind)).toEqual([7,1,5,2,3,6])
     expect(inboxRows(events,[],[]).map(row=>row.kind)).toEqual([7,6])
+})
+
+it('shows elapsed time across midnight and year changes without a calendar date',()=>{
+    const now=Date.parse('2027-01-01T00:01:00+09:00')
+    const label=(seconds:number)=>notificationTime(new Date(now-seconds*1000).toISOString(),now)
+    expect(label(59)).toBe('방금')
+    expect(label(60)).toBe('1분 전')
+    expect(label(3599)).toBe('59분 전')
+    expect(label(3600)).toBe('1시간 전')
+    expect(label(86399)).toBe('23시간 전')
+    expect(label(86400)).toBe('1일 전')
+    expect(label(86400*13)).toBe('13일 전')
+    expect(notificationTime(undefined,now)).toBeNull()
+    expect(notificationTime('invalid',now)).toBeNull()
+})
+
+it('previews only unlocked reviews and keeps names separate for bold display',()=>{
+    const subject={...visit('a',false,true),partnerPreview:'좋은   저녁',partnerRating:4,preview:'내 후기'}
+    expect(inboxPreview({id:'a',kind:2,subject},'봄').line[0]).toEqual({bold:'봄'})
+    expect(inboxPreview({id:'a',kind:3,subject},'봄').quote).toBeUndefined()
+    subject.myRated=true
+    expect(inboxPreview({id:'a',kind:3,subject},'봄').quote).toBe('좋은 저녁')
+    subject.partnerPreview=' '
+    expect(inboxPreview({id:'a',kind:3,subject},'봄').line).toContain('4.0점을 남겼어요.')
+})
+it('supports non-place activity and emphasizes both nicknames',()=>{
+    const rows=inboxRows([8,9,10].map(kind=>event(kind,null)),[],[])
+    expect(rows.map(r=>r.kind)).toEqual([8,9,10])
+    expect(inboxPreview(rows[1],'준이',{priorName:'준돌',changedName:'준이'}).line)
+        .toEqual([{bold:'준돌'},'님이 닉네임을 ‘',{bold:'준이'},'’로 바꿨어요.'])
+    for(const [name,ending] of [['봄','으로'],['준돌','로'],['준이','로']])
+        expect(inboxPreview(rows[1],'봄',{priorName:'하루',changedName:name}).line.at(-1)).toBe('’'+ending+' 바꿨어요.')
+    for(const row of rows)expect(inboxPreview(row,'준돌').line[0]).toEqual({bold:'준돌'})
+})
+it('keeps anniversary wording current across Seoul midnight',()=>{
+    const row={id:'a',kind:6} as const
+    const meta={milestoneDay:'2027-01-01',revision:0}
+    const midnight=Date.parse('2027-01-01T00:00:00+09:00')
+    expect(inboxPreview(row,'봄',meta,midnight-1).line[0]).toBe('내일은 ')
+    expect(inboxPreview(row,'봄',meta,midnight).line[0]).toBe('오늘은 ')
+    expect(inboxPreview(row,'봄',meta,midnight).line[2]).toEqual({bold:'100일'})
+    expect(inboxPreview(row,'봄',{...meta,revision:2},midnight+86400000).line[1]).toEqual({bold:'2주년'})
 })
