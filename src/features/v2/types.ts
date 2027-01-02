@@ -43,6 +43,12 @@ export type Review = {
     previousRating?: number | null
 }
 export type PastVisit = {
+    photos?: Photo[]
+    version?: number
+    optionalRevisit?: boolean
+    partnerRated?: boolean
+    partnerRating?: number | null
+    entries?: {mine:boolean;comment:string;labels:string[];rating:number}[]
     id: string
     date: string | null
     visitTime?: string | null
@@ -53,6 +59,8 @@ export type PastVisit = {
     myRating?: number | null
 }
 export type Place = {
+    optionalRevisit?: boolean
+    hasPickSource?: boolean
     venueId?: string
     visits?: PastVisit[]
     id: string

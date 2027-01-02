@@ -43,6 +43,8 @@
     small { font-size:var(--type-caption); }
 }
 .heading .info { padding:var(--space-12) var(--space-8); }
+.item[data-first] .heading {min-height:calc(3rem + 2 * var(--heading-inset));}
+.item[data-first] .info {padding-block:var(--heading-inset);}
 .info .newPick {
     top:1px;right:1px;pointer-events:none;background:var(--primary);
 }

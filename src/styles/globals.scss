@@ -48,7 +48,8 @@
     // Keep the hit floor on compact toolbars even when the text grows.
     --tool-target: clamp(44px, 13vw, var(--touch-target));
     --section-title-line: 1.5rem;
-    --page-heading-gap: clamp(var(--heading-gap), 3.7vw, var(--feature-gap));
+    --topbar-content-gap: var(--space-4);
+    --page-heading-gap: var(--space-8);
     --media-title-gap: clamp(var(--heading-gap), 2cqi, 1.25rem);
     --page-bottom: 6.875rem;
     --desktop-action-space: 6.5rem;

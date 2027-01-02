@@ -25,7 +25,7 @@ import styles from './Journal.module.scss'
 import push from './Push.module.scss'
 import s from './PickRow.module.scss'
 
-export function PickRow({place,session,expanded,disabled,reveal,onRevealed,select,more,visit,toggle}:PickRowProps) {
+export function PickRow({first,place,session,expanded,disabled,reveal,onRevealed,select,more,visit,toggle}:PickRowProps) {
     const {id,mine,partner,category,memo,thumbnail}=place
     const address=extraAddress(place.address,placeRegion(place),shortRegion(place))
     const name=placeName(place)
@@ -46,7 +46,7 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
         })
         return ()=>cancelAnimationFrame(frame)
     },[reveal,onRevealed])
-    return <article ref={row} className={s.item} data-expanded={expanded}>
+    return <article ref={row} data-first={first || undefined} className={s.item} data-expanded={expanded}>
         <div className={s.top} data-interest={state}>
             <Button variant="custom" className={s.heading} aria-expanded={expanded} aria-controls={panel} onClick={select}
                 aria-description={fresh ? PUSH_COPY.newActivity : undefined}>
@@ -84,7 +84,7 @@ export function PickRow({place,session,expanded,disabled,reveal,onRevealed,selec
                 <div className={s.body}>
                     {!address && place.live==='loading' ? <Skeleton variant="action" label="주소 불러오는 중"/> : address && <p><MapPin size={16} aria-hidden/>{address}</p>}
                     {memo && <p><Pencil size={15} aria-hidden/>{memo}</p>}
-                    <PickSource session={session} placeId={id} enabled={expanded || keepContent}/>
+                    {place.hasPickSource!==false && <PickSource session={session} placeId={id} enabled={expanded || keepContent} showLoading={place.hasPickSource===true}/>}
                     {(expanded || keepContent) && thumbnail && <div className={s.photo}><PlacePhoto session={session} place={place} large/></div>}
                     <div className={s.actions}>
                         <Button variant="secondary" onClick={visit} disabled={disabled}>

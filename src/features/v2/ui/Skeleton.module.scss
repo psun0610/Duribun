@@ -77,6 +77,7 @@
     .row { padding:var(--space-12) var(--space-8); border-bottom:1px solid $color-line; }
     .row>i:first-child { width:48px; flex:none; }
     .row {min-height:calc(4.5rem + 1px);}
+    .row:first-child {padding-block:var(--heading-inset);min-height:calc(3rem + 2 * var(--heading-inset) + 1px);}
     .row>i:nth-last-child(2) {width:22px;height:20px;flex:none;}
     .row>i:last-child {width:14px;height:12px;flex:none;}
     @container picks (max-width:20rem) {

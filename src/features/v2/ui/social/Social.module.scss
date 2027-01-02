@@ -1,5 +1,23 @@
 @use '../../../../styles/variables' as *;
 .panel, .settings, .group, .actions {display:grid; min-width:0; gap:var(--space-12);}
+.friendSections {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--feature-gap);}
+.friendEmpty {
+    display:grid;
+    place-items:center;
+    min-height:clamp(18rem, 76svh, 44rem);
+    >section {
+        display:grid;
+        justify-items:center;
+        gap:var(--space-8);
+        width:100%;
+        padding-block:var(--space-16);
+        >img {margin-block-end:var(--space-8);}
+        >h2 {color:$color-pine;}
+        >p {margin:0; color:$color-muted;}
+        >button {width:100%;margin-block-start:var(--space-16);}
+    }
+    &[data-compact] {min-height:0;}
+}
 .panel {
     grid-template-columns:minmax(0,1fr);
     gap:0;

@@ -86,7 +86,7 @@ export function PendingBody({variant,path}:PendingProps) {
             <h3>방문 순서</h3><Skeleton variant="list"/>
         </>
         case 'monthly': case 'taste': return <ReportLoading kind={variant}/>
-        case 'friends': return <><Button variant="primary" disabled>친구 초대 또는 코드 입력</Button><Skeleton variant="friendList"/></>
+        case 'friends': return <div className={social.friendSections}><Button variant="primary" disabled>친구 초대 또는 코드 입력</Button><Skeleton variant="friendList"/></div>
         case 'push': return <div className={push.options}>
             <div className={styles.row}><strong>{PUSH_COPY.master}</strong><Skeleton variant="action"/></div>
             <PushGroups/>

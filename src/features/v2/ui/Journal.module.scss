@@ -70,7 +70,7 @@ $separator: $color-line;
 .title {
     position:sticky; top:0rem; z-index:10; background:var(--surface);
     min-height:calc(3.75rem + env(safe-area-inset-top));
-    padding-top:env(safe-area-inset-top); margin-bottom:var(--space-4);
+    padding-top:env(safe-area-inset-top); margin-bottom:var(--topbar-content-gap);
     button { background:transparent; padding:0; min-height:var(--touch-target); }
     // Flex sizing can collapse both names to zero on WebKit.
     >div { display:grid; grid-template-columns:repeat(3,var(--tool-target)); flex:none; min-width:0; gap:var(--space-2); }
@@ -189,7 +189,12 @@ $separator: $color-line;
 .picker>.bar { margin:0; min-height:var(--section-title-height); }
 .picker>.bar h1, .picker>.bar h2 {font-size:var(--type-title);}
 .picker .pickTabs {margin-block:var(--control-gap) 0;}
-.picker + .choices>header {margin-top:var(--heading-gap);}
+.picker + .choices>header {
+    // Allow for the transparent part of the chip and the header's touch target.
+    margin-top:calc(var(--section-gap) - (var(--touch-target) - var(--space-36)) / 2 - (var(--section-title-height) - var(--section-title-line)) / 2);
+    margin-bottom:0;
+}
+.choices > [data-skeleton=pickRows] {padding:0;}
 .records>.row,.records>button { margin-bottom:var(--space-16); }
 .records>h2 { margin:var(--space-16) 0 var(--space-12); }
 .album,.ratings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-16) var(--space-8); }
@@ -410,7 +415,7 @@ $separator: $color-line;
     .app:is([data-journal-workspace],[data-journal-home]) {
         width:min(100% - 2 * var(--gutter),510px);
         .title {
-            min-height:calc(3.75rem + env(safe-area-inset-top)); margin-bottom:var(--space-4);
+            min-height:calc(3.75rem + env(safe-area-inset-top)); margin-bottom:var(--topbar-content-gap);
             color:var(--foreground);
             >div { margin-right:calc(-1 * var(--space-8)); gap:0; }
             >div>button:last-child { flex-basis:var(--touch-target); }

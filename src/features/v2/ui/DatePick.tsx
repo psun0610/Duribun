@@ -103,7 +103,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
             {initial && <Skeleton variant="pickRows" label="후보 불러오는 중"/>}
             {error && !confirm && <p role="alert">{error}</p>}
             <VirtualList items={items} estimate={73} retainId={active}>
-                {p => <PickRow key={p.id} place={p} session={session} disabled={disabled}
+                {(p,index) => <PickRow first={index===0} key={p.id} place={p} session={session} disabled={disabled}
                     expanded={active===p.id} reveal={reveal===p.id} onRevealed={()=>setReveal('')}
                     select={()=>select(active===p.id?'':p.id)} more={()=>setMenu({place:p,initial:'menu'})}
                     visit={()=>setMenu({place:p,initial:'visit'})} toggle={()=>toggle(p)}/>}

@@ -207,7 +207,7 @@ export function Sharing({session,close,placeId,sharedList}:{session:Session;clos
 type Source={label?:string; failed:boolean}
 const sources=new WeakMap<Session['api'],{scope:string;entries:Map<string,Promise<Source>>}>()
 
-export function PickSource({session,placeId,enabled=true}:{session:Session;placeId:string;enabled?:boolean}) {
+export function PickSource({session,placeId,enabled=true,showLoading=true}:{session:Session;placeId:string;enabled?:boolean;showLoading?:boolean}) {
     const {request}=useSocial(session)
     const {api,state,revision}=session
     const scope=JSON.stringify([state.self?.id,state.coupleId,revision])
@@ -235,7 +235,7 @@ export function PickSource({session,placeId,enabled=true}:{session:Session;place
         return ()=>{alive=false}
     },[enabled,request,placeId,scope,key,api,current])
     if(!enabled)return null
-    if(!current)return <small aria-busy="true"><Skeleton variant="action" label="추천 출처 불러오는 중"/></small>
+    if(!current)return showLoading?<small aria-busy="true"><Skeleton variant="action" label="추천 출처 불러오는 중"/></small>:null
     if(current.failed)return <Button variant="ghost" onClick={()=>set(undefined)}>추천 출처 다시 확인</Button>
     return current.label?<small>{current.label} 커플의 추천</small>:null
 }

@@ -112,6 +112,7 @@ export interface PickProps extends CollectionProps {
 }
 
 export interface PickRowProps extends PlaceCardProps {
+    first?: boolean
     expanded:boolean
     disabled:boolean
     reveal:boolean
