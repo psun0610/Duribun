@@ -9,11 +9,11 @@
         display:flow-root;
         line-height:var(--section-title-line);
         .value {
-            float:inline-start;
-            height:var(--section-title-line);
+            vertical-align:middle;
+            line-height:1;
             margin-inline-end:var(--space-8);
         }
-        .comment {white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;}
+        .comment {display:inline;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;}
     }
     .comment {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 }
