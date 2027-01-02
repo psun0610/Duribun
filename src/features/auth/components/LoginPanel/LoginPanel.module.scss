@@ -75,10 +75,9 @@
 
 .providerButton {
     @include buttons.action;
-    font-size: var(--type-control);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-body);
     flex-wrap: wrap;
+    letter-spacing: normal;
+    text-shadow: none;
 
     strong {
         border-radius: 8px;
@@ -91,19 +90,49 @@
     &[aria-busy=true] { cursor: progress; }
 }
 
-.kakao { background: #fee500; color: #251f0c; }
+// Keep each provider's own mark and optical padding within the same touch target.
+.mark {
+    display:grid;
+    place-items:center;
+    flex: none;
+    position:relative;
+    width:var(--space-20);
+    height:var(--space-20);
+    overflow:hidden;
+    img { position:absolute; max-width:none; width:var(--login-art); height:var(--login-art); }
+}
+.kakao {
+    .mark img { translate:0 -.0625rem; }
+    --login-art:2.25rem;
+    background:#fee500;
+    color:rgb(0 0 0 / 85%);
+    border-radius:12px;
+}
 .naver {
-    background: #03a94d;
-    color: white;
-    font-size: var(--type-heading);
-    font-weight: var(--weight-strong);
+    --login-art:1.5rem;
+    .mark { width:calc(var(--login-art) * 20 / 26); } // visible N within the SVG viewBox
+    background:#03a94d;
+    color:white;
 }
 .naver:disabled { background: $color-muted-surface; color: $color-muted; }
-.google { background: white; border: 1px solid #d5dbd8; }
+.google {
+    --login-art:2.5rem;
+    padding-inline:var(--space-12);
+    background:#fff;
+    color:#1f1f1f;
+    border:1px solid #747775;
+    gap:var(--space-10);
+}
 
 .emailLink {
     @include buttons.action;
     @include buttons.secondary;
+}
+.providerButton, .emailLink {
+    font-family: $font-body;
+    font-size: var(--type-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--space-20);
 }
 @media (min-width: 880px) {
     .login { max-width: 1100px; padding: var(--space-16) var(--space-40) var(--space-40); }
@@ -138,3 +167,6 @@
 @media (hover: hover) {
     .providerButton:not(.naver):enabled:hover { filter: brightness(.97); }
 }
+
+
+.login .privacy { font-size: var(--type-caption); color: var(--text-secondary); text-decoration: underline; text-underline-offset: .2em; margin-inline: auto; }

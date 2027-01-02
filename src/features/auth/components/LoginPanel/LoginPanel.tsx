@@ -36,8 +36,8 @@ export const LoginPanel = ({ hasAuthError = false, mode, next = '/app' }: LoginP
                         {getLoginProviders().map(provider => (
                             <Submit key={provider.value} name="provider" value={provider.value} disabled={provider.disabled}
                                 className={[styles.providerButton, styles[provider.value]].join(' ')}>
-                                <Image alt="" height="26" src={provider.iconSrc} width="26" />
-                                {provider.label}
+                                <span className={styles.mark} aria-hidden><Image unoptimized alt="" height="48" src={provider.iconSrc} width="48" /></span>
+                                <span>{provider.label}</span>
                                 {provider.disabled && <strong>{copy.review}</strong>}
                             </Submit>
                         ))}
