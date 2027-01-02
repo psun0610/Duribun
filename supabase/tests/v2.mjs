@@ -200,7 +200,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   if(file.endsWith('_venue_bookmarks.sql')){
     await db.exec('begin')
     try {
-      await db.exec(readFileSync(new URL(file,base),'utf8'))
+      await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
       await as(A)
       await ok('create',{name:'test'})
       const {code}=await ok('state')
@@ -230,7 +230,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
   if(file==='20270218000000_revisit_timeline.sql' || file==='20270219000000_visit_album.sql' || file.endsWith('recent_footprint_reviews.sql')) {
     await db.exec('begin')
     try {
-      await db.exec(readFileSync(new URL(file,base),'utf8'))
+      await db.exec(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'))
       await as(A)
       await ok('create',{name:'test'})
       const {code}=await ok('state')
