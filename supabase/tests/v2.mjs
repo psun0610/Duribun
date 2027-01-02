@@ -197,6 +197,58 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     const {verifyPairGrowth} = await import('./pair-growth.mjs')
     await verifyPairGrowth(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings})
   }
+  if(file==='20270218000000_revisit_timeline.sql' || file==='20270219000000_visit_album.sql') {
+    await db.exec('begin')
+    try {
+      await db.exec(readFileSync(new URL(file,base),'utf8'))
+      await as(A)
+      await ok('create',{name:'test'})
+      const {code}=await ok('state')
+      await as(B)
+      await ok('join',{code})
+      await as(A)
+      const get=async id=>(await ok('detail',{id})).place
+      const first=(await ok('register',{kind:'visited',userRegionCode:'서울',userPlaceName:'우리 카페',category:'cafe',
+        providerId:'99121',liveQuery:'서울 우리 카페',date:'2024-02-29'})).id
+      const next=(await ok('register',{kind:'visited',revisitId:first,version:(await get(first)).version,date:'2024-03-01'})).id
+      const review=async(id,comment)=>ok('review',{id,version:(await get(id)).version,metrics:[],comment,tagIds:[],rating:4.5,reviewMode:'simple',reviewCategory:'cafe'})
+      await review(first,'hidden')
+      await addPhoto(A,next)
+      const album=file.endsWith('visit_album.sql')
+      if(album){
+        const history=(await get(first)).visits
+        assert.equal(history[0].photos[0].id,(await get(next)).photos[0].id)
+        assert.equal(history[0].version,(await get(next)).version)
+        assert.equal(history[0].photos[0].shareIncluded,false)
+        assert.deepEqual(history[1].photos,[])
+      }
+      await review(next,'shared')
+      await as(B)
+      const row=await get(next)
+      assert.equal(row.photos.length,0)
+      if(album) assert.deepEqual((await get(first)).visits[0].photos,[])
+      assert.equal(row.partnerReview.comment,'shared')
+      assert.equal(row.average==null,true)
+      assert.equal(row.visits[0].entries[0].comment,'shared')
+      assert.equal(row.visits[1].entries.length,0)
+      assert.equal((await get(first)).partnerReview,undefined)
+      const list=(await ok('list',{kind:'visited'})).items
+      assert.equal(list.find(p=>p.id===next).partnerPreview,'shared')
+      assert.equal(list.find(p=>p.id===first).partnerPreview,'')
+      await review(next,'also shared')
+      if(album){
+        const photo=(await get(first)).visits[0].photos[0]
+        assert.equal(photo.id,(await get(next)).photos[0].id)
+        assert.equal(photo.mine,false)
+        assert.equal('shareIncluded' in photo,false)
+        console.log('PASS cross-visit album visibility, ownership and version')
+      }
+      assert.equal((await get(next)).average,4.5)
+      await as(E)
+      await fails('detail',{id:next},'not_found')
+      console.log('PASS optional revisit timeline, first visit privacy, joint average and other couple isolation')
+    } finally {await db.exec('rollback')}
+  }
   if(file==='20270207000000_visits.sql') {
     const {verifyVisits} = await import('./visits.mjs')
     await verifyVisits(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),
@@ -351,7 +403,8 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await db.exec('begin')
     await as(E)
     const existing = await ok('state')
-    assert.deepEqual(existing.pair,{ready:true,guide:'skipped',startedOn:null,revision:0,pet:null,birthDays:{self:null,partner:null}})
+    const reviewStyle=(me,other)=>({gender:null,tint:null,self:me<other?'blue':'pink',partner:me<other?'pink':'blue'})
+    assert.deepEqual(existing.pair,{reviewStyle:reviewStyle(E,F),ready:true,guide:'skipped',startedOn:null,revision:0,pet:null,birthDays:{self:null,partner:null}})
     await ok('pairSettings',{coupleId:legacySpace,revision:0,name:'',startedOn:'2024-02-29'})
     assert.equal((await ok('state')).name,'old')
     await as(A)
@@ -366,7 +419,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     await ok('join',{code})
     const first=await ok('state')
     assert.equal(first.name,'')
-    assert.deepEqual(first.pair,{ready:false,guide:'new',startedOn:null,revision:0,pet:null,birthDays:{self:null,partner:null}})
+    assert.deepEqual(first.pair,{reviewStyle:reviewStyle(B,A),ready:false,guide:'new',startedOn:null,revision:0,pet:null,birthDays:{self:null,partner:null}})
     const initial={coupleId,revision:0}
     await fails('pairSettings',{...initial,coupleId:legacySpace},'forbidden')
     await fails('pairSettings',{revision:0},'forbidden')
@@ -387,7 +440,7 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     assert.equal((await ok('state')).pair.guide,'done')
     await as(B)
     assert.equal((await ok('state')).name,'our')
-    assert.deepEqual((await ok('state')).pair,{ready:true,guide:'new',startedOn:today,revision:2,pet:null,birthDays:{self:null,partner:null}})
+    assert.deepEqual((await ok('state')).pair,{reviewStyle:reviewStyle(B,A),ready:true,guide:'new',startedOn:today,revision:2,pet:null,birthDays:{self:null,partner:null}})
     const offer={coupleId,revision:2,name:'두리',species:'cat',requestId:uuid()}
     await fails('acceptPet',offer,'conflict')
     await fails('proposePet',{...offer,name:' '.repeat(8)},'invalid')
@@ -683,6 +736,7 @@ const awaiting=async()=>{
 }
 assert.equal((await awaiting()).kind,'candidate')
 const autoItem=(await ok('list',{kind:'candidate'})).items.find(p=>p.id===pendingId)
+assert.equal(autoItem.hasPickSource,false)
 assert.equal(autoItem.autoCategory,true)
 assert.equal(autoItem.category,null)
 await db.exec('reset role')
