@@ -2,13 +2,17 @@
     display:flex;align-items:center;gap:var(--space-8);min-width:0;max-width:100%;
     .value {
         flex:none;display:inline-flex;gap:var(--space-2);align-items:center;
-        color:var(--text-secondary);font-size:var(--type-caption);font-variant-numeric:tabular-nums;
-        svg {width:1em;height:1em;stroke-width:1.75;fill:none;}
+        color:var(--foreground);font-size:var(--type-caption);font-weight:var(--weight-semibold);
+        font-variant-numeric:tabular-nums;
+        svg {width:1em;height:1em;color:var(--primary);stroke-width:2;fill:currentColor;}
     }
     &[data-wrap] {
         display:flow-root;
         line-height:var(--section-title-line);
         .value {
+            // Align the icon and number with the first line of Korean text.
+            position:relative;
+            top:-.08rem;
             vertical-align:middle;
             line-height:1;
             margin-inline-end:var(--space-8);
