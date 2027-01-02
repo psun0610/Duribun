@@ -27,7 +27,7 @@ export function Policy({embedded=false}:{embedded?:boolean}){
     return <div className={s.policy} id="privacy-top">
         <header>
             {!embedded && <h1>두리번 개인정보 처리방침</h1>}
-            <small>{effective ? '시행일 '+effective : '출시 전 검토본'}</small>
+            <small>{effective ? '시행일 '+effective : '마지막 수정일 2027년 1월 3일'}</small>
         </header>
         <section className={s.summary} aria-label="핵심 내용">
             <p><HeartHandshake aria-hidden/>연결한 상대와 데이트 기록을 함께 봐요.</p>
