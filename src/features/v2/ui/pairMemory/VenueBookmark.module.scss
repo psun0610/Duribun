@@ -13,17 +13,24 @@
     &[aria-pressed=false] {color:color-mix(in srgb, $color-muted-light 70%, white);}
     [data-saved=true] {color:$color-primary;}
 }
-.frame .photo,.anchor .photo {
-    position:absolute;top:0;right:0;
-    >span {transform:translate(var(--space-4),calc(-1 * var(--space-4)));}
-    &[aria-pressed] svg {width:1.5rem;height:1.5rem;}
-    &[aria-pressed] svg path {
-        /* The fill covers the inner half, leaving a 1px outer edge. */
-        paint-order:stroke fill;
-        vector-effect:non-scaling-stroke;
-        stroke:white;
-        stroke-width:2px;
+.frame button.photo,.anchor button.photo {
+    // Keep the hit area centered on the icon and let taps toward the photo open detail.
+    &[data-button-size=icon] {
+        width:var(--space-36); height:var(--space-36);
+        min-width:var(--space-36); min-height:var(--space-36);
     }
+    position:absolute;top:0;right:0;
+    border-radius:50%;
+    >span {pointer-events:none;}
+    &[aria-pressed] svg {
+        filter:drop-shadow(0 1px 2px rgba(21,22,46,.4));
+        path {
+            stroke:white;
+            stroke-width:2px;
+            vector-effect:non-scaling-stroke;
+        }
+    }
+    &[aria-pressed=false] svg path {fill:rgba(255,255,255,.25);}
 }
 .anchor {position:absolute;top:var(--bookmark-top,var(--row-inset));left:0;width:var(--thumb-side);pointer-events:none;}
 .anchor .photo {pointer-events:auto;}
