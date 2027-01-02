@@ -440,6 +440,10 @@ export type Database = {
                 Args: { p_action: string; p_input: Json };
                 Returns: Json;
             };
+            notification_inbox: {
+                Args: { p_space: string };
+                Returns: Json;
+            };
             push_client: {
                 Args: { p_action: string; p_input: Json };
                 Returns: Json;

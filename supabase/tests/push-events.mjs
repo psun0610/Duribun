@@ -160,13 +160,32 @@ try {
     assert.equal(await enabled(A,6),true)
     console.log('PASS migration history, ACLs, anniversary dates, per-device ownership, preferences and visibility')
 
+    await db.exec('reset role')
+    await apply('20270222000000_notification_inbox.sql')
+    const inbox=async(user,space=coupleId)=>{
+        await as(user)
+        return (await sql('select public.notification_inbox($1) result',[space])).result
+    }
     const single=await register('한 곳')
     assert.deepEqual(await targets(B,5),[single])
     const [{id:pick}]=await events(B,5)
     await push(C,'read',{ids:[pick]})
     await push(A,'read',{ids:[pick]})
     assert.deepEqual(await targets(B,5),[single])
+    assert.equal((await inbox(B)).find(e=>e.id===pick).read,false)
+    assert.deepEqual(await inbox(C),[])
+    assert.deepEqual(await inbox(B,otherSpace),[])
     await push(B,'read',{ids:[pick]})
+    assert.equal((await inbox(B)).find(e=>e.id===pick).read,true)
+    await db.exec('reset role; savepoint retention')
+    await sql("update duribun.push_events set read_at=statement_timestamp()-interval '335 hours' where id=$1",[pick])
+    assert.ok((await inbox(B)).some(e=>e.id===pick))
+    await db.exec('reset role')
+    await sql("update duribun.push_events set read_at=statement_timestamp()-interval '336 hours' where id=$1",[pick])
+    assert.ok(!(await inbox(B)).some(e=>e.id===pick))
+    await db.exec('reset role; select duribun.prune_read_notifications()')
+    assert.equal(await sql('select id from duribun.push_events where id=$1',[pick]),undefined)
+    await db.exec('rollback to savepoint retention; release savepoint retention')
     await assertEmpty(B)
     const shared=await register('둘 다')
     const matching={id:shared,value:true,requestId:uuid()}
