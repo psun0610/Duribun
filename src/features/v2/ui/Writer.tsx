@@ -1,3 +1,4 @@
+import { reviewTagLabel } from '@/lib/reviewTags'
 import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { QuickRating, RecommendationPicker } from './ReviewFields'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -25,12 +26,6 @@ import { ReviewStars } from './ReviewStars'
 import styles from './Journal.module.scss'
 import s from './Memory.module.scss'
 import w from './Writer.module.scss'
-
-const tagText:Record<string,string>={
-    '분위기':'분위기가 좋아요', '재미':'재미있어요', '예약 추천':'예약을 추천해요',
-    '사진 명소':'사진이 잘 나와요', '데이트 추천':'데이트하기 좋아요','다시 가고 싶음':'또 가고 싶어요',
-    '맛':'맛있어요','서비스':'친절해요','가격':'가격이 좋아요','뷰':'전망이 좋아요',
-}
 
 const reasons={
     yes:['기념일에 좋아요','평일에 추천','대중교통 추천'],
@@ -174,7 +169,7 @@ const Editor = ({place, tags, session, close, pending, fromDetail}:Props) => {
                                 const next=checked?selected.filter(v=>v!==id):[...selected,id]
                                 setDrafts(prev=>updateRubric(prev,rubric.category,{selected:next}))
                             }}>
-                            {tagText[label]??label}
+                            {reviewTagLabel(label)}
                         </Button>
                     })}
                 </div>

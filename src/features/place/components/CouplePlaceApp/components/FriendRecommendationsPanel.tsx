@@ -1,4 +1,5 @@
 'use client'
+import { reviewTagLabel } from '@/lib/reviewTags'
 
 import { PairScore } from '@/features/v2/ui/PairScore'
 
@@ -188,7 +189,7 @@ export const FriendRecommendationsPanel = ({
                                 {recommendation.tags.length > 0 ? (
                                     <div className={styles.tagList}>
                                         {recommendation.tags.slice(0, 3).map(tag => (
-                                            <span key={tag}>{tag}</span>
+                                            <span key={tag}>{reviewTagLabel(tag)}</span>
                                         ))}
                                     </div>
                                 ) : null}

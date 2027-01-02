@@ -1,3 +1,4 @@
+import { reviewHashtag } from '@/lib/reviewTags'
 import heading from './ListHeading.module.scss'
 import { ReviewScore } from './ReviewScore'
 import { BottomCTA } from '@/components/ui/BottomCTA'
@@ -114,7 +115,7 @@ export function History({session,place,waiting,select,write,tags,album,openPhoto
                         <b data-tint={color(entry.mine)}>{names[entry.mine?0:1]}</b>
                         <div data-tags-only={entry.rating==null && !entry.comment?.trim()}>
                             <ReviewScore value={entry.rating} comment={entry.comment} wrap/>
-                            {!!entry.labels.length&&<small>{entry.labels.map(label=>'#'+label).join(' ')}</small>}
+                            {!!entry.labels.length&&<small>{entry.labels.map(reviewHashtag).join(' ')}</small>}
                         </div>
                     </div>)}
                     {!record.optionalRevisit && record.partnerRated && !filled && <div className={v.words}>

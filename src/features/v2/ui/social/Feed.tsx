@@ -1,3 +1,4 @@
+import { matchesReviewTag, reviewHashtag } from '@/lib/reviewTags'
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PairScore } from '../PairScore'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -15,7 +16,7 @@ export type Filters={who:'all'|'friends'|'following';category:keyof typeof categ
 export const initial:Filters={who:'all',category:'all',vote:'all',sort:'new'}
 export function filtered(items:Post[],text:string,f:Filters) {
     const query=text.trim().toLocaleLowerCase()
-    const results=items.filter(p=>(!query||[p.name,p.address,p.title,...p.tags].join(' ').toLowerCase().includes(query)) &&
+    const results=items.filter(p=>(!query||[p.name,p.address,p.title,...p.tags].join(' ').toLowerCase().includes(query)||matchesReviewTag(p.tags,query)) &&
         (f.who==='all'||(f.who==='friends'?p.friend:p.following)) &&
         (f.category==='all'||p.category===f.category) &&
         (f.vote==='all'||(p.reviews.length===2&&p.reviews.every(r=>r.vote===f.vote))))
@@ -77,7 +78,7 @@ export function FeedItem({post:p,bookmarked,space,detail,profile,menu,follow,pic
             <span className={s.row}><b>{p.name}</b>{p.average!=null && <b><PairScore score={p.average} compact/></b>}</span>
             <span className={s.region}><MapPin size={14}/>{p.address.split(' ').slice(0,2).join(' ')} {heading && <strong>{heading}</strong>}</span>
             {p.reviews.filter(r=>r.reason || r.comment).map((r,i)=><span key={i}>{r.reason || r.comment}</span>)}
-            {p.tags.length>0 && <span className={s.tags}>{p.tags.map(tag=>'#'+tag).join('  ')}</span>}
+            {p.tags.length>0 && <span className={s.tags}>{p.tags.map(reviewHashtag).join('  ')}</span>}
         </Button>
     </article>
 }
@@ -107,7 +108,7 @@ export function PublicContent({post,space}:{post:Post;space:string}) {
             {r.comment && <p>{r.comment}</p>}
             {r.scores?.map(score=><div className={s.row} key={score.label}><span>{score.label}</span><b>{score.value.toFixed(1)}</b></div>)}
         </div>)}
-        {post.tags.length>0 && <p>{post.tags.map(tag=>'#'+tag).join(' ')}</p>}
+        {post.tags.length>0 && <p>{post.tags.map(reviewHashtag).join(' ')}</p>}
         {!!post.answered && <p>함께 추천한 커플 {post.agreed} / {post.answered}</p>}
     </>
 }

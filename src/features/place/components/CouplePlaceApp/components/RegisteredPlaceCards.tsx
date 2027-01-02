@@ -1,3 +1,4 @@
+import { reviewTagLabel } from '@/lib/reviewTags'
 import Link from 'next/link'
 import { MapPin, Star } from 'lucide-react'
 
@@ -54,7 +55,7 @@ const PlaceTags = ({ tags }: { tags: string[] }) => {
         <span className={styles.cardTagRow}>
             {tags.map(tag => (
                 <span className={styles.cardTag} key={tag}>
-                    {tag}
+                    {reviewTagLabel(tag)}
                 </span>
             ))}
         </span>

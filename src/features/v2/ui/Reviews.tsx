@@ -1,3 +1,4 @@
+import { reviewHashtag } from '@/lib/reviewTags'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { PairScore } from './PairScore'
@@ -60,7 +61,7 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
             {review.incomplete&&<p>저장이 끝나지 않아 평균에서 제외했어요.</p>}
             {review.reason&&review.reason!==review.comment&&<small>{review.reason}</small>}
             {review.comment?.trim() && <p>{review.comment}</p>}
-            {selected.length>0&&<small>{selected.map(t=>'#'+t.label).join(' ')}</small>}
+            {selected.length>0&&<small>{selected.map(t=>reviewHashtag(t.label)).join(' ')}</small>}
         </article>
     }
     const empty = (name:string,self:boolean) => {
@@ -80,7 +81,7 @@ export const Reviews = ({session,place,tags,waiting,setWrite}:Props) => {
             </div> : <div className={s.wait}><PendingReview size={19}/>아직 후기를 남기지 않았어요.</div>}
         </article>
     }
-    const sharedTags = common.size>0 && <small>공통 태그&ensp;{Array.from(common,tag=>'#'+tag).join(' ')}</small>
+    const sharedTags = common.size>0 && <small>공통 태그&ensp;{Array.from(common,reviewHashtag).join(' ')}</small>
     const average = open && place.average!=null && <strong>
         둘의 평균
         <PairScore score={place.average}/>

@@ -1,4 +1,5 @@
 'use client'
+import { matchesReviewTag, reviewTagLabel } from '@/lib/reviewTags'
 
 import { PairScore } from '@/features/v2/ui/PairScore'
 
@@ -73,7 +74,7 @@ export const ExploreRecommendationsPanel = ({
                     recommendation.address,
                     recommendation.roadAddress,
                     ...recommendation.tags,
-                ].some(text => text.includes(normalizedQuery))
+                ].some(text => text.includes(normalizedQuery)) || matchesReviewTag(recommendation.tags, normalizedQuery)
             }
 
             const hasRegion = [recommendation.address, recommendation.roadAddress].some(
@@ -94,7 +95,7 @@ export const ExploreRecommendationsPanel = ({
                 recommendation.address,
                 recommendation.roadAddress,
                 ...recommendation.tags,
-            ].some(text => text.includes(normalizedQuery))
+            ].some(text => text.includes(normalizedQuery)) || matchesReviewTag(recommendation.tags, normalizedQuery)
         })
         .sort((leftRecommendation, rightRecommendation) => {
             if (sort === 'rating') {
@@ -279,7 +280,7 @@ export const ExploreRecommendationsPanel = ({
                                             {recommendation.tags
                                                 .slice(0, 3)
                                                 .map(tag => (
-                                                    <span key={tag}>{tag}</span>
+                                                    <span key={tag}>{reviewTagLabel(tag)}</span>
                                                 ))}
                                         </div>
                                     ) : null}
