@@ -1,5 +1,6 @@
 'use client'
 
+import { PrivacyNotice } from '@/app/privacy/PrivacyNotice'
 import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { GenderField } from '../ReviewPreferences'
 import type { Gender } from '../../preferences'
@@ -67,6 +68,7 @@ export const ProfileSetupForm = ({ owner, initialValues }: ProfileSetupFormProps
                 <Button variant="secondary" size="lg" onClick={() => handleChoice(false)}>{copy.default}</Button>
             </FixedBottomCTA>
             : <form className={shared.form} action={submit} ref={form} aria-busy={pending}>
+                <PrivacyNotice/>
                 <Input type="hidden" name="owner" value={owner}/>
                 <Input type="hidden" name="photo" value={selected ? 'provider' : 'default'}/>
                 <div className={shared.inputs}>

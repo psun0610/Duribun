@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/Field'
 import { useState } from 'react'
 import {
     Bell, BookOpen, Camera, ChevronRight, Heart, Pencil, LogOut,
-    MailOpen, Unlink, UserRound,
+    MailOpen, Unlink, UserRound, ShieldCheck, UserRoundMinus,
 } from 'lucide-react'
 
 import type { Session, Sheet, PlaceList } from './types/ui.types'
@@ -109,6 +109,7 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
         </MenuList>
         <MenuList as="section">
             <h2>도움말</h2>
+            <MenuItem icon={<ShieldCheck aria-hidden/>} label="개인정보 처리방침" onClick={() => location.assign("/privacy")}/>
             <MenuItem icon={<MailOpen aria-hidden/>} label="도장 읽는 법" onClick={() => open('legend')}/>
             {state.pair && <MenuItem icon={<BookOpen aria-hidden/>} label="시작 가이드 다시 보기" onClick={replay}/>}
         </MenuList>
@@ -123,6 +124,7 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
 
             <MenuItem icon={<Unlink aria-hidden/>} label={copy.disconnect} showChevron={false} onClick={() => open('disconnect')} aria-describedby="partner-connection"/>
             <MenuItem icon={<LogOut aria-hidden/>} label="로그아웃" showChevron={false} onClick={() => void api.logout()}/>
+            <MenuItem icon={<UserRoundMinus aria-hidden/>} label="회원 탈퇴" onClick={() => location.assign("/delete-account")}/>
         </MenuList>
         {sheet === 'pair' && <PairForm session={session} editing onContinue={close}/>}
         {sheet === 'push' && session.push && <PushPanel push={session.push} close={close}/>}

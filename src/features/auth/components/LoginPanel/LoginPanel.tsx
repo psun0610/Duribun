@@ -45,6 +45,7 @@ export const LoginPanel = ({ hasAuthError = false, mode, next = '/app' }: LoginP
                             <Mail size={19} aria-hidden />{copy.email}
                         </Link>
                     </form>
+                    <Link className={styles.privacy} href="/privacy">개인정보 처리방침</Link>
                 </section>
             </div>
         </main>

@@ -24,6 +24,7 @@ export const flowCookie = (site: string, recovery = false) => ({
 export const readReturnPath = (request: NextRequest) => {
     const value = request.nextUrl.searchParams.get('next') ?? request.cookies.get(name)?.value
     const next = normalizeInternalRedirectPath(value, '/app')
+    if (next === '/delete-account') return next
     if (/[\\\s]/.test(next)) return '/app'
     const url = new URL(next, request.nextUrl.origin)
     if (url.origin !== request.nextUrl.origin ||

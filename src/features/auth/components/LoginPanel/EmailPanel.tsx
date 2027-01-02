@@ -1,5 +1,7 @@
 'use client'
 
+import { PrivacyNotice } from '@/app/privacy/PrivacyNotice'
+
 import { FixedBottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
@@ -100,6 +102,7 @@ const Credentials = ({ mode, next, initialError, deliveryLimited, action, pendin
                 {reset && result.error && !pending &&
                     <Link href={loginPath(next, 'forgot')} className={styles.retry}>{copy.requestAgain}</Link>}
             </div>
+            {signup && <PrivacyNotice/>}
             <FixedBottomCTA className={styles.footer}>
                 <Button variant="primary" size="lg" type="submit" disabled={pending}>
                     {pending ? <Skeleton variant="action" label={copy.pending}/> : EMAIL_SUBMIT[mode]}
@@ -144,6 +147,7 @@ const EmailStep = (props: EmailStepProps) => {
                     {outcome
                         ? <EmailOutcome {...props} result={result} />
                         : <Credentials {...props} result={result} action={action} pending={pending} />}
+                    {mode !== 'signup' && <Link className={layout.privacy} href="/privacy">개인정보 처리방침</Link>}
                 </section>
             </div>
         </main>

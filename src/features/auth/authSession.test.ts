@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 import { allowEmailLogin, getSiteUrl } from '@/lib/env'
 import { GET } from '@/app/auth/callback/route'
-import { normalizeInternalRedirectPath } from './routing'
+import { normalizeInternalRedirectPath, profilePath } from './routing'
 import { signInWithEmail, signInWithProvider } from './actions'
 import { submitEmail } from './emailActions'
 
@@ -326,4 +326,9 @@ describe('Android app callback', () => {
             expect(response.status).toBe(307)
         }
     )
+})
+
+it('accepts only the exact account deletion return route',()=>{
+    expect(profilePath('/delete-account')).toBe('/delete-account')
+    for(const value of ['/delete-account?confirm=true','//delete-account','/delete-account/other'])expect(profilePath(value)).toBe('/profile/setup')
 })
