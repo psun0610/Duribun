@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 
 source = Path("src/features/v2/ui/pairBooks/Gaegu-Regular.ttf")
 target = Path("src/app/fonts/counter.woff2")
-chars = "0123456789,"
+chars = "0123456789,일%"
 font = TTFont(source, recalcTimestamp=False)
 options = subset.Options()
 options.name_IDs = ["*"]
