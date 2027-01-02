@@ -2,6 +2,7 @@
 
 import { Diary } from './days/Diary'
 import type { DiaryProps } from './days/types/day.types'
+import { venueScores } from './utils/venueScores'
 import { FootprintRow } from './FootprintRow'
 import { Button } from '@/components/ui/Button'
 import { useId, useMemo, useState } from 'react'
@@ -101,7 +102,9 @@ const Atlas = (props:Props) => {
         const box=frame?.getBoundingClientRect()
         if (box && (box.top<0 || box.bottom>innerHeight)) frame?.scrollIntoView({block:'center'})
     }
-    const row=(place:Place)=><FootprintRow key={place.id} place={place} session={session}
+    const allVisits=feed?.data.places ?? visits
+    const scores=useMemo(()=>venueScores(allVisits),[allVisits])
+    const row=(place:Place)=><FootprintRow scores={scores} key={place.id} place={place} session={session}
         onOpen={id=>{close();onOpen(id)}}/>
     return <section className={s.atlas}>
         <div>

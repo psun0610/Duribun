@@ -64,14 +64,14 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
     const {id,myRated,partnerRated,average} = place
     const name = placeName(place)
     const region = placeRegion(place)
-    const activity = !myRated && partnerRated ? '내 차례' : ''
+    const activity = !place.optionalRevisit && !myRated && partnerRated ? '내 차례' : ''
     const fresh = activity && session.push?.fresh.turns.has(id)
     const unreadReview = myRated && partnerRated && session.push?.fresh.reviews.has(id)
     const unreadLabel = unreadReview ? '미확인 후기' : fresh && PUSH_COPY.newActivity
     const label = activity && <small className={pushStyles.activity} data-new={!!fresh}>
         {fresh && <span className={pushStyles.badge} aria-hidden/>}{activity}
     </small>
-    const status = !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
+    const status = place.optionalRevisit && average==null ? '재방문' : !myRated ? '내 차례' : !partnerRated ? '상대 후기 기다리는 중'
         : average == null ? '둘 다 썼어요' : '둘의 평균 ' + average.toFixed(1) + '점'
     const mine=myRated && !partnerRated ? place.myReview?.rating ?? place.myRating : undefined
     const score=myRated && partnerRated ? average : mine
@@ -81,7 +81,7 @@ export const PlaceCard = ({session,place,list,detail}:Props) => {
         <span className={styles.thumbnail}>
             <PlacePhoto session={session} place={place}/>
             {unreadReview && <span className={pushStyles.reviewDot} aria-hidden/>}
-            {!list && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
+            {!list && (!place.optionalRevisit || average!=null) && <span className={styles.seal} aria-hidden data-seal={!myRated ? 'turn' : partnerRated ? 'done' : 'wait'}>
                 {!myRated ? <Mail size={15}/> : !partnerRated ? <Clock3 size={15}/>
                     : average==null ? null : <PairScore score={average} compact/>}
             </span>}

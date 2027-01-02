@@ -1,3 +1,4 @@
+import { venueKey } from './venueScores'
 import type { Place } from '../../types'
 
 export const dayOrders = ['최신순', '오래된 순'] as const
@@ -15,10 +16,10 @@ const recordedTime = (place: Place) => {
     return Number.isFinite(time) ? time : -Infinity
 }
 
-export const sortVisits = (places: readonly Place[], order: Order) => {
+export const sortVisits = (places: readonly Place[], order: Order, scores?:ReadonlyMap<string,number>) => {
     const oldest = order === '오래된 순'
     const rows = places.map(place => ({
-        place, recorded: recordedTime(place), score: oldest || order === '최신순' ? null : sharedScore(place),
+        place, recorded: recordedTime(place), score: oldest || order === '최신순' ? null : scores ? scores.get(venueKey(place)) ?? null : sharedScore(place),
     }))
     rows.sort((a, b) => {
         if (a.score !== b.score) {

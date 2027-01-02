@@ -1,3 +1,4 @@
+import { venueKey } from './utils/venueScores'
 import { Button } from '@/components/ui/Button'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { PlacePhoto } from './PlaceCard'
@@ -10,11 +11,11 @@ import { district, regionOf } from './utils/map.utils'
 import push from './Push.module.scss'
 import s from './MapView.module.scss'
 
-export function FootprintRow({place,session,onOpen}:PlaceCardProps & Pick<MapViewProps,'onOpen'>) {
+export function FootprintRow({place,session,onOpen,scores}:PlaceCardProps & {scores:ReadonlyMap<string,number>} & Pick<MapViewProps,'onOpen'>) {
     const {self,partner}=session.state
     const {myRated,partnerRated,id}=place
     const both=myRated && partnerRated
-    const rating=both ? place.average : myRated ? place.myRating ?? place.myReview?.rating : null
+    const rating=scores.get(venueKey(place))
     const fresh=both ? session.push?.fresh.reviews.has(id) : !myRated && session.push?.fresh.turns.has(id)
     const location=[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address
     return <article className={s.row} data-visit={id}>
@@ -36,14 +37,14 @@ export function FootprintRow({place,session,onOpen}:PlaceCardProps & Pick<MapVie
                     </span>
                     <span className={s.snippet}>
                         <b>{partner?.displayName || '상대'}</b>
-                        {both ? <span>{place.partnerPreview || place.partnerReview?.comment || '별점만 남겼어요'}</span>
+                        {both || (place.optionalRevisit && partnerRated) ? <span>{place.partnerPreview || place.partnerReview?.comment || '별점만 남겼어요'}</span>
                             : partnerRated ? <span className={s.privateReview} role="img" aria-label="비공개 후기"
                                 />
-                            : <PendingReview className={s.pendingReview} label="기다리는 중"/>}
+                            : place.optionalRevisit ? <small>후기 없음</small> : <PendingReview className={s.pendingReview} label="기다리는 중"/>}
                     </span>
                 </span>
             </span>
-            {rating!=null && <b className={s.score}><PairScore score={rating} paired={both}/></b>}
+            {rating!=null && <b className={s.score}><PairScore score={rating}/></b>}
         </Button>
     </article>
 }

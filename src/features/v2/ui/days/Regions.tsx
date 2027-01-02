@@ -10,13 +10,14 @@ import { regionOf } from '../utils/map.utils'
 import s from './Diary.module.scss'
 
 interface Props {
+    scores:ReadonlyMap<string,number>
     visits: Place[]
     session: Session
     onOpen:(id:string)=>void
     chooseArea?:(name:string)=>void
 }
 
-export function Regions({visits,session,onOpen,chooseArea}:Props) {
+export function Regions({scores,visits,session,onOpen,chooseArea}:Props) {
     const [expanded,set]=useState<string>()
     // Only the places inside each region follow the selected sort.
     const groups=useMemo(()=>{
@@ -41,7 +42,7 @@ export function Regions({visits,session,onOpen,chooseArea}:Props) {
                 <ChevronDown size={16} aria-hidden/>
             </Button>
             {shown && <VirtualList items={items} estimate={122}>
-                {place=><FootprintRow key={place.id} session={session} place={place} onOpen={onOpen}/>}
+                {place=><FootprintRow scores={scores} key={place.id} session={session} place={place} onOpen={onOpen}/>}
             </VirtualList>}
         </section>
     })}</div>

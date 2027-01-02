@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { ChoiceSheet, FootprintSort, SortButton } from '../FootprintSort'
+import { venueScores } from '../utils/venueScores'
 import { FootprintRow } from '../FootprintRow'
 import { Regions } from './Regions'
 import { PendingBody } from '../PageLoading'
@@ -41,7 +42,7 @@ export function Diary(props:DiaryProps) {
     const mode = search ? searchMode : selected
     // Keep every region accessible after zooming into a group.
     const places=mode==='지역별' ? data.places : (props.scope ?? data.places)
-    const dueCount=places.filter(p=>!p.myRated).length
+    const dueCount=places.filter(p=>!p.optionalRevisit && !p.myRated).length
     const clear = () => {
         setQuery('')
         if (search) closeSearch()
@@ -55,9 +56,10 @@ export function Diary(props:DiaryProps) {
         selectDate(undefined)
         if (externalDate!==undefined) clearDate()
     }
+    const scores=useMemo(()=>venueScores(data.places),[data.places])
     const sorted = useMemo(()=>sortVisits(places.filter(place=>
-        (!due || !place.myRated) && (!term || matchesPlace(place,term))
-    ), order),[places,order,due,term])
+        (!due || (!place.optionalRevisit && !place.myRated)) && (!term || matchesPlace(place,term))
+    ), order, mode==='장소별'||mode==='지역별' ? scores : undefined),[places,order,due,term,mode,scores])
     const rows=useMemo(()=>mode==='장소별'?uniquePlaces(sorted):sorted,[mode,sorted])
     const days=useMemo(()=>mode==='날짜별'?daysFrom(sorted,dayNotes.notes,dayOrder):[],[mode,sorted,dayNotes.notes,dayOrder])
     const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted) : [],[mode,sorted])
@@ -95,18 +97,18 @@ export function Diary(props:DiaryProps) {
                 description={term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':atlas && data.places.length?'화면 안에 기록이 없어요.':'아직 발자국이 없어요.'}
                 action={due || search ? <Button variant="neutral" onClick={clear}>전체 보기</Button> :
                     <Button variant="neutral" onClick={()=>open('add')}>{copy.add}</Button>}/>
-            : mode==='지역별' ? <Regions visits={sorted} session={session} onOpen={id=>detail({id})} chooseArea={props.chooseArea}/>
+            : mode==='지역별' ? <Regions scores={scores} visits={sorted} session={session} onOpen={id=>detail({id})} chooseArea={props.chooseArea}/>
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
                 {entry=><DateCard key={entry.id} resolving={pending} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
-            : mode==='갤러리' ?
-                <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
+            : mode==='갤러리' ? !photos.length ? <p className={s.noPhotos}>아직 사진이 없어요.</p>
+                : <VirtualList columns={3} items={photos} className={journal.album} estimate={175}>
                     {(photo,index)=><PhotoTile key={photo.id} item={photo} session={session} number={index+1}
                         show={()=>detail({id:photo.visit.id})}/>}
                 </VirtualList>
             : <VirtualList items={rows} estimate={122}
                 className={journal.list}>
-                {place=><FootprintRow key={place.id} place={place} session={session} onOpen={id=>detail({id})}/>}
+                {place=><FootprintRow scores={scores} key={place.id} place={place} session={session} onOpen={id=>detail({id})}/>}
             </VirtualList>}
         {externalDate && ((!day && pendingStart) || waitingForEdit) && <BottomSheet
             pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}
