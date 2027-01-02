@@ -47,7 +47,7 @@ it('aggregates by period and reviewer, without using private scores',()=>{
 })
 
 
-it('keeps the latest visit date and pairs each author’s newest review with its own rating',()=>{
+it('keeps both snippets on the latest visit even if an older review was written later',()=>{
     const records=[
         make('a',4,'2026-01-01',{myRating:5,preview:'늦게 작성',myReviewAt:'2026-03-05',partnerRating:3,partnerPreview:'예전 후기',partnerReviewAt:'2026-01-01'}),
         make('b',3,'2026-02-01',{myRating:2,preview:'예전 후기',myReviewAt:'2026-02-01',partnerRating:4,partnerPreview:'새 후기',partnerReviewAt:'2026-02-03'}),
@@ -55,7 +55,10 @@ it('keeps the latest visit date and pairs each author’s newest review with its
     ]
     for(const list of [records,[...records].reverse()]){
         expect(footprintReviews(list).get('same')).toMatchObject({
-            date:'2026-04-01',mine:{rating:5,comment:'늦게 작성'},partner:{rating:4,comment:'새 후기'},
+            date:'2026-04-01',mine:undefined,partner:undefined,locked:false,
+        })
+        expect(footprintReviews(list.filter(p=>p.id!=='c')).get('same')).toMatchObject({
+            date:'2026-02-01',mine:{rating:2,comment:'예전 후기'},partner:{rating:4,comment:'새 후기'},
         })
         expect(venueScores(list).get('same')).toBe(3.5)
     }
