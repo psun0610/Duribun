@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 import { getEnv } from '@/lib/env'
-import { isStaleRefreshTokenError } from '@/lib/supabase/authError'
+import { isStaleRefreshTokenError, isTransientAuthError } from '@/lib/supabase/authError'
 
 export const createServerSupabaseClient = async () => {
     const cookieStore = await cookies()
@@ -50,6 +50,7 @@ export const getServerUserId = async (
     try {
         const { data, error } = await supabase.auth.getClaims()
 
+        if (isTransientAuthError(error)) throw error
         if (error || !data?.claims?.sub) {
             return null
         }
@@ -73,8 +74,9 @@ export const getServerUser = async (
 ): Promise<User | null> => {
     try {
         const {
-            data: { user },
+            data: { user }, error,
         } = await supabase.auth.getUser()
+        if (isTransientAuthError(error)) throw error
 
         if (user?.app_metadata.provider === 'email' && !user.email_confirmed_at) return null
         return user

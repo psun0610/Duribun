@@ -54,7 +54,14 @@ export const useJournal = (api: Api) => {
         }
         const version=commits.version()
         const current = ++sequence.current
-        const next = await readSnapshot(()=>api.run('state'),()=>current===sequence.current)
+        const valid=()=>current===sequence.current
+        const read=()=>api.run('state')
+        let next = await readSnapshot(read,valid)
+        if (background && activePair.current && (next?.error==='unauthorized'||next?.error==='forbidden')) {
+            await new Promise(resolve=>setTimeout(resolve,350))
+            if (!valid() || document.hidden) return
+            next=await readSnapshot(read,valid)
+        }
         if (!next || current !== sequence.current) return
         if (background && (next.error === 'unavailable' || next.error === 'rate_limit')) return
         if (next.error === 'unauthorized') {
@@ -72,7 +79,8 @@ export const useJournal = (api: Api) => {
             setRestored(false)
         }
         if (next.ok) setApplied(version)
-        setState(previous=>keepNewerGrowth(previous,next))
+        const snapshot=next
+        setState(previous=>keepNewerGrowth(previous,snapshot))
         const pair = next.status === 'active' && next.coupleId && next.self?.id
             ? JSON.stringify([next.coupleId,next.self.id]) : undefined
         const samePair = !!pair && pair === activePair.current

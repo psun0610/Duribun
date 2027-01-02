@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import type { Database } from '@/types/database'
 import { getAuthGateRedirect, isProtectedPath } from '@/features/auth/routing'
-import { isStaleRefreshTokenError } from '@/lib/supabase/authError'
+import { isStaleRefreshTokenError, isTransientAuthError } from '@/lib/supabase/authError'
 import { getEnv } from '@/lib/env'
 
 const isSupabaseAuthCookie = (cookieName: string) => {
@@ -59,6 +59,7 @@ export const updateSession = async (request: NextRequest) => {
         }
     )
 
+    let temporaryFailure = false
     let isAuthenticated = false
     let hasStaleAuthTokens = false
 
@@ -68,6 +69,7 @@ export const updateSession = async (request: NextRequest) => {
             error,
         } = await supabase.auth.getUser()
 
+        temporaryFailure = isTransientAuthError(error)
         isAuthenticated = Boolean(user && !error &&
             (user.app_metadata.provider !== 'email' || user.email_confirmed_at))
         if (user && !isAuthenticated) hasStaleAuthTokens = true
@@ -77,9 +79,7 @@ export const updateSession = async (request: NextRequest) => {
             hasStaleAuthTokens = true
         }
     } catch (error) {
-        // 미들웨어는 어떤 경우에도 화면을 막지 않습니다. 조회가 실패하면
-        // 로그인하지 않은 상태로 보고 넘어갑니다. 여기서 throw하면
-        // 네트워크가 잠깐 흔들릴 때마다 /login과 /app이 통째로 열리지 않습니다.
+        temporaryFailure = isTransientAuthError(error)
         if (isStaleRefreshTokenError(error)) {
             hasStaleAuthTokens = true
         } else {
@@ -90,6 +90,11 @@ export const updateSession = async (request: NextRequest) => {
         }
     }
 
+    if (temporaryFailure && isProtectedPath(pathname)) {
+        return new NextResponse('연결이 불안정해요. 잠시 후 새로고침해 주세요.', {
+            status:503, headers:{'Cache-Control':'private, no-store','Content-Type':'text/plain; charset=utf-8'},
+        })
+    }
     if (hasStaleAuthTokens) {
         clearSupabaseAuthCookies(request, response)
     }

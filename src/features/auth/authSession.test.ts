@@ -73,6 +73,15 @@ describe('session and return routing', () => {
         expect(result.headers.get('location')).toContain('/profile/setup?next=%2Fapp%2Fwish')
         expect(result.cookies.get('sb-test-auth-token')?.value).toBe('fresh')
     })
+    it.each(['returned','thrown'])('preserves the session on %s network failure', async kind => {
+        const error = Object.assign(new Error('fetch failed'),{status:503})
+        if (kind==='returned') auth.getUser.mockResolvedValue({data:{user:null},error})
+        else auth.getUser.mockRejectedValue(error)
+        const result=await updateSession(request('/app'))
+        expect(result.status).toBe(503)
+        expect(result.headers.has('location')).toBe(false)
+        expect(result.headers.has('set-cookie')).toBe(false)
+    })
     it.each(['returned','thrown'])('clears stale cookies on %s auth failure', async kind => {
         const error = new Error('Invalid Refresh Token')
         if (kind === 'returned') auth.getUser.mockResolvedValue({ data:{user:null}, error })
