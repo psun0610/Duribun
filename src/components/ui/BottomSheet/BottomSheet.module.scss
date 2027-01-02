@@ -59,7 +59,11 @@
     }
 }
 .sheet[data-compact] >header { padding-block:var(--space-8); }
-@keyframes slide { from { transform:translateY(28px); opacity:.7; } to { transform:none; opacity:1; } }
+@media(width < 720px) {
+    .sheet:not([data-full-mobile]) { --sheet-entry:100%; }
+}
+.sheet[data-placement=bottom] { --sheet-entry:100%; }
+@keyframes slide { from { transform:translateY(var(--sheet-entry,28px)); } to { transform:none; opacity:1; } }
 @media(prefers-reduced-motion:no-preference) {
     .sheet[open]:not([data-page-path],[data-shared-photo]) { animation:slide var(--motion-sheet-open) var(--ease-sheet-open); }
 }

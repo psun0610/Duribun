@@ -6,13 +6,13 @@
     --motion-panel: 220ms;
     --motion-exit: 205ms;
     --ease-exit: cubic-bezier(.35,0,.65,1);
-    --motion-sheet-open: 260ms;
+    --motion-sheet-open: 320ms;
     --ease-sheet-open: var(--ease-journal);
-    --motion-sheet-close: var(--motion-exit);
-    --ease-sheet-close: var(--ease-exit);
+    --motion-sheet-close: 260ms;
+    --ease-sheet-close: cubic-bezier(.32,.04,.45,1);
     --motion-morph: 320ms;
     --motion-shared: 340ms;
-    --ease-return: cubic-bezier(.2,1.18,.32,1);
+    --ease-return: cubic-bezier(.2,.78,.28,1);
     --ease-journal: #{$ease-journal};
     --motion-reduced: 0.001ms;
     --motion-control: 160ms;

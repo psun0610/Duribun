@@ -10,6 +10,11 @@ export function rubberBand(distance:number, limit:number, gain=0.42) {
     return pull / (1 + Math.abs(pull) / limit)
 }
 
+// One continuous resistance curve. 84px of touch travel still exposes 52px.
+export function refreshDrop(progress:number) {
+    return 72 * -Math.expm1(Math.max(0,progress) * Math.log(20/72))
+}
+
 type Motion = 'morph'|'shared'|'panel'|'exit'|'sheet-close'|'snack-flight'|'pair-pop'|'pair-flash'
 type Timing = Motion|'map'|'walk-delay'|'walk-min'|'walk-max'|'walk-step'|'walk-hamster'|'walk-bear'|'return-min'|'return-max'
 
@@ -53,13 +58,14 @@ export function sharePhoto(dialog:HTMLDialogElement, origin:PhotoOrigin, closing
     const x = from.left+from.width/2-to.left-to.width/2
     const y = from.top+from.height/2-to.top-to.height/2
     const inset = [from.top-to.top,to.right-from.right,to.bottom-from.bottom,from.left-to.left]
-    const options:KeyframeAnimationOptions = {...motionOptions(dialog,closing?'panel':'shared'),
-        direction:closing?'reverse':'normal',fill:closing?'forwards':'none'}
-    const zoom = target.animate([{transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},{transform:'none'}],options)
-    const reveal = dialog.animate([
+    const options:KeyframeAnimationOptions = {...motionOptions(dialog,closing?'sheet-close':'shared'),
+        fill:closing?'forwards':'none'}
+    const order = (frames:Keyframe[]) => closing ? frames.reverse() : frames
+    const zoom = target.animate(order([{transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},{transform:'none'}]),options)
+    const reveal = dialog.animate(order([
         {clipPath:'inset('+inset.join('px ')+'px round 16px)'},
         {clipPath:'inset(0px 0px 0px 0px round 0px)'},
-    ],options)
+    ]),options)
     reveal.addEventListener('cancel',()=>zoom.cancel(),{once:true})
     return reveal
 }

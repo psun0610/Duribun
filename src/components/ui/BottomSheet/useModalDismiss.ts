@@ -39,7 +39,9 @@ export const useModalDismiss = (
         if (!node) return
         const opener = document.activeElement
         node.showModal()
-        const entry = origin.current && sharePhoto(node,origin.current,false)
+        const entry = origin.current && (sharePhoto(node,origin.current,false) ??
+            (typeof node.animate==='function' && !matchMedia('(prefers-reduced-motion: reduce)').matches ?
+                node.animate([{opacity:0},{opacity:1}],motionOptions(node,'panel')) : undefined))
         const releaseEntry = enterPage(node)
         node.querySelector('h2')?.focus({ preventScroll: true })
         return () => {
@@ -82,8 +84,9 @@ export const useModalDismiss = (
         }
         // The native dialog keeps its backdrop and focus boundary until the exit ends.
         const page = !!node.dataset.pagePath
-        const travel = node.dataset.placement === 'bottom' || matchMedia('(max-width: 719px)').matches
-            ? Math.max(0, innerHeight - node.getBoundingClientRect().top)
+        const slidesDown = node.dataset.placement === 'bottom' || matchMedia('(max-width: 719px)').matches
+        const travel = slidesDown
+            ? Math.max(0, innerHeight - node.getBoundingClientRect().top + new DOMMatrixReadOnly(getComputedStyle(node).transform === 'none' ? undefined : getComputedStyle(node).transform).m42)
             : 48
         node.dataset.closing = ''
         node.inert = true
@@ -92,7 +95,7 @@ export const useModalDismiss = (
             [
                 { transform: current.transform, opacity: current.opacity },
                 page ? { transform: 'translateX(100%)', opacity: 1 }
-                    : { transform: 'translateY(' + travel + 'px)', opacity: 0 },
+                    : { transform: 'translateY(' + travel + 'px)', opacity: slidesDown && !photoOrigin ? 1 : 0 },
             ],
             { ...motionOptions(node,page?'exit':'sheet-close'), fill: 'forwards' }
         )
