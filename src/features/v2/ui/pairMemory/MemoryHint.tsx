@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button'
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, X, ChevronRight } from 'lucide-react'
+import { X, ChevronRight } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { lookup, type Memory } from './lookup'
 import { createOffer } from './offer'
@@ -23,7 +23,7 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
     const [readOffer]=useState(()=>createOffer(lookup,space,target))
     const anchor=useRef<HTMLElement>(null)
     const [value,setValue]=useState<Memory & {revision:number}>()
-    const [list,setList]=useState<'story'|'bookmarks'>()
+    const [list,setList]=useState(false)
     const [hide,setHide]=useState(false)
     const [confirm,setConfirm]=useState(false)
     const [notice,setNotice]=useState('')
@@ -68,25 +68,24 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
         return ()=>{epoch.abort();observer?.disconnect();clearTimeout(when);clearTimeout(timer.current)}
     },[ready,readOffer,revision])
     if (!ready) return null
-    const open=async(which:'story'|'bookmarks')=>{
+    const open=async()=>{
         const epoch=last.current
-        const result=await lookup(space,which==='story'?'open':'peek',target ?? story?.id,story?.key)
+        const result=await lookup(space,'open',target ?? story?.id,story?.key)
         if (epoch?.signal.aborted || epoch!==last.current) return
-        if (!result || (which==='story' && !result.story)){
+        if (!result || !result.story){
             setValue(result && {...result,revision})
             setNotice('기록이 바뀌었어요.')
             return
         }
-        setValue(old=>which==='story'?{...result,revision}:{...old,folds:result.folds,revision})
-        if (which==='story' && result.story?.id) return show(result.story.id)
-        setList(which)
+        setValue({...result,revision})
+        if (result.story.id) return show(result.story.id)
+        setList(true)
     }
     const perfect=story?.type==='perfect'?locate(story.id):undefined
     const trend=story?.type==='taste' || story?.type==='mood'
     const showStory=!hide && story && (perfect || (trend && story.evidence?.every(row=>!!locate(row.id))))
-    const folds=target?[]:value?.folds?.filter(id=>!!locate(id))
     const name=(place:Place)=>placeName(place)
-    if (!showStory && !folds?.length && !notice) return <aside ref={anchor} hidden/>
+    if (!showStory && !notice) return <aside ref={anchor} hidden/>
     const close=()=>{setHide(true);setConfirm(false)}
     return <aside ref={anchor} className={s.hint} aria-label="두리의 기억">
         {notice && <small role="status">{notice}</small>}
@@ -96,7 +95,7 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
                 timer.current=window.setTimeout(()=>setConfirm(true),600)
             }} onPointerCancel={()=>clearTimeout(timer.current)} onPointerLeave={()=>clearTimeout(timer.current)}
             onPointerUp={e=>{clearTimeout(timer.current);if(e.clientY<start.current-28)close()}}
-            onClick={()=>{if(!confirm && !hide)void open('story')}}>
+            onClick={()=>{if(!confirm && !hide)void open()}}>
                 {perfect ? name(perfect)+'에서 둘 다 5점을 줬어요.' :
                     partner?.displayName+'님은 최근 음식점 5곳 중 '+story.count+'곳에서 '+
                     (story.type==='taste'?'분위기보다 맛':'맛보다 분위기')+'에 더 높은 점수를 줬어요.'}
@@ -104,20 +103,18 @@ function Hint({session,places,active,target,show,space}:Props & {space:string}){
             </Button>
             <Button variant="neutral" type="button" aria-label="이 이야기 그만 보기" onClick={close}><X size={16}/></Button>
         </div>}
-        {!!folds?.length && <Button variant="neutral" type="button" onClick={()=>void open('bookmarks')}>
-            <Bookmark size={16}/>접어 둔 문장 {folds.length}
-        </Button>}
+
         {confirm && <BottomSheet title="두리의 기억" close={()=>setConfirm(false)}>
             <Button variant="neutral" onClick={close}>이 이야기 그만 보기</Button>
         </BottomSheet>}
-        {list && <BottomSheet title={list==='story'?'점수를 남긴 곳':'접어 둔 문장'} close={()=>setList(undefined)}>
+        {list && <BottomSheet title="점수를 남긴 곳" close={()=>setList(false)}>
             <div className={s.evidence}>
-                {(list==='story'?story?.evidence?.filter(r=>story.type==='taste'?r.taste>r.mood:r.mood>r.taste).map(row=>row.id):folds||[])?.map(id=>{
+                {(story?.evidence?.filter(r=>story.type==='taste'?r.taste>r.mood:r.mood>r.taste).map(row=>row.id)??[])?.map(id=>{
                     const place=locate(id)
                     const scores=story?.evidence?.find(row=>row.id===id)
-                    return place && <Button variant="neutral" key={id} type="button" onClick={()=>{setList(undefined);show(id)}}>
+                    return place && <Button variant="neutral" key={id} type="button" onClick={()=>{setList(false);show(id)}}>
                         <span>{name(place)}</span>
-                        <small>{list==='story' && scores?'맛 '+scores.taste+' / 분위기 '+scores.mood:'원문 보기'}</small>
+                        <small>{scores?'맛 '+scores.taste+' / 분위기 '+scores.mood:'원문 보기'}</small>
                     </Button>
                 })}
             </div>

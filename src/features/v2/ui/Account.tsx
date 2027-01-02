@@ -1,3 +1,4 @@
+import { Bookmark } from 'lucide-react'
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { ProfilePhotoPicker } from '../avatar/ProfilePhotoPicker'
 import { ReviewPreferences } from '@/features/profile/components/ReviewPreferences'
@@ -97,6 +98,7 @@ export const Account = ({session, sheet, open, replay, room}: Props) => {
                 <small id="my-display-name">{state.self?.displayName}</small>
             </MenuItem>
             <CoupleLinks open={open}/>
+            <MenuItem icon={<Bookmark aria-hidden/>} label="북마크한 장소" onClick={()=>open('venueBookmarks')}/>
         </MenuList>
         <MenuList as="section">
             <SettingsLinks open={open}/>

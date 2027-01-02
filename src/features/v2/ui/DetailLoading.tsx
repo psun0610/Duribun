@@ -1,3 +1,4 @@
+import heading from './ListHeading.module.scss'
 import { Timeline } from './days/Timeline'
 import memory from './Memory.module.scss'
 import type { ReactNode } from 'react'
@@ -18,20 +19,19 @@ export function PhotoCarouselLoading({media,photos=0}:{media?:ReactNode;photos?:
     </div>
 }
 
-export function DetailLoading({address,date,media,caption,mine,photos=0,hasAverage,recentPhotos=0}:{
-    address?:ReactNode;hasAverage?:boolean;recentPhotos?:number;date?:ReactNode;media?:ReactNode;caption?:string;mine?:boolean;photos?:number;
+export function DetailLoading({address,media,caption,mine,photos=0,hasAverage,recentPhotos=0}:{
+    address?:ReactNode;hasAverage?:boolean;recentPhotos?:number;media?:ReactNode;caption?:string;mine?:boolean;photos?:number;
 }) {
     return <div className={v.place+' '+s.pending} role="status" data-skeleton="recordBody" aria-label="장소 기록 불러오는 중">
         <div className={v.visitMeta+' '+s.meta}>
             {address ?? <Skeleton className={s.address}/>}
-            {date ?? <Skeleton className={s.date}/>}
         </div>
         <PhotoCarouselLoading media={media} photos={photos}/>
         {caption && <h3 className={v.caption}>{caption}</h3>}
         <section className={v.history}>
             {hasAverage!==false && <div className={v.stats}>{[0,1,2].map(key=>
                 <div key={key}><Skeleton className={s.statLabel}/><b><Skeleton className={s.statValue}/></b></div>)}</div>}
-            <Timeline items={[{id:'recent'}]} heading={<header className={s.summary}><Skeleton className={s.rating}/><Skeleton className={s.compare}/></header>}>
+            <Timeline items={[{id:'recent'}]} heading={<header className={s.summary}><h3 className={heading.countTitle}>방문 기록<small><Skeleton className={s.count}/></small></h3><Skeleton className={s.compare}/></header>}>
                 {()=><div className={v.entry}>
                     <Skeleton className={s.day}/>
                     {recentPhotos>0&&<div className={v.visitPhotos}>{Array.from({length:Math.min(3,recentPhotos)},(_,i)=><Skeleton key={i} className={s.visitTile}/>)}</div>}

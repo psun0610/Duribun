@@ -50,7 +50,7 @@ export interface Picked {
     category: Category
     hit?: Hit
 }
-export type Sheet = 'pair' | 'couple' | 'add' | 'monthly' | 'taste' | 'sharing' | 'sharedPosts' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
+export type Sheet = 'venueBookmarks' | 'pair' | 'couple' | 'add' | 'monthly' | 'taste' | 'sharing' | 'sharedPosts' | 'candidate' | 'visited' | 'profile' | 'disconnect' | 'legacy'
     | 'settings' | 'book' | 'legend' | 'theme' | 'push' | 'pushReviews' | 'unreadReviews'
 export type Target = { startPanel?:string; id: string; write?: boolean; fromPush?: boolean; done?: boolean; visit?: boolean; visitDraft?: {date:string|null; time:string}; pin?: boolean }
 export interface Saved { id: string; kind: Kind }

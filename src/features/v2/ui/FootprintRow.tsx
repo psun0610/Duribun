@@ -1,8 +1,12 @@
+import { VenueBookmark } from './pairMemory/VenueBookmark'
+import marks from './pairMemory/VenueBookmark.module.scss'
+import type { Footprints } from './utils/footprintReviews'
 import { venueKey } from './utils/venueScores'
 import { Button } from '@/components/ui/Button'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { PlacePhoto } from './PlaceCard'
 import { PendingReview } from './PendingReview'
+import { ReviewScore } from './ReviewScore'
 import { PairScore } from './PairScore'
 import type { PlaceCardProps, MapViewProps } from './types/ui.types'
 import { dayInKorea } from './utils/journal.utils'
@@ -11,11 +15,13 @@ import { district, regionOf } from './utils/map.utils'
 import push from './Push.module.scss'
 import s from './MapView.module.scss'
 
-export function FootprintRow({place,session,onOpen,scores}:PlaceCardProps & {scores:ReadonlyMap<string,number>} & Pick<MapViewProps,'onOpen'>) {
+export function FootprintRow({place,session,onOpen,scores,reviews}:PlaceCardProps & {scores:ReadonlyMap<string,number>;reviews:Footprints} & Pick<MapViewProps,'onOpen'>) {
     const {self,partner}=session.state
     const {myRated,partnerRated,id}=place
     const both=myRated && partnerRated
-    const rating=scores.get(venueKey(place))
+    const key=venueKey(place)
+    const rating=scores.get(key)
+    const summary=reviews.get(key)
     const fresh=both ? session.push?.fresh.reviews.has(id) : !myRated && session.push?.fresh.turns.has(id)
     const location=[regionOf(place),district(place)].filter(Boolean).join(' ') || place.address
     return <article className={s.row} data-visit={id}>
@@ -28,23 +34,24 @@ export function FootprintRow({place,session,onOpen,scores}:PlaceCardProps & {sco
                 <strong>{placeName(place)}</strong>
                 <small className={s.visitMeta}>
                     {location && <span><MapPin aria-hidden/><span>{location}</span></span>}
-                    <span><CalendarDays aria-hidden/>{visitDate(place.date,dayInKorea())}</span>
+                    <span><CalendarDays aria-hidden/>{visitDate(summary?.date ?? place.date,dayInKorea())}</span>
                 </small>
                 <span className={s.reviews}>
                     <span className={s.snippet}>
                         <b>{self?.displayName || '나'}</b>
-                        {myRated ? <span>{place.preview || place.myReview?.comment || '별점만 남겼어요'}</span> : <PendingReview className={s.pendingReview} label="아직 안 썼어요"/>}
+                        {summary?.mine ? <ReviewScore value={summary.mine.rating} comment={summary.mine.comment}/> : <small className={s.pendingText}><PendingReview className={s.pendingReview}/>아직 안 썼어요</small>}
                     </span>
                     <span className={s.snippet}>
                         <b>{partner?.displayName || '상대'}</b>
-                        {both || (place.optionalRevisit && partnerRated) ? <span>{place.partnerPreview || place.partnerReview?.comment || '별점만 남겼어요'}</span>
-                            : partnerRated ? <span className={s.privateReview} role="img" aria-label="비공개 후기"
+                        {summary?.partner ? <ReviewScore value={summary.partner.rating} comment={summary.partner.comment}/>
+                            : summary?.locked ? <span className={s.privateReview} role="img" aria-label="비공개 후기"
                                 />
-                            : place.optionalRevisit ? <small>후기 없음</small> : <PendingReview className={s.pendingReview} label="기다리는 중"/>}
+                            : place.optionalRevisit ? <small>후기 없음</small> : <small className={s.pendingText}><PendingReview className={s.pendingReview}/>기다리는 중</small>}
                     </span>
                 </span>
             </span>
             {rating!=null && <b className={s.score}><PairScore score={rating}/></b>}
         </Button>
+        <div className={marks.anchor}><VenueBookmark session={session} places={[place]} photo/></div>
     </article>
 }

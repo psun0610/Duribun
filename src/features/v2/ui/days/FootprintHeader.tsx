@@ -45,7 +45,7 @@ export function FootprintBodyLoading({mode}:{mode:Mode}){
             </span>
         </div>)}
     </div>
-    return <Skeleton variant={mode==='장소별'||mode==='지역별'?'footprints':'album'}/>
+    return <Skeleton variant={mode!=='갤러리'?'footprints':'album'}/>
 }
 
 export function FootprintsLoading({atlas=false}:{atlas?:boolean}){

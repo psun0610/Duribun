@@ -3,6 +3,7 @@
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { AddPlaceMenu } from './JournalMenus'
 import { Button, ErrorState } from '@/components/ui'
+import { BookmarkedPlaces } from './pairMemory/VenueBookmark'
 import { Account } from './Account'
 import { Ranking } from './Ranking'
 import { Register } from './Register'
@@ -180,7 +181,7 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
     // The unread review bell needs visited places even when opening directly on Date Pick.
     const visits = usePlaces(session,'visited', !journey)
     const mapPlaces=useMemo(()=>locations(visits.places),[visits.places])
-    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || !!focusId))
+    const candidates = usePlaces(session,'candidate',!journey && (mounted.includes('wish') || sheet==='venueBookmarks' || !!focusId))
     const screens:ReadScreen[]=[]
     if(tab==='wish')screens.push('wish')
     const bell=sheet==='unreadReviews' || sheet==='pushReviews'
@@ -342,6 +343,8 @@ const Workspace = ({session, route}: { session: Session; route: Entry }) => {
         {(sheet==='sharing' || sheet==='sharedPosts') && <Suspense fallback={<BottomSheet pagePath={sheet==='sharing'?'/app/journal/sharing':undefined} title={sheet==='sharing'?'추천 공유 설정':'우리가 공유한 후기'} close={close}><PendingBody variant={sheet==='sharing'?'sharing':'deck'}/></BottomSheet>}>
             <Sharing session={session} close={close} sharedList={sheet==='sharedPosts'}/>
         </Suspense>}
+        {sheet==='venueBookmarks' && <BookmarkedPlaces session={session} places={[...visits.places,...candidates.places]}
+            pending={visits.pending||candidates.pending} close={close} show={id=>setTarget({id})}/>}
         {sheet==='couple' && <Suspense fallback={<BottomSheet title="커플 정보" close={close}><Skeleton variant="couple"/></BottomSheet>}>
             <PairStatus session={session} close={close} choose={() => setJourney('choose')}/></Suspense>}
         {(sheet === 'unreadReviews' || sheet === 'pushReviews') &&

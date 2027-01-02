@@ -1,3 +1,5 @@
+import { useVenueBookmarks } from '../pairMemory/VenueBookmark'
+import { footprintReviews } from '../utils/footprintReviews'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SearchField } from '@/components/ui/SearchField'
 import { Button, ErrorState } from '@/components/ui'
@@ -5,7 +7,7 @@ import { useMemo, useState } from 'react'
 
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { ChoiceSheet, FootprintSort, SortButton } from '../FootprintSort'
-import { venueScores } from '../utils/venueScores'
+import { venueKey, venueScores } from '../utils/venueScores'
 import { FootprintRow } from '../FootprintRow'
 import { Regions } from './Regions'
 import { PendingBody } from '../PageLoading'
@@ -25,14 +27,14 @@ import type { DiaryProps, Mode } from './types/day.types'
 import journal from '../Journal.module.scss'
 import s from './Diary.module.scss'
 
-const modes:readonly Mode[]=['지역별','날짜별','장소별','갤러리']
+const modes:readonly Mode[]=['지역별','날짜별','장소별','갤러리','북마크']
 export function Diary(props:DiaryProps) {
     const {data,session,search,closeSearch,due,setDue,detail,open,externalDate,clearDate,dayNotes,addOnDate}=props
     const {pending,result}=data
     const atlas=!!props.scope
     const [choosing,showModes]=useState(false)
     const [selected,setSelected]=useJournalChoice<Mode>(session,atlas?'map-view':'view',atlas
-        ? ['장소별','지역별','날짜별','갤러리'] : ['날짜별','장소별','갤러리','지역별'])
+        ? ['장소별','지역별','날짜별','갤러리','북마크'] : ['날짜별','장소별','갤러리','지역별','북마크'])
     const [date,selectDate] = useState<string>()
     const [order,setOrder] = useState<Order>('최신순')
     const [dayOrder,setDayOrder] = useState<typeof dayOrders[number]>('최신순')
@@ -41,7 +43,9 @@ export function Diary(props:DiaryProps) {
     const [searchMode,setSearchMode]=useState<Mode>('장소별')
     const mode = search ? searchMode : selected
     // Keep every region accessible after zooming into a group.
-    const places=mode==='지역별' ? data.places : (props.scope ?? data.places)
+    const {ids,store,failed}=useVenueBookmarks(session)
+    const places=useMemo(()=>mode==='북마크' ? data.places.filter(p=>ids?.has(venueKey(p)))
+        :mode==='지역별'?data.places:(props.scope??data.places),[mode,data.places,props.scope,ids])
     const dueCount=places.filter(p=>!p.optionalRevisit && !p.myRated).length
     const clear = () => {
         setQuery('')
@@ -56,16 +60,22 @@ export function Diary(props:DiaryProps) {
         selectDate(undefined)
         if (externalDate!==undefined) clearDate()
     }
+    const reviews=useMemo(()=>footprintReviews(data.places),[data.places])
     const scores=useMemo(()=>venueScores(data.places),[data.places])
-    const sorted = useMemo(()=>sortVisits(places.filter(place=>
-        (!due || (!place.optionalRevisit && !place.myRated)) && (!term || matchesPlace(place,term))
-    ), order, mode==='장소별'||mode==='지역별' ? scores : undefined),[places,order,due,term,mode,scores])
-    const rows=useMemo(()=>mode==='장소별'?uniquePlaces(sorted):sorted,[mode,sorted])
+    const sorted = useMemo(()=>{
+        const matching=places.filter(place=>
+            (!due || (!place.optionalRevisit && !place.myRated)) && (!term || matchesPlace(place,term))
+        )
+        const grouped=mode==='장소별'||mode==='지역별'||mode==='북마크'
+        const records=grouped ? uniquePlaces(sortVisits(matching,'최신순')) : matching
+        return sortVisits(records,order,grouped?scores:undefined)
+    },[places,order,due,term,mode,scores])
+    const rows=sorted
     const days=useMemo(()=>mode==='날짜별'?daysFrom(sorted,dayNotes.notes,dayOrder):[],[mode,sorted,dayNotes.notes,dayOrder])
     const photos = useMemo(()=>mode==='갤러리' ? galleryPhotos(sorted) : [],[mode,sorted])
 
     const total=mode==='날짜별'?days.length:mode==='갤러리'?photos.length:rows.length
-    const pendingStart=pending && !result
+    const pendingStart=(pending && !result) || (mode==='북마크' && !!store && !ids && !failed)
     const waitingForEdit=!!props.editDate && !!day && dayNotes.loading && !day.note
     return <section className={journal.records+' '+s.diary} data-footprints={atlas?"map":"home"} data-mode={mode} aria-busy={pending}>
         <FootprintHeader mode={mode} pending={pendingStart} total={result?.ok?total:undefined}
@@ -91,13 +101,16 @@ export function Diary(props:DiaryProps) {
         {dayNotes.failed && mode==='날짜별' && <div className={s.message}>
             <ErrorState message="하루 꾸미기를 불러오지 못했어요." variant="ghost" retry={dayNotes.reload} label="다시 시도하기"/>
         </div>}
-        {pendingStart
+        {mode==='북마크' && failed==='read' && !ids ? <Button variant="neutral" onClick={store?.load}>북마크 다시 불러오기</Button>
+            : mode==='북마크' && !pendingStart && !sorted.length && !term && !due ? <EmptyState variant="compact" className={journal.empty} description="장소 사진 위의 북마크를 눌러 모아 보세요."
+                action={<Button variant="neutral" onClick={()=>{setSelected('장소별');if(search)setSearchMode('장소별')}}>장소별로 보기</Button>}/>
+            :pendingStart
             ? <FootprintBodyLoading mode={mode}/>
             : result?.ok && !sorted.length ? <EmptyState variant="compact" className={journal.empty}
                 description={term?'일치하는 장소가 없어요.':due?'모든 곳에 후기를 남겼어요.':atlas && data.places.length?'화면 안에 기록이 없어요.':'아직 발자국이 없어요.'}
                 action={due || search ? <Button variant="neutral" onClick={clear}>전체 보기</Button> :
                     <Button variant="neutral" onClick={()=>open('add')}>{copy.add}</Button>}/>
-            : mode==='지역별' ? <Regions scores={scores} visits={sorted} session={session} onOpen={id=>detail({id})} chooseArea={props.chooseArea}/>
+            : mode==='지역별' ? <Regions reviews={reviews} scores={scores} visits={sorted} session={session} onOpen={id=>detail({id})} chooseArea={props.chooseArea}/>
             : mode==='날짜별' ? <VirtualList items={days} estimate={285}>
                 {entry=><DateCard key={entry.id} resolving={pending} day={entry} session={session} show={()=>selectDate(entry.date)}/>}
             </VirtualList>
@@ -108,7 +121,7 @@ export function Diary(props:DiaryProps) {
                 </VirtualList>
             : <VirtualList items={rows} estimate={122}
                 className={journal.list}>
-                {place=><FootprintRow scores={scores} key={place.id} place={place} session={session} onOpen={id=>detail({id})}/>}
+                {place=><FootprintRow reviews={reviews} scores={scores} key={place.id} place={place} session={session} onOpen={id=>detail({id})}/>}
             </VirtualList>}
         {externalDate && ((!day && pendingStart) || waitingForEdit) && <BottomSheet
             pagePath={'/app/journal/day/'+externalDate+(props.editDate?'/edit':'')}

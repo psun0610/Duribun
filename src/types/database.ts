@@ -428,6 +428,10 @@ export type Database = {
                 Args: {p_name:string; p_email:string; p_avatar:string|null; p_birth:string; p_gender?:'female'|'male'};
                 Returns: boolean;
             };
+            venue_bookmarks: {
+                Args: { p_space:string; p_target?:string|null; p_saved?:boolean|null }
+                Returns: string[] | null
+            }
             pair_memory: {
                 Args: {p_space:string; p_op:string; p_target?:string; p_key?:string};
                 Returns: Json;

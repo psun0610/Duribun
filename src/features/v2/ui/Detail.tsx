@@ -9,22 +9,23 @@ import { flushSync } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { LocationPreview } from './LocationPreview'
-import { CalendarDays, Trash2, Send, StickyNote, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
+import { Trash2, Send, StickyNote, ChevronRight, Images, MapPin, Pencil, Plus, Star } from 'lucide-react'
 import { type Pin, type Place } from '../types'
 import { copy, categories } from './const/journal.const'
-import { dayInKorea, message } from './utils/journal.utils'
+import { dayInKorea, formatVisitDay, message } from './utils/journal.utils'
 import { isLocated } from './utils/map.utils'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { venueAlbum } from './utils/venueAlbum'
 import { type AlbumHandle, PhotoCarousel, PhotoPlaceholder } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
-import { ReviewBookmark } from './pairMemory/ReviewBookmark'
+import { VenueBookmark } from './pairMemory/VenueBookmark'
+import marks from './pairMemory/VenueBookmark.module.scss'
 import { Sharing } from './social/Discover'
 import { VenueHeading } from './VenueRating'
 import { History } from './VisitHistory'
 import { PickSource } from './social/Discover'
-import { PlacePhotoSettings } from './PlacePhotoSettings'
+import { PlacePhotoSettings, VisitPhotoManager, type PhotoTarget } from './PlacePhotoSettings'
 import v from './Visits.module.scss'
 import { VisitDateTime } from './VisitDate'
 import { PinPicker } from './PinPicker'
@@ -79,11 +80,12 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
     const [edit,setEdit]=useState((manual && target.pin) || (target.visit && !visited) ? place : null)
     const [date,setDate]=useState<string|null>(visited ? place.date : target.visitDraft ? target.visitDraft.date : dayInKorea())
     const [time,setTime]=useState(visited ? place.visitTime ?? '' : target.visitDraft?.time ?? '')
+    const [chooseVisit,setChooseVisit]=useState(false)
     const [options,more]=useState(false)
     const [sharing,share]=useState(false)
     const [mapOpen,setMapOpen]=useState(false)
     const picker=useRef<HTMLInputElement>(null)
-    const [addPhotos,setAddPhotos]=useState(()=>target.startPanel==='photos' && visited)
+    const [addPhotos,setAddPhotos]=useState<PhotoTarget|undefined>(()=>target.startPanel==='photos' && visited ? {id} : undefined)
     const [showReceipt,setShowReceipt]=useState(!!target.done)
     const [confirm,setConfirm]=useState(false)
     const [deleting,setDeleting]=useState<Pick<Place,'id'|'version'|'date'>|null>(null)
@@ -98,6 +100,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
     const viewer=useRef<AlbumHandle>(null)
     const album=venueAlbum(place)
     const photos=album.photos
+    const visitCaption=album.timeline.visits.length>1 ? <small>{formatVisitDay(place.date)}</small> : null
     const location=isLocated(place)?{latitude:place.latitude,longitude:place.longitude}:null
     const hasAddress=address && !['미상','장소 정보 확인 불가',place.region,place.userRegionCode].includes(address)
     const locationLabel=hasAddress ? address : location || live ? '위치 보기' : '위치 지정'
@@ -156,7 +159,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
         <PlaceSummary variant="receipt" place={place} session={session}/>
         <BottomCTA><Button variant="primary" onClick={()=>setWrite(true)}><Star aria-hidden size={17}/>별점 남기기</Button></BottomCTA>
         <BottomCTA layout={onSameDay && place.date ? "row":"stack"} className={v.next}>
-            <Button variant="neutral" onClick={()=>{setShowReceipt(false);setAddPhotos(true)}}><Images aria-hidden size={17}/>사진 추가</Button>
+            <Button variant="neutral" onClick={()=>{setShowReceipt(false);setAddPhotos({id})}}><Images aria-hidden size={17}/>사진 추가</Button>
             {onSameDay && place.date && <Button variant="neutral" onClick={()=>onSameDay(place.date!)}>
                 <Plus aria-hidden size={17}/>같은 날 장소 추가
             </Button>}
@@ -164,14 +167,15 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
         {write && <Writer place={place} tags={tags} session={session} pending={waiting} close={()=>setWrite(false)}/>}
     </BottomSheet>
     const choosePhotos=()=>{
+        if (album.timeline.visits.length>1) return setChooseVisit(true)
         if (waiting) return
         // Mount the existing uploader during the tap so the native picker keeps user activation.
-        flushSync(()=>setAddPhotos(true))
+        flushSync(()=>setAddPhotos({id}))
         picker.current?.click()
     }
     const detail = <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={visited ? <VenueHeading name={name} category={categories[category]}/> : name} fullMobile={visited} close={close} busy={busy||uploading} className={v.detail}
-        headerAction={<MoreButton variant="ghost" aria-label="장소 관리" aria-haspopup="dialog" aria-expanded={options} disabled={waiting}
-            onClick={()=>more(!options)} iconSize={20}/>}>
+        headerAction={<div className={marks.actions}><VenueBookmark session={session} places={[place]}/><MoreButton variant="ghost" aria-label="장소 관리" aria-haspopup="dialog" aria-expanded={options} disabled={waiting}
+            onClick={()=>more(!options)} iconSize={20}/></div>}>
         <div ref={seen} className={v.place}>
             {visited ? <div className={v.visitMeta}>
                 <Button variant="custom" disabled={!location && !live && waiting}
@@ -180,7 +184,6 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                     <MapPin size={15} aria-hidden/>
                     <span>{locationLabel}</span>
                 </Button>
-                <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={place}/></div>
             </div> : <div className={v.meta}>
                 <PlaceMeta place={place}/>
                 {location || live ? <Button variant="ghost" aria-expanded={mapOpen} onClick={()=>setMapOpen(!mapOpen)}>
@@ -191,7 +194,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                 <DetailMap key={providerId || id} session={session} place={place} sourceUrl={kakaoUrl} onMap={onMap}/>
             </div>}
             {!visited && <PickSource session={session} placeId={place.id}/>}
-            {photos.length ? <PhotoCarousel key={id} place={place} album={album} viewer={viewer} session={session} locked={waiting}
+            {photos.length ? <PhotoCarousel manage={setAddPhotos} key={id} place={place} album={album} viewer={viewer} session={session} locked={waiting}
                 add={visited?choosePhotos:undefined}/>
                 : visited && <PhotoPlaceholder items={[place]} session={session} locked={waiting} add={choosePhotos}/>}
             {error&&<p role="alert">{error}</p>}
@@ -222,14 +225,13 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
         {options && <BottomSheet title="장소 관리" placement="bottom" close={()=>more(false)} busy={waiting}>
             <MenuList>
                 {visited && <MenuItem icon={<Images aria-hidden/>} label="사진 관리" disabled={waiting}
-                    onClick={()=>{more(false);setAddPhotos(true)}}/>}
-                <MenuItem icon={<Pencil aria-hidden/>} label={visited?'방문 수정':'수정'} disabled={waiting} onClick={()=>{more(false);begin()}}/>
-                {visited && !place.memo && <MenuItem icon={<StickyNote aria-hidden/>} label="둘만의 메모 남기기" onClick={()=>{more(false);begin()}}/>}
-                <ReviewBookmark session={session} place={place}/>
+                    onClick={()=>{more(false);if(album.timeline.visits.length>1)setChooseVisit(true);else setAddPhotos({id})}}/>}
+                <MenuItem icon={<Pencil aria-hidden/>} label={visited?'방문 수정':'수정'} disabled={waiting} onClick={()=>{more(false);begin()}}>{visitCaption}</MenuItem>
+                {visited && !place.memo && <MenuItem icon={<StickyNote aria-hidden/>} label="둘만의 메모 남기기" onClick={()=>{more(false);begin()}}>{visitCaption}</MenuItem>}
                 {place.myRated && place.partnerRated && place.myReview && place.partnerReview &&
                     <MenuItem icon={<Send aria-hidden/>} label="추천 카드 미리보기" onClick={()=>{more(false);share(true)}}/>}
                 {visited && <MenuItem data-danger="true" icon={<Trash2 aria-hidden/>} label="방문 기록 삭제" disabled={waiting}
-                    onClick={()=>{more(false);setError('');setDeleting({id,version:place.version,date:place.date})}}/>}
+                    onClick={()=>{more(false);setError('');setDeleting({id,version:place.version,date:place.date})}}>{visitCaption}</MenuItem>}
             </MenuList>
         </BottomSheet>}
         {visited && deleting?.id===id && <ConfirmSheet title="방문 기록을 삭제할까요?" busy={waiting}
@@ -241,6 +243,14 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                 else setError(message(response))
             }}/>}
         {visited && write && <Writer place={place} tags={tags} session={session} close={()=>setWrite(false)} pending={waiting}/>}
-        {addPhotos && <PlacePhotoSettings picker={picker} place={place} session={session} close={()=>setAddPhotos(false)}/>}
+        {chooseVisit && <BottomSheet title="어느 방문의 사진을 관리할까요?" close={()=>setChooseVisit(false)}>
+            <MenuList>{album.timeline.visits.map(visit=><MenuItem key={visit.id} icon={<Images aria-hidden/>}
+                label={formatVisitDay(visit.date)} onClick={()=>{setChooseVisit(false);setAddPhotos({id:visit.id})}}>
+                <small>사진 {album.visits.get(visit.id)?.length??0}장</small>
+            </MenuItem>)}</MenuList>
+        </BottomSheet>}
+        {addPhotos && (addPhotos.id===place.id
+            ? <PlacePhotoSettings initialPhoto={addPhotos.photoId} picker={picker} place={place} session={session} close={()=>setAddPhotos(undefined)}/>
+            : <VisitPhotoManager target={addPhotos} session={session} close={()=>setAddPhotos(undefined)}/>)}
     </>
 }

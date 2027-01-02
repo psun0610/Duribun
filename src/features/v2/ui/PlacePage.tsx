@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { venueKey } from './utils/venueScores'
 import { VenueHeading } from './VenueRating'
 import { DetailHeading, DetailLoading } from './DetailLoading'
@@ -16,7 +16,7 @@ import { useQuery } from './hooks/useJournal'
 import { placeLoading, PendingBody } from './PageLoading'
 import { PlaceScene } from './days/DayScene'
 import { Skeleton } from './Skeleton'
-import { formatVisitDay, message } from './utils/journal.utils'
+import { message } from './utils/journal.utils'
 import v from './Visits.module.scss'
 import s from './Memory.module.scss'
 
@@ -39,7 +39,6 @@ const Record = lazy(async () => {
 
 export function PlaceMeta({place}:{place:Place}) {
     return <div>
-        {place.kind==='visited' && <span>{formatVisitDay(place.date)}{place.date && ' '+ '일월화수목금토'[new Date(place.date+'T00:00:00Z').getUTCDay()]+'요일'}{place.visitTime && ' '+place.visitTime}</span>}
         {place.kind!=='visited' && <span>{categories[place.category]} {place.region}</span>}
     </div>
 }
@@ -64,7 +63,7 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const waitingName=preview?.live==='loading' && !preview.userPlaceName
     const placeholder=<BottomSheet pagePath={loading.pagePath} title={loading.title} close={close}
         fullMobile={visitLoading}
-        headerAction={visitLoading ? <Bone className={v.loadingMenu}/> : undefined}
+        headerAction={detail && !failed ? <span className={v.loadingActions}><Bone className={v.loadingMenu}/><Bone className={v.loadingMenu}/></span> : undefined}
         heading={visitLoading ? preview && !waitingName
             ? <VenueHeading name={preview.userPlaceName || preview.name} category={categories[preview.category]}/>
             : <DetailHeading/> : detail && !failed ? preview?.name : undefined} className={detail?v.detail:undefined}>
@@ -76,7 +75,6 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
             mine={related[0]?.myRated??preview?.myRated}
             caption={preview?.date ? props.notes?.[preview.date]?.title : undefined}
             address={knownAddress ? <div><MapPin size={15} aria-hidden/><span>{address}</span></div> : undefined}
-            date={preview ? <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={preview}/></div> : undefined}
             media={preview ? previewPhoto ? <div className={s.hero}>
                 <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(previewPhoto)} fill unoptimized loading="eager" alt=""/></span></span>
             </div> : <PlaceScene items={[preview]} session={session}/> : undefined}/>

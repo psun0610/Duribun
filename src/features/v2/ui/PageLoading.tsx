@@ -1,6 +1,7 @@
 'use client'
 
 import { FixedBottomCTA } from '@/components/ui/BottomCTA'
+import photoGrid from './PhotoPreview.module.scss'
 import { ReviewComment } from './ReviewComment'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 
@@ -97,7 +98,11 @@ export function PendingBody({variant,path}:PendingProps) {
             <ScopePicker/>
             <Bone className={styles.note}/>
         </div>
-        case 'photoSettings': return <><Skeleton variant="cover"/><Skeleton variant="pickPhotos"/><h3>내 사진</h3></>
+        case 'photoSettings': return <>
+            <section className={memory.photoField} data-manager><h3>사진</h3><Skeleton variant="action"/></section>
+            <div className={photoGrid.strip} data-grid>{[0,1,2].map(key=><Bone key={key} className={styles.photoTile}/>)}</div>
+            <FixedBottomCTA><Button variant="primary" disabled>완료</Button></FixedBottomCTA>
+        </>
         case 'detail': return <DetailLoading/>
         case 'notebook': return <Skeleton variant="list"/>
         case 'wardrobe': return <><Skeleton variant="pickPhotos"/><h3>꾸미기</h3><Skeleton variant="album"/></>
@@ -119,7 +124,8 @@ export function PageLoading({variant,path}:PendingProps) {
         <header className={styles.header}>
             <a href="/app/places" aria-label="홈으로"><ChevronLeft size={22}/></a>
             <h1 aria-label={title}>{variant==='detail'?<DetailHeading/>:variant==='day'?<DayHeadingLoading/>:title}</h1>
-            {(variant==='detail' || variant==='day') && <Bone className={v.loadingMenu}/>}
+            {variant==='detail' && <span className={v.loadingActions}><Bone className={v.loadingMenu}/><Bone className={v.loadingMenu}/></span>}
+            {variant==='day' && <Bone className={v.loadingMenu}/>}
         </header>
         <PendingBody variant={variant} path={path}/>
     </main>

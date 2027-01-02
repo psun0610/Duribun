@@ -87,6 +87,7 @@ export function AccountLoading(){
             <h2>내 기록</h2>
             <PendingMenuRow/>
             <CoupleLinks/>
+            <PendingMenuRow/>
         </MenuList>
         <MenuList as="section">
             <SettingsLinks/>

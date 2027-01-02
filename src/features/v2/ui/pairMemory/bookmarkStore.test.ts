@@ -1,0 +1,35 @@
+import { expect, it, vi } from 'vitest'
+import { bookmarkStore } from './bookmarkStore'
+
+it('shares one venue list across rows and revisits within the same account',async()=>{
+    const owner={}
+    const request=vi.fn(async (_id?:string,save?:boolean)=>save?['venue']:[])
+    const open=()=>bookmarkStore(owner,'me','space',request)
+    open().load()
+    open().load()
+    await vi.waitFor(()=>expect(open().get().ids?.size).toBe(0))
+    open().load()
+    expect(request).toHaveBeenCalledTimes(1)
+    open().toggle('first','venue')
+    expect(open().get().ids?.has('venue')).toBe(true)
+    open().toggle('first','venue')
+    await vi.waitFor(()=>expect(open().get().busy).toBeUndefined())
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(bookmarkStore(owner,'other','space',request).get().ids).toBeUndefined()
+    expect(bookmarkStore(owner,'me','other',request).get().ids).toBeUndefined()
+    open().toggle('second','venue')
+    expect(request).toHaveBeenLastCalledWith('second',false)
+    await vi.waitFor(()=>expect(open().get().ids?.size).toBe(0))
+})
+it('supports retry and rolls back a failed toggle',async()=>{
+    const request=vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(['venue']).mockRejectedValueOnce(new Error())
+    const store=bookmarkStore({},'me','space',request)
+    store.load()
+    await vi.waitFor(()=>expect(store.get().failed).toBe('read'))
+    store.load()
+    await vi.waitFor(()=>expect(store.get().ids?.has('venue')).toBe(true))
+    store.toggle('id','venue')
+    expect(store.get().ids?.size).toBe(0)
+    await vi.waitFor(()=>expect(store.get().failed).toBe('venue'))
+    expect(store.get().ids?.has('venue')).toBe(true)
+})

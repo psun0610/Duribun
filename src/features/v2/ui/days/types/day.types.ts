@@ -24,7 +24,7 @@ export interface DiaryProps extends CollectionProps {
     dayNotes: DayNotes
 }
 
-export type Mode = '지역별' | '날짜별' | '장소별' | '갤러리'
+export type Mode = '지역별' | '날짜별' | '장소별' | '갤러리' | '북마크'
 export type GalleryItem = DayPhoto | { id:string; visit:Place; path:null; cover?:false }
 
 export interface DayPhoto extends Photo {

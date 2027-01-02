@@ -1,13 +1,12 @@
 .title {width:6em;height:1em;}
 .category {width:2.5rem;height:.8rem;}
 .meta,.summary {min-height:var(--touch-target);}
-.address,.date,.text,.rating,.compare {height:1em;}
+.address,.text,.rating,.compare {height:1em;}
 .address {width:46%;}
-.date {width:41%;}
 .cover {width:100%;aspect-ratio:1.92;min-height:158px;border-radius:14px;}
 .icon,.avatar {height:2rem;width:2rem;border-radius:50%;}
 .summary {display:flex;align-items:center;justify-content:space-between;}
-.rating {width:min(44%,7rem);}
+.count {display:inline-block;vertical-align:middle;width:2em;height:1em;}
 .compare {width:min(42%,7rem);}
 .person {
     position:relative;display:grid;gap:var(--caption-gap);margin-left:var(--touch-target);

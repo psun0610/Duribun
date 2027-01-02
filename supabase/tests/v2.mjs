@@ -197,7 +197,37 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
     const {verifyPairGrowth} = await import('./pair-growth.mjs')
     await verifyPairGrowth(readFileSync(new URL(file,base),'utf8').replaceAll('\r\n','\n'),{db,sql,A,B,E,as,ok,fails,ratings})
   }
-  if(file==='20270218000000_revisit_timeline.sql' || file==='20270219000000_visit_album.sql') {
+  if(file.endsWith('_venue_bookmarks.sql')){
+    await db.exec('begin')
+    try {
+      await db.exec(readFileSync(new URL(file,base),'utf8'))
+      await as(A)
+      await ok('create',{name:'test'})
+      const {code}=await ok('state')
+      await as(B)
+      await ok('join',{code})
+      await as(A)
+      const {coupleId}=await ok('state')
+      const marks=async(id=null,save=null)=>(await sql('select public.venue_bookmarks($1,$2,$3) as ids',[coupleId,id,save])).ids
+      const {id}=await ok('register',{kind:'visited',userRegionCode:'서울',userPlaceName:'카페',category:'cafe',providerId:'99121',liveQuery:'서울 카페',date:'2024-02-29'})
+      const {place}=await ok('detail',{id})
+      assert.deepEqual(await marks(),[])
+      assert.deepEqual(await marks(id,true),[place.venueId])
+      const next=await ok('register',{kind:'visited',revisitId:id,version:place.version,date:'2024-03-01'})
+      assert.deepEqual(await marks(next.id,true),[place.venueId])
+      await as(B)
+      assert.deepEqual(await marks(),[])
+      await as(E)
+      assert.equal(await marks(id,true),null)
+      await as(A)
+      assert.equal(await marks(uuid(),true),null)
+      assert.deepEqual(await marks(next.id,false),[])
+      const pick=await ok('register',{kind:'candidate',userRegionCode:'서울',userPlaceName:'빵집',category:'cafe',providerId:'99122',liveQuery:'서울 빵집'})
+      assert.equal((await marks(pick.id,true)).length,1)
+      console.log('venue bookmarks PASS')
+    } finally {await db.exec('rollback')}
+  }
+  if(file==='20270218000000_revisit_timeline.sql' || file==='20270219000000_visit_album.sql' || file.endsWith('recent_footprint_reviews.sql')) {
     await db.exec('begin')
     try {
       await db.exec(readFileSync(new URL(file,base),'utf8'))
@@ -235,6 +265,16 @@ for (const file of readdirSync(base).filter(f=>f.endsWith('.sql')).sort()) {
       const list=(await ok('list',{kind:'visited'})).items
       assert.equal(list.find(p=>p.id===next).partnerPreview,'shared')
       assert.equal(list.find(p=>p.id===first).partnerPreview,'')
+      if(file.endsWith('recent_footprint_reviews.sql')){
+        const visible=list.find(p=>p.id===next),hidden=list.find(p=>p.id===first)
+        assert.equal(visible.partnerRating,4.5)
+        assert.ok(Date.parse(visible.partnerReviewAt))
+        assert.equal(visible.myReviewAt,null)
+        assert.equal(hidden.partnerRating,null)
+        assert.equal(hidden.partnerReviewAt,null)
+        assert.equal(visible.average,null)
+        console.log('PASS readable review timestamps and optional ratings, hidden first review protected')
+      }
       await review(next,'also shared')
       if(album){
         const photo=(await get(first)).visits[0].photos[0]

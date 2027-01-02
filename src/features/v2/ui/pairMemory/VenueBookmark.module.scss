@@ -1,0 +1,25 @@
+@use '../../../../styles/variables' as *;
+
+.frame {position:relative;min-width:0;}
+.actions {display:flex;align-items:center;flex:none;
+    &.actions > button {background:transparent;}
+}
+.actions .action, .frame .photo, .anchor .photo {
+    display:grid;place-items:center;padding:0;width:var(--touch-target);height:var(--touch-target);
+    color:$color-muted;background:transparent;
+    >span {display:grid;place-items:center;}
+    svg {width:1.25rem;height:1.25rem;}
+    [data-saved=true] {color:$color-primary;}
+}
+.frame .photo,.anchor .photo {
+    position:absolute;top:0;right:0;
+    >span {width:1.75rem;height:1.75rem;border-radius:50%;background:rgba(255,255,255,.94);}
+    svg {width:1rem;height:1rem;}
+}
+.anchor {position:absolute;top:var(--bookmark-top,var(--row-inset));left:0;width:var(--thumb-side);pointer-events:none;}
+.anchor .photo {pointer-events:auto;}
+svg.saved.saved.saved {color:$color-primary;}
+.loading {width:1rem;height:1rem;}
+.pending {height:var(--touch-target);}
+
+.error {position:absolute;z-index:4;top:100%;right:0;width:max-content;max-width:80vw;background:var(--surface);padding:var(--space-8);border-radius:var(--space-8);font-size:var(--type-caption);color:var(--danger-ink);}

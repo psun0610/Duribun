@@ -167,6 +167,9 @@ button.stop {
         &[aria-pressed=true] {border-color:var(--choice-mark); color:var(--tab-fg); background:var(--tab-bg);}
     }
 }
+.row {position:relative;
+    .thumb [role=img] {right:auto;left:var(--space-8);}
+}
 .row, .loadingRow {
     --title-line:1.375rem;
     --meta-line:1.125rem;
@@ -182,7 +185,7 @@ button.stop {
     .copy {
         flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--caption-gap);
     }
-    .copy strong,.visitMeta span span,.snippet b,.snippet span {
+    .copy strong,.visitMeta span span,.snippet b,.snippet .privateReview {
         display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     }
     .copy strong {font-size:var(--type-control);font-weight:var(--weight-bold);line-height:var(--title-line);}
@@ -201,7 +204,8 @@ button.stop {
         font-size:var(--type-label);line-height:var(--review-line);min-width:0;
     }
     .snippet b {font-weight:var(--weight-bold);}
-    .pendingReview {width:1em;height:1em;color:#737f78;}
+    .pendingText {display:inline-flex;align-items:center;gap:var(--space-2);font-size:inherit;color:var(--text-secondary);white-space:nowrap;overflow:hidden;}
+    .pendingReview {flex:none;width:1em;height:1em;color:#737f78;}
     .snippet + .snippet b {color:var(--choice-text);}
     // Fixed fallback when no pre-rendered row image is available.
     .privateReview {
@@ -214,6 +218,8 @@ button.stop {
         display:flex;align-items:center;flex:none;font-size:var(--type-body);
     }
 }
+[data-footprints] > div > .row:first-child,
+[data-footprints] > [data-virtual-list] > [aria-posinset="1"] .row {--bookmark-top:0px;}
 [data-footprints] > div > .row:first-child > button,
 [data-footprints] > [data-virtual-list] > [aria-posinset="1"] .row>button {padding-top:0;}
 @container (max-width:21rem) {
@@ -237,6 +243,7 @@ button.stop {
 }
 @container (max-width:16rem) {
     .row {
+        --thumb-side:2.25rem;
         .thumb {grid-row:1;width:2.25rem;height:2.25rem;border-radius:var(--space-8);}
         .visitMeta,.reviews {grid-column:1/-1;}
     }
