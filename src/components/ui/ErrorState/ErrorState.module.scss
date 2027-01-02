@@ -1,0 +1,26 @@
+.retry {
+    display:grid;
+    justify-items:center;
+    align-content:center;
+    gap:var(--space-16);
+    padding:var(--space-24) var(--space-12) var(--space-32);
+    width:100%;
+    text-align:center;
+
+    >img { display:block;object-fit:contain; }
+    &.retry > p[role=alert] {
+        margin:0;
+        padding:0;
+        background:transparent;
+        color:var(--text-secondary);
+        font-size:var(--type-label);
+        font-weight:var(--weight-medium);
+        line-height:1.5;
+        word-break:keep-all;
+        overflow-wrap:anywhere;
+    }
+    &[data-compact] {
+        gap:var(--space-8);
+        padding:var(--space-8) 0;
+    }
+}

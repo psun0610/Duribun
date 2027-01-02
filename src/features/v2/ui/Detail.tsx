@@ -1,3 +1,4 @@
+import { ErrorState } from '@/components/ui/ErrorState'
 import { usePinAddress } from './hooks/usePinAddress'
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PlaceSummary } from './PlaceSummary'
@@ -58,8 +59,7 @@ function DetailMap({session,place,sourceUrl,onMap}:Pick<Props,'session'|'onMap'>
     const row=located ? place : resolved
     if(row===undefined)return <Skeleton variant="location" label="위치 확인 중"/>
     if(!row || !isLocated(row))return <>
-        <p role="alert">위치를 확인할 수 없어요.</p>
-        <Button variant="neutral" onClick={()=>{setResolved(undefined);retry(n=>n+1)}}>다시 시도</Button>
+        <ErrorState compact message="위치를 확인할 수 없어요." retry={()=>{setResolved(undefined);retry(n=>n+1)}}/>
         {sourceUrl && <a className={s.link} href={sourceUrl} target="_blank" rel="noopener noreferrer">카카오맵<span className={styles.sr}>새 창</span></a>}
     </>
     return <>

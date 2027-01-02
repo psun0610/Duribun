@@ -12,7 +12,7 @@ import styles from './Journal.module.scss'
 export const ListState = ({session,data:{result,pending,interrupted,reload}}:Pick<CollectionProps,'session'|'data'>) => {
     if (pending) return result ? <p role="status" className={styles.sr}>{copy.loading}</p> : null
     if (interrupted) return <section className={styles.box}>
-        <ErrorState message="일부 장소 정보를 불러오지 못했어요." variant="neutral" retry={() => void reload()} label="다시 불러오기"/>
+        <ErrorState compact message="일부 장소 정보를 불러오지 못했어요." variant="neutral" retry={reload} label="다시 불러오기"/>
     </section>
     if (result && !result.ok) return <section className={styles.box}>
         <ErrorState message={message(result)} variant="neutral" retry={session.refresh} label="다시 불러오기"/>

@@ -1,3 +1,4 @@
+import { ErrorState } from '@/components/ui/ErrorState'
 import { useEffect, useState } from 'react'
 import { Button, Textarea } from '@/components/ui'
 import { PencilLine } from 'lucide-react'
@@ -52,7 +53,7 @@ export function MonthLine({session,month,onBusy}:{session:Session;month:string;o
     return <section className={s.section}>
         <h3>{Number(month.slice(5))}월의 한 줄</h3>
         {note===undefined ? <Skeleton variant="action"/> : !note ?
-            <Button variant="neutral" onClick={()=>setVersion(n=>n+1)}>한 줄 다시 불러오기</Button>
+            <ErrorState compact message="이달의 한 줄을 불러오지 못했어요." retry={()=>setVersion(n=>n+1)} label="다시 불러오기"/>
             : draft===undefined ? <Button variant="custom" className={s.note}
                 onClick={()=>{setDraft(note.line);setError('')}} aria-label={note.line?'이달의 한 줄 수정':'이달의 한 줄 남기기'}>
                 {note.line ? <DayQuote>{note.line}</DayQuote> : '한 달을 한 문장으로 남겨 볼까요?'}<PencilLine size={18}/>

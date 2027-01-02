@@ -1,3 +1,4 @@
+import { ErrorState } from '@/components/ui/ErrorState'
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PairMark } from './PairMark'
 import { PlaceSummary } from './PlaceSummary'
@@ -61,7 +62,7 @@ export function PickRow({first,place,session,expanded,disabled,reveal,onRevealed
                     </span>
                 </span>
                 {partner && <span className={s.bubble} aria-hidden>
-                    <span><b>{partnerName}</b><span> PICK</span></span>
+                    <span><b>{partnerName}</b> PICK</span>
                 </span>}
                 <ChevronDown size={18} aria-hidden/>
             </Button>
@@ -105,8 +106,7 @@ function PickPhotos({session,place,uploading,setUploading}:PlaceCardProps & {
     const {result}=useQuery(session,'detail',{id:place.id})
     if (!result) return <Skeleton variant="pickPhotos" label="사진 불러오는 중"/>
     if (!result.ok || !result.place || result.place.kind!=='candidate') return <>
-        <p role="alert">{result.ok?'이미 방문한 장소예요.':message(result)}</p>
-        <Button variant="neutral" onClick={session.refresh}>다시 불러오기</Button>
+        <ErrorState message={result.ok?'이미 방문한 장소예요.':message(result)} retry={session.refresh} label="다시 불러오기"/>
     </>
     return <Photos session={session} place={result.place} uploading={uploading} setUploading={setUploading}/>
 }
