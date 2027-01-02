@@ -2,6 +2,7 @@
 
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { AddPlaceMenu } from './JournalMenus'
+import { retryTab } from './retryTab'
 import { Button, ErrorState } from '@/components/ui'
 import { BookmarkedPlaces } from './pairMemory/VenueBookmark'
 import { Account } from './Account'
@@ -56,13 +57,13 @@ import { Skeleton } from './Skeleton'
 import styles from './Journal.module.scss'
 import motion from '@/components/ui/BottomSheet/BottomSheet.module.scss'
 
-const Discover = dynamic(() => import('./social/Discover').then(m=>m.Discover),{loading:()=> (entryPath()==='friends'||(typeof window!=='undefined' && location.pathname==='/app/friends'))? <PageLoading variant="friends" path="friends"/>:<DiscoverLoading/>})
+const Discover = dynamic(retryTab(() => import('./social/Discover').then(m=>m.Discover)),{loading:()=> (entryPath()==='friends'||(typeof window!=='undefined' && location.pathname==='/app/friends'))? <PageLoading variant="friends" path="friends"/>:<DiscoverLoading/>})
 const Sharing = lazy(async()=>({default:(await import('./social/Discover')).Sharing}))
 const PairJourney = dynamic(() => import('./PairJourney').then(m => m.PairJourney), {loading:()=> <PageLoading variant="guide"/>})
 const WardrobePage = dynamic(() => import('./WardrobePage').then(m => m.WardrobePage), {loading:()=> <PageLoading variant="wardrobe"/>})
 const PetSettings = dynamic(() => import('./pet/PetChooser').then(m => m.PetChooser), {loading:()=> <Skeleton variant="action" label="캐릭터 설정 불러오는 중"/>})
 const PairRoom = dynamic(() => import('./pairRoom/PairRoom').then(m => m.PairRoom), {loading:()=> <PageLoading variant="room"/>})
-const DatePick = dynamic(() => import('./DatePick').then(m => m.DatePick), {loading:PickLoading})
+const DatePick = dynamic(retryTab(() => import('./DatePick').then(m => m.DatePick)), {loading:PickLoading})
 const PairStatus = lazy(async () => ({default:(await import('./PairJourney')).PairStatus}))
 
 interface Props { api: Api; initialRoute?: Entry }
