@@ -55,3 +55,13 @@ it('acknowledges only displayed inbox events including alerts without place IDs'
     tracker.exposeNotifications(['day','a','new'])
     expect(tracker.sync([],[...initial,{id:'new',kind:7,target:null}])).toEqual(['a','day'])
 })
+
+it('reads rendered items from the first inbox response even when the badge is stale',()=>{
+    const tracker=createScreenReads()
+    tracker.sync(['bell'],[])
+    const first=[{id:'profile',read:false},{id:'hidden',read:false},{id:'past',read:true}]
+    tracker.exposeNotifications(['profile','past'],first)
+    tracker.exposeNotifications(['profile','new'],[...first,{id:'new',read:false}])
+    expect(tracker.sync([],[])).toEqual(['profile'])
+    expect(tracker.sync([],[])).toEqual([])
+})

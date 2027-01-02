@@ -1,7 +1,7 @@
 import type { PushItem } from '../../pushClient'
 
 export type ReadScreen='wish'|'bell'|'ranking'|'detail'
-type Visit={entry?:PushItem[]; seen:Set<string>}
+type Visit={inbox?:Set<string>;entry?:PushItem[]; seen:Set<string>}
 
 // A committed navigation ends a visit. Component cleanup also runs during
 // reloads, strict effects and lazy loading, so it must never acknowledge data.
@@ -10,9 +10,11 @@ export function createScreenReads() {
     return {
         sync(active:ReadScreen[],unread?:PushItem[]) {
             const leaving=new Set<string>()
+            const displayed=new Set<string>()
             for(const [key,visit] of open) {
                 if(active.includes(key)) continue
                 for(const id of visit.seen) leaving.add(id)
+                if(key==='bell' && visit.inbox)for(const id of visit.seen)displayed.add(id)
                 open.delete(key)
             }
             for(const key of active) {
@@ -20,11 +22,23 @@ export function createScreenReads() {
                 if(!visit.entry && unread) visit.entry=unread
                 open.set(key,visit)
             }
-            return (unread??[]).filter(event=>leaving.has(event.id)).map(event=>event.id)
+            for(const event of unread??[])if(leaving.has(event.id))displayed.add(event.id)
+            return [...displayed]
         },
-        exposeNotifications(ids:string[]) {
+        exposeNotifications(ids:string[],history?:{id:string;read:boolean}[]) {
             const visit=open.get('bell')
-            if(!visit?.entry)return
+            if(!visit)return
+            // The bell badge may lag the first inbox response. Freeze that response,
+            // so events arriving later are not acknowledged just by closing.
+            if(history && !visit.inbox){
+                visit.inbox=new Set(history.filter(item=>!item.read).map(item=>item.id))
+                visit.seen.clear()
+            }
+            if(visit.inbox){
+                for(const id of ids)if(visit.inbox.has(id))visit.seen.add(id)
+                return
+            }
+            if(!visit.entry)return
             const shown=new Set(ids)
             for(const item of visit.entry)if(shown.has(item.id))visit.seen.add(item.id)
         },
