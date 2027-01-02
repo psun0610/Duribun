@@ -39,14 +39,14 @@ export function FootprintRow({place,session,onOpen,scores,reviews}:PlaceCardProp
                 <span className={s.reviews}>
                     <span className={s.snippet}>
                         <b>{self?.displayName || '나'}</b>
-                        {summary?.mine ? <ReviewScore value={summary.mine.rating} comment={summary.mine.comment}/> : summary?.optionalRevisit ? <small>후기 없음</small> : <small className={s.pendingText}><PendingReview className={s.pendingReview}/>아직 안 썼어요</small>}
+                        {summary?.mine ? <ReviewScore value={summary.mine.rating} comment={summary.mine.comment}/> : summary?.optionalRevisit ? <small>후기 없음</small> : <span className={s.pendingIcon} role="img" aria-label="내 후기 미작성"><PendingReview className={s.pendingReview}/></span>}
                     </span>
                     <span className={s.snippet}>
                         <b>{partner?.displayName || '상대'}</b>
                         {summary?.partner ? <ReviewScore value={summary.partner.rating} comment={summary.partner.comment}/>
                             : summary?.locked ? <span className={s.privateReview} role="img" aria-label="비공개 후기"
                                 />
-                            : summary?.optionalRevisit ? <small>후기 없음</small> : <small className={s.pendingText}><PendingReview className={s.pendingReview}/>기다리는 중</small>}
+                            : summary?.optionalRevisit ? <small>후기 없음</small> : <span className={s.pendingIcon} role="img" aria-label="상대 후기 대기 중"><PendingReview className={s.pendingReview}/></span>}
                     </span>
                 </span>
             </span>

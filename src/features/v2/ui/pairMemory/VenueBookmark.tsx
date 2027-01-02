@@ -44,7 +44,7 @@ export function VenueBookmark({session,place,photo}:Props){
                 else store.toggle(place.id,key)
             }}>
             <span data-saved={saved}>
-                {retry?<RefreshCw aria-hidden/>:!ids?<Skeleton className={s.loading}/>:<Bookmark aria-hidden fill="currentColor"/>}
+                {retry?<RefreshCw aria-hidden/>:!ids?<Skeleton className={s.loading}/>:<Bookmark aria-hidden fill={saved ? 'currentColor' : 'none'}/>}
             </span>
         </Button>
         {failed===key && <span role="alert" className={s.error}>북마크 변경 실패 · 다시 눌러 주세요</span>}

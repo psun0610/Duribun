@@ -6,11 +6,10 @@
 }
 .actions .action, .frame .photo, .anchor .photo {
     display:grid;place-items:center;padding:0;width:var(--touch-target);height:var(--touch-target);
-    color:$color-muted;background:transparent;
+    background:transparent;
     &:disabled {opacity:1;}
     >span {display:grid;place-items:center;}
     svg {width:1.25rem;height:1.25rem;}
-    &[aria-pressed=false] {color:color-mix(in srgb, $color-muted-light 70%, white);}
     [data-saved=true] {color:$color-primary;}
 }
 .frame button.photo,.anchor button.photo {

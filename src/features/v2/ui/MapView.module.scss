@@ -204,7 +204,7 @@ button.stop {
         font-size:var(--type-label);line-height:var(--review-line);min-width:0;
     }
     .snippet b {font-weight:var(--weight-bold);}
-    .pendingText {display:inline-flex;align-items:center;gap:var(--space-2);font-size:inherit;color:var(--text-secondary);white-space:nowrap;overflow:hidden;}
+    .pendingIcon {display:inline-flex;align-items:center;justify-self:start;}
     .pendingReview {flex:none;width:1em;height:1em;color:#737f78;}
     .snippet + .snippet b {color:var(--choice-text);}
     // Fixed fallback when no pre-rendered row image is available.
