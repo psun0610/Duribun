@@ -19,6 +19,7 @@ const reviewActionsSource = readFileSync(
     'utf8'
 )
 const reviewDetailPanelSource = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/Detail.tsx'), 'utf8')
+const visitHistorySource = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/VisitHistory.tsx'), 'utf8')
 const reviewsSource = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/Reviews.tsx'), 'utf8')
 const registeredPlaceCardsSource = readFileSync(
     path.resolve(
@@ -70,10 +71,11 @@ describe('review detail', () => {
         expect(registeredPlaceCardsSource).toContain(
             'getReviewDetailTargetPlace'
         )
-        expect(reviewDetailPanelSource).toContain('<History')
-        const history = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/VisitHistory.tsx'), 'utf8')
-        expect(history).toContain('entries.map')
-        expect(history).toContain('entry.comment')
+        expect(reviewDetailPanelSource).toContain("import { History } from './VisitHistory'")
+        expect(reviewDetailPanelSource).toContain('<History album={album}')
+        expect(visitHistorySource).toContain('<ReviewScore')
+        expect(visitHistorySource).toContain('!record.optionalRevisit && record.partnerRated && !filled')
+        expect(visitHistorySource).toContain('비공개 별점과 후기')
     })
 
     it('keeps the partner review hidden until both people have rated the visit', () => {
@@ -110,6 +112,7 @@ describe('review detail', () => {
     })
 
     it('shows review status as a dot on the photo, not a badge below', () => {
+        // 목록에서는 뱃지 대신 사진 위 색점 하나만 씁니다. docs/design-system.md 참고
         expect(registeredPlaceCardsSource).toContain('StatusDot')
         expect(registeredPlaceCardsSource).toContain("status === 'complete'")
         expect(registeredPlaceCardsSource).not.toContain('<Badge')
@@ -139,7 +142,7 @@ describe('review detail', () => {
         const dismiss = readFileSync(path.resolve(process.cwd(), 'src/components/ui/BottomSheet/useModalDismiss.ts'), 'utf8')
         expect(reviewDetailPanelSource).toContain('<BottomSheet')
         expect(reviewDetailPanelSource).toContain('close={close}')
-        expect(dismiss).toMatch(/animation\.onfinish[\s\S]*?complete\(\)/)
+        expect(dismiss).toMatch(/animation\.addEventListener\('finish'[\s\S]*?animation !== exit\.current[\s\S]*?complete\(\)/)
         expect(dismiss).toContain('node.dataset.closing')
     })
 })
