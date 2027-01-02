@@ -12,6 +12,15 @@ export const matchesPlace = (place: Place, term: string) => {
         .filter(Boolean).join(' ').toLowerCase().includes(term)
 }
 
+const recordedTime = (place:Place) => {
+    const time = Date.parse(place.recordedAt ?? '')
+    return Number.isFinite(time) ? time : -Infinity
+}
+
+// Candidate list and delta responses can arrive in heart-priority order.
+export const comparePickRegistration = (a:Place, b:Place) =>
+    recordedTime(b) - recordedTime(a) || a.id.localeCompare(b.id)
+
 // Compare registration and visible review times, never the order of hearts or edits.
 export const latestRecord = (visits:Place[], picks:Place[]) => {
     let found:Place|undefined
@@ -20,8 +29,7 @@ export const latestRecord = (visits:Place[], picks:Place[]) => {
     let authoredTime = -Infinity
     for (const place of [...visits,...picks]) {
         if (place.kind==='legacy') continue
-        const time = Date.parse(place.recordedAt ?? '')
-        const stamp = Number.isFinite(time) ? time : -Infinity
+        const stamp = recordedTime(place)
         // Probe only the latest authored fallback. A failed pin must not
         // start a chain of lookups through every undated record.
         if (place.live && (!authored || stamp>authoredTime)) {

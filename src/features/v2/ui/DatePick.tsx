@@ -13,7 +13,7 @@ import type { PickProps } from './types/ui.types'
 import { categories, categoryKeys, copy, interests } from './const/journal.const'
 import { message } from './utils/journal.utils'
 import { compareRegions } from './const/map.const'
-import { chooseDate, drawPool, matchesPick, picks, placeName, placeRegion } from './utils/places.utils'
+import { chooseDate, comparePickRegistration, drawPool, matchesPick, picks, placeName, placeRegion } from './utils/places.utils'
 import { MemoryHint } from './pairMemory/MemoryHint'
 import { ListState } from './Collection'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -44,7 +44,7 @@ export const DatePick = ({session,data,detail,saved,open,batch,memories,visible}
     const pool = drawPool(places)
     const winner = pool.find(p => p.id === draw?.id)
     const items = places.filter(p => matchesPick(p,segment) &&
-        (!region || region === placeRegion(p)) && (!category || category === p.category))
+        (!region || region === placeRegion(p)) && (!category || category === p.category)).sort(comparePickRegistration)
     const direct = segment === 'both' && batch?.kind === 1 && batch.targets.length > 1
     const select = (id:string) => {
         setActive(id)

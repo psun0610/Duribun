@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Place } from '../../types'
 import type { Api } from '../types/ui.types'
-import { chooseDate, drawPool, latestRecord, loadPlaces, matchesPick, visitDate } from './places.utils'
+import { chooseDate, comparePickRegistration, drawPool, latestRecord, loadPlaces, matchesPick, visitDate } from './places.utils'
 
 it('shows the year for older visits and keeps undated visits visible',() => {
     expect(visitDate('2025-12-31','2026-01-01')).toBe('2025년 12월 31일')
@@ -82,4 +82,17 @@ describe('데이트 뽑기', () => {
             expect(result.items).toBeUndefined()
         }
     })
+})
+
+it('orders every pick filter by registration even after a heart changes the server order', () => {
+    const newer = {...candidate(1,3), recordedAt:'2026-12-22T03:00:00Z'}
+    const older = {...candidate(2,2), recordedAt:'2026-12-22T11:00:00+09:00'}
+    const ids = (rows:Place[], segment:Parameters<typeof matchesPick>[1]) =>
+        rows.filter(p => matchesPick(p,segment)).sort(comparePickRegistration).map(p => p.id)
+    for (const segment of ['all','partner','mine','both'] as const) {
+        expect(ids([newer,older],segment)).toEqual(['all','partner'].includes(segment) ? ['1','2'] : ['1'])
+        expect(ids([{...older,mine:true},newer],segment)).toEqual(['1','2'])
+    }
+    expect(ids([candidate(4,3),{...candidate(3,1),recordedAt:'invalid'},
+        {...older,recordedAt:newer.recordedAt},newer],'all')).toEqual(['1','2','3','4'])
 })
