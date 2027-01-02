@@ -5,7 +5,7 @@ import { watchDocumentExit } from './utils/documentExit'
 import { sessionLookup } from './utils/sessionLookup'
 import { subscribeJournal } from './utils/journalBroadcast'
 import { signOut } from '@/features/auth/actions'
-import { locateV2, runV2, searchV2 } from '../actions'
+import { addressesV2, reverseV2, locateV2, runV2, searchV2 } from '../actions'
 import { uploadV2 } from '../upload'
 import { detachPush, getPushState, markPushRead, openPush, savePushSettings, viewAnniversary } from '../pushClient'
 import { Journal } from './Journal'
@@ -21,7 +21,7 @@ export const ProductionJournal = ({firstState: first, firstVisits, ...initialRou
     const lookup = useMemo(() => sessionLookup(initial.run,initial.takeVisits), [initial])
     const api = useMemo(() => ({
         run: lookup.run, list: lookup.list, demand: lookup.demand,
-        search: searchV2, locate: locateV2, upload: uploadV2,
+        search: searchV2, locate: locateV2, reverse:reverseV2, addresses:addressesV2, upload: uploadV2,
         logout: async () => { initial.discard(); lookup.clear(); await detachPush(); await signOut() },
         push: { getPushState, markPushRead, openPush, savePushSettings, viewAnniversary },
         subscribe: subscribeJournal,

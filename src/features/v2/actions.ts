@@ -6,11 +6,11 @@ import { validPreferences } from '@/features/profile/preferences'
 import { getProfileInitialValues } from '@/features/profile/utils/profileMetadata.utils'
 import { failure, gateway, isId } from './gateway'
 import { isVerified } from './kakao'
-import { addressLocation, livePlaces, maxKeywordPage, searchKakao } from './live'
+import { searchAddresses, pinAddress, addressLocation, livePlaces, maxKeywordPage, searchKakao } from './live'
 import { REGION_NAMES } from './ui/const/map.const'
 import { province } from './ui/utils/map.utils'
 import { savePart } from './photos'
-import { actions, careActions, petReactions, roomItems, type Action, type Input, type Result } from './types'
+import { actions, careActions, petReactions, roomItems, type Action, type Input, type Pin, type Result } from './types'
 
 type Session = NonNullable<Awaited<ReturnType<typeof gateway>>>
 
@@ -59,6 +59,25 @@ function growthInput(action: 'equip' | 'snack', input: Input): Input | undefined
 async function active(db: Session) {
     const state = await db.call('state')
     return !state.ok ? state : state.status !== 'active' ? failure('locked') : undefined
+}
+
+export async function addressesV2(query:string,region:string):Promise<Result>{
+    try{
+        if(typeof query!=='string' || typeof region!=='string' || !region || query.length>150 ||
+            province(query)!==region || !query.trim().includes(' '))return failure('invalid')
+        const db=await gateway()
+        if(!db)return failure('unauthorized')
+        return await active(db) ?? await searchAddresses(query.trim(),region)
+    }catch{return failure()}
+}
+
+export async function reverseV2(pin:Pin):Promise<Result>{
+    try {
+        if(!pin || typeof pin.latitude!=='number' || typeof pin.longitude!=='number')return failure('invalid')
+        const db=await gateway()
+        if(!db)return failure('unauthorized')
+        return await active(db) ?? await pinAddress(pin)
+    }catch{return failure()}
 }
 
 export async function locateV2(input: { address:string }): Promise<Result> {

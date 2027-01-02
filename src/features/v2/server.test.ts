@@ -6,7 +6,7 @@ import { GET as photo } from '@/app/api/photo/route'
 import { convertPhoto, safePath } from './image'
 import { photoRequestId } from './photoRequest'
 import { maxPhotoBytes, partBytes, type Place } from './types'
-import { locateV2, runV2, searchV2, uploadPart } from './actions'
+import { addressesV2, reverseV2, locateV2, runV2, searchV2, uploadPart } from './actions'
 import { prepareLookups, resolveLookups } from './live'
 import { journalCaller } from './gateway'
 import { uploadV2 } from './upload'
@@ -724,4 +724,44 @@ it('resolves only unconfirmed categories using a fresh match and no guess on a m
     expect(result.items?.map(p=>p.category)).toEqual(['pending','pending'])
     const pins = await resolvePins([{...row,category:'pending',id:'one'},{...row,category:'pending',id:'two',providerId:'99'}])
     expect(pins.map(p=>p.category)).toEqual(['restaurant','pending'])
+})
+
+it('limits manual searches to active couples and the chosen region',async()=>{
+    const fetcher=provider()
+    call.mockResolvedValue({ok:true,status:'waiting'})
+    expect((await addressesV2('서울 중구','서울')).error).toBe('locked')
+    expect((await reverseV2({latitude:37,longitude:127})).error).toBe('locked')
+    expect((await addressesV2('서울 중구','경기')).error).toBe('invalid')
+    call.mockResolvedValue(active)
+    expect((await reverseV2({latitude:NaN,longitude:127})).error).toBe('invalid')
+    expect(fetcher).not.toHaveBeenCalled()
+})
+
+it('shows distinct addresses and keeps street-only results for pin adjustment',async()=>{
+    call.mockResolvedValue(active)
+    const fetcher=provider([{...store,road_address_name:'서울 중구 예시길',address_type:'ROAD'},store,store,
+        {...store,road_address_name:'부산 남구 예시길 2'}])
+    const result=await addressesV2('서울 예시길','서울')
+    expect(result.addresses?.map(r=>[r.address,r.precise])).toEqual([['서울 중구 예시길 2',true],['서울 중구 예시길',false]])
+    expect(new URL(fetcher.mock.calls[0][0]).searchParams.get('analyze_type')).toBe('similar')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+it('uses a keyword fallback only on empty results and prefers road over lot for a pin',async()=>{
+    call.mockResolvedValue(active)
+    const fetcher=provider([store])
+    fetcher.mockResolvedValueOnce(Response.json({documents:[]}))
+    const list=await addressesV2('서울 두리식당','서울')
+    expect(list.addresses?.[0]).toMatchObject({address:store.road_address_name,subtitle:store.place_name})
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    const pin={latitude:37.541,longitude:126.98}
+    for(const road of [store.road_address_name,null]){
+        fetcher.mockResolvedValueOnce(Response.json({documents:[{road_address:road && {address_name:road},address:{address_name:store.address_name}}]}))
+        expect((await reverseV2(pin)).location).toMatchObject({...pin,address:road || store.address_name})
+    }
+    const url=new URL(fetcher.mock.calls[2][0])
+    expect(url.searchParams.get('x')).toBe('126.98')
+    expect(url.searchParams.get('y')).toBe('37.541')
+    fetcher.mockResolvedValueOnce(Response.json({documents:[]}))
+    expect((await reverseV2(pin)).error).toBe('not_found')
 })

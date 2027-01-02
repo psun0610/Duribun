@@ -12,6 +12,7 @@ export type Kind = 'candidate' | 'visited' | 'legacy'
 export type Filter = 'all' | 'mine' | 'partner' | 'both' | 'unrated'
 export type Tag = { id: string; label: string; category?: Category | null }
 export type Pin = { latitude: number; longitude: number }
+export type AddressOption = Pin & {address:string;subtitle?:string;precise:boolean}
 export type LocationMatch = Pin & {
     name?: string
     address: string
@@ -203,6 +204,7 @@ export type Result = {
     matches?: Match[]
     hits?: Hit[]
     nextPage?: number
+    addresses?: AddressOption[]
     location?: LocationMatch
     result?: Result
 }

@@ -1,3 +1,4 @@
+import { usePinAddress } from './hooks/usePinAddress'
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { PlaceSummary } from './PlaceSummary'
 import { Button, ConfirmSheet, MenuItem, MenuList, MoreButton } from '@/components/ui'
@@ -103,7 +104,8 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
     const visitCaption=album.timeline.visits.length>1 ? <small>{formatVisitDay(place.date)}</small> : null
     const location=isLocated(place)?{latitude:place.latitude,longitude:place.longitude}:null
     const hasAddress=address && !['미상','장소 정보 확인 불가',place.region,place.userRegionCode].includes(address)
-    const locationLabel=hasAddress ? address : location || live ? '위치 보기' : '위치 지정'
+    const pinLabel=usePinAddress(session,manual && !providerId && !hasAddress ? location : null)
+    const locationLabel=hasAddress ? address : pinLabel.address || (location || live ? '위치 보기' : '위치 지정')
     const begin=(pinFirst=false)=>{
         setTime(place.visitTime ?? '');setEdit(place);setDate(visited?place.date:dayInKorea());setError('')
         setPinOpen(manual && pinFirst);setPin(undefined);setMemo(place.memo??'')

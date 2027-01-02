@@ -7,6 +7,8 @@ export interface Api {
     subscribe?: typeof import('../utils/journalBroadcast').subscribeJournal
     run: (action: Action, input?: Input) => Promise<Result>
     search: (query: string, page?: number) => Promise<Result>
+    addresses?: (query:string,region:string)=>Promise<Result>
+    reverse?: (pin:import('../../types').Pin)=>Promise<Result>
     locate: (input: {address:string}) => Promise<Result>
     upload: (data: FormData) => Promise<Result>
     logout: () => Promise<void>
