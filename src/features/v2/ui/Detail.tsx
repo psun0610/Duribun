@@ -15,12 +15,13 @@ import { copy, categories } from './const/journal.const'
 import { dayInKorea, message } from './utils/journal.utils'
 import { isLocated } from './utils/map.utils'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { PhotoCarousel, PhotoPlaceholder } from './PhotoCarousel'
+import { venueAlbum } from './utils/venueAlbum'
+import { type AlbumHandle, PhotoCarousel, PhotoPlaceholder } from './PhotoCarousel'
 import { Photos } from './Photos'
 import { Writer } from './Writer'
 import { ReviewBookmark } from './pairMemory/ReviewBookmark'
 import { Sharing } from './social/Discover'
-import { Reviews } from './Reviews'
+import { VenueHeading } from './VenueRating'
 import { History } from './VisitHistory'
 import { PickSource } from './social/Discover'
 import { PlacePhotoSettings } from './PlacePhotoSettings'
@@ -94,7 +95,9 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
     const [pinOpen,setPinOpen]=useState(manual && target.pin)
     const {save,busy,refresh}=session
     const waiting=busy||pending||uploading
-    const photos=place.photos??[]
+    const viewer=useRef<AlbumHandle>(null)
+    const album=venueAlbum(place)
+    const photos=album.photos
     const location=isLocated(place)?{latitude:place.latitude,longitude:place.longitude}:null
     const hasAddress=address && !['미상','장소 정보 확인 불가',place.region,place.userRegionCode].includes(address)
     const locationLabel=hasAddress ? address : location || live ? '위치 보기' : '위치 지정'
@@ -138,7 +141,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
             {place.myReview && <Button variant="neutral" disabled={waiting} onClick={()=>{setConfirm(true);setError('')}}>내 후기 삭제</Button>}
         </div>}
          {confirm && <ConfirmSheet title="내 후기를 지울까요?" close={()=>setConfirm(false)} busy={waiting}
-            description="둘의 후기와 평균이 다시 가려져요. 방문 기록과 장소 사진은 남지만 서로 올린 사진은 볼 수 없어요."
+            description={place.optionalRevisit?"이 방문은 평균에서 빠져요. 상대의 후기는 계속 볼 수 있어요.":"둘의 후기와 평균이 다시 가려져요. 방문 기록과 장소 사진은 남지만 서로 올린 사진은 볼 수 없어요."}
             error={error} cancelLabel="그대로 두기" confirmLabel="삭제하기" onConfirm={async()=>{
                 const response=await save('deleteReview',{id,version:place.version})
                 if(response.ok)stop()
@@ -166,7 +169,7 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
         flushSync(()=>setAddPhotos(true))
         picker.current?.click()
     }
-    const detail = <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={visited ? <span className={v.title}><span>{name}</span><small className={v.category}>{categories[category]}</small></span> : name} fullMobile={visited} close={close} busy={busy||uploading} className={v.detail}
+    const detail = <BottomSheet pagePath={`/app/journal/place/${place.id}`} title="장소 상세" heading={visited ? <VenueHeading name={name} category={categories[category]}/> : name} fullMobile={visited} close={close} busy={busy||uploading} className={v.detail}
         headerAction={<MoreButton variant="ghost" aria-label="장소 관리" aria-haspopup="dialog" aria-expanded={options} disabled={waiting}
             onClick={()=>more(!options)} iconSize={20}/>}>
         <div ref={seen} className={v.place}>
@@ -188,18 +191,18 @@ export const RecordView = ({notes,session,target,close,show,saved,onMap,place,pe
                 <DetailMap key={providerId || id} session={session} place={place} sourceUrl={kakaoUrl} onMap={onMap}/>
             </div>}
             {!visited && <PickSource session={session} placeId={place.id}/>}
-            {photos.length ? <PhotoCarousel key={id} place={place} session={session} locked={waiting}
+            {photos.length ? <PhotoCarousel key={id} place={place} album={album} viewer={viewer} session={session} locked={waiting}
                 add={visited?choosePhotos:undefined}/>
                 : visited && <PhotoPlaceholder items={[place]} session={session} locked={waiting} add={choosePhotos}/>}
             {error&&<p role="alert">{error}</p>}
             {visited?<>
                 {place.date && notes?.[place.date]?.title && <h3 className={v.caption}>{notes[place.date].title}</h3>}
-                <Reviews session={session} place={place} tags={tags} waiting={waiting} setWrite={setWrite}/>
+                <History album={album} openPhoto={id=>viewer.current?.open(id)} session={session} place={place} tags={tags} waiting={waiting} select={select} write={()=>setWrite(true)}/>
                 {place.memo && <Button variant="ghost" className={v.memo} onClick={()=>begin()} disabled={waiting}>
                     <Pencil size={16} aria-hidden/><span>{place.memo}</span><ChevronRight size={16} aria-hidden/>
                 </Button>}
                 {sharing && <Sharing session={session} close={()=>share(false)} placeId={place.id}/>}
-                <History session={session} place={place} waiting={waiting} select={select} saved={saved}/>
+
             </>:<>
                 {place.memo && <p>{place.memo}</p>}
                 {kind==='legacy'?<p>{copy.legacy}</p>:<>

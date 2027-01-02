@@ -237,9 +237,9 @@ export const useJournal = (api: Api) => {
         detailRecovery, recoverDetail, acknowledge: () => setRestored(false) }
 }
 
-export const useQuery = (session: Session, action: Action, input: Input) => {
+export const useQuery = (session: Session, action: Action, input: Input, watchVisits=false) => {
     const { api, revision, check, commits } = session
-    const version = session.updates?.details.get(String(input.id)) ?? session.updates?.all
+    const version = watchVisits ? session.updates?.visited : session.updates?.details.get(String(input.id)) ?? session.updates?.all
     const local = session.updates?.local
     const key = JSON.stringify(input)
     const view='detail:'+String(input.id)

@@ -10,9 +10,9 @@ type Move = (from:number,to:number)=>void
 type Order = {index:number;count:number;first?:number;move:Move;disabled:boolean}
 
 export const OrderButtons=({index,count,first=0,move,disabled}:Order)=><div className={s.arrows}>
-    <Button variant="neutral" type="button" disabled={disabled||index<=first} aria-label="사진 앞으로 이동"
+    <Button variant="neutral" type="button" disabled={disabled||index<=first} aria-label="사진 왼쪽으로 이동"
         onClick={()=>move(index,index-1)}><ArrowLeft size={18}/></Button>
-    <Button variant="neutral" type="button" disabled={disabled||index<first||index+1>=count} aria-label="사진 뒤로 이동"
+    <Button variant="neutral" type="button" disabled={disabled||index<first||index+1>=count} aria-label="사진 오른쪽으로 이동"
         onClick={()=>move(index,index+1)}><ArrowRight size={18}/></Button>
 </div>
 
@@ -40,10 +40,10 @@ export const PhotoStrip=({items,index,select,move,first=0,cover,disabled}:{
                 {...(move?bind(i):{})} data-fixed={i<first||undefined} aria-current={index===i?'true':undefined}
                 disabled={disabled} onClick={e=>{if(!e.detail||!swallow.current) select(i)}}
                 onKeyDown={e=>{
-                    if(!move || !e.altKey || !['ArrowRight','ArrowLeft'].includes(e.key)) return
+                    if(!move || !['ArrowRight','ArrowLeft'].includes(e.key)) return
                     e.preventDefault();e.stopPropagation()
                     const to=i+(e.key==='ArrowLeft'?-1:1)
-                    if(i>=first&&to>=first&&to<items.length) move(i,to)
+                    if(i>=first&&to>=first&&to<items.length) {select(i);move(i,to)}
                 }}>
                 <SkeletonImage src={item.thumb??item.src} alt="" width={52} height={52} unoptimized draggable={false}/>
                 {item.id===cover && <span className={s.chosen} aria-hidden><Check size={12} strokeWidth={3}/></span>}

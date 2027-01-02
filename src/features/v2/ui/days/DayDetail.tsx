@@ -1,3 +1,4 @@
+import { Timeline } from './Timeline'
 import { PairScore } from '../PairScore'
 import { Skeleton } from '../Skeleton'
 import { useState } from 'react'
@@ -48,17 +49,15 @@ function DayCarousel({day,session,active,select,add}:DayCardProps & {
         locked={session.busy||pending} add={add}/>
 }
 
-function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'detail'|'day'> & {items:Place[]}) {
+function DayTimeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'detail'|'day'> & {items:Place[]}) {
     if (!items.length) return null
     const timed=!!items[0].visitTime
-    return <section className={s.timeline}>
+    return <Timeline items={items} time={place=>place.visitTime} onSelect={place=>detail({id:place.id})} heading={
         <div className={s.row}>
             <h3>{!day.date?'방문 기록':timed?dayReference(day.date)+'의 발자국':'이날 함께 간 곳'}</h3>
             {day.date && timed && <small>{day.note?.order.length ? '직접 정한 순서' : '시간순'}</small>}
         </div>
-        {items.map(place=><Button key={place.id} variant="custom" className={s.stop} onClick={()=>detail({id:place.id})}>
-            {timed && <time dateTime={place.visitTime ?? undefined}>{place.visitTime}</time>}
-            <span className={s.dot} aria-hidden/>
+    }>{place=><>
             <span className={s.tile}><PlacePhoto place={place} session={session}/></span>
             <span className={s.copy}>
                 <b>{placeName(place)}</b>
@@ -66,8 +65,7 @@ function Timeline({items,session,detail,day}:Pick<DayDetailProps,'session'|'deta
             </span>
             {place.myRated && place.partnerRated && place.average!=null && <strong className={s.dayScore} aria-label={`둘의 평균 ${place.average.toFixed(1)}점`}><PairScore score={place.average} compact/></strong>}
             <ChevronRight size={16}/>
-        </Button>)}
-    </section>
+    </>}</Timeline>
 }
 
 export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNotes,reload}:DayDetailProps) {
@@ -99,8 +97,8 @@ export function DayDetail({startEditing,day,session,detail,close,addOnDate,dayNo
                 : editable && <Button variant="ghost" className={s.write} onClick={edit}>
                     <Pencil size={16}/>{dayReference(day.date)}의 한 줄 남기기
                 </Button>}
-            <Timeline day={day} items={day.items.filter(p=>p.visitTime)} session={session} detail={detail}/>
-            <Timeline day={day} items={day.items.filter(p=>!p.visitTime)} session={session} detail={detail}/>
+            <DayTimeline day={day} items={day.items.filter(p=>p.visitTime)} session={session} detail={detail}/>
+            <DayTimeline day={day} items={day.items.filter(p=>!p.visitTime)} session={session} detail={detail}/>
         </BottomSheet>
         {panel==='menu' && <BottomSheet title="데이트 관리" placement="bottom" close={dismiss}>
             <MenuList>

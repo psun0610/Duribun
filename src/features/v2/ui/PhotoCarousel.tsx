@@ -1,7 +1,8 @@
 import { Button } from '@/components/ui/Button'
 import { PhotoScopeButton } from './PhotoScopeButton'
 import { ChevronLeft, ChevronRight, ImagePlus, Plus } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import type { VenueAlbum } from './utils/venueAlbum'
+import { type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { CapturedOn } from './CapturedOn'
 import { photoUrl, type Place } from '../types'
 import type { Day } from './days/types/day.types'
@@ -9,6 +10,7 @@ import { PlaceScene } from './days/DayScene'
 import { placeName } from './utils/places.utils'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import v from './Visits.module.scss'
+import { coverFirst } from './utils/coverFirst'
 import type { Session } from './types/ui.types'
 import { Gallery } from './Gallery'
 import { Skeleton } from './Skeleton'
@@ -16,7 +18,10 @@ import { SkeletonImage } from './SkeletonImage'
 import { carouselPhotos } from './utils/carouselPhotos.utils'
 import s from './Memory.module.scss'
 
+export type AlbumHandle={open:(photoId:string)=>void}
 interface Props {
+    album?:VenueAlbum
+    viewer?:Ref<AlbumHandle>
     add?:()=>void
     session:Session
     locked:boolean
@@ -33,26 +38,17 @@ export function PhotoPlaceholder({items,session,locked,add}:Props & {items:Place
 type Source = {place:Place;day?:never;onSelect?:never} |
     {place?:Place;day:Day;onSelect:(id:string)=>void}
 
-export const PhotoCarousel = ({place,day,onSelect,session,locked,add}:Props & Source) => {
+export const PhotoCarousel = ({place,day,onSelect,session,locked,add,album,viewer}:Props & Source) => {
     const url=session.api.photo??photoUrl
-    const visible=day?.photos ?? place!.photos!
+    const visible=album?.photos ?? day?.photos ?? place!.photos!
     const thumbnail=day ? visible[0].path : place!.thumbnail
-    // Match the list when opening. Keep the current slide in place during selection.
-    const lead=visible.find(photo=>photo.path===thumbnail) ?? visible.at(-1)!
-    const ordered=[lead,...visible.filter(p=>p!==lead)]
-    const ids=ordered.map(p=>p.id)
-    const key=ids.join(',')
-    const [prior,setPrior]=useState({key,lead:lead.id,ids})
-    // A cover click does not shuffle the open carousel. A saved order does.
-    const same=!day && ids.length===prior.ids.length && ids.every(id=>prior.ids.includes(id))
-    const keep=!day && (prior.key===key || (lead.id!==prior.lead && same && !!lead.cover))
-    if(prior.key!==key) setPrior({key,lead:lead.id,ids:keep?prior.ids:ids})
-    const photos=day ? day.photos : keep ? prior.ids.map(id=>visible.find(p=>p.id===id)!) : ordered
+    const photos=album?.photos ?? coverFirst(visible,visible.find(p=>p.path===thumbnail)?.id)
+    const lead=photos[0]
     const track=useRef<HTMLSpanElement>(null)
     const [current,setCurrent]=useState(lead.id)
     const [expanded,expand]=useState(false)
     const count=photos.length
-    const canAdd=add && (day || photos.filter(photo=>photo.mine).length<10)
+    const canAdd=add && (day || (place?.photos??[]).filter(photo=>photo.mine).length<10)
     const [lastIndex,remember]=useState(0)
     const found=photos.findIndex(photo=>photo.id===current)
     const index=found<0 ? Math.min(lastIndex,count-1) : found
@@ -60,7 +56,8 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add}:Props & So
     if (index!==lastIndex) remember(index)
     const slide=photos[index]
     const visit=day ? day.photos.find(photo=>photo.id===slide.id)?.visit : place
-    const authorized=place?.id===visit?.id ? place?.photos?.find(photo=>photo.id===slide.id && photo.path===slide.path) : undefined
+    const owner=album ? album.owners.get(slide.id) : place?.id===visit?.id ? place : undefined
+    const authorized=owner?.photos?.find(photo=>photo.id===slide.id && photo.path===slide.path)
     const visited=visit?.kind==='visited'
     useLayoutEffect(()=>{onSelect?.(slide.id)},[onSelect,slide.id])
     const [requested,setRequested]=useState(()=>carouselPhotos(photos,index,new Set()))
@@ -68,6 +65,8 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add}:Props & So
     if (slides!==requested) setRequested(slides)
     const signature=photos.map(photo=>photo.id).join(',')
     const thumbs=useRef<HTMLDivElement>(null)
+    const drag=useRef<{id:number;x:number;left:number}|null>(null)
+    const dragged=useRef(false)
     useLayoutEffect(()=>{
         const strip=thumbs.current
         const selected=strip?.children[index]
@@ -93,6 +92,12 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add}:Props & So
         rail.scrollTo({left:next*rail.clientWidth,behavior:instant?'instant':'auto'})
         if (instant) setCurrent(photos[next].id)
     }
+    useImperativeHandle(viewer,()=>({open(photoId:string){
+        const pos=photos.findIndex(photo=>photo.id===photoId)
+        if(pos<0)return
+        select(pos,true)
+        expand(true)
+    }}))
     return <div className={v.media}>
         <div className={s.hero} role="group" aria-label={day?"하루 사진":"장소 사진"} aria-roledescription="캐러셀"
             onKeyDown={e=>{
@@ -120,7 +125,7 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add}:Props & So
                 </span>
             </Button>
             <CapturedOn date={photos[index].capturedOn}/>
-            {visited && (authorized && place ? <PhotoScopeButton key={slide.id} photo={authorized} placeId={place.id} version={place.version}
+            {visited && (authorized && owner ? <PhotoScopeButton key={slide.id} photo={authorized} placeId={owner.id} version={owner.version}
                 session={session} locked={locked}/> : locked ? <Bone className={s.scopeButton}/> : null)}
             {count>1&&<>
                 <span className={s.counter} aria-live="polite" aria-atomic="true">{index+1}/{count}</span>
@@ -130,17 +135,52 @@ export const PhotoCarousel = ({place,day,onSelect,session,locked,add}:Props & So
                     aria-disabled={index===count-1} onClick={()=>select(index+1)}><ChevronRight aria-hidden/></Button>
             </>}
         </div>
-        {(count>1 || canAdd) && <div ref={thumbs} className={s.thumbs} role="group" aria-label="사진 선택">
+        {(count>1 || canAdd) && <div ref={thumbs} className={s.thumbs} role="group" aria-label="사진 선택"
+            onPointerDown={event=>{
+                if(!event.isPrimary) return
+                dragged.current=false
+                const row=event.currentTarget
+                if(event.pointerType==='touch' || event.button!==0 || row.scrollWidth<=row.clientWidth) return
+                drag.current={id:event.pointerId,x:event.clientX,left:row.scrollLeft}
+            }}
+            onPointerMove={event=>{
+                const start=drag.current
+                if(!start || start.id!==event.pointerId || !(event.buttons&1)) return
+                const delta=event.clientX-start.x
+                if(!dragged.current && Math.abs(delta)<5) return
+                const row=event.currentTarget
+                if(!dragged.current){
+                    dragged.current=true
+                    row.setPointerCapture(event.pointerId)
+                    row.dataset.dragging='true'
+                }
+                row.scrollLeft=start.left-delta
+            }}
+            onPointerLeave={event=>{
+                if(!dragged.current && drag.current?.id===event.pointerId) drag.current=null
+            }}
+            onPointerUp={()=>{drag.current=null}}
+            onPointerCancel={()=>{drag.current=null}}
+            onLostPointerCapture={event=>{
+                drag.current=null
+                delete event.currentTarget.dataset.dragging
+            }}
+            onClickCapture={event=>{
+                if(!dragged.current || event.detail===0) return
+                event.preventDefault()
+                event.stopPropagation()
+                dragged.current=false
+            }}>
             {photos.map((photo,i)=><Button key={photo.id} aria-pressed={index===i} aria-label={(i+1)+'번째 사진'} variant="custom"
                 onClick={()=>select(i,true)}>
-                <SkeletonImage src={url(photo.path,true)} width={48} height={48} unoptimized alt=""/>
+                <SkeletonImage src={url(photo.path,true)} width={48} height={48} unoptimized draggable={false} alt=""/>
             </Button>)}
             {canAdd && <Button variant="custom" className={s.addTile} aria-label="사진 추가"
                 disabled={locked} onClick={add}><Plus size={22} aria-hidden/></Button>}
         </div>}
         {expanded&&<Gallery photos={photos} initial={index} url={url} close={()=>expand(false)}
-            actions={authorized && place ? {session,placeId:place.id,version:place.version,thumbnail:place.thumbnail,locked,visited,
-                photo:authorized,multiple:(place.photos?.length??0)>1,fromDay:!!day} : undefined}
+            actions={authorized && owner ? {session,placeId:owner.id,version:owner.version,thumbnail:owner.thumbnail,locked,visited,
+                photo:authorized,multiple:(owner.photos?.length??0)>1,fromDay:!!day} : undefined}
             onChange={position=>select(position,true)}/>}
     </div>
 }

@@ -1,7 +1,7 @@
 import { BottomCTA } from '@/components/ui/BottomCTA'
 import { Button } from '@/components/ui/Button'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Image as Picture, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, LockKeyhole, UsersRound, Trash2 } from 'lucide-react'
 import { useModalDismiss } from '@/components/ui/BottomSheet/useModalDismiss'
 import { SkeletonImage } from './SkeletonImage'
 import { setVisibility, visibilityLabel, type PhotoDraft } from './utils/photoVisibility.utils'
@@ -21,10 +21,9 @@ interface Props {
     confirm:(items:PhotoDraft[],cover?:string)=>Promise<{saved:number; error?:string}>
 }
 
-export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initialCover,reopen}:Props) => {
+export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,reopen}:Props) => {
     const [items,setItems] = useState(photos)
     const [index,setIndex] = useState(initial)
-    const [cover,setCover] = useState(initialCover)
     const [error,setError] = useState(notice)
     const [saving,setSaving] = useState(false)
     const [done,setDone] = useState(false)
@@ -34,7 +33,6 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
     const jump = useRef<number|null>(initial)
     const {ref,dismiss,handle} = useModalDismiss(close,saving)
     const current = items[index]
-    const selected = cover===current.id
     const multiple = items.length>1
     useLayoutEffect(()=>{
         if(done) dismiss()
@@ -64,7 +62,6 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
     const clearFeedback = () => { setRemoved(undefined) }
     const handleExclude = () => {
         if (!multiple || saving) return
-        if (selected) setCover(undefined)
         clearFeedback()
         setRemoved({item:current,index})
         const position = Math.min(index,items.length-2)
@@ -87,7 +84,7 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
         setSaving(true)
         clearFeedback()
         setError('')
-        const result=await confirm(items,cover)
+        const result=await confirm(items)
         if (!result.error) {
             setDone(true)
             setSaving(false)
@@ -129,17 +126,12 @@ export const PhotoPreview = ({initial,photos,editing,notice,close,confirm,initia
                 {index>0 && <Button variant="neutral" type="button" disabled={saving} aria-label="이전 사진" onClick={()=>move(index-1)}><ChevronLeft/></Button>}
                 {index<items.length-1 && <Button variant="neutral" type="button" disabled={saving} aria-label="다음 사진" onClick={()=>move(index+1)}><ChevronRight/></Button>}
                 {!editing && <div className={s.cover}>
-                    <Button variant="neutral" type="button" disabled={saving} aria-pressed={selected}
-                        onClick={()=>setCover(selected?undefined:current.id)}>
-                        <span>{selected?<Check size={16} aria-hidden/>:<Picture size={16} aria-hidden/>}
-                            {selected?'대표 사진':'대표 사진으로 설정'}</span>
-                    </Button>
                     {multiple && <OrderButtons index={index} count={items.length} move={reorder} disabled={saving}/>}
                 </div>}
             </div>
             <div className={s.tools}>
                 {multiple && <PhotoStrip items={items} index={index} select={move} move={editing?undefined:reorder}
-                    cover={cover} disabled={saving}/>}
+                    cover={editing?undefined:items[0]?.id} disabled={saving}/>}
                 <div className={s.caption}>
                     <strong>후기를 공유할 때</strong>
                     {removed && <Button variant="neutral" type="button" disabled={saving} onClick={handleRestore}>사진 제외 취소</Button>}

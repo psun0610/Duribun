@@ -301,6 +301,11 @@
 }
 
 .thumbs {
+    user-select:none;
+    @media (hover:hover) and (pointer:fine) {
+        &, & button {cursor:grab;}
+        &[data-dragging], &[data-dragging] button {cursor:grabbing;}
+    }
     display:flex;
     align-items:center;
     gap:var(--space-6);

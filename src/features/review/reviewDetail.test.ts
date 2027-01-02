@@ -70,7 +70,10 @@ describe('review detail', () => {
         expect(registeredPlaceCardsSource).toContain(
             'getReviewDetailTargetPlace'
         )
-        expect(reviewDetailPanelSource).toContain('<Reviews')
+        expect(reviewDetailPanelSource).toContain('<History')
+        const history = readFileSync(path.resolve(process.cwd(), 'src/features/v2/ui/VisitHistory.tsx'), 'utf8')
+        expect(history).toContain('entries.map')
+        expect(history).toContain('entry.comment')
     })
 
     it('keeps the partner review hidden until both people have rated the visit', () => {

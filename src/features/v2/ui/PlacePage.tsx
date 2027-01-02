@@ -1,4 +1,6 @@
 import { CalendarDays, MapPin } from 'lucide-react'
+import { venueKey } from './utils/venueScores'
+import { VenueHeading } from './VenueRating'
 import { DetailHeading, DetailLoading } from './DetailLoading'
 import { Skeleton as Bone } from '@/components/ui/Skeleton'
 import { useResolvedPicture } from './utils/SessionArtwork'
@@ -47,10 +49,12 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
     const [selected,select]=useState(target.id)
     const current=selected===target.id?target:{id:selected}
     const loading=placeLoading(current)
-    const {result,pending}=useQuery(session,'detail',{id:selected,...(loading.variant==='detail'?{location:true}:{})})
+    const {result,pending}=useQuery(session,'detail',{id:selected,...(loading.variant==='detail'?{location:true}:{})},loading.variant==='detail' && !candidates.some(p=>p.id===selected))
     const place=result?.ok ? result.place : undefined
     useResolvedPicture(!pending && place?.id===selected ? place : undefined)
     const preview=place ?? visits.find(p=>p.id===selected) ?? candidates.find(p=>p.id===selected)
+    const related=preview?.kind==='visited' ? visits.filter(p=>venueKey(p)===venueKey(preview)).sort((a,b)=>(b.date??'').localeCompare(a.date??'')) : []
+    const previewPhoto=related.find(p=>p.thumbnail)?.thumbnail ?? preview?.thumbnail
     const failed=!!result && !place
     const detail=loading.variant==='detail'
     const writing=loading.variant==='writer'
@@ -62,19 +66,19 @@ export function PlacePage({visits,candidates,...props}:DetailProps & {visits:Pla
         fullMobile={visitLoading}
         headerAction={visitLoading ? <Bone className={v.loadingMenu}/> : undefined}
         heading={visitLoading ? preview && !waitingName
-            ? <span className={v.title}><span>{preview.userPlaceName || preview.name}</span><small className={v.category}>{categories[preview.category]}</small></span>
+            ? <VenueHeading name={preview.userPlaceName || preview.name} category={categories[preview.category]}/>
             : <DetailHeading/> : detail && !failed ? preview?.name : undefined} className={detail?v.detail:undefined}>
         {failed ? <>
             <ErrorState message={message(result)} variant="neutral" retry={session.refresh} label="다시 불러오기"/>
-        </> : visitLoading ? <DetailLoading photos={preview?.photos?.length || (preview?.thumbnail ? 1 : 0)}
-            common={preview?.myRated && preview.partnerRated ? preview.commonTags : undefined}
-            mine={preview?.myRated} partner={preview?.partnerRated}
+        </> : visitLoading ? <DetailLoading photos={related.reduce((n,p)=>n+(p.photos?.length || (p.thumbnail?1:0)),0) || preview?.photos?.length || (previewPhoto ? 1 : 0)}
+            hasAverage={preview ? visits.some(row=>venueKey(row)===venueKey(preview)&&row.average!=null) : undefined}
+            recentPhotos={related[0]?.photos?.length}
+            mine={related[0]?.myRated??preview?.myRated}
             caption={preview?.date ? props.notes?.[preview.date]?.title : undefined}
             address={knownAddress ? <div><MapPin size={15} aria-hidden/><span>{address}</span></div> : undefined}
-            average={preview?.myRated && preview.partnerRated ? preview.average : undefined}
             date={preview ? <div><CalendarDays size={15} aria-hidden/><PlaceMeta place={preview}/></div> : undefined}
-            media={preview ? preview.thumbnail ? <div className={s.hero}>
-                <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(preview.thumbnail)} fill unoptimized loading="eager" alt=""/></span></span>
+            media={preview ? previewPhoto ? <div className={s.hero}>
+                <span className={s.track}><span><SkeletonImage src={(session.api.photo ?? photoUrl)(previewPhoto)} fill unoptimized loading="eager" alt=""/></span></span>
             </div> : <PlaceScene items={[preview]} session={session}/> : undefined}/>
         : preview && detail ? <div className={v.place}>
             <div className={v.meta}><PlaceMeta place={preview}/></div>

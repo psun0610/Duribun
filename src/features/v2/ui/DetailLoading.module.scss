@@ -12,15 +12,20 @@
 .person {
     position:relative;display:grid;gap:var(--caption-gap);margin-left:var(--touch-target);
     padding:0 var(--space-12) var(--space-12);
-    &:first-child {margin-top:calc(var(--section-gap) - var(--space-8));}
-    & + & {margin-top:var(--space-6);}
 }
 .avatar {position:absolute;left:calc(-1 * var(--touch-target));top:0;}
 .pencil {width:1rem;height:1rem;margin-right:var(--space-12);}
 .prompt {height:5.5rem;border-radius:var(--space-12);}
 .pending.pending {padding:0;}
 .thumb {width:56px;height:56px;flex:none;border-radius:14px;}
-.summary[data-comparison] {min-height:calc(var(--touch-target) + var(--space-8));}
-.text {margin-top:calc(-1 * var(--space-6));height:var(--type-body);}
+.summary[data-comparison] {min-height:var(--touch-target);}
+.text {margin-top:calc(-1 * var(--space-10));height:var(--type-body);}
 
-.revisit {width:8rem;height:1rem;justify-self:end;margin-top:var(--space-16);}
+.revisit {width:8rem;height:1rem;justify-self:end;margin-top:var(--space-24);}
+
+.statLabel {width:80%; height:1.2rem;}
+.statValue {width:2.5rem;height:1.2rem;}
+.day {width:52%;height:1.5rem;}
+.line {height:1.3125rem;width:85%;}
+
+.visitTile {width:100%;height:auto;aspect-ratio:1;border-radius:var(--space-12);}

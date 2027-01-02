@@ -19,6 +19,8 @@ import s from './Memory.module.scss'
 
 interface Props {
     picker?:React.RefObject<HTMLInputElement|null>
+    addOnly?:boolean
+    newVisit?:boolean
     session:Session
     place:Place
     review?:{
@@ -33,11 +35,11 @@ interface Props {
     setUploading:(value:boolean)=>void
 }
 
-export const Photos = ({picker,session, place, review, uploading, setUploading}: Props) => {
+export const Photos = ({picker,newVisit,session, place, review, uploading, setUploading, addOnly}: Props) => {
     const [id, setId] = useState<string>()
     const [error, setError] = useState('')
     const pending=review?.pending ?? []
-    const photos = place.photos?.filter(photo => photo.mine) ?? []
+    const photos = newVisit ? [] : place.photos?.filter(photo => photo.mine) ?? []
     const imageUrl = session.api.photo ?? photoUrl
     const current = photos.find(photo => photo.id === id)
     const locked = session.busy || uploading
@@ -167,9 +169,9 @@ export const Photos = ({picker,session, place, review, uploading, setUploading}:
     }
 
     return <section ref={field} className={s.photoField}>
-        <h3 aria-live="polite">{review ? '사진과 공개 설정' : '사진'} <small>{total} / 10장</small></h3>
+        <h3 aria-live="polite">{newVisit ? '사진 추가 (선택)' : addOnly ? '내 사진' : review ? '사진과 공개 설정' : '사진'} <small>{total} / 10장</small></h3>
         <div className={s.uploads} aria-busy={uploading}>
-            {photos.map((item,index)=><div key={item.id}>
+            {!addOnly && photos.map((item,index)=><div key={item.id}>
                 <Button variant="neutral" type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>handlePreview(index)}>
                     <SkeletonImage src={imageUrl(item.path,true)} width={120} height={120} unoptimized alt={'내 사진 '+(index+1)}/>
                     {review && <span className={s.scope} aria-label={visibilityLabel(included[item.id])} role="img">
@@ -178,7 +180,7 @@ export const Photos = ({picker,session, place, review, uploading, setUploading}:
                 </Button>
                 <Button size="icon" variant="neutral" type="button" aria-label={'내 사진 '+(index+1)+' 삭제'} disabled={locked} onClick={()=>remove(item)}><X size={16} aria-hidden/></Button>
             </div>)}
-            {review && pending.map((item,index)=><div key={item.id}>
+            {!addOnly && review && pending.map((item,index)=><div key={item.id}>
                 <Button variant="neutral" type="button" className={loadingStyle.preview} disabled={locked} onClick={()=>editPending(index)}>
                     <PendingThumbnail file={item.file} index={index}/>
                     <span className={s.scope} aria-label={visibilityLabel(item.included)} role="img">
